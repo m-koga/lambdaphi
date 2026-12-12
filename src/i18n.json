@@ -412,5 +412,86 @@
   },
   "Enter K": {
     "ja": "直接入れる"
+  },
+  "Ramp": {
+    "ja": "ランプ"
+  },
+  "Servo: precompensation u = −Kx + Nr": {
+    "ja": "サーボ系：前置補償 u = −Kx + Nr"
+  },
+  "Servo: integrator u = −Kx + kI∫(r − y)dt": {
+    "ja": "サーボ系：積分器 u = −Kx + kI∫(r − y)dt"
+  },
+  "Output followed": {
+    "ja": "追従させる出力"
+  },
+  "The input set above is the reference r of the output followed. With the integrator, write n + 1 poles (the states and the integrator).": {
+    "ja": "上で設定した入力が、追従させる出力の目標値 r になる。積分器を加えるときは、極を n + 1 個（状態と積分器の分）書く。"
+  },
+  "Specifications (blank: not checked)": {
+    "ja": "仕様（空欄なら調べない）"
+  },
+  "Overshoot ≤ (%)": {
+    "ja": "行き過ぎ量 ≤（%）"
+  },
+  "Settling time ≤ (s)": {
+    "ja": "整定時間 ≤（s）"
+  },
+  "Largest |u| ≤": {
+    "ja": "|u| の最大値 ≤"
+  },
+  "Disturbance": {
+    "ja": "外乱"
+  },
+  "Added to": {
+    "ja": "加える入力"
+  },
+  "From the time (s)": {
+    "ja": "加え始める時刻（s）"
+  },
+  "The disturbance d is added to the input of the plant: the plant receives u + d.": {
+    "ja": "外乱 d は制御対象の入力に加わる：制御対象には u + d が入る。"
+  },
+  "Plant": {
+    "ja": "制御対象"
+  },
+  "The plant differs from the model used in the design": {
+    "ja": "制御対象を設計に使うモデルと別にする"
+  },
+  "Servo systems for several inputs come in a later version": {
+    "ja": "多入力のサーボ系は後の版で入る"
+  },
+  "K must be 1 × {n}: the gains of the states and of the integrator": {
+    "ja": "K は 1 × {n}（状態と積分器のゲイン）にする"
+  },
+  "The closed loop has no DC gain to the output followed: no N makes it follow": {
+    "ja": "閉ループの直流ゲインが 0 なので、N で追従させることはできない"
+  },
+  "r (reference)": {
+    "ja": "r（目標値）"
+  },
+  "d (disturbance)": {
+    "ja": "d（外乱）"
+  },
+  "Characteristic polynomial": {
+    "ja": "特性多項式"
+  },
+  "Final value": {
+    "ja": "最後の値"
+  },
+  "Error r − y at the end": {
+    "ja": "最後の偏差 r − y"
+  },
+  "Overshoot (%)": {
+    "ja": "行き過ぎ量（%）"
+  },
+  "Rise time (s)": {
+    "ja": "立ち上がり時間（s）"
+  },
+  "Settling time (s)": {
+    "ja": "整定時間（s）"
+  },
+  "Measured over the response shown, before the disturbance starts: the overshoot and the settling time against its value at the end (— : not settled by then).": {
+    "ja": "表示した応答の、外乱が加わる前の部分で測る。行き過ぎ量と整定時間はその最後の値に対して測る（— はそれまでに整定しなかったことを表す）。"
   }
 }

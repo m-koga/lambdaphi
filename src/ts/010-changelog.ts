@@ -4,6 +4,24 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '0.5.0',
+    d: '2026-12-13',
+    en: [
+      'Servo systems (Control): precompensation u = −Kx + Nr, with N the inverse of the DC gain of the closed loop, and an integrator u = −Kx + kI∫(r − y)dt, designed by pole placement for the augmented system (n + 1 poles). The input set is the reference r of the output followed; switching between the controls adds or drops the pole of the integrator.',
+      'A ramp input (a reference of constant slope).',
+      'Disturbance: a step or a sine from a given time, added to the input of the plant.',
+      'Plant: its parameters can differ from those of the model used in the design (DC motor, mass-spring-damper, cart inverted pendulum).',
+      'Specifications of a servo (overshoot, settling time, largest |u|), checked with ✓ or ✗ in the panel, with the final value and the error at the end, measured before the disturbance starts; also for the model before linearization.',
+    ],
+    ja: [
+      'サーボ系（制御）：前置補償 u = −Kx + Nr（N は閉ループの直流ゲインの逆数）と、積分器 u = −Kx + kI∫(r − y)dt（拡大系の極配置、極は n + 1 個）。設定した入力が追従させる出力の目標値 r になる。制御を切り替えると、積分器の分の極を足したり除いたりする。',
+      'ランプ入力（傾きが一定の目標値）。',
+      '外乱：指定した時刻からのステップまたは正弦波を、制御対象の入力に加える。',
+      '制御対象：パラメータを設計に使うモデルと別にできる（DC モーター、ばね・質量・ダンパ、台車型倒立振子）。',
+      'サーボ系の仕様（行き過ぎ量、整定時間、|u| の最大値）を、パネルで ✓ か ✗ で調べる。最後の値と偏差も示す。外乱が加わる前の部分で測り、線形化する前のモデルについても示す。',
+    ],
+  },
+  {
     v: '0.4.0',
     d: '2026-12-12',
     en: [

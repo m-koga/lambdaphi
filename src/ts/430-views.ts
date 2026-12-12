@@ -11,7 +11,14 @@ import { COLORS, type Curve, drawPlot } from './410-plot.ts';
 
 /** Draws the time response: the curves chosen in the settings, each with its entry in the legend; nl, the response
  *  of the model before linearization, dotted in the same colours */
-export function drawTime(sys: System, r: Response, st: Settings, nl: Response | null) {
+export function drawTime(
+  sys: System,
+  r: Response,
+  st: Settings,
+  nl: Response | null,
+  joined: { r: number[]; d: number[] } | null = null,
+  servo = false,
+) {
   const curves: Curve[] = [],
     legend: string[] = [];
   let c = 0;
@@ -30,6 +37,13 @@ export function drawTime(sys: System, r: Response, st: Settings, nl: Response | 
   if (st.plot.x) add(r.x, nl && nl.x, sys.states, false);
   if (st.plot.y) add(r.y, nl && nl.y, sys.outputs, true);
   if (st.plot.u) add(r.u, null, sys.inputs, true);
+  // the reference of a servo with the outputs, and the disturbance with the inputs (grey)
+  const grey = (vals: number[], name: string, dot: boolean) => {
+    curves.push({ x: r.t, y: vals, color: OPEN_COLOR, dash: !dot, dot });
+    legend.push(`<span><i class="${dot ? 'dot' : 'dash'}" style="border-color:${OPEN_COLOR}"></i>${esc(name)}</span>`);
+  };
+  if (joined && servo && st.plot.y) grey(joined.r, T('r (reference)'), false);
+  if (joined && st.dist.kind !== 'none' && st.plot.u) grey(joined.d, T('d (disturbance)'), true);
   drawPlot($<HTMLCanvasElement>('timePlot'), { curves, xLabel: T('Time t (s)'), yLabel: '' });
   $('timeLegend').innerHTML = legend.join('');
 }
@@ -70,10 +84,11 @@ export function drawEigs(open: Complex[], closed: Complex[] | null = null) {
 
 /** Draws the trajectory of two states in the phase plane; for a system of two states, also the vector field of the
  *  system without input and the directions of the eigenvectors of its real eigenvalues */
-export function drawPhase(sys: System, eigs: Complex[], r: Response, st: Settings, nl: Response | null) {
+export function drawPhase(sys: System, eigs: Complex[], r: Response, st: Settings, nl: Response | null, plain = false) {
   const i = Math.min(st.phase.x, sys.n - 1),
     j = Math.min(st.phase.y, sys.n - 1),
-    two = sys.n === 2 && i !== j,
+    // the arrows and eigenvectors only for a system with no input of its own (not with a reference or disturbance)
+    two = sys.n === 2 && i !== j && !plain,
     curves: Curve[] = [{ x: r.x.map(v => v[i]), y: r.x.map(v => v[j]), color: COLORS[0] }];
   if (nl) curves.push({ x: nl.x.map(v => v[i]), y: nl.x.map(v => v[j]), color: COLORS[0], dot: true });
   const lines = two

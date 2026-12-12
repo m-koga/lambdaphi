@@ -65,16 +65,34 @@ test('scenarios and links keep the settings; wrong fields are left out', () => {
   st.x0 = '[0; 0.1; 0; 0]';
   st.input = 'sine';
   st.plot.u = true;
+  st.control = 'integral';
+  st.track = 1;
+  st.dist = { kind: 'step', amp: -0.5, t0: 2, freq: 1, ch: 0 };
+  st.mismatch = true;
+  st.plantParams.pendulum.m = 0.12;
+  st.spec.overshoot = 10;
   const back = defaultSettings();
   applyScenario(scenarioInHash(linkHash('ja', st)), back);
   assert.deepEqual(back, st);
   const odd = defaultSettings();
-  applySettings({ model: 'nothing', tEnd: -1, params: { dcmotor: { J: 'x', R: 3 } }, input: 'ramp' }, odd);
+  applySettings(
+    {
+      model: 'nothing',
+      tEnd: -1,
+      params: { dcmotor: { J: 'x', R: 3 } },
+      input: 'parabola',
+      dist: { kind: 'ramp', t0: -1 },
+      spec: { umax: -2 },
+    },
+    odd,
+  );
   assert.equal(odd.model, 'dcmotor');
   assert.equal(odd.tEnd, 5);
   assert.equal(odd.params.dcmotor.J, 1);
   assert.equal(odd.params.dcmotor.R, 3);
   assert.equal(odd.input, 'step');
+  assert.deepEqual(odd.dist, defaultSettings().dist);
+  assert.ok(Number.isNaN(odd.spec.umax));
   assert.throws(() => applyScenario({ model: 'msd' }, odd), /not a scenario/);
   assert.equal(scenarioOf('a', st).name, 'a');
   assert.equal(b64urlDecode(b64urlEncode('θ̇ 日本語')), 'θ̇ 日本語');

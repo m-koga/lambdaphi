@@ -10,9 +10,12 @@ import { InputError, parseMatrix } from './040-parser.ts';
 import { defaultParams, isModelKey, type ModelKey, modelOf } from './050-models.ts';
 import { type Realization, realize } from './055-poly.ts';
 
-export const INPUT_KINDS = ['none', 'step', 'impulse', 'sine'] as const;
+export const INPUT_KINDS = ['none', 'step', 'impulse', 'sine', 'ramp'] as const;
 /** the control: none, or the state feedback u = −K x + v (095-feedback.ts) */
-export const CONTROLS = ['none', 'statefb'] as const;
+export const CONTROLS = ['none', 'statefb', 'precomp', 'integral'] as const;
+/** the kinds of the disturbance added to the input of the plant (from the time t0) */
+export const DIST_KINDS = ['none', 'step', 'sine'] as const;
+export type DistKind = (typeof DIST_KINDS)[number];
 export type Control = (typeof CONTROLS)[number];
 /** how K is given: by the poles of the closed loop, or written */
 export const GAIN_BY = ['poles', 'gain'] as const;
@@ -54,6 +57,15 @@ export interface Settings {
   gainBy: GainBy;
   poles: string;
   K: string;
+  /** a servo system (control 'precomp' or 'integral'): the output that follows the reference (the input set above) */
+  track: number;
+  /** the disturbance added to the input ch of the plant: its kind, amplitude, start time and angular frequency */
+  dist: { kind: DistKind; amp: number; t0: number; freq: number; ch: number };
+  /** whether the plant simulated has parameters of its own (plantParams), while the design uses params */
+  mismatch: boolean;
+  plantParams: Record<string, Record<string, number>>;
+  /** the specifications checked in a servo system: overshoot (%), settling time (s), largest |u|; NaN: not checked */
+  spec: { overshoot: number; settling: number; umax: number };
 }
 /** The largest number of states */
 export const MAX_STATES = 20;
@@ -82,6 +94,11 @@ export const defaultSettings = (): Settings => ({
   gainBy: 'poles',
   poles: '',
   K: '',
+  track: 0,
+  dist: { kind: 'none', amp: 1, t0: 1, freq: 1, ch: 0 },
+  mismatch: false,
+  plantParams: defaultParams(),
+  spec: { overshoot: NaN, settling: NaN, umax: NaN },
 });
 /** The current settings (changed in place by the page and by applySettings) */
 export const S: Settings = defaultSettings();
@@ -103,7 +120,7 @@ export interface System {
   nonlinear?: (x: number[], u: number[]) => number[];
 }
 /** The fields of the settings whose text can be wrong */
-export type Field = 'A' | 'B' | 'C' | 'D' | 'num' | 'den' | 'x0' | 'param' | 'poles' | 'K';
+export type Field = 'A' | 'B' | 'C' | 'D' | 'num' | 'den' | 'x0' | 'param' | 'poles' | 'K' | 'plant';
 export type Errors = Partial<Record<Field, InputError>>;
 
 /** The system of the settings, or the errors of its texts */
@@ -206,11 +223,12 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
   const o = (d && typeof d === 'object' ? d : {}) as Record<string, unknown>,
     next = base;
   if (isModelKey(o.model)) next.model = o.model;
-  if (o.params && typeof o.params === 'object')
-    for (const [k, v] of Object.entries(o.params as Record<string, unknown>))
-      if (next.params[k] && v && typeof v === 'object')
-        for (const [sym, x] of Object.entries(v as Record<string, unknown>))
-          if (sym in next.params[k] && typeof x === 'number' && Number.isFinite(x)) next.params[k][sym] = x;
+  for (const f of ['params', 'plantParams'] as const)
+    if (o[f] && typeof o[f] === 'object')
+      for (const [k, v] of Object.entries(o[f] as Record<string, unknown>))
+        if (next[f][k] && v && typeof v === 'object')
+          for (const [sym, x] of Object.entries(v as Record<string, unknown>))
+            if (sym in next[f][k] && typeof x === 'number' && Number.isFinite(x)) next[f][k][sym] = x;
   for (const f of ['A', 'B', 'C', 'D', 'num', 'den', 'x0', 'poles', 'K'] as const)
     if (typeof o[f] === 'string') next[f] = o[f] as string;
   if (o.realization === 'controllable' || o.realization === 'observable') next.realization = o.realization;
@@ -230,6 +248,20 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
       if (typeof v === 'boolean') next.plot[k] = v;
     }
   if (typeof o.compare === 'boolean') next.compare = o.compare;
+  if (typeof o.mismatch === 'boolean') next.mismatch = o.mismatch;
+  if (typeof o.track === 'number' && Number.isInteger(o.track) && o.track >= 0) next.track = o.track;
+  if (o.dist && typeof o.dist === 'object') {
+    const d = o.dist as Record<string, unknown>;
+    if ((DIST_KINDS as readonly unknown[]).includes(d.kind)) next.dist.kind = d.kind as DistKind;
+    for (const k of ['amp', 't0', 'freq', 'ch'] as const)
+      if (typeof d[k] === 'number' && Number.isFinite(d[k]) && (k === 'amp' || (d[k] as number) >= 0))
+        next.dist[k] = d[k] as number;
+  }
+  if (o.spec && typeof o.spec === 'object')
+    for (const k of ['overshoot', 'settling', 'umax'] as const) {
+      const v = (o.spec as Record<string, unknown>)[k];
+      if (typeof v === 'number' && v > 0) next.spec[k] = v;
+    }
   if (o.io && typeof o.io === 'object')
     for (const k of ['in', 'out'] as const) {
       const v = (o.io as Record<string, unknown>)[k];

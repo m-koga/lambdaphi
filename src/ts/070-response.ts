@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The time response of a linear system, and the eigenvalues of A =================
    The input is made by a small linear system of its own (a generator: a constant for a step, a pair of states for a
-   sine), joined to the plant: the joined system has no input, and its solution at the sample times is exact,
+   sine or a ramp), joined to the plant: the joined system has no input, and its solution at the sample times is exact,
    z(t + h) = e^{Fh} z(t), with the matrix exponential e^{Fh} computed once. An impulse of area a on the input j moves
    the initial state by a times the column j of B (the response from t = 0+). */
 import { type Complex, eig, expm, mulVec, scale, zeros } from './030-matrix.ts';
@@ -27,20 +27,35 @@ export interface Response {
 /** The default number of intervals of a response */
 export const STEPS = 500;
 
+/** The generator of an input: g states with dg/dt = G g from g0, and the input amp · (first state) — a constant
+ *  for a step, (sin ωt, cos ωt) for a sine, (t, 1) for a ramp of slope amp; none for no input or an impulse */
+export function generatorOf(input: { kind: string; freq: number }): { G: number[][]; g0: number[] } {
+  if (input.kind === 'step') return { G: [[0]], g0: [1] };
+  if (input.kind === 'sine')
+    return {
+      G: [
+        [0, input.freq],
+        [-input.freq, 0],
+      ],
+      g0: [0, 1],
+    };
+  if (input.kind === 'ramp')
+    return {
+      G: [
+        [0, 1],
+        [0, 0],
+      ],
+      g0: [0, 1],
+    };
+  return { G: [], g0: [] };
+}
+
 /** The response from the initial state x0 to the input over 0 ≤ t ≤ tEnd, at N + 1 equally spaced times */
 export function simulate(sys: System, x0: number[], input: Input, tEnd: number, N: number = STEPS): Response {
   const { A, B, C, D, n, m } = sys,
     ch = Math.min(Math.max(0, input.ch), m - 1),
-    // the generator: g states with dg/dt = G g, and the input u_ch = amp · (first state)
-    g = input.kind === 'step' ? 1 : input.kind === 'sine' ? 2 : 0,
-    G =
-      input.kind === 'sine'
-        ? [
-            [0, input.freq],
-            [-input.freq, 0],
-          ]
-        : zeros(g, g),
-    g0 = input.kind === 'sine' ? [0, 1] : input.kind === 'step' ? [1] : [],
+    { G, g0 } = generatorOf(input),
+    g = g0.length,
     a = input.amp;
   // the joined system dz/dt = F z, z = [x; generator]
   const F = zeros(n + g, n + g);
@@ -73,6 +88,7 @@ export function inputAt(input: Input, m: number, t: number): number[] {
     ch = Math.min(Math.max(0, input.ch), m - 1);
   if (input.kind === 'step') u[ch] = input.amp;
   if (input.kind === 'sine') u[ch] = input.amp * Math.sin(input.freq * t);
+  if (input.kind === 'ramp') u[ch] = input.amp * t;
   return u;
 }
 /** The number of Runge–Kutta steps in each interval of the response of a nonlinear model */

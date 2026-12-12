@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.4.0">
+<meta name="version" content="0.5.0">
 <title>LambdaPhi — State-Space Control Simulator</title>
 <meta name="claude:search" content="A browser simulator of state equations for a course of modern control. Enter the matrices A, B, C, D or pick an example system such as a DC motor or a cart inverted pendulum, and see the time response of the states and the eigenvalues of A in the complex plane. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -287,6 +287,11 @@ main {
   gap: 10px;
   font-size: 13px;
 }
+.settings .sub {
+  margin: 10px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
 .settings .check {
   display: flex;
   gap: 6px;
@@ -448,6 +453,18 @@ table.eig th {
 .forms button {
   margin-top: 8px;
 }
+.facts b.ok {
+  color: #2e7d32;
+}
+.facts b.ng {
+  color: #c62828;
+}
+.facts.servo {
+  margin-top: 8px;
+}
+.facts.servo td {
+  padding-right: 16px;
+}
 </style>
 </head>
 <body>
@@ -503,6 +520,7 @@ table.eig th {
       <option value="step" data-i18n>Step</option>
       <option value="impulse" data-i18n>Impulse</option>
       <option value="sine" data-i18n>Sine</option>
+      <option value="ramp" data-i18n>Ramp</option>
     </select></label>
     <label class="row" id="chRow"><span data-i18n>Applied to</span><select id="inputCh"></select></label>
     <label class="row" id="ampRow"><span data-i18n>Amplitude</span><input id="amp" type="number" step="any"></label>
@@ -511,6 +529,8 @@ table.eig th {
     <label class="row"><span data-i18n>Control</span><select id="control">
       <option value="none" data-i18n>None</option>
       <option value="statefb" data-i18n>State feedback u = −Kx + v</option>
+      <option value="precomp" data-i18n>Servo: precompensation u = −Kx + Nr</option>
+      <option value="integral" data-i18n>Servo: integrator u = −Kx + kI∫(r − y)dt</option>
     </select></label>
     <div id="fbBox">
       <label class="row"><span data-i18n>Gain K</span><select id="gainBy">
@@ -526,7 +546,34 @@ table.eig th {
         <label class="mat"><span>K</span><input id="gainK" spellcheck="false"></label>
         <div class="err" id="errK"></div>
       </div>
-      <p class="note" data-i18n>The input set above becomes v, added to −Kx.</p>
+      <p class="note" id="vNote" data-i18n>The input set above becomes v, added to −Kx.</p>
+      <div id="servoBox">
+        <label class="row"><span data-i18n>Output followed</span><select id="track"></select></label>
+        <p class="note" data-i18n>The input set above is the reference r of the output followed. With the integrator, write n + 1 poles (the states and the integrator).</p>
+        <p class="sub" data-i18n>Specifications (blank: not checked)</p>
+        <label class="row"><span data-i18n>Overshoot ≤ (%)</span><input id="specOs" type="number" step="any" min="0"></label>
+        <label class="row"><span data-i18n>Settling time ≤ (s)</span><input id="specTs" type="number" step="any" min="0"></label>
+        <label class="row"><span data-i18n>Largest |u| ≤</span><input id="specU" type="number" step="any" min="0"></label>
+      </div>
+    </div>
+    <h2 data-i18n>Disturbance</h2>
+    <label class="row"><span data-i18n>Kind</span><select id="distKind">
+      <option value="none" data-i18n>None</option>
+      <option value="step" data-i18n>Step</option>
+      <option value="sine" data-i18n>Sine</option>
+    </select></label>
+    <div id="distBox">
+      <label class="row" id="distChRow"><span data-i18n>Added to</span><select id="distCh"></select></label>
+      <label class="row"><span data-i18n>Amplitude</span><input id="distAmp" type="number" step="any"></label>
+      <label class="row"><span data-i18n>From the time (s)</span><input id="distT0" type="number" step="any" min="0"></label>
+      <label class="row" id="distFreqRow"><span data-i18n>Angular frequency (rad/s)</span><input id="distFreq" type="number" step="any" min="0"></label>
+      <p class="note" data-i18n>The disturbance d is added to the input of the plant: the plant receives u + d.</p>
+    </div>
+    <div id="plantBox">
+      <h2 data-i18n>Plant</h2>
+      <label class="check"><input type="checkbox" id="mismatch"> <span data-i18n>The plant differs from the model used in the design</span></label>
+      <div id="plantParams"></div>
+      <div class="err" id="errPlant"></div>
     </div>
     <h2 data-i18n>Time</h2>
     <label class="row"><span data-i18n>End time (s)</span><input id="tEnd" type="number" step="any" min="0"></label>
@@ -610,6 +657,24 @@ table.eig th {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.5.0",
+      d: "2026-12-13",
+      en: [
+        "Servo systems (Control): precompensation u = −Kx + Nr, with N the inverse of the DC gain of the closed loop, and an integrator u = −Kx + kI∫(r − y)dt, designed by pole placement for the augmented system (n + 1 poles). The input set is the reference r of the output followed; switching between the controls adds or drops the pole of the integrator.",
+        "A ramp input (a reference of constant slope).",
+        "Disturbance: a step or a sine from a given time, added to the input of the plant.",
+        "Plant: its parameters can differ from those of the model used in the design (DC motor, mass-spring-damper, cart inverted pendulum).",
+        "Specifications of a servo (overshoot, settling time, largest |u|), checked with ✓ or ✗ in the panel, with the final value and the error at the end, measured before the disturbance starts; also for the model before linearization."
+      ],
+      ja: [
+        "サーボ系（制御）：前置補償 u = −Kx + Nr（N は閉ループの直流ゲインの逆数）と、積分器 u = −Kx + kI∫(r − y)dt（拡大系の極配置、極は n + 1 個）。設定した入力が追従させる出力の目標値 r になる。制御を切り替えると、積分器の分の極を足したり除いたりする。",
+        "ランプ入力（傾きが一定の目標値）。",
+        "外乱：指定した時刻からのステップまたは正弦波を、制御対象の入力に加える。",
+        "制御対象：パラメータを設計に使うモデルと別にできる（DC モーター、ばね・質量・ダンパ、台車型倒立振子）。",
+        "サーボ系の仕様（行き過ぎ量、整定時間、|u| の最大値）を、パネルで ✓ か ✗ で調べる。最後の値と偏差も示す。外乱が加わる前の部分で測り、線形化する前のモデルについても示す。"
+      ]
+    },
     {
       v: "0.4.0",
       d: "2026-12-12",
@@ -1104,6 +1169,87 @@ table.eig th {
   },
   "Enter K": {
     "ja": "直接入れる"
+  },
+  "Ramp": {
+    "ja": "ランプ"
+  },
+  "Servo: precompensation u = −Kx + Nr": {
+    "ja": "サーボ系：前置補償 u = −Kx + Nr"
+  },
+  "Servo: integrator u = −Kx + kI∫(r − y)dt": {
+    "ja": "サーボ系：積分器 u = −Kx + kI∫(r − y)dt"
+  },
+  "Output followed": {
+    "ja": "追従させる出力"
+  },
+  "The input set above is the reference r of the output followed. With the integrator, write n + 1 poles (the states and the integrator).": {
+    "ja": "上で設定した入力が、追従させる出力の目標値 r になる。積分器を加えるときは、極を n + 1 個（状態と積分器の分）書く。"
+  },
+  "Specifications (blank: not checked)": {
+    "ja": "仕様（空欄なら調べない）"
+  },
+  "Overshoot ≤ (%)": {
+    "ja": "行き過ぎ量 ≤（%）"
+  },
+  "Settling time ≤ (s)": {
+    "ja": "整定時間 ≤（s）"
+  },
+  "Largest |u| ≤": {
+    "ja": "|u| の最大値 ≤"
+  },
+  "Disturbance": {
+    "ja": "外乱"
+  },
+  "Added to": {
+    "ja": "加える入力"
+  },
+  "From the time (s)": {
+    "ja": "加え始める時刻（s）"
+  },
+  "The disturbance d is added to the input of the plant: the plant receives u + d.": {
+    "ja": "外乱 d は制御対象の入力に加わる：制御対象には u + d が入る。"
+  },
+  "Plant": {
+    "ja": "制御対象"
+  },
+  "The plant differs from the model used in the design": {
+    "ja": "制御対象を設計に使うモデルと別にする"
+  },
+  "Servo systems for several inputs come in a later version": {
+    "ja": "多入力のサーボ系は後の版で入る"
+  },
+  "K must be 1 × {n}: the gains of the states and of the integrator": {
+    "ja": "K は 1 × {n}（状態と積分器のゲイン）にする"
+  },
+  "The closed loop has no DC gain to the output followed: no N makes it follow": {
+    "ja": "閉ループの直流ゲインが 0 なので、N で追従させることはできない"
+  },
+  "r (reference)": {
+    "ja": "r（目標値）"
+  },
+  "d (disturbance)": {
+    "ja": "d（外乱）"
+  },
+  "Characteristic polynomial": {
+    "ja": "特性多項式"
+  },
+  "Final value": {
+    "ja": "最後の値"
+  },
+  "Error r − y at the end": {
+    "ja": "最後の偏差 r − y"
+  },
+  "Overshoot (%)": {
+    "ja": "行き過ぎ量（%）"
+  },
+  "Rise time (s)": {
+    "ja": "立ち上がり時間（s）"
+  },
+  "Settling time (s)": {
+    "ja": "整定時間（s）"
+  },
+  "Measured over the response shown, before the disturbance starts: the overshoot and the settling time against its value at the end (— : not settled by then).": {
+    "ja": "表示した応答の、外乱が加わる前の部分で測る。行き過ぎ量と整定時間はその最後の値に対して測る（— はそれまでに整定しなかったことを表す）。"
   }
 };
   var isLang = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(LANGUAGES, x);
@@ -1749,6 +1895,7 @@ table.eig th {
   var state_exports = {};
   __export(state_exports, {
     CONTROLS: () => CONTROLS,
+    DIST_KINDS: () => DIST_KINDS,
     GAIN_BY: () => GAIN_BY,
     INPUT_KINDS: () => INPUT_KINDS,
     MAX_STATES: () => MAX_STATES,
@@ -1758,8 +1905,9 @@ table.eig th {
     initialState: () => initialState,
     systemOf: () => systemOf
   });
-  var INPUT_KINDS = ["none", "step", "impulse", "sine"];
-  var CONTROLS = ["none", "statefb"];
+  var INPUT_KINDS = ["none", "step", "impulse", "sine", "ramp"];
+  var CONTROLS = ["none", "statefb", "precomp", "integral"];
+  var DIST_KINDS = ["none", "step", "sine"];
   var GAIN_BY = ["poles", "gain"];
   var MAX_STATES = 20;
   var defaultSettings = () => ({
@@ -1785,7 +1933,12 @@ table.eig th {
     control: "none",
     gainBy: "poles",
     poles: "",
-    K: ""
+    K: "",
+    track: 0,
+    dist: { kind: "none", amp: 1, t0: 1, freq: 1, ch: 0 },
+    mismatch: false,
+    plantParams: defaultParams(),
+    spec: { overshoot: NaN, settling: NaN, umax: NaN }
   });
   var S = defaultSettings();
   function systemOf(st = S) {
@@ -1869,13 +2022,14 @@ table.eig th {
   function applySettings(d, st = S, base = defaultSettings()) {
     const o = d && typeof d === "object" ? d : {}, next = base;
     if (isModelKey(o.model)) next.model = o.model;
-    if (o.params && typeof o.params === "object") {
-      for (const [k, v] of Object.entries(o.params))
-        if (next.params[k] && v && typeof v === "object") {
-          for (const [sym, x] of Object.entries(v))
-            if (sym in next.params[k] && typeof x === "number" && Number.isFinite(x)) next.params[k][sym] = x;
-        }
-    }
+    for (const f of ["params", "plantParams"])
+      if (o[f] && typeof o[f] === "object") {
+        for (const [k, v] of Object.entries(o[f]))
+          if (next[f][k] && v && typeof v === "object") {
+            for (const [sym, x] of Object.entries(v))
+              if (sym in next[f][k] && typeof x === "number" && Number.isFinite(x)) next[f][k][sym] = x;
+          }
+      }
     for (const f of ["A", "B", "C", "D", "num", "den", "x0", "poles", "K"])
       if (typeof o[f] === "string") next[f] = o[f];
     if (o.realization === "controllable" || o.realization === "observable") next.realization = o.realization;
@@ -1895,6 +2049,20 @@ table.eig th {
         if (typeof v === "boolean") next.plot[k] = v;
       }
     if (typeof o.compare === "boolean") next.compare = o.compare;
+    if (typeof o.mismatch === "boolean") next.mismatch = o.mismatch;
+    if (typeof o.track === "number" && Number.isInteger(o.track) && o.track >= 0) next.track = o.track;
+    if (o.dist && typeof o.dist === "object") {
+      const d2 = o.dist;
+      if (DIST_KINDS.includes(d2.kind)) next.dist.kind = d2.kind;
+      for (const k of ["amp", "t0", "freq", "ch"])
+        if (typeof d2[k] === "number" && Number.isFinite(d2[k]) && (k === "amp" || d2[k] >= 0))
+          next.dist[k] = d2[k];
+    }
+    if (o.spec && typeof o.spec === "object")
+      for (const k of ["overshoot", "settling", "umax"]) {
+        const v = o.spec[k];
+        if (typeof v === "number" && v > 0) next.spec[k] = v;
+      }
     if (o.io && typeof o.io === "object")
       for (const k of ["in", "out"]) {
         const v = o.io[k];
@@ -1914,17 +2082,35 @@ table.eig th {
     STEPS: () => STEPS,
     SUBSTEPS: () => SUBSTEPS,
     eigenvalues: () => eigenvalues,
+    generatorOf: () => generatorOf,
     inputAt: () => inputAt,
     simulate: () => simulate,
     simulateNonlinear: () => simulateNonlinear,
     stabilityOf: () => stabilityOf
   });
   var STEPS = 500;
+  function generatorOf(input2) {
+    if (input2.kind === "step") return { G: [[0]], g0: [1] };
+    if (input2.kind === "sine")
+      return {
+        G: [
+          [0, input2.freq],
+          [-input2.freq, 0]
+        ],
+        g0: [0, 1]
+      };
+    if (input2.kind === "ramp")
+      return {
+        G: [
+          [0, 1],
+          [0, 0]
+        ],
+        g0: [0, 1]
+      };
+    return { G: [], g0: [] };
+  }
   function simulate(sys, x0, input2, tEnd, N = STEPS) {
-    const { A, B, C, D, n, m: m2 } = sys, ch = Math.min(Math.max(0, input2.ch), m2 - 1), g = input2.kind === "step" ? 1 : input2.kind === "sine" ? 2 : 0, G = input2.kind === "sine" ? [
-      [0, input2.freq],
-      [-input2.freq, 0]
-    ] : zeros(g, g), g0 = input2.kind === "sine" ? [0, 1] : input2.kind === "step" ? [1] : [], a = input2.amp;
+    const { A, B, C, D, n, m: m2 } = sys, ch = Math.min(Math.max(0, input2.ch), m2 - 1), { G, g0 } = generatorOf(input2), g = g0.length, a = input2.amp;
     const F = zeros(n + g, n + g);
     for (let i = 0; i < n; i++) {
       for (let j = 0; j < n; j++) F[i][j] = A[i][j];
@@ -1950,6 +2136,7 @@ table.eig th {
     const u = new Array(m2).fill(0), ch = Math.min(Math.max(0, input2.ch), m2 - 1);
     if (input2.kind === "step") u[ch] = input2.amp;
     if (input2.kind === "sine") u[ch] = input2.amp * Math.sin(input2.freq * t);
+    if (input2.kind === "ramp") u[ch] = input2.amp * t;
     return u;
   }
   var SUBSTEPS = 20;
@@ -2267,6 +2454,196 @@ table.eig th {
   }
   var maxInput = (r) => r.u.length ? r.u[0].map((_, i) => Math.max(...r.u.map((u) => Math.abs(u[i])))) : [];
 
+  // src/ts/097-servo.ts
+  var servo_exports = {};
+  __export(servo_exports, {
+    augmented: () => augmented,
+    closedDcGain: () => closedDcGain,
+    servoMeasures: () => servoMeasures,
+    servoOf: () => servoOf,
+    servoPoles: () => servoPoles,
+    simulateServo: () => simulateServo
+  });
+  function augmented(sys, track) {
+    const { A, B, C, D, n, m: m2 } = sys, c = C[track], d = D[track], Ae = zeros(n + 1, n + 1), Be = zeros(n + 1, m2);
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) Ae[i][j] = A[i][j];
+      for (let j = 0; j < m2; j++) Be[i][j] = B[i][j];
+    }
+    for (let j = 0; j < n; j++) Ae[n][j] = -c[j];
+    for (let j = 0; j < m2; j++) Be[n][j] = -d[j];
+    return {
+      ...sys,
+      A: Ae,
+      B: Be,
+      C: [...C.map((r) => [...r, 0])],
+      n: n + 1,
+      states: [...sys.states, "z"],
+      nonlinear: void 0
+    };
+  }
+  function closedDcGain(sys, K, i, j = 0) {
+    const Acl = sub(sys.A, mul(sys.B, K)), Ccl = sub(sys.C, mul(sys.D, K));
+    try {
+      const x = solve(
+        Acl,
+        sys.B.map((r) => [-r[j]])
+      );
+      return Ccl[i].reduce((s, c, k) => s + c * x[k][0], 0) + sys.D[i][j];
+    } catch {
+      return NaN;
+    }
+  }
+  function servoOf(sys, st) {
+    if (st.control === "none") return null;
+    const track = Math.min(st.track, sys.p - 1), field = st.gainBy === "poles" ? "poles" : "K", fail = (e) => ({
+      servo: null,
+      poles: null,
+      errors: { [field]: e instanceof InputError ? e : new InputError(String(e)) }
+    });
+    if (st.control !== "statefb" && sys.m !== 1)
+      return fail(new InputError("Servo systems for several inputs come in a later version"));
+    if (st.control === "integral") {
+      const aug = augmented(sys, track);
+      try {
+        let Ke, poles = null;
+        if (st.gainBy === "poles") {
+          poles = parsePoles(st.poles);
+          Ke = placePoles(aug, poles);
+        } else {
+          Ke = parseMatrix(st.K);
+          if (Ke.length !== 1 || Ke[0].length !== sys.n + 1)
+            throw new InputError("K must be 1 × {n}: the gains of the states and of the integrator", { n: sys.n + 1 });
+        }
+        return {
+          servo: { mode: "integral", K: [Ke[0].slice(0, sys.n)], N: null, kz: Ke[0][sys.n], track },
+          poles,
+          errors: {}
+        };
+      } catch (e) {
+        return fail(e);
+      }
+    }
+    const fb = feedbackOf(sys, { ...st, control: "statefb" });
+    if (!fb.K) return { servo: null, poles: fb.poles, errors: fb.errors };
+    if (st.control === "statefb")
+      return { servo: { mode: "statefb", K: fb.K, N: null, kz: null, track }, poles: fb.poles, errors: {} };
+    const g = closedDcGain(sys, fb.K, track);
+    if (!(Math.abs(g) > 1e-12))
+      return fail(new InputError("The closed loop has no DC gain to the output followed: no N makes it follow"));
+    return { servo: { mode: "precomp", K: fb.K, N: 1 / g, kz: null, track }, poles: fb.poles, errors: {} };
+  }
+  function servoPoles(sys, s) {
+    if (!s.K) return eig(sys.A);
+    if (s.mode !== "integral") return eig(sub(sys.A, mul(sys.B, s.K)));
+    const aug = augmented(sys, s.track);
+    return eig(sub(aug.A, mul(aug.B, [[...s.K[0], s.kz]])));
+  }
+  var refAt = (r, t) => r.kind === "step" ? r.amp : r.kind === "ramp" ? r.amp * t : r.kind === "sine" ? r.amp * Math.sin(r.freq * t) : 0;
+  var distAt = (d, t) => t < d.t0 - 1e-12 ? 0 : d.kind === "step" ? d.amp : d.kind === "sine" ? d.amp * Math.sin(d.freq * (t - d.t0)) : 0;
+  function simulateServo(plant, s, x0, r, d, tEnd, N = STEPS, nonlinear = false) {
+    const { A, B, C, D, n, m: m2 } = plant, h = tEnd / N, mode = s?.mode ?? "none", q = mode === "integral" ? 1 : 0, ch = Math.min(Math.max(0, r.ch), m2 - 1), dch = Math.min(Math.max(0, d.ch), m2 - 1), track = s ? Math.min(s.track, plant.p - 1) : 0, K = s?.K ?? zeros(m2, n), k0 = d.kind === "none" ? Infinity : Math.round(d.t0 / h), dist = { ...d, t0: k0 * h };
+    const rIn = new Array(m2).fill(0);
+    if (mode === "none" || mode === "statefb") rIn[ch] = 1;
+    if (mode === "precomp") rIn[0] = s.N;
+    const ctrl = (x, z, rv) => K.map((row2, i) => -row2.reduce((acc, k, j) => acc + k * x[j], 0) - (q ? s.kz * z : 0) + rIn[i] * rv);
+    const out = { t: [], x: [], y: [], u: [], r: [], d: [] };
+    const record = (t, x, z, rv, dv) => {
+      const u = ctrl(x, z, rv), w = u.map((v, i) => v + (i === dch ? dv : 0));
+      out.t.push(t);
+      out.x.push(x);
+      out.u.push(u);
+      out.y.push(mulVec(C, x).map((v, i) => v + D[i].reduce((acc, dd, j) => acc + dd * w[j], 0)));
+      out.r.push(rv);
+      out.d.push(dv);
+    };
+    const jump = (x, z) => {
+      if (r.kind !== "impulse") return [x, z];
+      if (q) return [x, z + r.amp];
+      const b = rIn.map((v) => v * r.amp);
+      if (nonlinear && plant.nonlinear) {
+        const f1 = plant.nonlinear(x, b), f0 = plant.nonlinear(x, new Array(m2).fill(0));
+        return [x.map((v, i) => v + f1[i] - f0[i]), z];
+      }
+      return [x.map((v, i) => v + B[i].reduce((acc, bb, j) => acc + bb * b[j], 0)), z];
+    };
+    if (nonlinear && plant.nonlinear) {
+      const f = plant.nonlinear, hs = h / SUBSTEPS, deriv = (x2, z2, t) => {
+        const rv = refAt(r, t), dv = distAt(dist, t), w = ctrl(x2, z2, rv).map((v, i) => v + (i === dch ? dv : 0)), y = C[track].reduce((acc, c, j) => acc + c * x2[j], 0) + D[track].reduce((acc, dd, j) => acc + dd * w[j], 0);
+        return [f(x2, w), rv - y];
+      };
+      let [x, z] = jump(x0.slice(), 0);
+      for (let k = 0; k <= N; k++) {
+        const t = k * h;
+        if (!x.every(Number.isFinite) || !Number.isFinite(z)) break;
+        record(t, x, z, refAt(r, t), distAt(dist, t));
+        for (let j = 0; j < SUBSTEPS && k < N; j++) {
+          const ts = t + j * hs, [a1, b1] = deriv(x, z, ts), [a2, b2] = deriv(
+            x.map((v, i) => v + hs / 2 * a1[i]),
+            z + hs / 2 * b1,
+            ts + hs / 2
+          ), [a3, b3] = deriv(
+            x.map((v, i) => v + hs / 2 * a2[i]),
+            z + hs / 2 * b2,
+            ts + hs / 2
+          ), [a4, b4] = deriv(
+            x.map((v, i) => v + hs * a3[i]),
+            z + hs * b3,
+            ts + hs
+          );
+          x = x.map((v, i) => v + hs / 6 * (a1[i] + 2 * a2[i] + 2 * a3[i] + a4[i]));
+          z += hs / 6 * (b1 + 2 * b2 + 2 * b3 + b4);
+        }
+      }
+      return out;
+    }
+    const gr = r.kind === "impulse" ? { G: [], g0: [] } : generatorOf(r), gd = d.kind === "none" ? { G: [], g0: [] } : generatorOf({ kind: d.kind, freq: d.freq }), nr = gr.g0.length, nd = gd.g0.length, iz = n, ir = n + q, id = n + q + nr, NX = id + nd, Wu = zeros(m2, NX);
+    for (let i = 0; i < m2; i++) {
+      for (let j = 0; j < n; j++) Wu[i][j] = -K[i][j];
+      if (q) Wu[i][iz] = -s.kz;
+      if (nr) Wu[i][ir] = rIn[i] * r.amp;
+      if (nd && i === dch) Wu[i][id] = d.amp;
+    }
+    const F = zeros(NX, NX);
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) F[i][j] = A[i][j];
+      for (let k = 0; k < m2; k++) for (let j = 0; j < NX; j++) F[i][j] += B[i][k] * Wu[k][j];
+    }
+    if (q) {
+      if (nr) F[iz][ir] += r.amp;
+      for (let j = 0; j < n; j++) F[iz][j] -= C[track][j];
+      for (let k = 0; k < m2; k++) for (let j = 0; j < NX; j++) F[iz][j] -= D[track][k] * Wu[k][j];
+    }
+    for (let i = 0; i < nr; i++) for (let j = 0; j < nr; j++) F[ir + i][ir + j] = gr.G[i][j];
+    for (let i = 0; i < nd; i++) for (let j = 0; j < nd; j++) F[id + i][id + j] = gd.G[i][j];
+    const E = expm(scale(F, h)), [xj, zj] = jump(x0.slice(), 0);
+    let X = [...xj, ...q ? [zj] : [], ...gr.g0, ...new Array(nd).fill(0)];
+    for (let k = 0; k <= N; k++) {
+      if (k === k0) for (let i = 0; i < nd; i++) X[id + i] = gd.g0[i];
+      const x = X.slice(0, n), rv = nr ? r.amp * X[ir] : 0, dv = nd ? d.amp * X[id] : 0;
+      record(k * h, x, q ? X[iz] : 0, rv, dv);
+      X = mulVec(E, X);
+    }
+    return out;
+  }
+  function servoMeasures(res, i, until = Infinity) {
+    const k1 = res.t.findIndex((t2) => t2 >= until - 1e-12), end = k1 > 1 ? k1 : res.t.length, y = res.y.slice(0, end).map((v) => v[i]), t = res.t.slice(0, end), final = y.at(-1), maxU = res.u[0].map((_, j) => Math.max(...res.u.slice(0, end).map((u) => Math.abs(u[j])))), base = { final, error: res.r[end - 1] - final, maxU };
+    if (!(Math.abs(final) > 1e-12)) return { ...base, overshoot: NaN, rise: NaN, settling: NaN };
+    const s = y.map((v) => v / final), reach = (v) => {
+      const k = s.findIndex((z) => z >= v);
+      return k <= 0 ? 0 : t[k - 1] + (v - s[k - 1]) / (s[k] - s[k - 1]) * (t[k] - t[k - 1]);
+    };
+    let last = -1;
+    s.forEach((v, k) => Math.abs(v - 1) > 0.02 ? last = k : 0);
+    return {
+      ...base,
+      overshoot: Math.max(0, (Math.max(...s) - 1) * 100),
+      rise: reach(0.9) - reach(0.1),
+      // NaN when it has not settled by the end
+      settling: last < 0 ? 0 : last >= t.length - 2 ? NaN : t[last + 1]
+    };
+  }
+
   // src/ts/400-dom.ts
   var dom_exports = {};
   __export(dom_exports, {
@@ -2500,6 +2877,8 @@ table.eig th {
     $("tfBox").hidden = S.model !== "tf";
     $("toMatrices").hidden = S.model === "custom";
     $("compareRow").hidden = !model?.nonlinear;
+    $("plantBox").hidden = !model;
+    renderPlantParams();
     if (!model) return;
     for (const p of model.params) {
       const row2 = document.createElement("label");
@@ -2509,6 +2888,24 @@ table.eig th {
       inp.value = String(S.params[S.model][p.sym]);
       inp.addEventListener("input", () => {
         S.params[S.model][p.sym] = inp.value.trim() === "" ? NaN : Number(inp.value);
+        onChange();
+      });
+      box.append(row2);
+    }
+  }
+  function renderPlantParams() {
+    const model = modelOf(S.model), box = $("plantParams");
+    box.innerHTML = "";
+    box.hidden = !model || !S.mismatch;
+    if (!model) return;
+    for (const p of model.params) {
+      const row2 = document.createElement("label");
+      row2.className = "param";
+      row2.innerHTML = `<span class="sym">${esc(p.sym)}</span><span>${esc(T(p.name))}</span><input type="number" step="any" data-plant="${esc(p.sym)}"><span class="unit">${esc(p.unit)}</span>`;
+      const inp = row2.querySelector("input");
+      inp.value = String(S.plantParams[S.model][p.sym]);
+      inp.addEventListener("input", () => {
+        S.plantParams[S.model][p.sym] = inp.value.trim() === "" ? NaN : Number(inp.value);
         onChange();
       });
       box.append(row2);
@@ -2525,6 +2922,12 @@ table.eig th {
       ax.innerHTML = states.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("");
       ax.value = String(Math.min(S.phase[k], Math.max(0, states.length - 1)));
     }
+    const track = $("track"), outs = sys ? sys.outputs : [], dch = $("distCh"), ins = sys ? sys.inputs : [];
+    track.innerHTML = outs.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("");
+    track.value = String(Math.min(S.track, Math.max(0, outs.length - 1)));
+    dch.innerHTML = ins.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("");
+    dch.value = String(Math.min(S.dist.ch, Math.max(0, ins.length - 1)));
+    $("distChRow").hidden = ins.length < 2;
     for (const [id, row2, list2, k] of [
       ["tfIn", "tfInRow", sys ? sys.inputs : [], "in"],
       ["tfOut", "tfOutRow", sys ? sys.outputs : [], "out"]
@@ -2541,14 +2944,38 @@ table.eig th {
     $("fbBox").hidden = S.control === "none";
     $("polesRow").hidden = S.gainBy !== "poles";
     $("gainRow").hidden = S.gainBy !== "gain";
+    $("vNote").hidden = S.control !== "statefb";
+    $("servoBox").hidden = S.control !== "precomp" && S.control !== "integral";
+    $("distBox").hidden = S.dist.kind === "none";
+    $("distFreqRow").hidden = S.dist.kind !== "sine";
+    $("plantParams").hidden = !S.mismatch;
+  }
+  function fitPoles() {
+    const { sys } = systemOf();
+    if (!sys || S.control === "none") return;
+    const want = sys.n + (S.control === "integral" ? 1 : 0);
+    let poles;
+    try {
+      poles = parsePoles(S.poles);
+    } catch {
+      return;
+    }
+    if (poles.length === want - 1) {
+      const left = Math.min(...poles.map((p) => p.re));
+      poles.push({ re: Math.round(left) - 1, im: 0 });
+    } else if (poles.length === want + 1 && poles.at(-1).im === 0) poles.pop();
+    else return;
+    S.poles = polesText(poles, 6);
+    input("poles").value = S.poles;
   }
   function defaultFeedback() {
     const { sys } = systemOf();
     if (!sys) return;
+    const n = sys.n + (S.control === "integral" ? 1 : 0);
     if (S.gainBy === "poles" && !S.poles.trim())
-      S.poles = Array.from({ length: sys.n }, (_, i) => String(-(i + 1))).join(", ");
+      S.poles = Array.from({ length: n }, (_, i) => String(-(i + 1))).join(", ");
     if (S.gainBy === "gain" && !S.K.trim())
-      S.K = "[" + Array.from({ length: sys.m }, () => new Array(sys.n).fill(0).join(" ")).join("; ") + "]";
+      S.K = "[" + Array.from({ length: sys.m }, () => new Array(n).fill(0).join(" ")).join("; ") + "]";
     input("poles").value = S.poles;
     input("gainK").value = S.K;
   }
@@ -2577,6 +3004,14 @@ table.eig th {
     $("gainBy").value = S.gainBy;
     input("poles").value = S.poles;
     input("gainK").value = S.K;
+    $("distKind").value = S.dist.kind;
+    input("distAmp").value = String(S.dist.amp);
+    input("distT0").value = String(S.dist.t0);
+    input("distFreq").value = String(S.dist.freq);
+    input("mismatch").checked = S.mismatch;
+    input("specOs").value = Number.isFinite(S.spec.overshoot) ? String(S.spec.overshoot) : "";
+    input("specTs").value = Number.isFinite(S.spec.settling) ? String(S.spec.settling) : "";
+    input("specU").value = Number.isFinite(S.spec.umax) ? String(S.spec.umax) : "";
     renderParams();
     renderChannels();
     showInputFields();
@@ -2592,7 +3027,8 @@ table.eig th {
       ["x0", "errX0", "x0"],
       ["param", "errParam", ""],
       ["poles", "errPoles", "poles"],
-      ["K", "errK", "gainK"]
+      ["K", "errK", "gainK"],
+      ["plant", "errPlant", ""]
     ];
     for (const [f, errId, inId] of fields) {
       const e = errors[f];
@@ -2690,9 +3126,52 @@ table.eig th {
         if (k === "control") S.control = v;
         else S.gainBy = v;
         defaultFeedback();
+        fitPoles();
         showInputFields();
         onChange();
       });
+    $("track").addEventListener("change", (e) => {
+      S.track = Number(e.target.value);
+      onChange();
+    });
+    $("distCh").addEventListener("change", (e) => {
+      S.dist.ch = Number(e.target.value);
+      onChange();
+    });
+    $("distKind").addEventListener("change", (e) => {
+      S.dist.kind = e.target.value;
+      showInputFields();
+      onChange();
+    });
+    for (const [id, k] of [
+      ["distAmp", "amp"],
+      ["distT0", "t0"],
+      ["distFreq", "freq"]
+    ])
+      input(id).addEventListener("input", () => {
+        const v = Number(input(id).value);
+        if (input(id).value.trim() !== "" && Number.isFinite(v) && (k === "amp" || v >= 0)) {
+          S.dist[k] = v;
+          onChange();
+        }
+      });
+    for (const [id, k] of [
+      ["specOs", "overshoot"],
+      ["specTs", "settling"],
+      ["specU", "umax"]
+    ])
+      input(id).addEventListener("input", () => {
+        const v = Number(input(id).value);
+        S.spec[k] = input(id).value.trim() !== "" && v > 0 ? v : NaN;
+        onChange();
+      });
+    input("mismatch").addEventListener("change", () => {
+      S.mismatch = input("mismatch").checked;
+      if (S.mismatch) S.plantParams[S.model] = { ...S.params[S.model] };
+      renderPlantParams();
+      showInputFields();
+      onChange();
+    });
     for (const [id, k] of [
       ["poles", "poles"],
       ["gainK", "K"]
@@ -2863,7 +3342,7 @@ table.eig th {
     drawTime: () => drawTime,
     matHtml: () => matHtml
   });
-  function drawTime(sys, r, st, nl) {
+  function drawTime(sys, r, st, nl, joined = null, servo = false) {
     const curves = [], legend = [];
     let c = 0;
     const add2 = (vals, other, names, dash) => names.forEach((name, i) => {
@@ -2880,6 +3359,12 @@ table.eig th {
     if (st.plot.x) add2(r.x, nl && nl.x, sys.states, false);
     if (st.plot.y) add2(r.y, nl && nl.y, sys.outputs, true);
     if (st.plot.u) add2(r.u, null, sys.inputs, true);
+    const grey = (vals, name, dot) => {
+      curves.push({ x: r.t, y: vals, color: OPEN_COLOR, dash: !dot, dot });
+      legend.push(`<span><i class="${dot ? "dot" : "dash"}" style="border-color:${OPEN_COLOR}"></i>${esc(name)}</span>`);
+    };
+    if (joined && servo && st.plot.y) grey(joined.r, T("r (reference)"), false);
+    if (joined && st.dist.kind !== "none" && st.plot.u) grey(joined.d, T("d (disturbance)"), true);
     drawPlot($("timePlot"), { curves, xLabel: T("Time t (s)"), yLabel: "" });
     $("timeLegend").innerHTML = legend.join("");
   }
@@ -2904,8 +3389,8 @@ table.eig th {
     }[st];
     $("eigInfo").innerHTML = `<table class="eig"><tr><th>λ</th><th>${esc(T("Real part"))}</th><th>${esc(T("Imaginary part"))}</th></tr>` + eigs.map((e) => `<tr><td>${esc(fmtComplex(e.re, e.im))}</td><td>${fmt(e.re)}</td><td>${fmt(e.im)}</td></tr>`).join("") + `</table><p class="verdict ${st}">${esc(T(verdict))}</p>`;
   }
-  function drawPhase(sys, eigs, r, st, nl) {
-    const i = Math.min(st.phase.x, sys.n - 1), j = Math.min(st.phase.y, sys.n - 1), two = sys.n === 2 && i !== j, curves = [{ x: r.x.map((v) => v[i]), y: r.x.map((v) => v[j]), color: COLORS[0] }];
+  function drawPhase(sys, eigs, r, st, nl, plain = false) {
+    const i = Math.min(st.phase.x, sys.n - 1), j = Math.min(st.phase.y, sys.n - 1), two = sys.n === 2 && i !== j && !plain, curves = [{ x: r.x.map((v) => v[i]), y: r.x.map((v) => v[j]), color: COLORS[0] }];
     if (nl) curves.push({ x: nl.x.map((v) => v[i]), y: nl.x.map((v) => v[j]), color: COLORS[0], dot: true });
     const lines = two ? eigs.filter((e, k) => Math.abs(e.im) < 1e-12 && eigs.findIndex((f) => Math.abs(f.re - e.re) < 1e-9) === k).map((e) => {
       const v = eigenvector(sys.A, e.re);
@@ -3008,6 +3493,7 @@ table.eig th {
   __export(analysis_views_exports, {
     drawCo: () => drawCo,
     drawFeedback: () => drawFeedback,
+    drawServo: () => drawServo,
     drawTf: () => drawTf,
     polyHtml: () => polyHtml
   });
@@ -3065,11 +3551,18 @@ table.eig th {
     } else
       $("coInfo").innerHTML = html + `<p class="note">${esc(T("The canonical forms are shown for a system of one input and one output."))}</p>`;
   }
-  function drawFeedback(sys, K, closedEigs, maxU, maxUnl) {
-    const p = charPoly(sub(sys.A, mul(sys.B, K))), big = Math.max(...p.map(Math.abs)), clean = p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c), rowsU = sys.inputs.map(
+  function drawFeedback(sys, K, closedEigs, maxU, maxUnl, servo = false) {
+    const p = servo ? fromRoots(closedEigs) : charPoly(sub(sys.A, mul(sys.B, K))), big = Math.max(...p.map(Math.abs)), clean = p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c), rowsU = sys.inputs.map(
       (u, i) => `<tr><th>max |${esc(u)}|</th><td>${fmt(maxU[i])}</td>${maxUnl ? `<td>${fmt(maxUnl[i])}</td>` : ""}</tr>`
     ).join("");
-    $("fbInfo").innerHTML = `<div class="mats">${matHtml("K", K)}</div><table class="facts"><tr><th>${esc(T("Poles of the closed loop"))}</th><td colspan="2">${list(closedEigs)}</td></tr><tr><th>det(sI − A + BK)</th><td colspan="2">${polyHtml(clean)}</td></tr>` + (maxUnl ? `<tr><th></th><td>${esc(T("linear model"))}</td><td>${esc(T("before linearization"))}</td></tr>` : "") + rowsU + `</table>`;
+    $("fbInfo").innerHTML = `<div class="mats">${matHtml("K", K)}</div><table class="facts"><tr><th>${esc(T("Poles of the closed loop"))}</th><td colspan="2">${list(closedEigs)}</td></tr><tr><th>${servo ? esc(T("Characteristic polynomial")) : "det(sI − A + BK)"}</th><td colspan="2">${polyHtml(clean)}</td></tr>` + (maxUnl ? `<tr><th></th><td>${esc(T("linear model"))}</td><td>${esc(T("before linearization"))}</td></tr>` : "") + rowsU + `</table>`;
+  }
+  function drawServo(sys, s, m2, st, nl) {
+    const out = sys.outputs[s.track], gain = s.mode === "precomp" ? `<tr><th>N</th><td colspan="2">${fmt(s.N)}</td></tr>` : `<tr><th>k<sub>I</sub> = −k<sub>z</sub></th><td colspan="2">${fmt(-s.kz)}</td></tr>`, cell = (v, unit = "") => Number.isFinite(v) ? `${fmt(v)}${unit}` : "—", check = (v, lim) => Number.isFinite(lim) ? Number.isFinite(v) && v <= lim ? ' <b class="ok">✓</b>' : ' <b class="ng">✗</b>' : "", row2 = (name, f, lim = NaN, unit = "") => `<tr><th>${name}</th><td>${cell(f(m2), unit)}${check(f(m2), lim)}</td>${nl ? `<td>${cell(f(nl), unit)}${check(f(nl), lim)}</td>` : ""}</tr>`;
+    $("fbInfo").insertAdjacentHTML(
+      "beforeend",
+      `<table class="facts servo">` + gain + `<tr><th>${esc(T("Output followed"))}</th><td colspan="2">${esc(out)}</td></tr>` + (nl ? `<tr><th></th><td>${esc(T("linear model"))}</td><td>${esc(T("before linearization"))}</td></tr>` : "") + row2(esc(T("Final value")), (x) => x.final) + row2(esc(T("Error r − y at the end")), (x) => x.error) + row2(esc(T("Overshoot (%)")), (x) => x.overshoot, st.spec.overshoot) + row2(esc(T("Rise time (s)")), (x) => x.rise) + row2(esc(T("Settling time (s)")), (x) => x.settling, st.spec.settling) + sys.inputs.map((u, j) => row2(`max |${esc(u)}|`, (x) => x.maxU[j], st.spec.umax)).join("") + `</table><p class="note">${esc(T("Measured over the response shown, before the disturbance starts: the overshoot and the settling time against its value at the end (— : not settled by then)."))}</p>`
+    );
   }
 
   // src/ts/440-update.ts
@@ -3088,8 +3581,14 @@ table.eig th {
       } catch (e) {
         errors.x0 = e instanceof InputError ? e : new InputError(String(e));
       }
-    const fb = sys ? feedbackOf(sys, S) : null;
+    const fb = sys ? servoOf(sys, S) : null;
     if (fb) Object.assign(errors, fb.errors);
+    let plant = sys;
+    if (sys && S.mismatch && modelOf(S.model)) {
+      const p = systemOf({ ...S, params: S.plantParams });
+      if (p.sys) plant = p.sys;
+      else if (p.errors.param) errors.plant = p.errors.param;
+    }
     showErrors(errors);
     $("fbPanel").hidden = !fb;
     if (!sys || !x0) {
@@ -3101,15 +3600,24 @@ table.eig th {
       $("coPanel").hidden = true;
       return;
     }
-    const input2 = { kind: S.input, amp: S.amp, freq: S.freq, ch: S.ch }, eigs = eigenvalues(sys), K = fb?.K ?? null, closed = K ? closedLoop(sys, K) : null, closedEigs = closed ? eig(closed.A) : null, withNl = S.compare && !!sys.nonlinear, response = K ? simulateLoop(sys, K, x0, input2, S.tEnd) : simulate(sys, x0, input2, S.tEnd), nonlinear = !withNl ? null : K ? simulateLoop(sys, K, x0, input2, S.tEnd, true) : simulateNonlinear(sys, sys.nonlinear, x0, input2, S.tEnd), maxU = maxInput(response);
-    lastResult = { sys, eigs, K, closed, closedEigs, response, nonlinear, maxU };
+    const input2 = { kind: S.input, amp: S.amp, freq: S.freq, ch: S.ch }, eigs = eigenvalues(sys), servo = fb?.servo ?? null, K = servo?.K ?? null, isServo = servo?.mode === "precomp" || servo?.mode === "integral", closed = K && !isServo ? closedLoop(sys, K) : null, closedEigs = servo ? servoPoles(sys, servo) : null, withNl = S.compare && !!plant.nonlinear, joined = isServo || S.dist.kind !== "none" || plant !== sys, response = joined ? simulateServo(plant, servo, x0, input2, S.dist, S.tEnd) : K ? simulateLoop(sys, K, x0, input2, S.tEnd) : simulate(sys, x0, input2, S.tEnd), nonlinear = !withNl ? null : joined ? simulateServo(plant, servo, x0, input2, S.dist, S.tEnd, STEPS, true) : K ? simulateLoop(sys, K, x0, input2, S.tEnd, true) : simulateNonlinear(sys, sys.nonlinear, x0, input2, S.tEnd), maxU = maxInput(response), until = S.dist.kind !== "none" ? S.dist.t0 : Infinity, measures = isServo ? servoMeasures(response, servo.track, until) : null;
+    lastResult = { sys, plant, eigs, K, servo, closed, closedEigs, response, nonlinear, maxU, measures };
     drawSystem(sys);
     drawEigs(eigs, closedEigs);
-    drawTime(sys, response, S, nonlinear);
+    drawTime(sys, response, S, nonlinear, joined ? response : null, isServo);
     $("phasePanel").hidden = sys.n < 2;
-    if (sys.n >= 2) drawPhase(closed ?? sys, closedEigs ?? eigs, response, S, nonlinear);
-    if (K && closedEigs) drawFeedback(sys, K, closedEigs, maxU, nonlinear ? maxInput(nonlinear) : null);
-    else {
+    if (sys.n >= 2) drawPhase(closed ?? sys, closedEigs ?? eigs, response, S, nonlinear, joined);
+    if (K && closedEigs) {
+      drawFeedback(sys, K, closedEigs, maxU, nonlinear ? maxInput(nonlinear) : null, isServo);
+      if (isServo)
+        drawServo(
+          sys,
+          servo,
+          measures,
+          S,
+          nonlinear ? servoMeasures(nonlinear, servo.track, until) : null
+        );
+    } else {
       const e = fb?.errors.poles ?? fb?.errors.K;
       $("fbInfo").innerHTML = e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : "";
     }
@@ -3343,7 +3851,7 @@ table.eig th {
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["055-poly.ts", poly_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["095-feedback.ts", feedback_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["425-motion.ts", motion_exports], ["430-views.ts", views_exports], ["435-animation.ts", animation_exports], ["438-analysis-views.ts", analysis_views_exports], ["440-update.ts", update_exports], ["445-pole-drag.ts", pole_drag_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["990-init.ts", init_exports]])
+  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["055-poly.ts", poly_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["095-feedback.ts", feedback_exports], ["097-servo.ts", servo_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["425-motion.ts", motion_exports], ["430-views.ts", views_exports], ["435-animation.ts", animation_exports], ["438-analysis-views.ts", analysis_views_exports], ["440-update.ts", update_exports], ["445-pole-drag.ts", pole_drag_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m2)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

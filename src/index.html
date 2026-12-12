@@ -67,6 +67,7 @@
       <option value="step" data-i18n>Step</option>
       <option value="impulse" data-i18n>Impulse</option>
       <option value="sine" data-i18n>Sine</option>
+      <option value="ramp" data-i18n>Ramp</option>
     </select></label>
     <label class="row" id="chRow"><span data-i18n>Applied to</span><select id="inputCh"></select></label>
     <label class="row" id="ampRow"><span data-i18n>Amplitude</span><input id="amp" type="number" step="any"></label>
@@ -75,6 +76,8 @@
     <label class="row"><span data-i18n>Control</span><select id="control">
       <option value="none" data-i18n>None</option>
       <option value="statefb" data-i18n>State feedback u = −Kx + v</option>
+      <option value="precomp" data-i18n>Servo: precompensation u = −Kx + Nr</option>
+      <option value="integral" data-i18n>Servo: integrator u = −Kx + kI∫(r − y)dt</option>
     </select></label>
     <div id="fbBox">
       <label class="row"><span data-i18n>Gain K</span><select id="gainBy">
@@ -90,7 +93,34 @@
         <label class="mat"><span>K</span><input id="gainK" spellcheck="false"></label>
         <div class="err" id="errK"></div>
       </div>
-      <p class="note" data-i18n>The input set above becomes v, added to −Kx.</p>
+      <p class="note" id="vNote" data-i18n>The input set above becomes v, added to −Kx.</p>
+      <div id="servoBox">
+        <label class="row"><span data-i18n>Output followed</span><select id="track"></select></label>
+        <p class="note" data-i18n>The input set above is the reference r of the output followed. With the integrator, write n + 1 poles (the states and the integrator).</p>
+        <p class="sub" data-i18n>Specifications (blank: not checked)</p>
+        <label class="row"><span data-i18n>Overshoot ≤ (%)</span><input id="specOs" type="number" step="any" min="0"></label>
+        <label class="row"><span data-i18n>Settling time ≤ (s)</span><input id="specTs" type="number" step="any" min="0"></label>
+        <label class="row"><span data-i18n>Largest |u| ≤</span><input id="specU" type="number" step="any" min="0"></label>
+      </div>
+    </div>
+    <h2 data-i18n>Disturbance</h2>
+    <label class="row"><span data-i18n>Kind</span><select id="distKind">
+      <option value="none" data-i18n>None</option>
+      <option value="step" data-i18n>Step</option>
+      <option value="sine" data-i18n>Sine</option>
+    </select></label>
+    <div id="distBox">
+      <label class="row" id="distChRow"><span data-i18n>Added to</span><select id="distCh"></select></label>
+      <label class="row"><span data-i18n>Amplitude</span><input id="distAmp" type="number" step="any"></label>
+      <label class="row"><span data-i18n>From the time (s)</span><input id="distT0" type="number" step="any" min="0"></label>
+      <label class="row" id="distFreqRow"><span data-i18n>Angular frequency (rad/s)</span><input id="distFreq" type="number" step="any" min="0"></label>
+      <p class="note" data-i18n>The disturbance d is added to the input of the plant: the plant receives u + d.</p>
+    </div>
+    <div id="plantBox">
+      <h2 data-i18n>Plant</h2>
+      <label class="check"><input type="checkbox" id="mismatch"> <span data-i18n>The plant differs from the model used in the design</span></label>
+      <div id="plantParams"></div>
+      <div class="err" id="errPlant"></div>
     </div>
     <h2 data-i18n>Time</h2>
     <label class="row"><span data-i18n>End time (s)</span><input id="tEnd" type="number" step="any" min="0"></label>

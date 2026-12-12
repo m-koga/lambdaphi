@@ -4,10 +4,11 @@
    state feedback ================= */
 import { T } from './020-i18n.ts';
 import { type Complex, type Mat, mul, sub } from './030-matrix.ts';
-import { charPoly, type Poly, realize } from './055-poly.ts';
+import { charPoly, fromRoots, type Poly, realize } from './055-poly.ts';
 import type { Settings, System } from './060-state.ts';
 import { fmt, fmtComplex } from './080-scenario.ts';
 import { ctrbMatrix, modes, obsvMatrix, rank, stepMeasures, transferFunction } from './090-analysis.ts';
+import type { Servo, ServoMeasures } from './097-servo.ts';
 import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
 import { useMatrices } from './420-settings.ts';
@@ -133,8 +134,16 @@ export function drawCo(sys: System, eigs: Complex[]) {
 
 /** Shows the state feedback: the gain K, the poles of the closed loop and its characteristic polynomial, and the
  *  largest input of the response (of the model before linearization too, if shown) */
-export function drawFeedback(sys: System, K: Mat, closedEigs: Complex[], maxU: number[], maxUnl: number[] | null) {
-  const p = charPoly(sub(sys.A, mul(sys.B, K))),
+export function drawFeedback(
+  sys: System,
+  K: Mat,
+  closedEigs: Complex[],
+  maxU: number[],
+  maxUnl: number[] | null,
+  servo = false,
+) {
+  // with the integrator the poles are those of the augmented system, and so is the polynomial
+  const p = servo ? fromRoots(closedEigs) : charPoly(sub(sys.A, mul(sys.B, K))),
     big = Math.max(...p.map(Math.abs)),
     clean = p.map(c => (Math.abs(c) < 1e-10 * big ? 0 : c)),
     rowsU = sys.inputs
@@ -147,8 +156,40 @@ export function drawFeedback(sys: System, K: Mat, closedEigs: Complex[], maxU: n
     `<div class="mats">${matHtml('K', K)}</div>` +
     `<table class="facts">` +
     `<tr><th>${esc(T('Poles of the closed loop'))}</th><td colspan="2">${list(closedEigs)}</td></tr>` +
-    `<tr><th>det(sI − A + BK)</th><td colspan="2">${polyHtml(clean)}</td></tr>` +
+    `<tr><th>${servo ? esc(T('Characteristic polynomial')) : 'det(sI − A + BK)'}</th><td colspan="2">${polyHtml(clean)}</td></tr>` +
     (maxUnl ? `<tr><th></th><td>${esc(T('linear model'))}</td><td>${esc(T('before linearization'))}</td></tr>` : '') +
     rowsU +
     `</table>`;
+}
+
+/** Adds the servo to the panel of the state feedback: N or the gain of the integrator, the output followed, and the
+ *  measures of its response with the specifications met (✓) or not (✗) */
+export function drawServo(sys: System, s: Servo, m: ServoMeasures, st: Settings, nl: ServoMeasures | null) {
+  const out = sys.outputs[s.track],
+    gain =
+      s.mode === 'precomp'
+        ? `<tr><th>N</th><td colspan="2">${fmt(s.N!)}</td></tr>`
+        : `<tr><th>k<sub>I</sub> = −k<sub>z</sub></th><td colspan="2">${fmt(-s.kz!)}</td></tr>`,
+    cell = (v: number, unit = '') => (Number.isFinite(v) ? `${fmt(v)}${unit}` : '—'),
+    check = (v: number, lim: number) =>
+      Number.isFinite(lim) ? (Number.isFinite(v) && v <= lim ? ' <b class="ok">✓</b>' : ' <b class="ng">✗</b>') : '',
+    row = (name: string, f: (x: ServoMeasures) => number, lim = NaN, unit = '') =>
+      `<tr><th>${name}</th><td>${cell(f(m), unit)}${check(f(m), lim)}</td>${
+        nl ? `<td>${cell(f(nl), unit)}${check(f(nl), lim)}</td>` : ''
+      }</tr>`;
+  $('fbInfo').insertAdjacentHTML(
+    'beforeend',
+    `<table class="facts servo">` +
+      gain +
+      `<tr><th>${esc(T('Output followed'))}</th><td colspan="2">${esc(out)}</td></tr>` +
+      (nl ? `<tr><th></th><td>${esc(T('linear model'))}</td><td>${esc(T('before linearization'))}</td></tr>` : '') +
+      row(esc(T('Final value')), x => x.final) +
+      row(esc(T('Error r − y at the end')), x => x.error) +
+      row(esc(T('Overshoot (%)')), x => x.overshoot, st.spec.overshoot) +
+      row(esc(T('Rise time (s)')), x => x.rise) +
+      row(esc(T('Settling time (s)')), x => x.settling, st.spec.settling) +
+      sys.inputs.map((u, j) => row(`max |${esc(u)}|`, x => x.maxU[j], st.spec.umax)).join('') +
+      `</table>` +
+      `<p class="note">${esc(T('Measured over the response shown, before the disturbance starts: the overshoot and the settling time against its value at the end (— : not settled by then).'))}</p>`,
+  );
 }

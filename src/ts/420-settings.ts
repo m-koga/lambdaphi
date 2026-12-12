@@ -8,7 +8,8 @@ import type { Mat } from './030-matrix.ts';
 import { matrixText } from './040-parser.ts';
 import { MODEL_KEYS, MODELS, modelOf, type ModelKey } from './050-models.ts';
 import type { Realization } from './055-poly.ts';
-import { type Control, type Errors, type GainBy, type InputKind, S, systemOf } from './060-state.ts';
+import { type Control, type DistKind, type Errors, type GainBy, type InputKind, S, systemOf } from './060-state.ts';
+import { parsePoles, polesText } from './095-feedback.ts';
 import { $, esc } from './400-dom.ts';
 
 let onChange: () => void = () => {};
@@ -28,6 +29,8 @@ function renderParams() {
   $('tfBox').hidden = S.model !== 'tf';
   $('toMatrices').hidden = S.model === 'custom';
   $('compareRow').hidden = !model?.nonlinear;
+  $('plantBox').hidden = !model;
+  renderPlantParams();
   if (!model) return;
   for (const p of model.params) {
     const row = document.createElement('label');
@@ -37,6 +40,26 @@ function renderParams() {
     inp.value = String(S.params[S.model][p.sym]);
     inp.addEventListener('input', () => {
       S.params[S.model][p.sym] = inp.value.trim() === '' ? NaN : Number(inp.value);
+      onChange();
+    });
+    box.append(row);
+  }
+}
+// the parameters of the plant simulated, when it differs from the model
+function renderPlantParams() {
+  const model = modelOf(S.model),
+    box = $('plantParams');
+  box.innerHTML = '';
+  box.hidden = !model || !S.mismatch;
+  if (!model) return;
+  for (const p of model.params) {
+    const row = document.createElement('label');
+    row.className = 'param';
+    row.innerHTML = `<span class="sym">${esc(p.sym)}</span><span>${esc(T(p.name))}</span><input type="number" step="any" data-plant="${esc(p.sym)}"><span class="unit">${esc(p.unit)}</span>`;
+    const inp = row.querySelector('input')!;
+    inp.value = String(S.plantParams[S.model][p.sym]);
+    inp.addEventListener('input', () => {
+      S.plantParams[S.model][p.sym] = inp.value.trim() === '' ? NaN : Number(inp.value);
       onChange();
     });
     box.append(row);
@@ -58,6 +81,16 @@ function renderChannels() {
     ax.value = String(Math.min(S.phase[k], Math.max(0, states.length - 1)));
   }
   // the input and output of the transfer function shown
+  // the output followed by a servo, and the input the disturbance is added to
+  const track = $<HTMLSelectElement>('track'),
+    outs = sys ? sys.outputs : [],
+    dch = $<HTMLSelectElement>('distCh'),
+    ins = sys ? sys.inputs : [];
+  track.innerHTML = outs.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+  track.value = String(Math.min(S.track, Math.max(0, outs.length - 1)));
+  dch.innerHTML = ins.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+  dch.value = String(Math.min(S.dist.ch, Math.max(0, ins.length - 1)));
+  $('distChRow').hidden = ins.length < 2;
   for (const [id, row, list, k] of [
     ['tfIn', 'tfInRow', sys ? sys.inputs : [], 'in'],
     ['tfOut', 'tfOutRow', sys ? sys.outputs : [], 'out'],
@@ -75,15 +108,41 @@ function showInputFields() {
   $('fbBox').hidden = S.control === 'none';
   $('polesRow').hidden = S.gainBy !== 'poles';
   $('gainRow').hidden = S.gainBy !== 'gain';
+  $('vNote').hidden = S.control !== 'statefb';
+  $('servoBox').hidden = S.control !== 'precomp' && S.control !== 'integral';
+  $('distBox').hidden = S.dist.kind === 'none';
+  $('distFreqRow').hidden = S.dist.kind !== 'sine';
+  $('plantParams').hidden = !S.mismatch;
+}
+// the number of poles a control needs: n, or n + 1 with the integrator; a list of another length is made to fit
+// (a pole left of the others added, or the last ones dropped)
+function fitPoles() {
+  const { sys } = systemOf();
+  if (!sys || S.control === 'none') return;
+  const want = sys.n + (S.control === 'integral' ? 1 : 0);
+  let poles: { re: number; im: number }[];
+  try {
+    poles = parsePoles(S.poles);
+  } catch {
+    return;
+  }
+  if (poles.length === want - 1) {
+    const left = Math.min(...poles.map(p => p.re));
+    poles.push({ re: Math.round(left) - 1, im: 0 });
+  } else if (poles.length === want + 1 && poles.at(-1)!.im === 0) poles.pop();
+  else return;
+  S.poles = polesText(poles, 6);
+  input('poles').value = S.poles;
 }
 // when the feedback is turned on with nothing written: the poles -1, -2, …, -n, or K = 0
 function defaultFeedback() {
   const { sys } = systemOf();
   if (!sys) return;
+  const n = sys.n + (S.control === 'integral' ? 1 : 0);
   if (S.gainBy === 'poles' && !S.poles.trim())
-    S.poles = Array.from({ length: sys.n }, (_, i) => String(-(i + 1))).join(', ');
+    S.poles = Array.from({ length: n }, (_, i) => String(-(i + 1))).join(', ');
   if (S.gainBy === 'gain' && !S.K.trim())
-    S.K = '[' + Array.from({ length: sys.m }, () => new Array(sys.n).fill(0).join(' ')).join('; ') + ']';
+    S.K = '[' + Array.from({ length: sys.m }, () => new Array(n).fill(0).join(' ')).join('; ') + ']';
   input('poles').value = S.poles;
   input('gainK').value = S.K;
 }
@@ -119,6 +178,14 @@ export function fillSettings() {
   $<HTMLSelectElement>('gainBy').value = S.gainBy;
   input('poles').value = S.poles;
   input('gainK').value = S.K;
+  $<HTMLSelectElement>('distKind').value = S.dist.kind;
+  input('distAmp').value = String(S.dist.amp);
+  input('distT0').value = String(S.dist.t0);
+  input('distFreq').value = String(S.dist.freq);
+  input('mismatch').checked = S.mismatch;
+  input('specOs').value = Number.isFinite(S.spec.overshoot) ? String(S.spec.overshoot) : '';
+  input('specTs').value = Number.isFinite(S.spec.settling) ? String(S.spec.settling) : '';
+  input('specU').value = Number.isFinite(S.spec.umax) ? String(S.spec.umax) : '';
   renderParams();
   renderChannels();
   showInputFields();
@@ -137,6 +204,7 @@ export function showErrors(errors: Errors) {
     ['param', 'errParam', ''],
     ['poles', 'errPoles', 'poles'],
     ['K', 'errK', 'gainK'],
+    ['plant', 'errPlant', ''],
   ] as const;
   for (const [f, errId, inId] of fields) {
     const e = errors[f];
@@ -240,9 +308,53 @@ export function initSettings() {
       if (k === 'control') S.control = v as Control;
       else S.gainBy = v as GainBy;
       defaultFeedback();
+      fitPoles();
       showInputFields();
       onChange();
     });
+  $<HTMLSelectElement>('track').addEventListener('change', e => {
+    S.track = Number((e.target as HTMLSelectElement).value);
+    onChange();
+  });
+  $<HTMLSelectElement>('distCh').addEventListener('change', e => {
+    S.dist.ch = Number((e.target as HTMLSelectElement).value);
+    onChange();
+  });
+  $<HTMLSelectElement>('distKind').addEventListener('change', e => {
+    S.dist.kind = (e.target as HTMLSelectElement).value as DistKind;
+    showInputFields();
+    onChange();
+  });
+  for (const [id, k] of [
+    ['distAmp', 'amp'],
+    ['distT0', 't0'],
+    ['distFreq', 'freq'],
+  ] as const)
+    input(id).addEventListener('input', () => {
+      const v = Number(input(id).value);
+      if (input(id).value.trim() !== '' && Number.isFinite(v) && (k === 'amp' || v >= 0)) {
+        S.dist[k] = v;
+        onChange();
+      }
+    });
+  for (const [id, k] of [
+    ['specOs', 'overshoot'],
+    ['specTs', 'settling'],
+    ['specU', 'umax'],
+  ] as const)
+    input(id).addEventListener('input', () => {
+      const v = Number(input(id).value);
+      S.spec[k] = input(id).value.trim() !== '' && v > 0 ? v : NaN;
+      onChange();
+    });
+  input('mismatch').addEventListener('change', () => {
+    S.mismatch = input('mismatch').checked;
+    // the plant starts equal to the model, to be changed from there
+    if (S.mismatch) S.plantParams[S.model] = { ...S.params[S.model] };
+    renderPlantParams();
+    showInputFields();
+    onChange();
+  });
   for (const [id, k] of [
     ['poles', 'poles'],
     ['gainK', 'K'],
