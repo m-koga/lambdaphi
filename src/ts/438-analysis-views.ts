@@ -205,7 +205,12 @@ export function drawObserver(sys: System, o: Observer, s: Servo | null, loop: Co
   const p = fromRoots(eig(o.Ao)),
     big = Math.max(...p.map(Math.abs)),
     clean = p.map(c => (Math.abs(c) < 1e-10 * big ? 0 : c)),
-    err = sys.states.map((_, i) => Math.abs(r.x.at(-1)![i] - r.xhat.at(-1)![i])),
+    // an error below the accuracy of the response (relative to the size of the state) is shown as 0
+    err = sys.states.map((_, i) => {
+      const e = Math.abs(r.x.at(-1)![i] - r.xhat.at(-1)![i]),
+        size = Math.max(1, ...r.x.map(x => Math.abs(x[i])));
+      return e < 1e-6 * size ? 0 : e;
+    }),
     rowsTf =
       s && s.K
         ? (() => {

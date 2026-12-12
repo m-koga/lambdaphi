@@ -4,6 +4,12 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '0.6.1',
+    d: '2026-12-13',
+    en: ['An estimation error below the accuracy of the response is shown as 0.'],
+    ja: ['応答の精度より小さい推定誤差は 0 と表示する。'],
+  },
+  {
     v: '0.6.0',
     d: '2026-12-13',
     en: [

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.6.0">
+<meta name="version" content="0.6.1">
 <title>LambdaPhi — State-Space Control Simulator</title>
 <meta name="claude:search" content="A browser simulator of state equations for a course of modern control. Enter the matrices A, B, C, D or pick an example system such as a DC motor or a cart inverted pendulum, and see the time response of the states and the eigenvalues of A in the complex plane. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -679,6 +679,12 @@ table.eig th {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.6.1",
+      d: "2026-12-13",
+      en: ["An estimation error below the accuracy of the response is shown as 0."],
+      ja: ["応答の精度より小さい推定誤差は 0 と表示する。"]
+    },
     {
       v: "0.6.0",
       d: "2026-12-13",
@@ -4108,7 +4114,10 @@ table.eig th {
     );
   }
   function drawObserver(sys, o, s, loop, r) {
-    const p = fromRoots(eig(o.Ao)), big = Math.max(...p.map(Math.abs)), clean = p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c), err = sys.states.map((_, i) => Math.abs(r.x.at(-1)[i] - r.xhat.at(-1)[i])), rowsTf = s && s.K ? (() => {
+    const p = fromRoots(eig(o.Ao)), big = Math.max(...p.map(Math.abs)), clean = p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c), err = sys.states.map((_, i) => {
+      const e = Math.abs(r.x.at(-1)[i] - r.xhat.at(-1)[i]), size = Math.max(1, ...r.x.map((x) => Math.abs(x[i])));
+      return e < 1e-6 * size ? 0 : e;
+    }), rowsTf = s && s.K ? (() => {
       const c = controllerSystem(sys, s, o);
       return sys.outputs.map((y, j) => {
         const tf = transferFunction(c, 0, j);
