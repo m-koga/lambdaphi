@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.1.0">
+<meta name="version" content="0.2.0">
 <title>LambdaPhi — State-Space Control Simulator</title>
 <meta name="claude:search" content="A browser simulator of state equations for a course of modern control. Enter the matrices A, B, C, D or pick an example system such as a DC motor or a cart inverted pendulum, and see the time response of the states and the eigenvalues of A in the complex plane. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -56,11 +56,19 @@ main{display:grid;grid-template-columns:340px 1fr;gap:14px;padding:14px 22px;ali
 #toMatrices{margin-top:6px}
 .shows{display:flex;gap:12px;font-size:13px}
 .plot{width:100%;height:300px;display:block}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px}
 .eig-wrap{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:16px;align-items:start}
+.scene{width:100%;height:280px;display:block}
+.playbar{display:flex;align-items:center;gap:10px;margin-top:6px}
+.playbar input{flex:1}
+#tNow{font-family:"JetBrains Mono",monospace;font-size:12.5px;min-width:64px;text-align:right}
+.axes{display:flex;gap:10px;font-size:13px}
+.settings .check{display:flex;gap:6px;align-items:center;margin:8px 0;font-size:13px}
 .plot.square{height:auto;aspect-ratio:1}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-top:6px}
 .legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
 .legend i.dash{border-top-style:dashed}
+.legend i.dot{border-top-style:dotted;border-top-width:3px}
 table.eig{border-collapse:collapse;font-size:13px}
 table.eig th,table.eig td{padding:3px 10px;border-bottom:1px solid var(--line);text-align:right;font-family:"JetBrains Mono",monospace}
 table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
@@ -71,6 +79,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
 .matv table{border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);border-radius:4px;border-collapse:separate;padding:0 4px}
 .matv td{padding:1px 6px;text-align:right}
 .dims{color:var(--muted);font-size:12.5px;margin-top:8px}
+@media (max-width:1100px){.pair{grid-template-columns:1fr}}
 @media (max-width:900px){main{grid-template-columns:1fr}.eig-wrap{grid-template-columns:1fr}}
 </style>
 </head>
@@ -105,6 +114,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       <p class="note" data-i18n>Write a matrix as [0 1; -2 -3]. An empty C gives the states as the outputs; an empty D is zero.</p>
     </div>
     <div class="err" id="errParam"></div>
+    <label class="check" id="compareRow"><input type="checkbox" id="compare"> <span data-i18n>Compare with the model before linearization</span></label>
     <button type="button" id="toMatrices" data-i18n>Edit as matrices</button>
     <h2 data-i18n>Initial state</h2>
     <label class="mat"><span>x(0)</span><input id="x0" spellcheck="false" placeholder="0"></label>
@@ -134,6 +144,24 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       <canvas id="timePlot" class="plot"></canvas>
       <div class="legend" id="timeLegend"></div>
     </section>
+    <section class="card" id="motionPanel">
+      <div class="h2row"><h2 data-i18n>Motion</h2></div>
+      <canvas id="motion" class="scene"></canvas>
+      <div class="playbar">
+        <button type="button" id="play" data-i18n>Play</button>
+        <input type="range" id="tSlider" min="0" max="500" value="0" aria-label="Time">
+        <span id="tNow"></span>
+      </div>
+    </section>
+    <div class="pair">
+    <section class="card" id="phasePanel">
+      <div class="h2row"><h2 data-i18n>Phase plane</h2>
+        <span class="axes"><label><span data-i18n>Horizontal</span> <select id="phaseX"></select></label>
+          <label><span data-i18n>Vertical</span> <select id="phaseY"></select></label></span>
+      </div>
+      <canvas id="phasePlot" class="plot square"></canvas>
+      <p class="note" id="phaseNote"></p>
+    </section>
     <section class="card" id="eigPanel">
       <h2 data-i18n>Eigenvalues of A</h2>
       <div class="eig-wrap">
@@ -141,6 +169,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
         <div id="eigInfo"></div>
       </div>
     </section>
+    </div>
     <section class="card" id="sysPanel">
       <h2 data-i18n>State equation</h2>
       <div id="sysInfo"></div>
@@ -163,6 +192,20 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.2.0",
+      d: "2026-12-12",
+      en: [
+        'The cart inverted pendulum before linearization: "Compare with the model before linearization" draws its response (dotted) with that of the linearized model, so that the two can be compared for small and large angles.',
+        "Motion: the cart inverted pendulum, the mass-spring-damper and the DC motor drawn in the state at a time of the response, with a slider for the time and a Play button (the model before linearization drawn pale behind).",
+        "Phase plane: the trajectory of two states chosen on its axes; for a system of two states, also the arrows of dx/dt without input and the directions of the eigenvectors of the real eigenvalues."
+      ],
+      ja: [
+        "線形化する前の台車型倒立振子：「線形化する前のモデルと比べる」で、その応答（点線）を線形化したモデルの応答と重ねて描く。小さい角度と大きい角度で比べられる。",
+        "動き：台車型倒立振子、ばね・質量・ダンパ、DC モーターを、応答のある時刻の状態で描く。時刻のスライダーと再生ボタンがある（線形化する前のモデルは後ろに薄く描く）。",
+        "位相面：軸に選んだ 2 つの状態の軌道。状態が 2 つの系では、入力がないときの dx/dt の矢印と、実数の固有値の固有ベクトルの向きも描く。"
+      ]
+    },
     {
       v: "0.1.0",
       d: "2026-12-12",
@@ -405,6 +448,36 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
  },
  "x(0) must have {n} elements (the number of states)": {
   "ja": "x(0) の要素の数は {n}（状態の数）にしてください"
+ },
+ "Compare with the model before linearization": {
+  "ja": "線形化する前のモデルと比べる"
+ },
+ "Motion": {
+  "ja": "動き"
+ },
+ "Play": {
+  "ja": "再生"
+ },
+ "Pause": {
+  "ja": "一時停止"
+ },
+ "Phase plane": {
+  "ja": "位相面"
+ },
+ "Horizontal": {
+  "ja": "横軸"
+ },
+ "Vertical": {
+  "ja": "縦軸"
+ },
+ "{name} (before linearization)": {
+  "ja": "{name}（線形化する前）"
+ },
+ "× is the initial state. The arrows show dx/dt without input; the dotted lines are the directions of the eigenvectors of the real eigenvalues.": {
+  "ja": "× は初期状態です。矢印は入力がないときの dx/dt の向き、点線は実数の固有値の固有ベクトルの向きです。"
+ },
+ "× is the initial state.": {
+  "ja": "× は初期状態です。"
  }
 };
   var isLang = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(LANGUAGES, x);
@@ -444,6 +517,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     clone: () => clone,
     cols: () => cols,
     eig: () => eig,
+    eigenvector: () => eigenvector,
     expm: () => expm,
     eye: () => eye,
     inv: () => inv,
@@ -714,6 +788,20 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       } while (l2 < nn - 1);
     }
   }
+  function eigenvector(A, lam) {
+    const n = rows(A), delta = 1e-9 * (norm1(A) + Math.abs(lam) + 1), M = A.map((r, i) => r.map((x, j) => x - (i === j ? lam + delta : 0)));
+    let v = Array.from({ length: n }, (_, i) => 1 + i / n);
+    for (let k = 0; k < 4; k++) {
+      v = solve(
+        M,
+        v.map((x) => [x])
+      ).map((r) => r[0]);
+      const len = Math.hypot(...v);
+      v = v.map((x) => x / len);
+    }
+    const big = v.reduce((b, x) => Math.abs(x) > Math.abs(b) ? x : b, 0);
+    return v.map((x) => (big < 0 ? -x : x) + 0);
+  }
 
   // src/ts/040-parser.ts
   var parser_exports = {};
@@ -942,7 +1030,13 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
           [0, 1, 0, 0]
         ],
         D: [[0], [0]]
-      })
+      }),
+      // the equations of motion before linearization:
+      //   (M + m) d²x/dt² + m l (d²θ/dt² cos θ − (dθ/dt)² sin θ) = f,  d²x/dt² cos θ + l d²θ/dt² − g sin θ = 0
+      nonlinear: ({ M, m: m2, l: l2, g }) => ([, th, v, w], [f]) => {
+        const s = Math.sin(th), c = Math.cos(th), a = (f - m2 * g * s * c + m2 * l2 * w * w * s) / (M + m2 * s * s);
+        return [v, w, a, (g * s - a * c) / l2];
+      }
     }
   };
   var MODEL_KEYS = ["custom", ...Object.keys(MODELS)];
@@ -978,7 +1072,9 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     freq: 1,
     ch: 0,
     tEnd: 5,
-    plot: { x: true, y: false, u: false }
+    plot: { x: true, y: false, u: false },
+    compare: false,
+    phase: { x: 0, y: 1 }
   });
   var S = defaultSettings();
   function systemOf(st = S) {
@@ -993,7 +1089,13 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       const { A: A2, B: B2, C: C2, D: D2 } = model.matrices(p2);
       const sys = { A: A2, B: B2, C: C2, D: D2, n: A2.length, m: cols(B2), p: C2.length };
       return {
-        sys: { ...sys, states: [...model.states], inputs: [...model.inputs], outputs: [...model.outputs] },
+        sys: {
+          ...sys,
+          states: [...model.states],
+          inputs: [...model.inputs],
+          outputs: [...model.outputs],
+          ...model.nonlinear ? { nonlinear: model.nonlinear(p2) } : {}
+        },
         errors
       };
     }
@@ -1055,6 +1157,12 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
         const v = o.plot[k];
         if (typeof v === "boolean") next.plot[k] = v;
       }
+    if (typeof o.compare === "boolean") next.compare = o.compare;
+    if (o.phase && typeof o.phase === "object")
+      for (const k of ["x", "y"]) {
+        const v = o.phase[k];
+        if (typeof v === "number" && Number.isInteger(v) && v >= 0 && v < MAX_STATES) next.phase[k] = v;
+      }
     Object.assign(st, next);
   }
 
@@ -1062,8 +1170,11 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
   var response_exports = {};
   __export(response_exports, {
     STEPS: () => STEPS,
+    SUBSTEPS: () => SUBSTEPS,
     eigenvalues: () => eigenvalues,
+    inputAt: () => inputAt,
     simulate: () => simulate,
+    simulateNonlinear: () => simulateNonlinear,
     stabilityOf: () => stabilityOf
   });
   var STEPS = 500;
@@ -1090,6 +1201,37 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       out.u.push(u);
       out.y.push(mulVec(C, x).map((v, i) => v + D[i].reduce((s, d, j) => s + d * u[j], 0)));
       z = mulVec(E, z);
+    }
+    return out;
+  }
+  function inputAt(input2, m2, t) {
+    const u = new Array(m2).fill(0), ch = Math.min(Math.max(0, input2.ch), m2 - 1);
+    if (input2.kind === "step") u[ch] = input2.amp;
+    if (input2.kind === "sine") u[ch] = input2.amp * Math.sin(input2.freq * t);
+    return u;
+  }
+  var SUBSTEPS = 20;
+  function simulateNonlinear(sys, f, x0, input2, tEnd, N = STEPS) {
+    const { C, D, m: m2 } = sys, h = tEnd / N / SUBSTEPS, out = { t: [], x: [], y: [], u: [] };
+    let x = x0.slice();
+    if (input2.kind === "impulse") {
+      const e = new Array(m2).fill(0);
+      e[Math.min(Math.max(0, input2.ch), m2 - 1)] = input2.amp;
+      const f1 = f(x, e), f0 = f(x, new Array(m2).fill(0));
+      x = x.map((v, i) => v + f1[i] - f0[i]);
+    }
+    const add2 = (a, b, k) => a.map((v, i) => v + k * b[i]);
+    for (let k = 0; k <= N; k++) {
+      const t = k * tEnd / N, u = inputAt(input2, m2, t);
+      if (!x.every(Number.isFinite)) break;
+      out.t.push(t);
+      out.x.push(x);
+      out.u.push(u);
+      out.y.push(mulVec(C, x).map((v, i) => v + D[i].reduce((s, d, j) => s + d * u[j], 0)));
+      for (let j = 0; j < SUBSTEPS && k < N; j++) {
+        const ts = t + j * h, k1 = f(x, inputAt(input2, m2, ts)), k2 = f(add2(x, k1, h / 2), inputAt(input2, m2, ts + h / 2)), k3 = f(add2(x, k2, h / 2), inputAt(input2, m2, ts + h / 2)), k4 = f(add2(x, k3, h), inputAt(input2, m2, ts + h));
+        x = x.map((v, i) => v + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+      }
     }
     return out;
   }
@@ -1224,7 +1366,8 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     g.clearRect(0, 0, W, H);
     const font = LANGUAGES[LANG].font, L = 56, R = 14, Tp = 12, B = 40, pw = W - L - R, ph = H - Tp - B;
     const xs = [...(spec.curves ?? []).flatMap((c) => c.x), ...(spec.marks ?? []).map((m2) => m2.x)], ys = [...(spec.curves ?? []).flatMap((c) => c.y), ...(spec.marks ?? []).map((m2) => m2.y)];
-    let [x0, x1] = spec.plane ? range([...xs, 0], 0.15) : range(xs, 0), [y0, y1] = range(spec.plane ? [...ys, 0] : ys, spec.plane ? 0.15 : 0.05);
+    const zero = spec.plane || spec.origin ? [0] : [];
+    let [x0, x1] = range([...xs, ...zero], spec.plane ? 0.15 : spec.origin ? 0.08 : 0), [y0, y1] = range([...ys, ...zero], spec.plane ? 0.15 : 0.05);
     if (spec.plane) {
       const k = Math.max((x1 - x0) / pw, (y1 - y0) / ph), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
       [x0, x1] = [cx - k * pw / 2, cx + k * pw / 2];
@@ -1264,7 +1407,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       g.lineTo(L + pw, Y(0));
       g.stroke();
     }
-    if (spec.plane && x0 < 0 && x1 > 0) {
+    if ((spec.plane || spec.origin) && x0 < 0 && x1 > 0) {
       g.beginPath();
       g.moveTo(X(0), Tp);
       g.lineTo(X(0), Tp + ph);
@@ -1287,10 +1430,39 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     g.beginPath();
     g.rect(L, Tp, pw, ph);
     g.clip();
+    if (spec.field) {
+      g.strokeStyle = "#b8bcc4";
+      g.lineWidth = 1;
+      const nx = 17, ny = Math.max(5, Math.round(nx * ph / pw)), len = Math.min(pw / nx, ph / ny) * 0.38;
+      for (let i = 0; i < nx; i++)
+        for (let j = 0; j < ny; j++) {
+          const px = L + (i + 0.5) / nx * pw, py = Tp + (j + 0.5) / ny * ph, [dx, dy] = spec.field(x0 + (px - L) / pw * (x1 - x0), y1 - (py - Tp) / ph * (y1 - y0)), sx = dx / (x1 - x0) * pw, sy = -dy / (y1 - y0) * ph, n = Math.hypot(sx, sy);
+          if (!(n > 0)) continue;
+          const ux = sx / n * len, uy = sy / n * len;
+          g.beginPath();
+          g.moveTo(px - ux, py - uy);
+          g.lineTo(px + ux, py + uy);
+          g.moveTo(px + ux, py + uy);
+          g.lineTo(px + ux - 0.45 * ux + 0.3 * uy, py + uy - 0.45 * uy - 0.3 * ux);
+          g.moveTo(px + ux, py + uy);
+          g.lineTo(px + ux - 0.45 * ux - 0.3 * uy, py + uy - 0.45 * uy + 0.3 * ux);
+          g.stroke();
+        }
+    }
+    for (const l2 of spec.lines ?? []) {
+      const far = 1e3 * (Math.abs(x1 - x0) + Math.abs(y1 - y0)) / (Math.hypot(l2.dx, l2.dy) || 1);
+      g.strokeStyle = l2.color;
+      g.lineWidth = 1.5;
+      g.setLineDash([2, 3]);
+      g.beginPath();
+      g.moveTo(X(-far * l2.dx), Y(-far * l2.dy));
+      g.lineTo(X(far * l2.dx), Y(far * l2.dy));
+      g.stroke();
+    }
     for (const c of spec.curves ?? []) {
       g.strokeStyle = c.color;
-      g.lineWidth = 2;
-      g.setLineDash(c.dash ? [6, 4] : []);
+      g.lineWidth = c.dot ? 2.5 : 2;
+      g.setLineDash(c.dot ? [1.5, 3] : c.dash ? [6, 4] : []);
       g.beginPath();
       c.x.forEach((x, i) => i ? g.lineTo(X(x), Y(c.y[i])) : g.moveTo(X(x), Y(c.y[i])));
       g.stroke();
@@ -1342,6 +1514,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     box.innerHTML = "";
     $("matrixBox").hidden = !!model;
     $("toMatrices").hidden = !model;
+    $("compareRow").hidden = !model?.nonlinear;
     if (!model) return;
     for (const p of model.params) {
       const row = document.createElement("label");
@@ -1361,6 +1534,12 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     sel.innerHTML = names.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("");
     sel.value = String(Math.min(S.ch, Math.max(0, names.length - 1)));
     $("chRow").hidden = names.length < 2;
+    const states = sys ? sys.states : [];
+    for (const k of ["x", "y"]) {
+      const ax = $(k === "x" ? "phaseX" : "phaseY");
+      ax.innerHTML = states.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("");
+      ax.value = String(Math.min(S.phase[k], Math.max(0, states.length - 1)));
+    }
   }
   function showInputFields() {
     $("ampRow").hidden = S.input === "none";
@@ -1381,6 +1560,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     input("showX").checked = S.plot.x;
     input("showY").checked = S.plot.y;
     input("showU").checked = S.plot.u;
+    input("compare").checked = S.compare;
     renderParams();
     renderChannels();
     showInputFields();
@@ -1446,6 +1626,15 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
         S.plot[k] = input(id).checked;
         onChange();
       });
+    input("compare").addEventListener("change", () => {
+      S.compare = input("compare").checked;
+      onChange();
+    });
+    for (const k of ["x", "y"])
+      $(k === "x" ? "phaseX" : "phaseY").addEventListener("change", (e) => {
+        S.phase[k] = Number(e.target.value);
+        onChange();
+      });
     $("toMatrices").addEventListener("click", () => {
       const { sys } = systemOf();
       if (!sys) return;
@@ -1460,25 +1649,172 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     });
   }
 
+  // src/ts/425-motion.ts
+  var motion_exports = {};
+  __export(motion_exports, {
+    SCENES: () => SCENES,
+    drawScene: () => drawScene
+  });
+  var INK = "#1b1d22";
+  var GHOST = "rgba(120,124,132,0.55)";
+  var values = (rs, i) => rs.flatMap((r) => r ? r.x.map((x) => x[i]) : []);
+  function label2(g, text, x, y, align = "left") {
+    g.fillStyle = INK;
+    g.font = `12px ${LANGUAGES[LANG].font}`;
+    g.textAlign = align;
+    g.textBaseline = "top";
+    g.fillText(text, x, y);
+  }
+  var pendulum = {
+    draw(g, W, H, p, r, k, ghost) {
+      const { l: l2 } = p, xs = values([r, ghost], 0).filter(Number.isFinite), lo = Math.min(0, ...xs) - 1.3 * l2, hi = Math.max(0, ...xs) + 1.3 * l2, sc = Math.min(W / (hi - lo), H * 0.86 / (2.5 * l2)), ground = H * 0.47 + 0.36 * l2 * sc, X = (x) => W / 2 + (x - (lo + hi) / 2) * sc, cw = 0.7 * l2 * sc, ch = 0.28 * l2 * sc;
+      const step = 10 ** Math.max(0, Math.ceil(Math.log10((hi - lo) / 20)));
+      g.strokeStyle = "#9a9ea6";
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(0, ground);
+      g.lineTo(W, ground);
+      for (let m2 = Math.ceil(lo / step) * step; m2 <= hi; m2 += step) {
+        g.moveTo(X(m2), ground);
+        g.lineTo(X(m2), ground + 5);
+      }
+      g.stroke();
+      const one = (x, th, color, fill) => {
+        const cx = X(x), top = ground - ch - 0.08 * l2 * sc, bx = cx + l2 * sc * Math.sin(th), by = top - l2 * sc * Math.cos(th);
+        g.lineWidth = 2;
+        g.strokeStyle = color;
+        g.fillStyle = fill;
+        g.fillRect(cx - cw / 2, top, cw, ch);
+        g.strokeRect(cx - cw / 2, top, cw, ch);
+        for (const d of [-0.3, 0.3]) {
+          g.beginPath();
+          g.arc(cx + d * cw, ground - 0.04 * l2 * sc, 0.04 * l2 * sc, 0, 2 * Math.PI);
+          g.stroke();
+        }
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(cx, top);
+        g.lineTo(bx, by);
+        g.stroke();
+        g.beginPath();
+        g.arc(bx, by, Math.max(5, 0.09 * l2 * sc), 0, 2 * Math.PI);
+        g.fillStyle = color;
+        g.fill();
+      };
+      const gk = ghost?.x[Math.min(k, ghost.x.length - 1)];
+      if (gk) one(gk[0], gk[1], GHOST, "rgba(255,255,255,0.4)");
+      one(r.x[k][0], r.x[k][1], COLORS[0], "#e8eef8");
+      label2(g, `x = ${fmt(r.x[k][0], 3)} m   θ = ${fmt(r.x[k][1], 3)} rad`, 8, 6);
+    }
+  };
+  var msd = {
+    draw(g, W, H, _p, r, k) {
+      const xs = values([r], 0).filter(Number.isFinite), big = Math.max(1e-9, ...xs.map(Math.abs)), wall = 30, rest = W * 0.55, sc = W * 0.3 / big, bw = Math.min(90, W * 0.14), cy = H * 0.52, x = rest + r.x[k][0] * sc;
+      g.strokeStyle = INK;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(wall, cy - 50);
+      g.lineTo(wall, cy + 50);
+      g.moveTo(wall, cy + 46);
+      g.lineTo(W - 10, cy + 46);
+      g.stroke();
+      const sy = cy - 16, dy = cy + 16, turns = 9, end = x - bw / 2;
+      g.beginPath();
+      g.moveTo(wall, sy);
+      for (let i = 1; i < 2 * turns; i++) g.lineTo(wall + (end - wall) * i / (2 * turns), sy + (i % 2 ? -8 : 8));
+      g.lineTo(end, sy);
+      g.stroke();
+      const mid = wall + (end - wall) * 0.45;
+      g.beginPath();
+      g.moveTo(wall, dy);
+      g.lineTo(mid, dy);
+      g.moveTo(mid - 14, dy - 9);
+      g.lineTo(mid + 14, dy - 9);
+      g.lineTo(mid + 14, dy + 9);
+      g.lineTo(mid - 14, dy + 9);
+      g.moveTo(mid + 6, dy - 7);
+      g.lineTo(mid + 6, dy + 7);
+      g.moveTo(mid + 6, dy);
+      g.lineTo(end, dy);
+      g.stroke();
+      g.fillStyle = "#e8eef8";
+      g.strokeStyle = COLORS[0];
+      g.fillRect(x - bw / 2, cy - 40, bw, 80);
+      g.strokeRect(x - bw / 2, cy - 40, bw, 80);
+      g.strokeStyle = "#9a9ea6";
+      g.setLineDash([4, 4]);
+      g.beginPath();
+      g.moveTo(rest, cy - 58);
+      g.lineTo(rest, cy + 58);
+      g.stroke();
+      g.setLineDash([]);
+      label2(g, `x = ${fmt(r.x[k][0], 3)} m`, 8, 6);
+    }
+  };
+  var dcmotor = {
+    draw(g, W, H, _p, r, k) {
+      let phi = 0;
+      for (let i = 1; i <= k; i++) phi += (r.x[i][0] + r.x[i - 1][0]) / 2 * (r.t[i] - r.t[i - 1]);
+      const cx = W / 2, cy = H / 2 + 6, R = Math.min(W, H) * 0.32;
+      g.lineWidth = 2;
+      g.strokeStyle = INK;
+      g.fillStyle = "#e8eef8";
+      g.beginPath();
+      g.arc(cx, cy, R, 0, 2 * Math.PI);
+      g.fill();
+      g.stroke();
+      g.strokeStyle = COLORS[0];
+      g.lineWidth = 4;
+      g.beginPath();
+      g.moveTo(cx, cy);
+      g.lineTo(cx + R * Math.cos(phi), cy - R * Math.sin(phi));
+      g.stroke();
+      g.fillStyle = INK;
+      g.beginPath();
+      g.arc(cx, cy, 4, 0, 2 * Math.PI);
+      g.fill();
+      label2(g, `ω = ${fmt(r.x[k][0], 3)} rad/s   i = ${fmt(r.x[k][1], 3)} A   φ = ${fmt(phi, 3)} rad`, 8, 6);
+    }
+  };
+  var SCENES = { pendulum, msd, dcmotor };
+  function drawScene(canvas, model, p, r, k, ghost) {
+    const scene = SCENES[model];
+    if (!scene) return;
+    const dpr = window.devicePixelRatio || 1, W = canvas.clientWidth || 600, H = canvas.clientHeight || 220;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    const g = canvas.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    scene.draw(g, W, H, p, r, Math.min(k, r.x.length - 1), ghost);
+  }
+
   // src/ts/430-views.ts
   var views_exports = {};
   __export(views_exports, {
     clearViews: () => clearViews,
     drawEigs: () => drawEigs,
+    drawPhase: () => drawPhase,
     drawSystem: () => drawSystem,
     drawTime: () => drawTime
   });
-  function drawTime(sys, r, st) {
+  function drawTime(sys, r, st, nl) {
     const curves = [], legend = [];
     let c = 0;
-    const add2 = (vals, names, dash) => names.forEach((name, i) => {
+    const add2 = (vals, other, names, dash) => names.forEach((name, i) => {
       const color = COLORS[c++ % COLORS.length];
       curves.push({ x: r.t, y: vals.map((v) => v[i]), color, dash });
       legend.push(`<span><i class="${dash ? "dash" : ""}" style="border-color:${color}"></i>${esc(name)}</span>`);
+      if (nl && other) {
+        curves.push({ x: nl.t, y: other.map((v) => v[i]), color, dot: true });
+        legend.push(
+          `<span><i class="dot" style="border-color:${color}"></i>${esc(T("{name} (before linearization)", { name }))}</span>`
+        );
+      }
     });
-    if (st.plot.x) add2(r.x, sys.states, false);
-    if (st.plot.y) add2(r.y, sys.outputs, true);
-    if (st.plot.u) add2(r.u, sys.inputs, true);
+    if (st.plot.x) add2(r.x, nl && nl.x, sys.states, false);
+    if (st.plot.y) add2(r.y, nl && nl.y, sys.outputs, true);
+    if (st.plot.u) add2(r.u, null, sys.inputs, true);
     drawPlot($("timePlot"), { curves, xLabel: T("Time t (s)"), yLabel: "" });
     $("timeLegend").innerHTML = legend.join("");
   }
@@ -1496,6 +1832,28 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     }[st];
     $("eigInfo").innerHTML = `<table class="eig"><tr><th>λ</th><th>${esc(T("Real part"))}</th><th>${esc(T("Imaginary part"))}</th></tr>` + eigs.map((e) => `<tr><td>${esc(fmtComplex(e.re, e.im))}</td><td>${fmt(e.re)}</td><td>${fmt(e.im)}</td></tr>`).join("") + `</table><p class="verdict ${st}">${esc(T(verdict))}</p>`;
   }
+  function drawPhase(sys, eigs, r, st, nl) {
+    const i = Math.min(st.phase.x, sys.n - 1), j = Math.min(st.phase.y, sys.n - 1), two = sys.n === 2 && i !== j, curves = [{ x: r.x.map((v) => v[i]), y: r.x.map((v) => v[j]), color: COLORS[0] }];
+    if (nl) curves.push({ x: nl.x.map((v) => v[i]), y: nl.x.map((v) => v[j]), color: COLORS[0], dot: true });
+    const lines = two ? eigs.filter((e, k) => Math.abs(e.im) < 1e-12 && eigs.findIndex((f) => Math.abs(f.re - e.re) < 1e-9) === k).map((e) => {
+      const v = eigenvector(sys.A, e.re);
+      return { dx: v[i], dy: v[j], color: COLORS[1] };
+    }) : [];
+    drawPlot($("phasePlot"), {
+      curves,
+      marks: [{ x: r.x[0][i], y: r.x[0][j], color: COLORS[0] }],
+      xLabel: sys.states[i],
+      yLabel: sys.states[j],
+      origin: true,
+      lines,
+      ...two ? {
+        field: (x, y) => [sys.A[i][i] * x + sys.A[i][j] * y, sys.A[j][i] * x + sys.A[j][j] * y]
+      } : {}
+    });
+    $("phaseNote").textContent = two ? T(
+      "× is the initial state. The arrows show dx/dt without input; the dotted lines are the directions of the eigenvectors of the real eigenvalues."
+    ) : T("× is the initial state.");
+  }
   var matHtml = (name, M) => `<span class="matv">${name} =<table>${M.map((r) => `<tr>${r.map((x) => `<td>${fmt(x)}</td>`).join("")}</tr>`).join("")}</table></span>`;
   function drawSystem(sys) {
     $("sysInfo").innerHTML = `<div class="mats">${matHtml("A", sys.A)}${matHtml("B", sys.B)}${matHtml("C", sys.C)}${matHtml("D", sys.D)}</div><p class="dims">${esc(
@@ -1510,11 +1868,67 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     )}</p>`;
   }
   function clearViews() {
-    for (const id of ["timePlot", "eigPlot"]) {
+    for (const id of ["timePlot", "eigPlot", "phasePlot"]) {
       const c = $(id);
       c.getContext("2d").clearRect(0, 0, c.width, c.height);
     }
-    for (const id of ["timeLegend", "eigInfo", "sysInfo"]) $(id).innerHTML = "";
+    for (const id of ["timeLegend", "eigInfo", "sysInfo", "phaseNote"]) $(id).innerHTML = "";
+  }
+
+  // src/ts/435-animation.ts
+  var animation_exports = {};
+  __export(animation_exports, {
+    initMotion: () => initMotion,
+    setMotion: () => setMotion
+  });
+  var shown = null;
+  var playing = false;
+  var start = 0;
+  var t0 = 0;
+  var slider = () => $("tSlider");
+  function frame() {
+    if (!shown) return;
+    const k = Number(slider().value);
+    drawScene($("motion"), shown.model, shown.p, shown.r, k, shown.ghost);
+    $("tNow").textContent = `t = ${fmt(shown.r.t[Math.min(k, shown.r.t.length - 1)], 3)} s`;
+  }
+  function setPlaying(on) {
+    playing = on;
+    $("play").textContent = on ? T("Pause") : T("Play");
+    if (on) {
+      const r = shown.r, k = Number(slider().value);
+      t0 = k >= r.t.length - 1 ? 0 : r.t[k];
+      start = performance.now();
+      requestAnimationFrame(tick);
+    }
+  }
+  function tick(now) {
+    if (!playing || !shown) return;
+    const r = shown.r, t = t0 + (now - start) / 1e3, end = r.t[r.t.length - 1], k = Math.min(r.t.length - 1, Math.round(t / end * (r.t.length - 1)));
+    slider().value = String(k);
+    frame();
+    if (t >= end) setPlaying(false);
+    else requestAnimationFrame(tick);
+  }
+  function setMotion(model, p, r, ghost) {
+    const has = !!(r && SCENES[model]);
+    $("motionPanel").hidden = !has;
+    if (!has) {
+      shown = null;
+      playing = false;
+      return;
+    }
+    shown = { model, p, r, ghost };
+    slider().max = String(r.t.length - 1);
+    if (!playing) $("play").textContent = T("Play");
+    frame();
+  }
+  function initMotion() {
+    $("play").addEventListener("click", () => shown && setPlaying(!playing));
+    slider().addEventListener("input", () => {
+      if (playing) setPlaying(false);
+      frame();
+    });
   }
 
   // src/ts/440-update.ts
@@ -1537,13 +1951,18 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     if (!sys || !x0) {
       lastResult = null;
       clearViews();
+      setMotion(S.model, {}, null);
+      $("phasePanel").hidden = true;
       return;
     }
-    const eigs = eigenvalues(sys), response = simulate(sys, x0, { kind: S.input, amp: S.amp, freq: S.freq, ch: S.ch }, S.tEnd);
-    lastResult = { sys, eigs, response };
+    const input2 = { kind: S.input, amp: S.amp, freq: S.freq, ch: S.ch }, eigs = eigenvalues(sys), response = simulate(sys, x0, input2, S.tEnd), nonlinear = S.compare && sys.nonlinear ? simulateNonlinear(sys, sys.nonlinear, x0, input2, S.tEnd) : null;
+    lastResult = { sys, eigs, response, nonlinear };
     drawSystem(sys);
     drawEigs(eigs);
-    drawTime(sys, response, S);
+    drawTime(sys, response, S, nonlinear);
+    $("phasePanel").hidden = sys.n < 2;
+    if (sys.n >= 2) drawPhase(sys, eigs, response, S, nonlinear);
+    setMotion(S.model, S.params[S.model] ?? {}, response, nonlinear ?? void 0);
   }
   setOnChange(update);
 
@@ -1685,6 +2104,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
   $("ver").textContent = "v" + CHANGELOG[0].v;
   initLanguage();
   initSettings();
+  initMotion();
   initFiles();
   listenForLinks();
   var m = location.hash.match(/[#&]lang=([A-Za-z-]+)/);
@@ -1699,7 +2119,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["440-update.ts", update_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["990-init.ts", init_exports]])
+  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["425-motion.ts", motion_exports], ["430-views.ts", views_exports], ["435-animation.ts", animation_exports], ["440-update.ts", update_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m2)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

@@ -202,5 +202,35 @@
  },
  "x(0) must have {n} elements (the number of states)": {
   "ja": "x(0) の要素の数は {n}（状態の数）にしてください"
+ },
+ "Compare with the model before linearization": {
+  "ja": "線形化する前のモデルと比べる"
+ },
+ "Motion": {
+  "ja": "動き"
+ },
+ "Play": {
+  "ja": "再生"
+ },
+ "Pause": {
+  "ja": "一時停止"
+ },
+ "Phase plane": {
+  "ja": "位相面"
+ },
+ "Horizontal": {
+  "ja": "横軸"
+ },
+ "Vertical": {
+  "ja": "縦軸"
+ },
+ "{name} (before linearization)": {
+  "ja": "{name}（線形化する前）"
+ },
+ "× is the initial state. The arrows show dx/dt without input; the dotted lines are the directions of the eigenvectors of the real eigenvalues.": {
+  "ja": "× は初期状態です。矢印は入力がないときの dx/dt の向き、点線は実数の固有値の固有ベクトルの向きです。"
+ },
+ "× is the initial state.": {
+  "ja": "× は初期状態です。"
  }
 }

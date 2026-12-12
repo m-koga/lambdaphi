@@ -9,6 +9,8 @@ export interface Curve {
   y: number[];
   color: string;
   dash?: boolean;
+  /** dotted and thinner (the model before linearization) */
+  dot?: boolean;
 }
 export interface Mark {
   x: number;
@@ -23,6 +25,12 @@ export interface PlotSpec {
   yLabel: string;
   /** the same scale on both axes, the origin in view, and the left half-plane shaded */
   plane?: boolean;
+  /** the origin in view */
+  origin?: boolean;
+  /** a vector field drawn as arrows on a grid: the direction at (x, y) */
+  field?: (x: number, y: number) => [number, number];
+  /** straight lines through the origin in the direction (dx, dy) (the eigenvectors) */
+  lines?: { dx: number; dy: number; color: string }[];
 }
 /** The colours of the curves, in order */
 export const COLORS = ['#1f5fbf', '#c62828', '#2e7d32', '#d9822b', '#7b3fa0', '#00838f', '#6d4c41', '#455a64'];
@@ -76,8 +84,9 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
     ph = H - Tp - B;
   const xs = [...(spec.curves ?? []).flatMap(c => c.x), ...(spec.marks ?? []).map(m => m.x)],
     ys = [...(spec.curves ?? []).flatMap(c => c.y), ...(spec.marks ?? []).map(m => m.y)];
-  let [x0, x1] = spec.plane ? range([...xs, 0], 0.15) : range(xs, 0),
-    [y0, y1] = range(spec.plane ? [...ys, 0] : ys, spec.plane ? 0.15 : 0.05);
+  const zero = spec.plane || spec.origin ? [0] : [];
+  let [x0, x1] = range([...xs, ...zero], spec.plane ? 0.15 : spec.origin ? 0.08 : 0),
+    [y0, y1] = range([...ys, ...zero], spec.plane ? 0.15 : 0.05);
   if (spec.plane) {
     // the same scale on both axes
     const k = Math.max((x1 - x0) / pw, (y1 - y0) / ph),
@@ -123,7 +132,7 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
     g.lineTo(L + pw, Y(0));
     g.stroke();
   }
-  if (spec.plane && x0 < 0 && x1 > 0) {
+  if ((spec.plane || spec.origin) && x0 < 0 && x1 > 0) {
     g.beginPath();
     g.moveTo(X(0), Tp);
     g.lineTo(X(0), Tp + ph);
@@ -148,10 +157,49 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
   g.beginPath();
   g.rect(L, Tp, pw, ph);
   g.clip();
+  if (spec.field) {
+    // arrows of the same length on a grid, pale, under the curves
+    g.strokeStyle = '#b8bcc4';
+    g.lineWidth = 1;
+    const nx = 17,
+      ny = Math.max(5, Math.round((nx * ph) / pw)),
+      len = Math.min(pw / nx, ph / ny) * 0.38;
+    for (let i = 0; i < nx; i++)
+      for (let j = 0; j < ny; j++) {
+        const px = L + ((i + 0.5) / nx) * pw,
+          py = Tp + ((j + 0.5) / ny) * ph,
+          [dx, dy] = spec.field(x0 + ((px - L) / pw) * (x1 - x0), y1 - ((py - Tp) / ph) * (y1 - y0)),
+          // the direction on the screen (y grows downwards)
+          sx = (dx / (x1 - x0)) * pw,
+          sy = (-dy / (y1 - y0)) * ph,
+          n = Math.hypot(sx, sy);
+        if (!(n > 0)) continue;
+        const ux = (sx / n) * len,
+          uy = (sy / n) * len;
+        g.beginPath();
+        g.moveTo(px - ux, py - uy);
+        g.lineTo(px + ux, py + uy);
+        g.moveTo(px + ux, py + uy);
+        g.lineTo(px + ux - 0.45 * ux + 0.3 * uy, py + uy - 0.45 * uy - 0.3 * ux);
+        g.moveTo(px + ux, py + uy);
+        g.lineTo(px + ux - 0.45 * ux - 0.3 * uy, py + uy - 0.45 * uy + 0.3 * ux);
+        g.stroke();
+      }
+  }
+  for (const l of spec.lines ?? []) {
+    const far = (1e3 * (Math.abs(x1 - x0) + Math.abs(y1 - y0))) / (Math.hypot(l.dx, l.dy) || 1);
+    g.strokeStyle = l.color;
+    g.lineWidth = 1.5;
+    g.setLineDash([2, 3]);
+    g.beginPath();
+    g.moveTo(X(-far * l.dx), Y(-far * l.dy));
+    g.lineTo(X(far * l.dx), Y(far * l.dy));
+    g.stroke();
+  }
   for (const c of spec.curves ?? []) {
     g.strokeStyle = c.color;
-    g.lineWidth = 2;
-    g.setLineDash(c.dash ? [6, 4] : []);
+    g.lineWidth = c.dot ? 2.5 : 2;
+    g.setLineDash(c.dot ? [1.5, 3] : c.dash ? [6, 4] : []);
     g.beginPath();
     c.x.forEach((x, i) => (i ? g.lineTo(X(x), Y(c.y[i])) : g.moveTo(X(x), Y(c.y[i]))));
     g.stroke();

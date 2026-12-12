@@ -24,6 +24,7 @@ function renderParams() {
   box.innerHTML = '';
   $('matrixBox').hidden = !!model;
   $('toMatrices').hidden = !model;
+  $('compareRow').hidden = !model?.nonlinear;
   if (!model) return;
   for (const p of model.params) {
     const row = document.createElement('label');
@@ -46,6 +47,13 @@ function renderChannels() {
   sel.innerHTML = names.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
   sel.value = String(Math.min(S.ch, Math.max(0, names.length - 1)));
   $('chRow').hidden = names.length < 2;
+  // the states on the axes of the phase plane
+  const states = sys ? sys.states : [];
+  for (const k of ['x', 'y'] as const) {
+    const ax = $<HTMLSelectElement>(k === 'x' ? 'phaseX' : 'phaseY');
+    ax.innerHTML = states.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+    ax.value = String(Math.min(S.phase[k], Math.max(0, states.length - 1)));
+  }
 }
 // the inputs that the kind of input uses
 function showInputFields() {
@@ -69,6 +77,7 @@ export function fillSettings() {
   input('showX').checked = S.plot.x;
   input('showY').checked = S.plot.y;
   input('showU').checked = S.plot.u;
+  input('compare').checked = S.compare;
   renderParams();
   renderChannels();
   showInputFields();
@@ -138,6 +147,15 @@ export function initSettings() {
   ] as const)
     input(id).addEventListener('change', () => {
       S.plot[k] = input(id).checked;
+      onChange();
+    });
+  input('compare').addEventListener('change', () => {
+    S.compare = input('compare').checked;
+    onChange();
+  });
+  for (const k of ['x', 'y'] as const)
+    $<HTMLSelectElement>(k === 'x' ? 'phaseX' : 'phaseY').addEventListener('change', e => {
+      S.phase[k] = Number((e.target as HTMLSelectElement).value);
       onChange();
     });
   // the matrices of the example, to edit them as the user's own system

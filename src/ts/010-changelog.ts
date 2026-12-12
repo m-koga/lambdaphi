@@ -4,6 +4,20 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '0.2.0',
+    d: '2026-12-12',
+    en: [
+      'The cart inverted pendulum before linearization: "Compare with the model before linearization" draws its response (dotted) with that of the linearized model, so that the two can be compared for small and large angles.',
+      'Motion: the cart inverted pendulum, the mass-spring-damper and the DC motor drawn in the state at a time of the response, with a slider for the time and a Play button (the model before linearization drawn pale behind).',
+      'Phase plane: the trajectory of two states chosen on its axes; for a system of two states, also the arrows of dx/dt without input and the directions of the eigenvectors of the real eigenvalues.',
+    ],
+    ja: [
+      '線形化する前の台車型倒立振子：「線形化する前のモデルと比べる」で、その応答（点線）を線形化したモデルの応答と重ねて描く。小さい角度と大きい角度で比べられる。',
+      '動き：台車型倒立振子、ばね・質量・ダンパ、DC モーターを、応答のある時刻の状態で描く。時刻のスライダーと再生ボタンがある（線形化する前のモデルは後ろに薄く描く）。',
+      '位相面：軸に選んだ 2 つの状態の軌道。状態が 2 つの系では、入力がないときの dx/dt の矢印と、実数の固有値の固有ベクトルの向きも描く。',
+    ],
+  },
+  {
     v: '0.1.0',
     d: '2026-12-12',
     en: [

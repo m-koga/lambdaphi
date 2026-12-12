@@ -86,3 +86,47 @@ test('a running page opens a link sent on the channel of the textbook', async ({
   );
   await expect(page.locator('#model')).toHaveValue('msd');
 });
+
+test('the pendulum before linearization: the comparison, the motion and the phase plane', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('#compareRow')).toBeHidden();
+  await page.selectOption('#model', 'pendulum');
+  await expect(page.locator('#compareRow')).toBeVisible();
+  await page.fill('#x0', '[0; 0.3; 0; 0]');
+  await page.selectOption('#inputKind', 'none');
+  await page.check('#compare');
+  await expect(page.locator('#timeLegend')).toContainText('θ（線形化する前）');
+  type R = { lastResult: { response: { x: number[][] }; nonlinear: { x: number[][] } | null } };
+  const r = await page.evaluate(() => (globalThis as unknown as R).lastResult);
+  expect(r.nonlinear).not.toBeNull();
+  expect(r.nonlinear!.x.length).toBe(r.response.x.length);
+  // the linear model runs far away (about 1e9 m): the scene stays quick to draw
+  const ms = await page.evaluate(() => {
+    const t = performance.now();
+    (globalThis as unknown as { update: () => void }).update();
+    return performance.now() - t;
+  });
+  expect(ms).toBeLessThan(500);
+  // the motion: the slider moves the time
+  await expect(page.locator('#motionPanel')).toBeVisible();
+  await page.locator('#tSlider').fill('250');
+  await expect(page.locator('#tNow')).toHaveText('t = 2.5 s');
+  // the phase plane: two states of four, without the field of a system of two states
+  await page.selectOption('#phaseY', '3');
+  await expect(page.locator('#phaseNote')).toHaveText('× は初期状態です。');
+});
+
+test('the motion plays, and is hidden for the matrices of the user', async ({ page }) => {
+  await open(page);
+  await page.fill('#tEnd', '0.5');
+  await page.click('#play');
+  await expect(page.locator('#play')).toHaveText('一時停止');
+  await expect(page.locator('#play')).toHaveText('再生', { timeout: 5000 });
+  await expect(page.locator('#tSlider')).toHaveValue('500');
+  await page.selectOption('#model', 'custom');
+  await expect(page.locator('#motionPanel')).toBeHidden();
+  await page.fill('#matA', '[-1]');
+  await page.fill('#matB', '[1]');
+  await page.fill('#matC', '[1]');
+  await expect(page.locator('#phasePanel')).toBeHidden();
+});

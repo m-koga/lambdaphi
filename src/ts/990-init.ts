@@ -5,6 +5,7 @@ import { CHANGELOG } from './010-changelog.ts';
 import { isLang, LANG } from './020-i18n.ts';
 import { $ } from './400-dom.ts';
 import { initSettings } from './420-settings.ts';
+import { initMotion } from './435-animation.ts';
 import { update } from './440-update.ts';
 import { initFiles, loadScenarioFromURL } from './450-files.ts';
 import { initLanguage, setLang } from './460-language.ts';
@@ -13,6 +14,7 @@ import { listenForLinks } from './470-link-tab.ts';
 $('ver').textContent = 'v' + CHANGELOG[0].v;
 initLanguage();
 initSettings();
+initMotion();
 initFiles();
 listenForLinks();
 const m = location.hash.match(/[#&]lang=([A-Za-z-]+)/),

@@ -13,11 +13,19 @@ main{display:grid;grid-template-columns:340px 1fr;gap:14px;padding:14px 22px;ali
 #toMatrices{margin-top:6px}
 .shows{display:flex;gap:12px;font-size:13px}
 .plot{width:100%;height:300px;display:block}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px}
 .eig-wrap{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:16px;align-items:start}
+.scene{width:100%;height:280px;display:block}
+.playbar{display:flex;align-items:center;gap:10px;margin-top:6px}
+.playbar input{flex:1}
+#tNow{font-family:"JetBrains Mono",monospace;font-size:12.5px;min-width:64px;text-align:right}
+.axes{display:flex;gap:10px;font-size:13px}
+.settings .check{display:flex;gap:6px;align-items:center;margin:8px 0;font-size:13px}
 .plot.square{height:auto;aspect-ratio:1}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-top:6px}
 .legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
 .legend i.dash{border-top-style:dashed}
+.legend i.dot{border-top-style:dotted;border-top-width:3px}
 table.eig{border-collapse:collapse;font-size:13px}
 table.eig th,table.eig td{padding:3px 10px;border-bottom:1px solid var(--line);text-align:right;font-family:"JetBrains Mono",monospace}
 table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
@@ -28,4 +36,5 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
 .matv table{border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);border-radius:4px;border-collapse:separate;padding:0 4px}
 .matv td{padding:1px 6px;text-align:right}
 .dims{color:var(--muted);font-size:12.5px;margin-top:8px}
+@media (max-width:1100px){.pair{grid-template-columns:1fr}}
 @media (max-width:900px){main{grid-template-columns:1fr}.eig-wrap{grid-template-columns:1fr}}

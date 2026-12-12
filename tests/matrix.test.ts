@@ -155,3 +155,27 @@ function det(A: Mat): number {
   }
   return d;
 }
+
+test('eigenvectors of real eigenvalues', async () => {
+  const { eigenvector, mulVec } = await import('../src/ts/030-matrix.ts');
+  const A = [
+    [0, 1],
+    [-2, -3],
+  ];
+  for (const lam of [-1, -2]) {
+    const v = eigenvector(A, lam),
+      Av = mulVec(A, v);
+    Av.forEach((x, i) => close(x, lam * v[i], 1e-9));
+    close(Math.hypot(...v), 1);
+  }
+  // the pendulum: the unstable eigenvalue
+  const s = Math.sqrt((1.1 * 9.8) / 0.5),
+    P = [
+      [0, 0, 1, 0],
+      [0, 0, 0, 1],
+      [0, -0.98, 0, 0],
+      [0, 21.56, 0, 0],
+    ],
+    v = eigenvector(P, s);
+  mulVec(P, v).forEach((x, i) => close(x, s * v[i], 1e-9));
+});

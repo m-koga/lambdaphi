@@ -31,6 +31,10 @@ export interface Settings {
   tEnd: number;
   /** the curves of the time response: the states, the outputs, the inputs */
   plot: { x: boolean; y: boolean; u: boolean };
+  /** the response of the model before linearization too (the models that have one) */
+  compare: boolean;
+  /** the states on the axes of the phase plane (0, 1, …) */
+  phase: { x: number; y: number };
 }
 /** The largest number of states */
 export const MAX_STATES = 20;
@@ -49,6 +53,8 @@ export const defaultSettings = (): Settings => ({
   ch: 0,
   tEnd: 5,
   plot: { x: true, y: false, u: false },
+  compare: false,
+  phase: { x: 0, y: 1 },
 });
 /** The current settings (changed in place by the page and by applySettings) */
 export const S: Settings = defaultSettings();
@@ -66,6 +72,8 @@ export interface System {
   states: string[];
   inputs: string[];
   outputs: string[];
+  /** the model before linearization, if the system has one */
+  nonlinear?: (x: number[], u: number[]) => number[];
 }
 /** The fields of the settings whose text can be wrong */
 export type Field = 'A' | 'B' | 'C' | 'D' | 'x0' | 'param';
@@ -85,7 +93,13 @@ export function systemOf(st: Settings = S): { sys: System | null; errors: Errors
     const { A, B, C, D } = model.matrices(p);
     const sys = { A, B, C, D, n: A.length, m: cols(B), p: C.length };
     return {
-      sys: { ...sys, states: [...model.states], inputs: [...model.inputs], outputs: [...model.outputs] },
+      sys: {
+        ...sys,
+        states: [...model.states],
+        inputs: [...model.inputs],
+        outputs: [...model.outputs],
+        ...(model.nonlinear ? { nonlinear: model.nonlinear(p) } : {}),
+      },
       errors,
     };
   }
@@ -158,6 +172,12 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
     for (const k of ['x', 'y', 'u'] as const) {
       const v = (o.plot as Record<string, unknown>)[k];
       if (typeof v === 'boolean') next.plot[k] = v;
+    }
+  if (typeof o.compare === 'boolean') next.compare = o.compare;
+  if (o.phase && typeof o.phase === 'object')
+    for (const k of ['x', 'y'] as const) {
+      const v = (o.phase as Record<string, unknown>)[k];
+      if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < MAX_STATES) next.phase[k] = v;
     }
   Object.assign(st, next);
 }

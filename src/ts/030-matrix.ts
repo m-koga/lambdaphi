@@ -327,3 +327,22 @@ function hqr(a: number[][], n: number, wr: number[], wi: number[]) {
     } while (l < nn - 1);
   }
 }
+
+/** An eigenvector of a real eigenvalue lam (unit length, its largest element positive), by inverse iteration with a
+ *  small shift; for a repeated eigenvalue, one vector of its eigenspace */
+export function eigenvector(A: Mat, lam: number): Vec {
+  const n = rows(A),
+    delta = 1e-9 * (norm1(A) + Math.abs(lam) + 1),
+    M = A.map((r, i) => r.map((x, j) => x - (i === j ? lam + delta : 0)));
+  let v: Vec = Array.from({ length: n }, (_, i) => 1 + i / n);
+  for (let k = 0; k < 4; k++) {
+    v = solve(
+      M,
+      v.map(x => [x]),
+    ).map(r => r[0]);
+    const len = Math.hypot(...v);
+    v = v.map(x => x / len);
+  }
+  const big = v.reduce((b, x) => (Math.abs(x) > Math.abs(b) ? x : b), 0);
+  return v.map(x => (big < 0 ? -x : x) + 0);
+}

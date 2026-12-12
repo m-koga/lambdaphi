@@ -33,6 +33,9 @@ export interface Model {
   inputs: readonly string[];
   outputs: readonly string[];
   matrices: (p: Record<string, number>) => StateSpace;
+  /** the model before linearization, dx/dt = f(x, u) (its outputs are C x + D u of the linearized model), for the
+   *  models that are linearized */
+  nonlinear?: (p: Record<string, number>) => (x: number[], u: number[]) => number[];
 }
 
 export const MODELS = {
@@ -109,6 +112,16 @@ export const MODELS = {
       ],
       D: [[0], [0]],
     }),
+    // the equations of motion before linearization:
+    //   (M + m) d²x/dt² + m l (d²θ/dt² cos θ − (dθ/dt)² sin θ) = f,  d²x/dt² cos θ + l d²θ/dt² − g sin θ = 0
+    nonlinear:
+      ({ M, m, l, g }) =>
+      ([, th, v, w], [f]) => {
+        const s = Math.sin(th),
+          c = Math.cos(th),
+          a = (f - m * g * s * c + m * l * w * w * s) / (M + m * s * s);
+        return [v, w, a, (g * s - a * c) / l];
+      },
   },
 } as const satisfies Record<string, Model>;
 export type ModelKey = keyof typeof MODELS | 'custom';

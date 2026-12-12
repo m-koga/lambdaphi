@@ -2,27 +2,34 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The views: the time response, the eigenvalues and the state equation ================= */
 import { T } from './020-i18n.ts';
-import type { Complex, Mat } from './030-matrix.ts';
+import { type Complex, eigenvector, type Mat } from './030-matrix.ts';
 import type { System, Settings } from './060-state.ts';
 import { stabilityOf, type Response } from './070-response.ts';
 import { fmt, fmtComplex } from './080-scenario.ts';
 import { $, esc } from './400-dom.ts';
 import { COLORS, type Curve, drawPlot } from './410-plot.ts';
 
-/** Draws the time response: the curves chosen in the settings, each with its entry in the legend */
-export function drawTime(sys: System, r: Response, st: Settings) {
+/** Draws the time response: the curves chosen in the settings, each with its entry in the legend; nl, the response
+ *  of the model before linearization, dotted in the same colours */
+export function drawTime(sys: System, r: Response, st: Settings, nl: Response | null) {
   const curves: Curve[] = [],
     legend: string[] = [];
   let c = 0;
-  const add = (vals: number[][], names: string[], dash: boolean) =>
+  const add = (vals: number[][], other: number[][] | null, names: string[], dash: boolean) =>
     names.forEach((name, i) => {
       const color = COLORS[c++ % COLORS.length];
       curves.push({ x: r.t, y: vals.map(v => v[i]), color, dash });
       legend.push(`<span><i class="${dash ? 'dash' : ''}" style="border-color:${color}"></i>${esc(name)}</span>`);
+      if (nl && other) {
+        curves.push({ x: nl.t, y: other.map(v => v[i]), color, dot: true });
+        legend.push(
+          `<span><i class="dot" style="border-color:${color}"></i>${esc(T('{name} (before linearization)', { name }))}</span>`,
+        );
+      }
     });
-  if (st.plot.x) add(r.x, sys.states, false);
-  if (st.plot.y) add(r.y, sys.outputs, true);
-  if (st.plot.u) add(r.u, sys.inputs, true);
+  if (st.plot.x) add(r.x, nl && nl.x, sys.states, false);
+  if (st.plot.y) add(r.y, nl && nl.y, sys.outputs, true);
+  if (st.plot.u) add(r.u, null, sys.inputs, true);
   drawPlot($<HTMLCanvasElement>('timePlot'), { curves, xLabel: T('Time t (s)'), yLabel: '' });
   $('timeLegend').innerHTML = legend.join('');
 }
@@ -50,6 +57,43 @@ export function drawEigs(eigs: Complex[]) {
     `</table><p class="verdict ${st}">${esc(T(verdict))}</p>`;
 }
 
+/** Draws the trajectory of two states in the phase plane; for a system of two states, also the vector field of the
+ *  system without input and the directions of the eigenvectors of its real eigenvalues */
+export function drawPhase(sys: System, eigs: Complex[], r: Response, st: Settings, nl: Response | null) {
+  const i = Math.min(st.phase.x, sys.n - 1),
+    j = Math.min(st.phase.y, sys.n - 1),
+    two = sys.n === 2 && i !== j,
+    curves: Curve[] = [{ x: r.x.map(v => v[i]), y: r.x.map(v => v[j]), color: COLORS[0] }];
+  if (nl) curves.push({ x: nl.x.map(v => v[i]), y: nl.x.map(v => v[j]), color: COLORS[0], dot: true });
+  const lines = two
+    ? eigs
+        .filter((e, k) => Math.abs(e.im) < 1e-12 && eigs.findIndex(f => Math.abs(f.re - e.re) < 1e-9) === k)
+        .map(e => {
+          const v = eigenvector(sys.A, e.re);
+          return { dx: v[i], dy: v[j], color: COLORS[1] };
+        })
+    : [];
+  drawPlot($<HTMLCanvasElement>('phasePlot'), {
+    curves,
+    marks: [{ x: r.x[0][i], y: r.x[0][j], color: COLORS[0] }],
+    xLabel: sys.states[i],
+    yLabel: sys.states[j],
+    origin: true,
+    lines,
+    ...(two
+      ? {
+          field: (x: number, y: number) =>
+            [sys.A[i][i] * x + sys.A[i][j] * y, sys.A[j][i] * x + sys.A[j][j] * y] as [number, number],
+        }
+      : {}),
+  });
+  $('phaseNote').textContent = two
+    ? T(
+        '× is the initial state. The arrows show dx/dt without input; the dotted lines are the directions of the eigenvectors of the real eigenvalues.',
+      )
+    : T('× is the initial state.');
+}
+
 const matHtml = (name: string, M: Mat) =>
   `<span class="matv">${name} =<table>${M.map(r => `<tr>${r.map(x => `<td>${fmt(x)}</td>`).join('')}</tr>`).join('')}</table></span>`;
 /** Shows the matrices of the system and its sizes */
@@ -69,9 +113,9 @@ export function drawSystem(sys: System) {
 }
 /** Empties the views (the settings have an error) */
 export function clearViews() {
-  for (const id of ['timePlot', 'eigPlot'] as const) {
+  for (const id of ['timePlot', 'eigPlot', 'phasePlot'] as const) {
     const c = $<HTMLCanvasElement>(id);
     c.getContext('2d')!.clearRect(0, 0, c.width, c.height);
   }
-  for (const id of ['timeLegend', 'eigInfo', 'sysInfo']) $(id).innerHTML = '';
+  for (const id of ['timeLegend', 'eigInfo', 'sysInfo', 'phaseNote']) $(id).innerHTML = '';
 }

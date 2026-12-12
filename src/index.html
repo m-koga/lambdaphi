@@ -45,6 +45,7 @@
       <p class="note" data-i18n>Write a matrix as [0 1; -2 -3]. An empty C gives the states as the outputs; an empty D is zero.</p>
     </div>
     <div class="err" id="errParam"></div>
+    <label class="check" id="compareRow"><input type="checkbox" id="compare"> <span data-i18n>Compare with the model before linearization</span></label>
     <button type="button" id="toMatrices" data-i18n>Edit as matrices</button>
     <h2 data-i18n>Initial state</h2>
     <label class="mat"><span>x(0)</span><input id="x0" spellcheck="false" placeholder="0"></label>
@@ -74,6 +75,24 @@
       <canvas id="timePlot" class="plot"></canvas>
       <div class="legend" id="timeLegend"></div>
     </section>
+    <section class="card" id="motionPanel">
+      <div class="h2row"><h2 data-i18n>Motion</h2></div>
+      <canvas id="motion" class="scene"></canvas>
+      <div class="playbar">
+        <button type="button" id="play" data-i18n>Play</button>
+        <input type="range" id="tSlider" min="0" max="500" value="0" aria-label="Time">
+        <span id="tNow"></span>
+      </div>
+    </section>
+    <div class="pair">
+    <section class="card" id="phasePanel">
+      <div class="h2row"><h2 data-i18n>Phase plane</h2>
+        <span class="axes"><label><span data-i18n>Horizontal</span> <select id="phaseX"></select></label>
+          <label><span data-i18n>Vertical</span> <select id="phaseY"></select></label></span>
+      </div>
+      <canvas id="phasePlot" class="plot square"></canvas>
+      <p class="note" id="phaseNote"></p>
+    </section>
     <section class="card" id="eigPanel">
       <h2 data-i18n>Eigenvalues of A</h2>
       <div class="eig-wrap">
@@ -81,6 +100,7 @@
         <div id="eigInfo"></div>
       </div>
     </section>
+    </div>
     <section class="card" id="sysPanel">
       <h2 data-i18n>State equation</h2>
       <div id="sysInfo"></div>

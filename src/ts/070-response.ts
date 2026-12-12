@@ -67,6 +67,61 @@ export function simulate(sys: System, x0: number[], input: Input, tEnd: number, 
   return out;
 }
 
+/** The value of the input at the time t (an impulse is not a value: see simulate) */
+export function inputAt(input: Input, m: number, t: number): number[] {
+  const u = new Array<number>(m).fill(0),
+    ch = Math.min(Math.max(0, input.ch), m - 1);
+  if (input.kind === 'step') u[ch] = input.amp;
+  if (input.kind === 'sine') u[ch] = input.amp * Math.sin(input.freq * t);
+  return u;
+}
+/** The number of Runge–Kutta steps in each interval of the response of a nonlinear model */
+export const SUBSTEPS = 20;
+
+/** The response of the model before linearization dx/dt = f(x, u), y = C x + D u, by the classical Runge–Kutta
+ *  method (SUBSTEPS steps in each interval). An impulse of area a on the input j moves the state by
+ *  f(x0, a e_j) − f(x0, 0), as for any model in which the input enters linearly. The response is cut where the
+ *  state leaves the finite numbers. */
+export function simulateNonlinear(
+  sys: System,
+  f: (x: number[], u: number[]) => number[],
+  x0: number[],
+  input: Input,
+  tEnd: number,
+  N: number = STEPS,
+): Response {
+  const { C, D, m } = sys,
+    h = tEnd / N / SUBSTEPS,
+    out: Response = { t: [], x: [], y: [], u: [] };
+  let x = x0.slice();
+  if (input.kind === 'impulse') {
+    const e = new Array<number>(m).fill(0);
+    e[Math.min(Math.max(0, input.ch), m - 1)] = input.amp;
+    const f1 = f(x, e),
+      f0 = f(x, new Array<number>(m).fill(0));
+    x = x.map((v, i) => v + f1[i] - f0[i]);
+  }
+  const add = (a: number[], b: number[], k: number) => a.map((v, i) => v + k * b[i]);
+  for (let k = 0; k <= N; k++) {
+    const t = (k * tEnd) / N,
+      u = inputAt(input, m, t);
+    if (!x.every(Number.isFinite)) break;
+    out.t.push(t);
+    out.x.push(x);
+    out.u.push(u);
+    out.y.push(mulVec(C, x).map((v, i) => v + D[i].reduce((s, d, j) => s + d * u[j], 0)));
+    for (let j = 0; j < SUBSTEPS && k < N; j++) {
+      const ts = t + j * h,
+        k1 = f(x, inputAt(input, m, ts)),
+        k2 = f(add(x, k1, h / 2), inputAt(input, m, ts + h / 2)),
+        k3 = f(add(x, k2, h / 2), inputAt(input, m, ts + h / 2)),
+        k4 = f(add(x, k3, h), inputAt(input, m, ts + h));
+      x = x.map((v, i) => v + (h / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+    }
+  }
+  return out;
+}
+
 /** The eigenvalues of A and the stability they mean: 'stable' (all in the open left half-plane), 'unstable' (one
  *  in the open right half-plane) or 'boundary' (none to the right, one on the imaginary axis: within a relative
  *  tolerance, so that round-off does not decide) */
