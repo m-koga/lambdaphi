@@ -7,7 +7,7 @@ import { InputError } from './040-parser.ts';
 import { type Errors, initialState, S, type System, systemOf } from './060-state.ts';
 import { modelOf } from './050-models.ts';
 import { eigenvalues, type Response, simulate, simulateNonlinear, STEPS } from './070-response.ts';
-import type { Complex, Mat } from './030-matrix.ts';
+import { type Complex, eig, type Mat } from './030-matrix.ts';
 import { closedLoop, maxInput, simulateLoop } from './095-feedback.ts';
 import {
   type Servo,
@@ -18,12 +18,21 @@ import {
   type ServoResponse,
   simulateServo,
 } from './097-servo.ts';
+import {
+  initialEstimate,
+  loopMatrix,
+  type Observer,
+  observerOf,
+  observerPoles,
+  type ObserverResponse,
+  simulateObserver,
+} from './098-observer.ts';
 import { T } from './020-i18n.ts';
 import { $, esc } from './400-dom.ts';
 import { setOnChange, showErrors } from './420-settings.ts';
 import { clearViews, drawEigs, drawPhase, drawSystem, drawTime } from './430-views.ts';
 import { setMotion } from './435-animation.ts';
-import { drawCo, drawFeedback, drawServo, drawTf } from './438-analysis-views.ts';
+import { drawCo, drawFeedback, drawObserver, drawServo, drawTf } from './438-analysis-views.ts';
 
 /** The results of the last update (null when the settings have an error): the system (the model of the design) and
  *  the plant simulated, the eigenvalues of A; with a control, its gain K, the controller (servo), the closed loop of
@@ -42,6 +51,9 @@ export let lastResult: {
   nonlinear: Response | null;
   maxU: number[];
   measures: ServoMeasures | null;
+  obs: Observer | null;
+  obsEigs: Complex[] | null;
+  loopEigs: Complex[] | null;
 } | null = null;
 
 /** Computes everything again from S and draws it */
@@ -56,6 +68,16 @@ export function update() {
     }
   const fb = sys ? servoOf(sys, S) : null;
   if (fb) Object.assign(errors, fb.errors);
+  // the observer, designed with the model, and its initial estimate
+  const ob = sys ? observerOf(sys, S) : null;
+  if (ob) Object.assign(errors, ob.errors);
+  let xh0: number[] | null = null;
+  if (sys && ob?.obs)
+    try {
+      xh0 = initialEstimate(sys.n, S);
+    } catch (e) {
+      (errors as Errors).xhat0 = e instanceof InputError ? e : new InputError(String(e));
+    }
   // the plant simulated: the model, or the same model with parameters of its own
   let plant = sys;
   if (sys && S.mismatch && modelOf(S.model)) {
@@ -65,6 +87,7 @@ export function update() {
   }
   showErrors(errors);
   $('fbPanel').hidden = !fb;
+  $('obsPanel').hidden = !ob;
   if (!sys || !x0) {
     lastResult = null;
     clearViews();
@@ -82,27 +105,57 @@ export function update() {
     closed = K && !isServo ? closedLoop(sys, K) : null,
     closedEigs = servo ? servoPoles(sys, servo) : null,
     withNl = S.compare && !!plant!.nonlinear,
-    // the joined simulation for a servo, a disturbance or a plant of its own; else that of Chapters 1–7
-    joined = isServo || S.dist.kind !== 'none' || plant !== sys,
-    response: Response = joined
-      ? simulateServo(plant!, servo, x0, input, S.dist, S.tEnd)
-      : K
-        ? simulateLoop(sys, K, x0, input, S.tEnd)
-        : simulate(sys, x0, input, S.tEnd),
+    obs = ob?.obs && xh0 ? ob.obs : null,
+    // with an observer or noise: the simulation with the estimate (Chapters 9, 10); for a servo, a disturbance or a
+    // plant of its own: the joined simulation (Chapter 8); else that of Chapters 1–7
+    withObs = !!obs || S.noise > 0,
+    joined = withObs || isServo || S.dist.kind !== 'none' || plant !== sys,
+    response: Response = withObs
+      ? simulateObserver(plant!, servo, obs, x0, xh0 ?? x0, input, S.dist, S.noise, S.tEnd)
+      : joined
+        ? simulateServo(plant!, servo, x0, input, S.dist, S.tEnd)
+        : K
+          ? simulateLoop(sys, K, x0, input, S.tEnd)
+          : simulate(sys, x0, input, S.tEnd),
     nonlinear: Response | null = !withNl
       ? null
-      : joined
-        ? simulateServo(plant!, servo, x0, input, S.dist, S.tEnd, STEPS, true)
-        : K
-          ? simulateLoop(sys, K, x0, input, S.tEnd, true)
-          : simulateNonlinear(sys, sys.nonlinear!, x0, input, S.tEnd),
+      : withObs
+        ? simulateObserver(plant!, servo, obs, x0, xh0 ?? x0, input, S.dist, S.noise, S.tEnd, STEPS, true)
+        : joined
+          ? simulateServo(plant!, servo, x0, input, S.dist, S.tEnd, STEPS, true)
+          : K
+            ? simulateLoop(sys, K, x0, input, S.tEnd, true)
+            : simulateNonlinear(sys, sys.nonlinear!, x0, input, S.tEnd),
     maxU = maxInput(response),
     // the measures of a servo: before a disturbance starts, if it does within the time shown
     until = S.dist.kind !== 'none' ? S.dist.t0 : Infinity,
     measures = isServo ? servoMeasures(response as ServoResponse, servo!.track, until) : null;
-  lastResult = { sys, plant: plant!, eigs, K, servo, closed, closedEigs, response, nonlinear, maxU, measures };
+  // the poles of the observer, and those of the whole loop (control and observer, the separation theorem)
+  const obsEigs = obs ? observerPoles(obs) : null,
+    loopEigs = obs && servo && K ? eig(loopMatrix(sys, servo, obs)) : null;
+  lastResult = {
+    sys,
+    plant: plant!,
+    eigs,
+    K,
+    servo,
+    closed,
+    closedEigs,
+    obs,
+    obsEigs,
+    loopEigs,
+    response,
+    nonlinear,
+    maxU,
+    measures,
+  };
   drawSystem(sys);
-  drawEigs(eigs, closedEigs);
+  drawEigs(eigs, closedEigs, obsEigs, loopEigs);
+  if (obs) drawObserver(sys, obs, servo && K ? servo : null, loopEigs, response as ObserverResponse);
+  else {
+    const e = ob?.errors.obsPoles ?? ob?.errors.xhat0;
+    $('obsInfo').innerHTML = e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : '';
+  }
   drawTime(sys, response, S, nonlinear, joined ? (response as ServoResponse) : null, isServo);
   $('phasePanel').hidden = sys.n < 2;
   if (sys.n >= 2) drawPhase(closed ?? sys, closedEigs ?? eigs, response, S, nonlinear, joined);

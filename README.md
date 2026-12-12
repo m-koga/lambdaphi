@@ -8,7 +8,7 @@ LambdaPhi (λΦ: the eigenvalues λ and the transition matrix Φ) is a simulator
 browser, for a course of modern control and its textbook "Hands-On Modern Control". It is the sister app of
 [SigmaOmega](https://github.com/m-koga/sigmaomega) (classical control).
 
-## What it does (version 0.5)
+## What it does (version 0.6)
 
 - **System**: an example system with its physical parameters (DC motor, mass-spring-damper, cart inverted pendulum
   linearized about the upright position), or the matrices A, B, C, D written as `[0 1; -2 -3]` (with expressions
@@ -32,6 +32,8 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 - **Servo systems**: precompensation u = −Kx + Nr, or an integrator u = −Kx + kI∫(r − y)dt designed for the
   augmented system; a step, ramp or sine reference; a step or sine **disturbance** on the input of the plant; a
   **plant** whose parameters differ from the model; specifications (overshoot, settling time, largest |u|) checked.
+- **Observers** of full and reduced order (the estimate drawn with the state, the poles draggable), control with
+  the estimate (the poles of the whole loop, the controller as a transfer function), and measurement noise.
 - **Links and files**: "Copy link" puts the settings in the address (`#lang=…&s=…`); "Save" and "Open" use a JSON
   file. Japanese and English.
 
@@ -40,13 +42,13 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 | Path | What it is |
 |---|---|
 | `src/index.html`, `src/css/`, `src/i18n.json` | The page template, its style sheet and the Japanese texts |
-| `src/ts/010–095` | The computing layers (no page): change log, languages, translation, matrices (solve, `expm`, `eig`), parser, models, polynomials and realizations, settings, response, scenarios, analysis (transfer functions, step measures, ranks, controllability and observability), state feedback (poles as text, pole placement, the closed loop), servo systems (precompensation, the augmented system, disturbances, the joined simulation, measures) |
+| `src/ts/010–095` | The computing layers (no page): change log, languages, translation, matrices (solve, `expm`, `eig`), parser, models, polynomials and realizations, settings, response, scenarios, analysis (transfer functions, step measures, ranks, controllability and observability), state feedback (poles as text, pole placement, the closed loop), servo systems (precompensation, the augmented system, disturbances, the joined simulation, measures), observers (full and reduced order, placement for several outputs, the loop with the estimate, noise) |
 | `src/ts/400–990` | The page: elements, plots, settings panel, motion scenes, views, animation, `update()`, dragging the poles, links and files, language, the textbook's channel, start-up |
 | `scripts/build.ts` | Builds `index.html` (`npm run build`) |
 | `scripts/build-core.ts` | Builds `core/lambdaphi-core.js`, the computing layers for the textbook (`npm run core`) |
 | `scripts/publish-edits.ts` | The edits that turn the published page into the new one, for publishing from an account that may edit the artifact but does not own it (`npm run edits -- <live version>`) |
 | `PLAN.md` | The plan of the app (in Japanese): functions by chapter, numerical methods, the order of the versions and the progress |
-| `tests/` | Unit tests (`node --test`): matrices, parser, response, settings and scenarios, analysis, state feedback, servo systems, dictionary, layers, licenses, build, publishing edits |
+| `tests/` | Unit tests (`node --test`): matrices, parser, response, settings and scenarios, analysis, state feedback, servo systems, observers, dictionary, layers, licenses, build, publishing edits |
 | `ui/` | Browser tests (Playwright) |
 
 ## Development

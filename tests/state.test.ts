@@ -71,6 +71,10 @@ test('scenarios and links keep the settings; wrong fields are left out', () => {
   st.mismatch = true;
   st.plantParams.pendulum.m = 0.12;
   st.spec.overshoot = 10;
+  st.observer = 'reduced';
+  st.obsPoles = '-6, -7';
+  st.xhat0 = '[0 0.05 0 0]';
+  st.noise = 0.001;
   const back = defaultSettings();
   applyScenario(scenarioInHash(linkHash('ja', st)), back);
   assert.deepEqual(back, st);

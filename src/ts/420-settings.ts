@@ -8,7 +8,16 @@ import type { Mat } from './030-matrix.ts';
 import { matrixText } from './040-parser.ts';
 import { MODEL_KEYS, MODELS, modelOf, type ModelKey } from './050-models.ts';
 import type { Realization } from './055-poly.ts';
-import { type Control, type DistKind, type Errors, type GainBy, type InputKind, S, systemOf } from './060-state.ts';
+import {
+  type Control,
+  type DistKind,
+  type Errors,
+  type GainBy,
+  type InputKind,
+  type ObserverKind,
+  S,
+  systemOf,
+} from './060-state.ts';
 import { parsePoles, polesText } from './095-feedback.ts';
 import { $, esc } from './400-dom.ts';
 
@@ -113,6 +122,33 @@ function showInputFields() {
   $('distBox').hidden = S.dist.kind === 'none';
   $('distFreqRow').hidden = S.dist.kind !== 'sine';
   $('plantParams').hidden = !S.mismatch;
+  $('obsBox').hidden = S.observer === 'none';
+}
+// the observer turned on with no poles written: three times the poles of the control (or -2, -4, …), as many as
+// the observer needs
+function defaultObserver() {
+  const { sys } = systemOf();
+  if (!sys || S.observer === 'none') return;
+  const no = S.observer === 'full' ? sys.n : sys.n - sys.p;
+  let base: { re: number; im: number }[] = [];
+  try {
+    base = S.control !== 'none' && S.gainBy === 'poles' ? parsePoles(S.poles).filter(z => z.im === 0) : [];
+  } catch {
+    base = [];
+  }
+  let have: { re: number; im: number }[] | null = null;
+  try {
+    have = parsePoles(S.obsPoles);
+  } catch {
+    have = null;
+  }
+  if (have && have.length === no) return;
+  const poles = Array.from({ length: no }, (_, i) => ({
+    re: i < base.length ? 3 * base[i].re : -2 * (i + 1),
+    im: 0,
+  }));
+  S.obsPoles = polesText(poles, 6);
+  input('obsPoles').value = S.obsPoles;
 }
 // the number of poles a control needs: n, or n + 1 with the integrator; a list of another length is made to fit
 // (a pole left of the others added, or the last ones dropped)
@@ -183,6 +219,10 @@ export function fillSettings() {
   input('distT0').value = String(S.dist.t0);
   input('distFreq').value = String(S.dist.freq);
   input('mismatch').checked = S.mismatch;
+  $<HTMLSelectElement>('observer').value = S.observer;
+  input('obsPoles').value = S.obsPoles;
+  input('xhat0').value = S.xhat0;
+  input('noise').value = String(S.noise);
   input('specOs').value = Number.isFinite(S.spec.overshoot) ? String(S.spec.overshoot) : '';
   input('specTs').value = Number.isFinite(S.spec.settling) ? String(S.spec.settling) : '';
   input('specU').value = Number.isFinite(S.spec.umax) ? String(S.spec.umax) : '';
@@ -205,6 +245,8 @@ export function showErrors(errors: Errors) {
     ['poles', 'errPoles', 'poles'],
     ['K', 'errK', 'gainK'],
     ['plant', 'errPlant', ''],
+    ['obsPoles', 'errObsPoles', 'obsPoles'],
+    ['xhat0', 'errXhat0', 'xhat0'],
   ] as const;
   for (const [f, errId, inId] of fields) {
     const e = errors[f];
@@ -347,6 +389,25 @@ export function initSettings() {
       S.spec[k] = input(id).value.trim() !== '' && v > 0 ? v : NaN;
       onChange();
     });
+  $<HTMLSelectElement>('observer').addEventListener('change', e => {
+    S.observer = (e.target as HTMLSelectElement).value as ObserverKind;
+    defaultObserver();
+    showInputFields();
+    onChange();
+  });
+  for (const [id, k] of [
+    ['obsPoles', 'obsPoles'],
+    ['xhat0', 'xhat0'],
+  ] as const)
+    input(id).addEventListener('input', () => {
+      S[k] = input(id).value;
+      onChange();
+    });
+  input('noise').addEventListener('input', () => {
+    const v = Number(input('noise').value);
+    S.noise = input('noise').value.trim() !== '' && v >= 0 ? v : 0;
+    onChange();
+  });
   input('mismatch').addEventListener('change', () => {
     S.mismatch = input('mismatch').checked;
     // the plant starts equal to the model, to be changed from there

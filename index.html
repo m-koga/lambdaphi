@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.5.1">
+<meta name="version" content="0.6.0">
 <title>LambdaPhi — State-Space Control Simulator</title>
 <meta name="claude:search" content="A browser simulator of state equations for a course of modern control. Enter the matrices A, B, C, D or pick an example system such as a DC motor or a cart inverted pendulum, and see the time response of the states and the eigenvalues of A in the complex plane. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -465,6 +465,10 @@ table.eig th {
 .facts.servo td {
   padding-right: 16px;
 }
+.legend i.dashdot {
+  border-top-style: dashed;
+  border-top-width: 3px;
+}
 </style>
 </head>
 <body>
@@ -556,6 +560,20 @@ table.eig th {
         <label class="row"><span data-i18n>Largest |u| ≤</span><input id="specU" type="number" step="any" min="0"></label>
       </div>
     </div>
+    <h2 data-i18n>Observer</h2>
+    <label class="row"><span data-i18n>Observer</span><select id="observer">
+      <option value="none" data-i18n>None</option>
+      <option value="full" data-i18n>Full-order observer</option>
+      <option value="reduced" data-i18n>Reduced-order observer</option>
+    </select></label>
+    <div id="obsBox">
+      <label class="mat"><span data-i18n>Poles</span><input id="obsPoles" spellcheck="false"></label>
+      <div class="err" id="errObsPoles"></div>
+      <label class="mat"><span>x̂(0)</span><input id="xhat0" spellcheck="false" placeholder="0"></label>
+      <div class="err" id="errXhat0"></div>
+      <p class="note" data-i18n>The observer estimates the state from the outputs y and the input u. With a control, the controller uses the estimate x̂ in place of x. Full order: n poles; reduced order: n − p poles (p outputs). You can also drag the blue × in the plot of the poles.</p>
+    </div>
+    <label class="row"><span data-i18n>Measurement noise (standard deviation)</span><input id="noise" type="number" step="any" min="0"></label>
     <h2 data-i18n>Disturbance</h2>
     <label class="row"><span data-i18n>Kind</span><select id="distKind">
       <option value="none" data-i18n>None</option>
@@ -621,6 +639,10 @@ table.eig th {
       <h2 data-i18n>State feedback</h2>
       <div id="fbInfo"></div>
     </section>
+    <section class="card" id="obsPanel">
+      <h2 data-i18n>Observer</h2>
+      <div id="obsInfo"></div>
+    </section>
     <section class="card" id="tfPanel">
       <div class="h2row"><h2 data-i18n>Transfer function</h2>
         <span class="axes"><label id="tfInRow"><span data-i18n>From input</span> <select id="tfIn"></select></label>
@@ -657,6 +679,22 @@ table.eig th {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.6.0",
+      d: "2026-12-13",
+      en: [
+        "Observers: of full order (n poles) and of reduced order (n − p poles), with the initial estimate x̂(0). The estimates are drawn with the states (dash-dot), and the poles of the observer in blue in the plot of the poles, where they can be dragged. With several outputs, L is the smallest found by joining the outputs with weights (the method of the textbook) or by the Sylvester equation.",
+        "Control with the observer: the controller uses x̂ in place of x (state feedback, precompensation, integrator). The table lists the poles of the whole loop (the separation theorem), and the panel of the observer shows L, its poles and the controller from each measured output to the input as a transfer function.",
+        "Measurement noise: a normal noise of a given standard deviation on every measured output, the same for the same settings.",
+        "The poles of a servo system can be dragged too."
+      ],
+      ja: [
+        "オブザーバ：同一次元（極 n 個）と最小次元（極 n − p 個）。推定値の初期値 x̂(0) を設定できる。推定値は状態と同じ図に一点鎖線で描き、オブザーバの極は極の図に青で示してドラッグできる。出力が複数のときの L は、出力を重みでまとめる方法（教科書の方法）とシルベスタ方程式から求めたもののうち、最も小さいもの。",
+        "オブザーバを使った制御：制御器は x の代わりに x̂ を使う（状態フィードバック、前置補償、積分器）。表には閉ループ全体の極を示し（分離定理）、オブザーバのパネルには L、オブザーバの極、各出力から入力までの制御器の伝達関数を示す。",
+        "測定ノイズ：指定した標準偏差の正規分布のノイズを、測定するすべての出力に加える。同じ設定なら同じノイズになる。",
+        "サーボ系の極もドラッグできるようにした。"
+      ]
+    },
     {
       v: "0.5.1",
       d: "2026-12-13",
@@ -1262,6 +1300,72 @@ table.eig th {
   },
   "The input set above is the reference r of the output followed. Precompensation: u = −Kx + Nr. Integrator: u = −Kx + kI∫(r − y)dt, with n + 1 poles (the states and the integrator).": {
     "ja": "上で設定した入力が、追従させる出力の目標値 r になる。前置補償：u = −Kx + Nr。積分器：u = −Kx + kI∫(r − y)dt、極は n + 1 個（状態と積分器の分）。"
+  },
+  "Observer": {
+    "ja": "オブザーバ"
+  },
+  "Full-order observer": {
+    "ja": "同一次元オブザーバ"
+  },
+  "Reduced-order observer": {
+    "ja": "最小次元オブザーバ"
+  },
+  "The observer estimates the state from the outputs y and the input u. With a control, the controller uses the estimate x̂ in place of x. Full order: n poles; reduced order: n − p poles (p outputs). You can also drag the blue × in the plot of the poles.": {
+    "ja": "オブザーバは出力 y と入力 u から状態を推定する。制御をかけると、制御器は x の代わりに推定値 x̂ を使う。同一次元：極は n 個、最小次元：極は n − p 個（p は出力の数）。極の図の青い × をドラッグしても動かせる。"
+  },
+  "Measurement noise (standard deviation)": {
+    "ja": "測定ノイズ（標準偏差）"
+  },
+  "Write {n} poles of the observer": {
+    "ja": "オブザーバの極を {n} 個書く"
+  },
+  "The system is not observable: no L moves the eigenvalues {list}": {
+    "ja": "可観測でない：固有値 {list} はどの L でも動かない"
+  },
+  "No weights of the outputs make the observer placeable": {
+    "ja": "オブザーバの極を置ける出力の重みが見つからない"
+  },
+  "The reduced-order observer needs D = 0": {
+    "ja": "最小次元オブザーバには D = 0 が要る"
+  },
+  "The reduced-order observer needs fewer outputs than states": {
+    "ja": "最小次元オブザーバには、状態より少ない出力が要る"
+  },
+  "The reduced-order observer needs independent outputs (C of full row rank)": {
+    "ja": "最小次元オブザーバには、独立な出力（行フルランクの C）が要る"
+  },
+  "x̂(0) must have {n} elements (the number of states)": {
+    "ja": "x̂(0) は {n} 個（状態の数）の要素にする"
+  },
+  "{name} (estimate)": {
+    "ja": "{name}（推定値）"
+  },
+  "Poles of the closed loop (control and observer)": {
+    "ja": "閉ループの極（制御とオブザーバ）"
+  },
+  "Grey ×: the eigenvalues of A. Red ×: the poles of the control. Blue ×: the poles of the observer.": {
+    "ja": "灰色の ×：A の固有値。赤い ×：制御の極。青い ×：オブザーバの極。"
+  },
+  "Grey ×: the eigenvalues of A. Blue ×: the poles of the observer.": {
+    "ja": "灰色の ×：A の固有値。青い ×：オブザーバの極。"
+  },
+  "Controller from {y} to {u}": {
+    "ja": "{y} から {u} への制御器"
+  },
+  "{n} states": {
+    "ja": "状態 {n} 個"
+  },
+  "Weights of the outputs": {
+    "ja": "出力の重み"
+  },
+  "Poles of the observer": {
+    "ja": "オブザーバの極"
+  },
+  "|x − x̂| at the end": {
+    "ja": "最後の |x − x̂|"
+  },
+  "Poles of the whole loop": {
+    "ja": "閉ループ全体の極"
   }
 };
   var isLang = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(LANGUAGES, x);
@@ -1911,6 +2015,7 @@ table.eig th {
     GAIN_BY: () => GAIN_BY,
     INPUT_KINDS: () => INPUT_KINDS,
     MAX_STATES: () => MAX_STATES,
+    OBSERVERS: () => OBSERVERS,
     S: () => S,
     applySettings: () => applySettings,
     defaultSettings: () => defaultSettings,
@@ -1919,6 +2024,7 @@ table.eig th {
   });
   var INPUT_KINDS = ["none", "step", "impulse", "sine", "ramp"];
   var CONTROLS = ["none", "statefb", "precomp", "integral"];
+  var OBSERVERS = ["none", "full", "reduced"];
   var DIST_KINDS = ["none", "step", "sine"];
   var GAIN_BY = ["poles", "gain"];
   var MAX_STATES = 20;
@@ -1950,7 +2056,11 @@ table.eig th {
     dist: { kind: "none", amp: 1, t0: 1, freq: 1, ch: 0 },
     mismatch: false,
     plantParams: defaultParams(),
-    spec: { overshoot: NaN, settling: NaN, umax: NaN }
+    spec: { overshoot: NaN, settling: NaN, umax: NaN },
+    observer: "none",
+    obsPoles: "",
+    xhat0: "",
+    noise: 0
   });
   var S = defaultSettings();
   function systemOf(st = S) {
@@ -2042,7 +2152,7 @@ table.eig th {
               if (sym in next[f][k] && typeof x === "number" && Number.isFinite(x)) next[f][k][sym] = x;
           }
       }
-    for (const f of ["A", "B", "C", "D", "num", "den", "x0", "poles", "K"])
+    for (const f of ["A", "B", "C", "D", "num", "den", "x0", "poles", "K", "obsPoles", "xhat0"])
       if (typeof o[f] === "string") next[f] = o[f];
     if (o.realization === "controllable" || o.realization === "observable") next.realization = o.realization;
     if (INPUT_KINDS.includes(o.input)) next.input = o.input;
@@ -2062,6 +2172,8 @@ table.eig th {
       }
     if (typeof o.compare === "boolean") next.compare = o.compare;
     if (typeof o.mismatch === "boolean") next.mismatch = o.mismatch;
+    if (OBSERVERS.includes(o.observer)) next.observer = o.observer;
+    if (typeof o.noise === "number" && Number.isFinite(o.noise) && o.noise >= 0) next.noise = o.noise;
     if (typeof o.track === "number" && Number.isInteger(o.track) && o.track >= 0) next.track = o.track;
     if (o.dist && typeof o.dist === "object") {
       const d2 = o.dist;
@@ -2656,6 +2768,358 @@ table.eig th {
     };
   }
 
+  // src/ts/098-observer.ts
+  var observer_exports = {};
+  __export(observer_exports, {
+    controllerSystem: () => controllerSystem,
+    initialEstimate: () => initialEstimate,
+    loopMatrix: () => loopMatrix,
+    noiseSequence: () => noiseSequence,
+    observerOf: () => observerOf,
+    observerPoles: () => observerPoles,
+    placeDual: () => placeDual,
+    placeSylvester: () => placeSylvester,
+    simulateObserver: () => simulateObserver
+  });
+  var sysOf = (A, B) => ({
+    A,
+    B,
+    C: zeros(1, rows(A)),
+    D: zeros(1, B[0].length),
+    n: rows(A),
+    m: B[0].length,
+    p: 1,
+    states: [],
+    inputs: [],
+    outputs: []
+  });
+  var fro = (M) => Math.hypot(...M.flat());
+  function placeSylvester(A, B, poles, G) {
+    const n = rows(A), Lam = zeros(n, n);
+    let k = 0;
+    for (const z of poles) {
+      if (z.im < 0) continue;
+      if (z.im === 0) Lam[k][k++] = z.re;
+      else {
+        Lam[k][k] = z.re;
+        Lam[k][k + 1] = z.im;
+        Lam[k + 1][k] = -z.im;
+        Lam[k + 1][k + 1] = z.re;
+        k += 2;
+      }
+    }
+    if (k !== n) return null;
+    const M = zeros(n * n, n * n), BG = mul(B, G), rhs = zeros(n * n, 1);
+    for (let c = 0; c < n; c++)
+      for (let i = 0; i < n; i++) {
+        const r = c * n + i;
+        rhs[r][0] = BG[i][c];
+        for (let j = 0; j < n; j++) M[r][c * n + j] += A[i][j];
+        for (let cc = 0; cc < n; cc++) M[r][cc * n + i] -= Lam[cc][c];
+      }
+    try {
+      const v = solve(M, rhs), X = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_2, c) => v[c * n + i][0])), K = mul(G, inv(X));
+      const got = eig(sub(A, mul(B, K))), ok = poles.every((z) => got.some((w) => Math.hypot(w.re - z.re, w.im - z.im) <= 1e-6 * (1 + Math.hypot(z.re, z.im))));
+      return ok && K.flat().every(Number.isFinite) ? K : null;
+    } catch {
+      return null;
+    }
+  }
+  function placeDual(A, C, poles) {
+    const n = rows(A), p = rows(C), At = transpose(A);
+    if (poles.length !== n) throw new InputError("Write {n} poles of the observer", { n });
+    if (rank(ctrbMatrix(At, transpose(C))) < n) {
+      const sys = { ...sysOf(A, zeros(n, 1)), C, p }, list2 = modes(sys, eig(A)).filter((o) => !o.observable).map(
+        (o) => Math.abs(o.lam.im) < 1e-12 ? fmtNum(o.lam.re) : `${fmtNum(o.lam.re)}±${fmtNum(Math.abs(o.lam.im))}j`
+      );
+      throw new InputError("The system is not observable: no L moves the eigenvalues {list}", { list: list2.join(", ") });
+    }
+    const candidates = p === 1 ? [[1]] : p === 2 ? Array.from({ length: 90 }, (_, k) => [Math.cos(k * Math.PI / 90), Math.sin(k * Math.PI / 90)]) : [
+      ...Array.from({ length: p }, (_, i) => Array.from({ length: p }, (_2, j) => i === j ? 1 : 0)),
+      new Array(p).fill(1),
+      ...Array.from({ length: 30 }, (_, k) => Array.from({ length: p }, (_2, j) => Math.cos((k + 1) * (j + 1))))
+    ];
+    const Ct = transpose(C), try1 = (A0, g) => {
+      const b = Ct.map((r) => [r.reduce((acc, c, j) => acc + c * g[j], 0)]);
+      if (rank(ctrbMatrix(A0, b)) < n) return null;
+      return placePoles(sysOf(A0, b), poles)[0];
+    };
+    let best = null;
+    const keep = (L, g) => {
+      if (!best || fro(L) < fro(best.L)) best = { L, g };
+    };
+    if (p > 1)
+      for (let t = 1; t <= 40; t++) {
+        const G = Array.from(
+          { length: p },
+          (_, i) => Array.from({ length: n }, (_2, j) => Math.sin(11 * t + 5 * i + 2 * j + 1))
+        );
+        const Kt = placeSylvester(At, Ct, poles, G);
+        if (Kt) keep(transpose(Kt), []);
+      }
+    for (const g of candidates) {
+      const k = try1(At, g);
+      if (k)
+        keep(
+          k.map((ki) => g.map((gj) => ki * gj)),
+          g
+        );
+    }
+    for (let t = 1; !best && t <= 20; t++) {
+      const size = (1 + rows(A)) * t, F = Array.from(
+        { length: p },
+        (_, i) => Array.from({ length: n }, (_2, j) => size * Math.sin(7 * t + 3 * i + j + 1))
+      ), A0 = sub(At, mul(Ct, F));
+      for (const g of candidates) {
+        const k = try1(A0, g);
+        if (k) keep(transpose(F.map((row2, i) => row2.map((f, j) => f + g[i] * k[j]))), g);
+      }
+    }
+    if (!best) throw new InputError("No weights of the outputs make the observer placeable");
+    return best;
+  }
+  var fmtNum = (x) => String(Math.round(x * 1e4) / 1e4);
+  function observerOf(sys, st) {
+    if (st.observer === "none") return null;
+    const { A, B, C, D, n, p } = sys, fail = (e) => ({
+      obs: null,
+      errors: { obsPoles: e instanceof InputError ? e : new InputError(String(e)) }
+    });
+    try {
+      const poles = parsePoles(st.obsPoles);
+      if (st.observer === "full") {
+        if (poles.length !== n) throw new InputError("Write {n} poles of the observer", { n });
+        const { L: L2, g: g2 } = placeDual(A, C, poles);
+        return {
+          obs: {
+            kind: "full",
+            L: L2,
+            g: g2,
+            poles,
+            no: n,
+            Ao: sub(A, mul(L2, C)),
+            Bu: sub(B, mul(L2, D)),
+            By: L2,
+            Co: eye(n),
+            Dy: zeros(n, p),
+            R: null
+          },
+          errors: {}
+        };
+      }
+      if (D.some((r) => r.some((x) => x !== 0))) throw new InputError("The reduced-order observer needs D = 0");
+      if (p >= n) throw new InputError("The reduced-order observer needs fewer outputs than states");
+      if (rank(C) < p) throw new InputError("The reduced-order observer needs independent outputs (C of full row rank)");
+      if (poles.length !== n - p) throw new InputError("Write {n} poles of the observer", { n: n - p });
+      const R = [];
+      for (let i = 0; i < n && R.length < n - p; i++) {
+        const e = Array.from({ length: n }, (_, j) => i === j ? 1 : 0);
+        if (rank([...C, ...R, e]) === p + R.length + 1) R.push(e);
+      }
+      const M = [...C, ...R], Mi = inv(M), Ab = mul(mul(M, A), Mi), Bb = mul(M, B), A11 = part(Ab, 0, p, 0, p), A12 = part(Ab, 0, p, p, n), A21 = part(Ab, p, n, 0, p), A22 = part(Ab, p, n, p, n), B1 = part(Bb, 0, p, 0, sys.m), B2 = part(Bb, p, n, 0, sys.m), { L, g } = placeDual(A22, A12, poles), Ao = sub(A22, mul(L, A12)), Mw = part(Mi, 0, n, p, n);
+      return {
+        obs: {
+          kind: "reduced",
+          L,
+          g,
+          poles,
+          no: n - p,
+          Ao,
+          Bu: sub(B2, mul(L, B1)),
+          By: sub(mul(Ao, L), sub(mul(L, A11), A21)),
+          Co: Mw,
+          Dy: mul(
+            Mi,
+            [...eye(p), ...L].map((r) => r)
+          ),
+          R
+        },
+        errors: {}
+      };
+    } catch (e) {
+      return fail(e);
+    }
+  }
+  function initialEstimate(n, st) {
+    if (!st.xhat0.trim()) return new Array(n).fill(0);
+    const M = parseMatrix(st.xhat0), v = rows(M) === 1 ? M[0] : M.map((r) => r.length === 1 ? r[0] : NaN);
+    if (v.length !== n || v.some((x) => Number.isNaN(x)))
+      throw new InputError("x̂(0) must have {n} elements (the number of states)", { n });
+    return v;
+  }
+  function noiseSequence(N, p, sd, seed = 1) {
+    let a = seed >>> 0;
+    const uniform = () => {
+      a = a + 1831565813 >>> 0;
+      let t = a;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+    const normal = () => {
+      const u = Math.max(uniform(), 1e-300), v = uniform();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    };
+    return Array.from({ length: N + 1 }, () => Array.from({ length: p }, () => sd > 0 ? sd * normal() : 0));
+  }
+  function loopOf(plant, s, o, r, d) {
+    const { A, B, C, D, n, m: m2, p } = plant, mode = s?.mode ?? "none", q = mode === "integral" ? 1 : 0, no = o?.no ?? 0, gr = r.kind === "impulse" || r.kind === "none" ? { G: [], g0: [] } : generatorOf(r), gd = d.kind === "none" ? { G: [], g0: [] } : generatorOf(d), nr = gr.g0.length, nd = gd.g0.length, iz = n, io = n + q, ir = io + no, id = ir + nr, NX = id + nd, W = NX + p, ch = Math.min(Math.max(0, r.ch), m2 - 1), dch = Math.min(Math.max(0, d.ch), m2 - 1), track = s ? Math.min(s.track, p - 1) : 0, K = s?.K ?? null;
+    const rIn = new Array(m2).fill(0);
+    if (mode === "none" || mode === "statefb") rIn[ch] = 1;
+    if (mode === "precomp") rIn[0] = s.N;
+    const Ymx = zeros(p, W);
+    for (let i = 0; i < p; i++) {
+      for (let j = 0; j < n; j++) Ymx[i][j] = C[i][j];
+      Ymx[i][NX + i] = 1;
+    }
+    const Xh = zeros(n, W);
+    if (o) {
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < no; j++) Xh[i][io + j] = o.Co[i][j];
+        for (let k = 0; k < p; k++) for (let j = 0; j < W; j++) Xh[i][j] += o.Dy[i][k] * Ymx[k][j];
+      }
+    } else for (let i = 0; i < n; i++) Xh[i][i] = 1;
+    const U = zeros(m2, W);
+    for (let i = 0; i < m2; i++) {
+      if (K) for (let j = 0; j < n; j++) for (let k = 0; k < W; k++) U[i][k] -= K[i][j] * Xh[j][k];
+      if (q) U[i][iz] -= s.kz;
+      if (nr) U[i][ir] += rIn[i] * r.amp;
+    }
+    const Wp = U.map((row2, i) => row2.map((v, k) => v + (nd && i === dch && k === id ? d.amp : 0))), Y = zeros(p, W), Ym = zeros(p, W);
+    for (let i = 0; i < p; i++)
+      for (let k = 0; k < W; k++) {
+        Y[i][k] = (k < n ? C[i][k] : 0) + D[i].reduce((acc, dd, j) => acc + dd * Wp[j][k], 0);
+        Ym[i][k] = Y[i][k] + (k === NX + i ? 1 : 0);
+      }
+    const Fw = zeros(NX, W);
+    for (let i = 0; i < n; i++)
+      for (let k = 0; k < W; k++) Fw[i][k] = (k < n ? A[i][k] : 0) + B[i].reduce((acc, b, j) => acc + b * Wp[j][k], 0);
+    if (q) {
+      for (let k = 0; k < W; k++) Fw[iz][k] = -Ym[track][k];
+      if (nr) Fw[iz][ir] += r.amp;
+    }
+    if (o)
+      for (let i = 0; i < no; i++)
+        for (let k = 0; k < W; k++)
+          Fw[io + i][k] = (k >= io && k < io + no ? o.Ao[i][k - io] : 0) + o.Bu[i].reduce((acc, b, j) => acc + b * U[j][k], 0) + o.By[i].reduce((acc, b, j) => acc + b * Ym[j][k], 0);
+    for (let i = 0; i < nr; i++) for (let j = 0; j < nr; j++) Fw[ir + i][ir + j] = gr.G[i][j];
+    for (let i = 0; i < nd; i++) for (let j = 0; j < nd; j++) Fw[id + i][id + j] = gd.G[i][j];
+    return {
+      NX,
+      iz,
+      io,
+      ir,
+      id,
+      F: Fw.map((row2) => row2.slice(0, NX)),
+      G: Fw.map((row2) => row2.slice(NX)),
+      U,
+      Y,
+      Ym,
+      Xh,
+      gr: gr.g0,
+      gd: gd.g0
+    };
+  }
+  function loopMatrix(sys, s, o) {
+    const none = { kind: "none", amp: 0, freq: 1, ch: 0 };
+    return loopOf(sys, s, o, none, none).F;
+  }
+  function controllerSystem(sys, s, o) {
+    const { m: m2, p } = sys, q = s.mode === "integral" ? 1 : 0, no = o.no, K = s.K, track = Math.min(s.track, p - 1), Uz = Array.from({ length: m2 }, () => q ? [-s.kz] : []), Ux = mul(K, o.Co).map((r) => r.map((v) => -v)), Uy = mul(K, o.Dy).map((r) => r.map((v) => -v)), N = q + no, A = zeros(N, N), Bc = zeros(N, p);
+    if (q) Bc[0][track] = -1;
+    for (let i = 0; i < no; i++) {
+      for (let j = 0; j < q; j++) A[q + i][j] = o.Bu[i].reduce((acc, b, k) => acc + b * Uz[k][j], 0);
+      for (let j = 0; j < no; j++) A[q + i][q + j] = o.Ao[i][j] + o.Bu[i].reduce((acc, b, k) => acc + b * Ux[k][j], 0);
+      for (let j = 0; j < p; j++) Bc[q + i][j] = o.By[i][j] + o.Bu[i].reduce((acc, b, k) => acc + b * Uy[k][j], 0);
+    }
+    return {
+      A,
+      B: Bc,
+      C: Uz.map((z, i) => [...z, ...Ux[i]]),
+      D: Uy,
+      n: N,
+      m: p,
+      p: m2,
+      states: [],
+      inputs: sys.outputs,
+      outputs: sys.inputs
+    };
+  }
+  function simulateObserver(plant, s, o, x0, xh0, r, d, sd, tEnd, N = STEPS, nonlinear = false) {
+    const { n, m: m2, p } = plant, h = tEnd / N, lp = loopOf(plant, s, o, r, d), { NX, iz, io, ir, id } = lp, q = s?.mode === "integral" ? 1 : 0, no = o?.no ?? 0, nr = lp.gr.length, nd = lp.gd.length, k0 = d.kind === "none" ? Infinity : Math.round(d.t0 / h), nu = noiseSequence(N, p, sd);
+    const xi0 = !o ? [] : o.kind === "full" ? xh0.slice() : (() => {
+      const y0 = mulVec(plant.C, x0).map((v, i) => v + nu[0][i]);
+      return mulVec(o.R, xh0).map((v, i) => v - o.L[i].reduce((acc, l2, j) => acc + l2 * y0[j], 0));
+    })();
+    let X = [...x0, ...q ? [0] : [], ...xi0, ...lp.gr, ...new Array(nd).fill(0)];
+    if (r.kind === "impulse") {
+      if (q) X[iz] += r.amp;
+      else {
+        const rIn = new Array(m2).fill(0);
+        if (!s || s.mode === "statefb") rIn[Math.min(Math.max(0, r.ch), m2 - 1)] = 1;
+        else if (s.mode === "precomp") rIn[0] = s.N;
+        for (let i = 0; i < n; i++) X[i] += plant.B[i].reduce((acc, b, j) => acc + b * rIn[j] * r.amp, 0);
+        for (let i = 0; i < no; i++) X[io + i] += o.Bu[i].reduce((acc, b, j) => acc + b * rIn[j] * r.amp, 0);
+      }
+    }
+    const out = { t: [], x: [], y: [], u: [], r: [], d: [], xhat: [], ym: [] };
+    const val = (row2, Xv, v) => row2.reduce((acc, c, k) => acc + c * (k < NX ? Xv[k] : v[k - NX]), 0);
+    const record = (k, Xv) => {
+      const v = nu[k];
+      out.t.push(k * h);
+      out.x.push(Xv.slice(0, n));
+      out.u.push(lp.U.map((row2) => val(row2, Xv, v)));
+      out.y.push(lp.Y.map((row2) => val(row2, Xv, v)));
+      out.ym.push(lp.Ym.map((row2) => val(row2, Xv, v)));
+      out.xhat.push(lp.Xh.map((row2) => val(row2, Xv, v)));
+      out.r.push(nr ? r.amp * Xv[ir] : 0);
+      out.d.push(nd ? d.amp * Xv[id] : 0);
+    };
+    if (nonlinear && plant.nonlinear) {
+      const f = plant.nonlinear, hs = h / SUBSTEPS, Wp = lp.U.map(
+        (row2, i) => row2.map((c, k) => c + (nd && i === Math.min(Math.max(0, d.ch), m2 - 1) && k === id ? d.amp : 0))
+      ), deriv = (Xv, v) => {
+        const dX = lp.F.map(
+          (row2, i) => i < n ? 0 : row2.reduce((acc, c, k) => acc + c * Xv[k], 0) + lp.G[i].reduce((acc, g, j) => acc + g * v[j], 0)
+        );
+        const w = Wp.map((row2) => val(row2, Xv, v)), fx = f(Xv.slice(0, n), w);
+        for (let i = 0; i < n; i++) dX[i] = fx[i];
+        return dX;
+      };
+      for (let k = 0; k <= N; k++) {
+        if (k === k0) for (let i = 0; i < nd; i++) X[id + i] = lp.gd[i];
+        if (!X.every(Number.isFinite)) break;
+        record(k, X);
+        const v = nu[k];
+        for (let j = 0; j < SUBSTEPS && k < N; j++) {
+          const k1 = deriv(X, v), k2 = deriv(
+            X.map((x, i) => x + hs / 2 * k1[i]),
+            v
+          ), k3 = deriv(
+            X.map((x, i) => x + hs / 2 * k2[i]),
+            v
+          ), k4 = deriv(
+            X.map((x, i) => x + hs * k3[i]),
+            v
+          );
+          X = X.map((x, i) => x + hs / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+        }
+      }
+      return out;
+    }
+    const big = zeros(NX + p, NX + p);
+    for (let i = 0; i < NX; i++) for (let k = 0; k < NX + p; k++) big[i][k] = k < NX ? lp.F[i][k] : lp.G[i][k - NX];
+    const Eb = expm(scale(big, h)), E = Eb.slice(0, NX).map((row2) => row2.slice(0, NX)), Gm = Eb.slice(0, NX).map((row2) => row2.slice(NX));
+    for (let k = 0; k <= N; k++) {
+      if (k === k0) for (let i = 0; i < nd; i++) X[id + i] = lp.gd[i];
+      record(k, X);
+      const v = nu[k];
+      X = mulVec(E, X).map((x, i) => x + Gm[i].reduce((acc, g, j) => acc + g * v[j], 0));
+    }
+    return out;
+  }
+  var observerPoles = (o) => eig(o.Ao);
+
   // src/ts/400-dom.ts
   var dom_exports = {};
   __export(dom_exports, {
@@ -2829,7 +3293,7 @@ table.eig th {
     for (const c of spec.curves ?? []) {
       g.strokeStyle = c.color;
       g.lineWidth = c.dot ? 2.5 : 2;
-      g.setLineDash(c.dot ? [1.5, 3] : c.dash ? [6, 4] : []);
+      g.setLineDash(c.dot ? [1.5, 3] : c.dashdot ? [8, 3, 2, 3] : c.dash ? [6, 4] : []);
       g.beginPath();
       c.x.forEach((x, i) => i ? g.lineTo(X(x), Y(c.y[i])) : g.moveTo(X(x), Y(c.y[i])));
       g.stroke();
@@ -2961,6 +3425,31 @@ table.eig th {
     $("distBox").hidden = S.dist.kind === "none";
     $("distFreqRow").hidden = S.dist.kind !== "sine";
     $("plantParams").hidden = !S.mismatch;
+    $("obsBox").hidden = S.observer === "none";
+  }
+  function defaultObserver() {
+    const { sys } = systemOf();
+    if (!sys || S.observer === "none") return;
+    const no = S.observer === "full" ? sys.n : sys.n - sys.p;
+    let base = [];
+    try {
+      base = S.control !== "none" && S.gainBy === "poles" ? parsePoles(S.poles).filter((z) => z.im === 0) : [];
+    } catch {
+      base = [];
+    }
+    let have = null;
+    try {
+      have = parsePoles(S.obsPoles);
+    } catch {
+      have = null;
+    }
+    if (have && have.length === no) return;
+    const poles = Array.from({ length: no }, (_, i) => ({
+      re: i < base.length ? 3 * base[i].re : -2 * (i + 1),
+      im: 0
+    }));
+    S.obsPoles = polesText(poles, 6);
+    input("obsPoles").value = S.obsPoles;
   }
   function fitPoles() {
     const { sys } = systemOf();
@@ -3021,6 +3510,10 @@ table.eig th {
     input("distT0").value = String(S.dist.t0);
     input("distFreq").value = String(S.dist.freq);
     input("mismatch").checked = S.mismatch;
+    $("observer").value = S.observer;
+    input("obsPoles").value = S.obsPoles;
+    input("xhat0").value = S.xhat0;
+    input("noise").value = String(S.noise);
     input("specOs").value = Number.isFinite(S.spec.overshoot) ? String(S.spec.overshoot) : "";
     input("specTs").value = Number.isFinite(S.spec.settling) ? String(S.spec.settling) : "";
     input("specU").value = Number.isFinite(S.spec.umax) ? String(S.spec.umax) : "";
@@ -3029,7 +3522,7 @@ table.eig th {
     showInputFields();
   }
   function showErrors(errors) {
-    const fields = [
+    const fields2 = [
       ["A", "errA", "matA"],
       ["B", "errB", "matB"],
       ["C", "errC", "matC"],
@@ -3040,9 +3533,11 @@ table.eig th {
       ["param", "errParam", ""],
       ["poles", "errPoles", "poles"],
       ["K", "errK", "gainK"],
-      ["plant", "errPlant", ""]
+      ["plant", "errPlant", ""],
+      ["obsPoles", "errObsPoles", "obsPoles"],
+      ["xhat0", "errXhat0", "xhat0"]
     ];
-    for (const [f, errId, inId] of fields) {
+    for (const [f, errId, inId] of fields2) {
       const e = errors[f];
       $(errId).textContent = e ? T(e.message, e.vars) : "";
       if (inId) $(inId).classList.toggle("bad", !!e);
@@ -3177,6 +3672,25 @@ table.eig th {
         S.spec[k] = input(id).value.trim() !== "" && v > 0 ? v : NaN;
         onChange();
       });
+    $("observer").addEventListener("change", (e) => {
+      S.observer = e.target.value;
+      defaultObserver();
+      showInputFields();
+      onChange();
+    });
+    for (const [id, k] of [
+      ["obsPoles", "obsPoles"],
+      ["xhat0", "xhat0"]
+    ])
+      input(id).addEventListener("input", () => {
+        S[k] = input(id).value;
+        onChange();
+      });
+    input("noise").addEventListener("input", () => {
+      const v = Number(input("noise").value);
+      S.noise = input("noise").value.trim() !== "" && v >= 0 ? v : 0;
+      onChange();
+    });
     input("mismatch").addEventListener("change", () => {
       S.mismatch = input("mismatch").checked;
       if (S.mismatch) S.plantParams[S.model] = { ...S.params[S.model] };
@@ -3346,6 +3860,7 @@ table.eig th {
   // src/ts/430-views.ts
   var views_exports = {};
   __export(views_exports, {
+    OBS_COLOR: () => OBS_COLOR,
     OPEN_COLOR: () => OPEN_COLOR,
     clearViews: () => clearViews,
     drawEigs: () => drawEigs,
@@ -3369,6 +3884,15 @@ table.eig th {
       }
     });
     if (st.plot.x) add2(r.x, nl && nl.x, sys.states, false);
+    const xhat = r.xhat;
+    if (st.plot.x && xhat && st.observer !== "none")
+      sys.states.forEach((name, i) => {
+        const color = COLORS[i % COLORS.length];
+        curves.push({ x: r.t, y: xhat.map((v) => v[i]), color, dashdot: true });
+        legend.push(
+          `<span><i class="dashdot" style="border-color:${color}"></i>${esc(T("{name} (estimate)", { name }))}</span>`
+        );
+      });
     if (st.plot.y) add2(r.y, nl && nl.y, sys.outputs, true);
     if (st.plot.u) add2(r.u, null, sys.inputs, true);
     const grey = (vals, name, dot) => {
@@ -3381,19 +3905,21 @@ table.eig th {
     $("timeLegend").innerHTML = legend.join("");
   }
   var OPEN_COLOR = "#9a9ea6";
-  function drawEigs(open, closed = null) {
-    const eigs = closed ?? open;
-    $("eigTitle").textContent = closed ? T("Poles of the closed loop (eigenvalues of A − BK)") : T("Eigenvalues of A");
+  var OBS_COLOR = "#1565c0";
+  function drawEigs(open, closed = null, observer = null, loop = null) {
+    const eigs = loop ?? closed ?? open;
+    $("eigTitle").textContent = loop ? T("Poles of the closed loop (control and observer)") : closed ? T("Poles of the closed loop (eigenvalues of A − BK)") : T("Eigenvalues of A");
     drawPlot($("eigPlot"), {
       marks: [
-        ...closed ? open.map((e) => ({ x: e.re, y: e.im, color: OPEN_COLOR })) : [],
-        ...eigs.map((e) => ({ x: e.re, y: e.im, color: COLORS[1] }))
+        ...closed || observer ? open.map((e) => ({ x: e.re, y: e.im, color: OPEN_COLOR })) : [],
+        ...(closed ?? (observer ? [] : open)).map((e) => ({ x: e.re, y: e.im, color: COLORS[1] })),
+        ...(observer ?? []).map((e) => ({ x: e.re, y: e.im, color: OBS_COLOR }))
       ],
       xLabel: T("Real part"),
       yLabel: T("Imaginary part"),
       plane: true
     });
-    $("eigNote").textContent = closed ? T("Grey ×: the eigenvalues of A (without feedback). Red ×: the poles of the closed loop.") : "";
+    $("eigNote").textContent = observer ? closed ? T("Grey ×: the eigenvalues of A. Red ×: the poles of the control. Blue ×: the poles of the observer.") : T("Grey ×: the eigenvalues of A. Blue ×: the poles of the observer.") : closed ? T("Grey ×: the eigenvalues of A (without feedback). Red ×: the poles of the closed loop.") : "";
     const st = stabilityOf(eigs), verdict = {
       stable: "Asymptotically stable: every eigenvalue has a negative real part",
       boundary: "Not asymptotically stable: an eigenvalue is on the imaginary axis",
@@ -3505,6 +4031,7 @@ table.eig th {
   __export(analysis_views_exports, {
     drawCo: () => drawCo,
     drawFeedback: () => drawFeedback,
+    drawObserver: () => drawObserver,
     drawServo: () => drawServo,
     drawTf: () => drawTf,
     polyHtml: () => polyHtml
@@ -3580,6 +4107,16 @@ table.eig th {
       ) + row2(esc(T("Overshoot (%)")), (x) => x.overshoot, st.spec.overshoot) + row2(esc(T("Rise time (s)")), (x) => x.rise) + row2(esc(T("Settling time (s)")), (x) => x.settling, st.spec.settling) + sys.inputs.map((u, j) => row2(`max |${esc(u)}|`, (x) => x.maxU[j], st.spec.umax)).join("") + `</table><p class="note">${esc(T("Measured over the response shown, before the disturbance starts: the overshoot and the settling time against its value at the end (— : not settled by then)."))}</p>`
     );
   }
+  function drawObserver(sys, o, s, loop, r) {
+    const p = fromRoots(eig(o.Ao)), big = Math.max(...p.map(Math.abs)), clean = p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c), err = sys.states.map((_, i) => Math.abs(r.x.at(-1)[i] - r.xhat.at(-1)[i])), rowsTf = s && s.K ? (() => {
+      const c = controllerSystem(sys, s, o);
+      return sys.outputs.map((y, j) => {
+        const tf = transferFunction(c, 0, j);
+        return `<tr><th>${esc(T("Controller from {y} to {u}", { y, u: sys.inputs[0] }))}</th><td colspan="2"><span class="frac"><span>${polyHtml(tf.num)}</span><span>${polyHtml(tf.den)}</span></span></td></tr>`;
+      }).join("");
+    })() : "";
+    $("obsInfo").innerHTML = `<div class="mats">${matHtml("L", o.L)}</div><table class="facts"><tr><th>${esc(T("Kind"))}</th><td colspan="2">${esc(o.kind === "full" ? T("Full-order observer") : T("Reduced-order observer"))} (${esc(T("{n} states", { n: o.no }))})</td></tr>` + (o.g.length > 1 ? `<tr><th>${esc(T("Weights of the outputs"))}</th><td colspan="2">[${o.g.map((v) => fmt(v)).join(", ")}]</td></tr>` : "") + `<tr><th>${esc(T("Poles of the observer"))}</th><td colspan="2">${list(eig(o.Ao))}</td></tr><tr><th>${esc(T("Characteristic polynomial"))}</th><td colspan="2">${polyHtml(clean)}</td></tr><tr><th>${esc(T("|x − x̂| at the end"))}</th><td colspan="2">${err.map((e, i) => `${esc(sys.states[i])}: ${fmt(e)}`).join(", ")}</td></tr>` + (loop ? `<tr><th>${esc(T("Poles of the whole loop"))}</th><td colspan="2">${list(loop)}</td></tr>` : "") + rowsTf + `</table>`;
+  }
 
   // src/ts/440-update.ts
   var update_exports = {};
@@ -3599,6 +4136,15 @@ table.eig th {
       }
     const fb = sys ? servoOf(sys, S) : null;
     if (fb) Object.assign(errors, fb.errors);
+    const ob = sys ? observerOf(sys, S) : null;
+    if (ob) Object.assign(errors, ob.errors);
+    let xh0 = null;
+    if (sys && ob?.obs)
+      try {
+        xh0 = initialEstimate(sys.n, S);
+      } catch (e) {
+        errors.xhat0 = e instanceof InputError ? e : new InputError(String(e));
+      }
     let plant = sys;
     if (sys && S.mismatch && modelOf(S.model)) {
       const p = systemOf({ ...S, params: S.plantParams });
@@ -3607,6 +4153,7 @@ table.eig th {
     }
     showErrors(errors);
     $("fbPanel").hidden = !fb;
+    $("obsPanel").hidden = !ob;
     if (!sys || !x0) {
       lastResult = null;
       clearViews();
@@ -3616,10 +4163,31 @@ table.eig th {
       $("coPanel").hidden = true;
       return;
     }
-    const input2 = { kind: S.input, amp: S.amp, freq: S.freq, ch: S.ch }, eigs = eigenvalues(sys), servo = fb?.servo ?? null, K = servo?.K ?? null, isServo = servo?.mode === "precomp" || servo?.mode === "integral", closed = K && !isServo ? closedLoop(sys, K) : null, closedEigs = servo ? servoPoles(sys, servo) : null, withNl = S.compare && !!plant.nonlinear, joined = isServo || S.dist.kind !== "none" || plant !== sys, response = joined ? simulateServo(plant, servo, x0, input2, S.dist, S.tEnd) : K ? simulateLoop(sys, K, x0, input2, S.tEnd) : simulate(sys, x0, input2, S.tEnd), nonlinear = !withNl ? null : joined ? simulateServo(plant, servo, x0, input2, S.dist, S.tEnd, STEPS, true) : K ? simulateLoop(sys, K, x0, input2, S.tEnd, true) : simulateNonlinear(sys, sys.nonlinear, x0, input2, S.tEnd), maxU = maxInput(response), until = S.dist.kind !== "none" ? S.dist.t0 : Infinity, measures = isServo ? servoMeasures(response, servo.track, until) : null;
-    lastResult = { sys, plant, eigs, K, servo, closed, closedEigs, response, nonlinear, maxU, measures };
+    const input2 = { kind: S.input, amp: S.amp, freq: S.freq, ch: S.ch }, eigs = eigenvalues(sys), servo = fb?.servo ?? null, K = servo?.K ?? null, isServo = servo?.mode === "precomp" || servo?.mode === "integral", closed = K && !isServo ? closedLoop(sys, K) : null, closedEigs = servo ? servoPoles(sys, servo) : null, withNl = S.compare && !!plant.nonlinear, obs = ob?.obs && xh0 ? ob.obs : null, withObs = !!obs || S.noise > 0, joined = withObs || isServo || S.dist.kind !== "none" || plant !== sys, response = withObs ? simulateObserver(plant, servo, obs, x0, xh0 ?? x0, input2, S.dist, S.noise, S.tEnd) : joined ? simulateServo(plant, servo, x0, input2, S.dist, S.tEnd) : K ? simulateLoop(sys, K, x0, input2, S.tEnd) : simulate(sys, x0, input2, S.tEnd), nonlinear = !withNl ? null : withObs ? simulateObserver(plant, servo, obs, x0, xh0 ?? x0, input2, S.dist, S.noise, S.tEnd, STEPS, true) : joined ? simulateServo(plant, servo, x0, input2, S.dist, S.tEnd, STEPS, true) : K ? simulateLoop(sys, K, x0, input2, S.tEnd, true) : simulateNonlinear(sys, sys.nonlinear, x0, input2, S.tEnd), maxU = maxInput(response), until = S.dist.kind !== "none" ? S.dist.t0 : Infinity, measures = isServo ? servoMeasures(response, servo.track, until) : null;
+    const obsEigs = obs ? observerPoles(obs) : null, loopEigs = obs && servo && K ? eig(loopMatrix(sys, servo, obs)) : null;
+    lastResult = {
+      sys,
+      plant,
+      eigs,
+      K,
+      servo,
+      closed,
+      closedEigs,
+      obs,
+      obsEigs,
+      loopEigs,
+      response,
+      nonlinear,
+      maxU,
+      measures
+    };
     drawSystem(sys);
-    drawEigs(eigs, closedEigs);
+    drawEigs(eigs, closedEigs, obsEigs, loopEigs);
+    if (obs) drawObserver(sys, obs, servo && K ? servo : null, loopEigs, response);
+    else {
+      const e = ob?.errors.obsPoles ?? ob?.errors.xhat0;
+      $("obsInfo").innerHTML = e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : "";
+    }
     drawTime(sys, response, S, nonlinear, joined ? response : null, isServo);
     $("phasePanel").hidden = sys.n < 2;
     if (sys.n >= 2) drawPhase(closed ?? sys, closedEigs ?? eigs, response, S, nonlinear, joined);
@@ -3655,7 +4223,10 @@ table.eig th {
     const raw = Math.abs(px), p = 10 ** Math.floor(Math.log10(raw || 1));
     return [1, 2, 5, 10].map((k) => k * p).find((s) => s >= raw);
   }
-  var draggable = () => S.control === "statefb" && S.gainBy === "poles";
+  var fields = () => [
+    ...S.control !== "none" && S.gainBy === "poles" ? ["poles"] : [],
+    ...S.observer !== "none" ? ["obsPoles"] : []
+  ];
   function initPoleDrag() {
     const canvas = $("eigPlot");
     let drag = null;
@@ -3663,25 +4234,31 @@ table.eig th {
       const r = canvas.getBoundingClientRect();
       return { px: e.clientX - r.left, py: e.clientY - r.top };
     };
-    const polesNow = () => {
+    const polesNow = (field) => {
       try {
-        return parsePoles(S.poles);
+        return parsePoles(S[field]);
       } catch {
         return null;
       }
     };
+    const pick = (f, px, py) => {
+      let best = null, dist = PICK;
+      for (const field of fields()) {
+        const poles = polesNow(field);
+        poles?.forEach((p, i) => {
+          const d = Math.hypot(f.X(p.re) - px, f.Y(p.im) - py);
+          if (d <= dist) [best, dist] = [{ field, poles, k: i }, d];
+        });
+      }
+      return best;
+    };
     canvas.addEventListener("pointerdown", (e) => {
-      const f = frameOf(canvas), poles = draggable() ? polesNow() : null;
-      if (!f || !poles) return;
-      const { px, py } = at(e);
-      let best = -1, dist = PICK;
-      poles.forEach((p2, i) => {
-        const d = Math.hypot(f.X(p2.re) - px, f.Y(p2.im) - py);
-        if (d <= dist) [best, dist] = [i, d];
-      });
-      if (best < 0) return;
-      const p = poles[best], pair = p.im === 0 ? -1 : poles.findIndex((q, i) => i !== best && q.re === p.re && q.im === -p.im);
-      drag = { poles, k: best, pair };
+      const f = frameOf(canvas);
+      if (!f) return;
+      const { px, py } = at(e), hit = pick(f, px, py);
+      if (!hit) return;
+      const { field, poles, k } = hit, p = poles[k], pair = p.im === 0 ? -1 : poles.findIndex((q, i) => i !== k && q.re === p.re && q.im === -p.im);
+      drag = { field, poles, k, pair };
       canvas.setPointerCapture(e.pointerId);
       e.preventDefault();
     });
@@ -3690,8 +4267,7 @@ table.eig th {
       if (!f) return;
       const { px, py } = at(e);
       if (!drag) {
-        const poles = draggable() ? polesNow() : null;
-        canvas.style.cursor = poles && poles.some((p2) => Math.hypot(f.X(p2.re) - px, f.Y(p2.im) - py) <= PICK) ? "grab" : "";
+        canvas.style.cursor = pick(f, px, py) ? "grab" : "";
         return;
       }
       const step = stepOf(f.x(px + 1) - f.x(px)), round = (v) => Math.round(v / step) * step, re = round(f.x(px)), p = drag.poles[drag.k];
@@ -3702,8 +4278,8 @@ table.eig th {
         p.im = Math.sign(p.im) * Math.max(step, Math.abs(im));
         if (drag.pair >= 0) drag.poles[drag.pair] = { re: p.re, im: -p.im };
       }
-      S.poles = polesText(drag.poles, 6);
-      $("poles").value = S.poles;
+      S[drag.field] = polesText(drag.poles, 6);
+      $(drag.field).value = S[drag.field];
       update();
     });
     const end = () => {
@@ -3867,7 +4443,7 @@ table.eig th {
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["055-poly.ts", poly_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["095-feedback.ts", feedback_exports], ["097-servo.ts", servo_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["425-motion.ts", motion_exports], ["430-views.ts", views_exports], ["435-animation.ts", animation_exports], ["438-analysis-views.ts", analysis_views_exports], ["440-update.ts", update_exports], ["445-pole-drag.ts", pole_drag_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["990-init.ts", init_exports]])
+  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["055-poly.ts", poly_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["095-feedback.ts", feedback_exports], ["097-servo.ts", servo_exports], ["098-observer.ts", observer_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["425-motion.ts", motion_exports], ["430-views.ts", views_exports], ["435-animation.ts", animation_exports], ["438-analysis-views.ts", analysis_views_exports], ["440-update.ts", update_exports], ["445-pole-drag.ts", pole_drag_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m2)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

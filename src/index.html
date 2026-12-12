@@ -103,6 +103,20 @@
         <label class="row"><span data-i18n>Largest |u| ≤</span><input id="specU" type="number" step="any" min="0"></label>
       </div>
     </div>
+    <h2 data-i18n>Observer</h2>
+    <label class="row"><span data-i18n>Observer</span><select id="observer">
+      <option value="none" data-i18n>None</option>
+      <option value="full" data-i18n>Full-order observer</option>
+      <option value="reduced" data-i18n>Reduced-order observer</option>
+    </select></label>
+    <div id="obsBox">
+      <label class="mat"><span data-i18n>Poles</span><input id="obsPoles" spellcheck="false"></label>
+      <div class="err" id="errObsPoles"></div>
+      <label class="mat"><span>x̂(0)</span><input id="xhat0" spellcheck="false" placeholder="0"></label>
+      <div class="err" id="errXhat0"></div>
+      <p class="note" data-i18n>The observer estimates the state from the outputs y and the input u. With a control, the controller uses the estimate x̂ in place of x. Full order: n poles; reduced order: n − p poles (p outputs). You can also drag the blue × in the plot of the poles.</p>
+    </div>
+    <label class="row"><span data-i18n>Measurement noise (standard deviation)</span><input id="noise" type="number" step="any" min="0"></label>
     <h2 data-i18n>Disturbance</h2>
     <label class="row"><span data-i18n>Kind</span><select id="distKind">
       <option value="none" data-i18n>None</option>
@@ -167,6 +181,10 @@
     <section class="card" id="fbPanel">
       <h2 data-i18n>State feedback</h2>
       <div id="fbInfo"></div>
+    </section>
+    <section class="card" id="obsPanel">
+      <h2 data-i18n>Observer</h2>
+      <div id="obsInfo"></div>
     </section>
     <section class="card" id="tfPanel">
       <div class="h2row"><h2 data-i18n>Transfer function</h2>

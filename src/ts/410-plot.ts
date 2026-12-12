@@ -11,6 +11,8 @@ export interface Curve {
   dash?: boolean;
   /** dotted and thinner (the model before linearization) */
   dot?: boolean;
+  /** dash-dot (the estimate of an observer) */
+  dashdot?: boolean;
 }
 export interface Mark {
   x: number;
@@ -211,7 +213,7 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
   for (const c of spec.curves ?? []) {
     g.strokeStyle = c.color;
     g.lineWidth = c.dot ? 2.5 : 2;
-    g.setLineDash(c.dot ? [1.5, 3] : c.dash ? [6, 4] : []);
+    g.setLineDash(c.dot ? [1.5, 3] : c.dashdot ? [8, 3, 2, 3] : c.dash ? [6, 4] : []);
     g.beginPath();
     c.x.forEach((x, i) => (i ? g.lineTo(X(x), Y(c.y[i])) : g.moveTo(X(x), Y(c.y[i]))));
     g.stroke();

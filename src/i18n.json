@@ -493,5 +493,71 @@
   },
   "The input set above is the reference r of the output followed. Precompensation: u = −Kx + Nr. Integrator: u = −Kx + kI∫(r − y)dt, with n + 1 poles (the states and the integrator).": {
     "ja": "上で設定した入力が、追従させる出力の目標値 r になる。前置補償：u = −Kx + Nr。積分器：u = −Kx + kI∫(r − y)dt、極は n + 1 個（状態と積分器の分）。"
+  },
+  "Observer": {
+    "ja": "オブザーバ"
+  },
+  "Full-order observer": {
+    "ja": "同一次元オブザーバ"
+  },
+  "Reduced-order observer": {
+    "ja": "最小次元オブザーバ"
+  },
+  "The observer estimates the state from the outputs y and the input u. With a control, the controller uses the estimate x̂ in place of x. Full order: n poles; reduced order: n − p poles (p outputs). You can also drag the blue × in the plot of the poles.": {
+    "ja": "オブザーバは出力 y と入力 u から状態を推定する。制御をかけると、制御器は x の代わりに推定値 x̂ を使う。同一次元：極は n 個、最小次元：極は n − p 個（p は出力の数）。極の図の青い × をドラッグしても動かせる。"
+  },
+  "Measurement noise (standard deviation)": {
+    "ja": "測定ノイズ（標準偏差）"
+  },
+  "Write {n} poles of the observer": {
+    "ja": "オブザーバの極を {n} 個書く"
+  },
+  "The system is not observable: no L moves the eigenvalues {list}": {
+    "ja": "可観測でない：固有値 {list} はどの L でも動かない"
+  },
+  "No weights of the outputs make the observer placeable": {
+    "ja": "オブザーバの極を置ける出力の重みが見つからない"
+  },
+  "The reduced-order observer needs D = 0": {
+    "ja": "最小次元オブザーバには D = 0 が要る"
+  },
+  "The reduced-order observer needs fewer outputs than states": {
+    "ja": "最小次元オブザーバには、状態より少ない出力が要る"
+  },
+  "The reduced-order observer needs independent outputs (C of full row rank)": {
+    "ja": "最小次元オブザーバには、独立な出力（行フルランクの C）が要る"
+  },
+  "x̂(0) must have {n} elements (the number of states)": {
+    "ja": "x̂(0) は {n} 個（状態の数）の要素にする"
+  },
+  "{name} (estimate)": {
+    "ja": "{name}（推定値）"
+  },
+  "Poles of the closed loop (control and observer)": {
+    "ja": "閉ループの極（制御とオブザーバ）"
+  },
+  "Grey ×: the eigenvalues of A. Red ×: the poles of the control. Blue ×: the poles of the observer.": {
+    "ja": "灰色の ×：A の固有値。赤い ×：制御の極。青い ×：オブザーバの極。"
+  },
+  "Grey ×: the eigenvalues of A. Blue ×: the poles of the observer.": {
+    "ja": "灰色の ×：A の固有値。青い ×：オブザーバの極。"
+  },
+  "Controller from {y} to {u}": {
+    "ja": "{y} から {u} への制御器"
+  },
+  "{n} states": {
+    "ja": "状態 {n} 個"
+  },
+  "Weights of the outputs": {
+    "ja": "出力の重み"
+  },
+  "Poles of the observer": {
+    "ja": "オブザーバの極"
+  },
+  "|x − x̂| at the end": {
+    "ja": "最後の |x − x̂|"
+  },
+  "Poles of the whole loop": {
+    "ja": "閉ループ全体の極"
   }
 }

@@ -19,38 +19,51 @@ function stepOf(px: number): number {
     p = 10 ** Math.floor(Math.log10(raw || 1));
   return [1, 2, 5, 10].map(k => k * p).find(s => s >= raw)!;
 }
-const draggable = () => S.control === 'statefb' && S.gainBy === 'poles';
+// the lists of poles that can be dragged: those of the control (red) and of the observer (blue)
+type Field = 'poles' | 'obsPoles';
+const fields = (): Field[] => [
+  ...(S.control !== 'none' && S.gainBy === 'poles' ? (['poles'] as const) : []),
+  ...(S.observer !== 'none' ? (['obsPoles'] as const) : []),
+];
 
 /** Connects the plot of the poles to the dragging (once, at start-up) */
 export function initPoleDrag() {
   const canvas = $<HTMLCanvasElement>('eigPlot');
-  let drag: { poles: Complex[]; k: number; pair: number } | null = null;
+  let drag: { field: Field; poles: Complex[]; k: number; pair: number } | null = null;
   const at = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
     return { px: e.clientX - r.left, py: e.clientY - r.top };
   };
-  const polesNow = (): Complex[] | null => {
+  const polesNow = (field: Field): Complex[] | null => {
     try {
-      return parsePoles(S.poles);
+      return parsePoles(S[field]);
     } catch {
       return null;
     }
   };
-  canvas.addEventListener('pointerdown', e => {
-    const f = frameOf(canvas),
-      poles = draggable() ? polesNow() : null;
-    if (!f || !poles) return;
-    const { px, py } = at(e);
-    let best = -1,
+  // the nearest pole within PICK pixels, of any list
+  const pick = (f: NonNullable<ReturnType<typeof frameOf>>, px: number, py: number) => {
+    let best: { field: Field; poles: Complex[]; k: number } | null = null,
       dist = PICK;
-    poles.forEach((p, i) => {
-      const d = Math.hypot(f.X(p.re) - px, f.Y(p.im) - py);
-      if (d <= dist) [best, dist] = [i, d];
-    });
-    if (best < 0) return;
-    const p = poles[best],
-      pair = p.im === 0 ? -1 : poles.findIndex((q, i) => i !== best && q.re === p.re && q.im === -p.im);
-    drag = { poles, k: best, pair };
+    for (const field of fields()) {
+      const poles = polesNow(field);
+      poles?.forEach((p, i) => {
+        const d = Math.hypot(f.X(p.re) - px, f.Y(p.im) - py);
+        if (d <= dist) [best, dist] = [{ field, poles, k: i }, d];
+      });
+    }
+    return best as { field: Field; poles: Complex[]; k: number } | null;
+  };
+  canvas.addEventListener('pointerdown', e => {
+    const f = frameOf(canvas);
+    if (!f) return;
+    const { px, py } = at(e),
+      hit = pick(f, px, py);
+    if (!hit) return;
+    const { field, poles, k } = hit,
+      p = poles[k],
+      pair = p.im === 0 ? -1 : poles.findIndex((q, i) => i !== k && q.re === p.re && q.im === -p.im);
+    drag = { field, poles, k, pair };
     canvas.setPointerCapture(e.pointerId);
     e.preventDefault();
   });
@@ -60,8 +73,7 @@ export function initPoleDrag() {
     const { px, py } = at(e);
     if (!drag) {
       // the cursor shows where a pole can be picked
-      const poles = draggable() ? polesNow() : null;
-      canvas.style.cursor = poles && poles.some(p => Math.hypot(f.X(p.re) - px, f.Y(p.im) - py) <= PICK) ? 'grab' : '';
+      canvas.style.cursor = pick(f, px, py) ? 'grab' : '';
       return;
     }
     const step = stepOf(f.x(px + 1) - f.x(px)),
@@ -76,8 +88,8 @@ export function initPoleDrag() {
       p.im = Math.sign(p.im) * Math.max(step, Math.abs(im));
       if (drag.pair >= 0) drag.poles[drag.pair] = { re: p.re, im: -p.im };
     }
-    S.poles = polesText(drag.poles, 6);
-    $<HTMLInputElement>('poles').value = S.poles;
+    S[drag.field] = polesText(drag.poles, 6);
+    $<HTMLInputElement>(drag.field).value = S[drag.field];
     update();
   });
   const end = () => {

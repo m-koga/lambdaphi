@@ -35,6 +35,16 @@ export function drawTime(
       }
     });
   if (st.plot.x) add(r.x, nl && nl.x, sys.states, false);
+  // the estimates of an observer: the colours of the states, dash-dot
+  const xhat = (r as { xhat?: number[][] }).xhat;
+  if (st.plot.x && xhat && st.observer !== 'none')
+    sys.states.forEach((name, i) => {
+      const color = COLORS[i % COLORS.length];
+      curves.push({ x: r.t, y: xhat.map(v => v[i]), color, dashdot: true });
+      legend.push(
+        `<span><i class="dashdot" style="border-color:${color}"></i>${esc(T('{name} (estimate)', { name }))}</span>`,
+      );
+    });
   if (st.plot.y) add(r.y, nl && nl.y, sys.outputs, true);
   if (st.plot.u) add(r.u, null, sys.inputs, true);
   // the reference of a servo with the outputs, and the disturbance with the inputs (grey)
@@ -48,25 +58,41 @@ export function drawTime(
   $('timeLegend').innerHTML = legend.join('');
 }
 
-/** The colour of the eigenvalues of A when the closed loop is shown too */
+/** The colour of the eigenvalues of A when the closed loop is shown too, and of the poles of the observer */
 export const OPEN_COLOR = '#9a9ea6';
+export const OBS_COLOR = '#1565c0';
 /** Draws the eigenvalues in the complex plane and lists them with the stability they mean; with a state feedback,
  *  the eigenvalues of A pale and those of the closed loop (closed) in red, listed instead */
-export function drawEigs(open: Complex[], closed: Complex[] | null = null) {
-  const eigs = closed ?? open;
-  $('eigTitle').textContent = closed ? T('Poles of the closed loop (eigenvalues of A − BK)') : T('Eigenvalues of A');
+export function drawEigs(
+  open: Complex[],
+  closed: Complex[] | null = null,
+  observer: Complex[] | null = null,
+  loop: Complex[] | null = null,
+) {
+  // the table: the poles of the whole loop with an observer, else those of the closed loop, else of A
+  const eigs = loop ?? closed ?? open;
+  $('eigTitle').textContent = loop
+    ? T('Poles of the closed loop (control and observer)')
+    : closed
+      ? T('Poles of the closed loop (eigenvalues of A − BK)')
+      : T('Eigenvalues of A');
   drawPlot($<HTMLCanvasElement>('eigPlot'), {
     marks: [
-      ...(closed ? open.map(e => ({ x: e.re, y: e.im, color: OPEN_COLOR })) : []),
-      ...eigs.map(e => ({ x: e.re, y: e.im, color: COLORS[1] })),
+      ...(closed || observer ? open.map(e => ({ x: e.re, y: e.im, color: OPEN_COLOR })) : []),
+      ...(closed ?? (observer ? [] : open)).map(e => ({ x: e.re, y: e.im, color: COLORS[1] })),
+      ...(observer ?? []).map(e => ({ x: e.re, y: e.im, color: OBS_COLOR })),
     ],
     xLabel: T('Real part'),
     yLabel: T('Imaginary part'),
     plane: true,
   });
-  $('eigNote').textContent = closed
-    ? T('Grey ×: the eigenvalues of A (without feedback). Red ×: the poles of the closed loop.')
-    : '';
+  $('eigNote').textContent = observer
+    ? closed
+      ? T('Grey ×: the eigenvalues of A. Red ×: the poles of the control. Blue ×: the poles of the observer.')
+      : T('Grey ×: the eigenvalues of A. Blue ×: the poles of the observer.')
+    : closed
+      ? T('Grey ×: the eigenvalues of A (without feedback). Red ×: the poles of the closed loop.')
+      : '';
   const st = stabilityOf(eigs),
     // T: the verdicts (translated below)
     verdict = {

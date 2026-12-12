@@ -279,3 +279,7 @@ table.eig th {
 .facts.servo td {
   padding-right: 16px;
 }
+.legend i.dashdot {
+  border-top-style: dashed;
+  border-top-width: 3px;
+}

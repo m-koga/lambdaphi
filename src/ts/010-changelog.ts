@@ -4,6 +4,22 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '0.6.0',
+    d: '2026-12-13',
+    en: [
+      'Observers: of full order (n poles) and of reduced order (n − p poles), with the initial estimate x̂(0). The estimates are drawn with the states (dash-dot), and the poles of the observer in blue in the plot of the poles, where they can be dragged. With several outputs, L is the smallest found by joining the outputs with weights (the method of the textbook) or by the Sylvester equation.',
+      'Control with the observer: the controller uses x̂ in place of x (state feedback, precompensation, integrator). The table lists the poles of the whole loop (the separation theorem), and the panel of the observer shows L, its poles and the controller from each measured output to the input as a transfer function.',
+      'Measurement noise: a normal noise of a given standard deviation on every measured output, the same for the same settings.',
+      'The poles of a servo system can be dragged too.',
+    ],
+    ja: [
+      'オブザーバ：同一次元（極 n 個）と最小次元（極 n − p 個）。推定値の初期値 x̂(0) を設定できる。推定値は状態と同じ図に一点鎖線で描き、オブザーバの極は極の図に青で示してドラッグできる。出力が複数のときの L は、出力を重みでまとめる方法（教科書の方法）とシルベスタ方程式から求めたもののうち、最も小さいもの。',
+      'オブザーバを使った制御：制御器は x の代わりに x̂ を使う（状態フィードバック、前置補償、積分器）。表には閉ループ全体の極を示し（分離定理）、オブザーバのパネルには L、オブザーバの極、各出力から入力までの制御器の伝達関数を示す。',
+      '測定ノイズ：指定した標準偏差の正規分布のノイズを、測定するすべての出力に加える。同じ設定なら同じノイズになる。',
+      'サーボ系の極もドラッグできるようにした。',
+    ],
+  },
+  {
     v: '0.5.1',
     d: '2026-12-13',
     en: [

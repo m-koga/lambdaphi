@@ -13,6 +13,9 @@ import { type Realization, realize } from './055-poly.ts';
 export const INPUT_KINDS = ['none', 'step', 'impulse', 'sine', 'ramp'] as const;
 /** the control: none, or the state feedback u = −K x + v (095-feedback.ts) */
 export const CONTROLS = ['none', 'statefb', 'precomp', 'integral'] as const;
+/** the observer: none, of full order (n states), or of reduced order (n − p states) (098-observer.ts) */
+export const OBSERVERS = ['none', 'full', 'reduced'] as const;
+export type ObserverKind = (typeof OBSERVERS)[number];
 /** the kinds of the disturbance added to the input of the plant (from the time t0) */
 export const DIST_KINDS = ['none', 'step', 'sine'] as const;
 export type DistKind = (typeof DIST_KINDS)[number];
@@ -66,6 +69,12 @@ export interface Settings {
   plantParams: Record<string, Record<string, number>>;
   /** the specifications checked in a servo system: overshoot (%), settling time (s), largest |u|; NaN: not checked */
   spec: { overshoot: number; settling: number; umax: number };
+  /** the observer, its poles (as the poles of the control), the initial estimate x̂(0), and the standard deviation
+   *  of the noise added to every measured output */
+  observer: ObserverKind;
+  obsPoles: string;
+  xhat0: string;
+  noise: number;
 }
 /** The largest number of states */
 export const MAX_STATES = 20;
@@ -99,6 +108,10 @@ export const defaultSettings = (): Settings => ({
   mismatch: false,
   plantParams: defaultParams(),
   spec: { overshoot: NaN, settling: NaN, umax: NaN },
+  observer: 'none',
+  obsPoles: '',
+  xhat0: '',
+  noise: 0,
 });
 /** The current settings (changed in place by the page and by applySettings) */
 export const S: Settings = defaultSettings();
@@ -120,7 +133,8 @@ export interface System {
   nonlinear?: (x: number[], u: number[]) => number[];
 }
 /** The fields of the settings whose text can be wrong */
-export type Field = 'A' | 'B' | 'C' | 'D' | 'num' | 'den' | 'x0' | 'param' | 'poles' | 'K' | 'plant';
+export type Field =
+  'A' | 'B' | 'C' | 'D' | 'num' | 'den' | 'x0' | 'param' | 'poles' | 'K' | 'plant' | 'obsPoles' | 'xhat0';
 export type Errors = Partial<Record<Field, InputError>>;
 
 /** The system of the settings, or the errors of its texts */
@@ -229,7 +243,7 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
         if (next[f][k] && v && typeof v === 'object')
           for (const [sym, x] of Object.entries(v as Record<string, unknown>))
             if (sym in next[f][k] && typeof x === 'number' && Number.isFinite(x)) next[f][k][sym] = x;
-  for (const f of ['A', 'B', 'C', 'D', 'num', 'den', 'x0', 'poles', 'K'] as const)
+  for (const f of ['A', 'B', 'C', 'D', 'num', 'den', 'x0', 'poles', 'K', 'obsPoles', 'xhat0'] as const)
     if (typeof o[f] === 'string') next[f] = o[f] as string;
   if (o.realization === 'controllable' || o.realization === 'observable') next.realization = o.realization;
   if ((INPUT_KINDS as readonly unknown[]).includes(o.input)) next.input = o.input as InputKind;
@@ -249,6 +263,8 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
     }
   if (typeof o.compare === 'boolean') next.compare = o.compare;
   if (typeof o.mismatch === 'boolean') next.mismatch = o.mismatch;
+  if ((OBSERVERS as readonly unknown[]).includes(o.observer)) next.observer = o.observer as ObserverKind;
+  if (typeof o.noise === 'number' && Number.isFinite(o.noise) && o.noise >= 0) next.noise = o.noise;
   if (typeof o.track === 'number' && Number.isInteger(o.track) && o.track >= 0) next.track = o.track;
   if (o.dist && typeof o.dist === 'object') {
     const d = o.dist as Record<string, unknown>;
