@@ -184,7 +184,10 @@ export function drawServo(sys: System, s: Servo, m: ServoMeasures, st: Settings,
       `<tr><th>${esc(T('Output followed'))}</th><td colspan="2">${esc(out)}</td></tr>` +
       (nl ? `<tr><th></th><td>${esc(T('linear model'))}</td><td>${esc(T('before linearization'))}</td></tr>` : '') +
       row(esc(T('Final value')), x => x.final) +
-      row(esc(T('Error r − y at the end')), x => x.error) +
+      // an error below the accuracy of the response is shown as 0
+      row(esc(T('Error r − y at the end')), x =>
+        Math.abs(x.error) < 1e-6 * Math.max(1, Math.abs(x.final)) ? 0 : x.error,
+      ) +
       row(esc(T('Overshoot (%)')), x => x.overshoot, st.spec.overshoot) +
       row(esc(T('Rise time (s)')), x => x.rise) +
       row(esc(T('Settling time (s)')), x => x.settling, st.spec.settling) +

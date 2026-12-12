@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '0.5.1',
+    d: '2026-12-13',
+    en: [
+      'The choices of the control are shorter (the laws of the servo systems are in the note below them), so that they fit the menu.',
+      'An error r − y below the accuracy of the response is shown as 0.',
+    ],
+    ja: [
+      '制御の選択肢を短くした（サーボ系の制御則はその下の説明に書く）。メニューに収まるようにするため。',
+      '応答の精度より小さい偏差 r − y は 0 と表示する。',
+    ],
+  },
+  {
     v: '0.5.0',
     d: '2026-12-13',
     en: [

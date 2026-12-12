@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.5.0">
+<meta name="version" content="0.5.1">
 <title>LambdaPhi — State-Space Control Simulator</title>
 <meta name="claude:search" content="A browser simulator of state equations for a course of modern control. Enter the matrices A, B, C, D or pick an example system such as a DC motor or a cart inverted pendulum, and see the time response of the states and the eigenvalues of A in the complex plane. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -529,8 +529,8 @@ table.eig th {
     <label class="row"><span data-i18n>Control</span><select id="control">
       <option value="none" data-i18n>None</option>
       <option value="statefb" data-i18n>State feedback u = −Kx + v</option>
-      <option value="precomp" data-i18n>Servo: precompensation u = −Kx + Nr</option>
-      <option value="integral" data-i18n>Servo: integrator u = −Kx + kI∫(r − y)dt</option>
+      <option value="precomp" data-i18n>Servo: precompensation</option>
+      <option value="integral" data-i18n>Servo: integrator</option>
     </select></label>
     <div id="fbBox">
       <label class="row"><span data-i18n>Gain K</span><select id="gainBy">
@@ -549,7 +549,7 @@ table.eig th {
       <p class="note" id="vNote" data-i18n>The input set above becomes v, added to −Kx.</p>
       <div id="servoBox">
         <label class="row"><span data-i18n>Output followed</span><select id="track"></select></label>
-        <p class="note" data-i18n>The input set above is the reference r of the output followed. With the integrator, write n + 1 poles (the states and the integrator).</p>
+        <p class="note" data-i18n>The input set above is the reference r of the output followed. Precompensation: u = −Kx + Nr. Integrator: u = −Kx + kI∫(r − y)dt, with n + 1 poles (the states and the integrator).</p>
         <p class="sub" data-i18n>Specifications (blank: not checked)</p>
         <label class="row"><span data-i18n>Overshoot ≤ (%)</span><input id="specOs" type="number" step="any" min="0"></label>
         <label class="row"><span data-i18n>Settling time ≤ (s)</span><input id="specTs" type="number" step="any" min="0"></label>
@@ -657,6 +657,18 @@ table.eig th {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.5.1",
+      d: "2026-12-13",
+      en: [
+        "The choices of the control are shorter (the laws of the servo systems are in the note below them), so that they fit the menu.",
+        "An error r − y below the accuracy of the response is shown as 0."
+      ],
+      ja: [
+        "制御の選択肢を短くした（サーボ系の制御則はその下の説明に書く）。メニューに収まるようにするため。",
+        "応答の精度より小さい偏差 r − y は 0 と表示する。"
+      ]
+    },
     {
       v: "0.5.0",
       d: "2026-12-13",
@@ -1173,17 +1185,8 @@ table.eig th {
   "Ramp": {
     "ja": "ランプ"
   },
-  "Servo: precompensation u = −Kx + Nr": {
-    "ja": "サーボ系：前置補償 u = −Kx + Nr"
-  },
-  "Servo: integrator u = −Kx + kI∫(r − y)dt": {
-    "ja": "サーボ系：積分器 u = −Kx + kI∫(r − y)dt"
-  },
   "Output followed": {
     "ja": "追従させる出力"
-  },
-  "The input set above is the reference r of the output followed. With the integrator, write n + 1 poles (the states and the integrator).": {
-    "ja": "上で設定した入力が、追従させる出力の目標値 r になる。積分器を加えるときは、極を n + 1 個（状態と積分器の分）書く。"
   },
   "Specifications (blank: not checked)": {
     "ja": "仕様（空欄なら調べない）"
@@ -1250,6 +1253,15 @@ table.eig th {
   },
   "Measured over the response shown, before the disturbance starts: the overshoot and the settling time against its value at the end (— : not settled by then).": {
     "ja": "表示した応答の、外乱が加わる前の部分で測る。行き過ぎ量と整定時間はその最後の値に対して測る（— はそれまでに整定しなかったことを表す）。"
+  },
+  "Servo: precompensation": {
+    "ja": "サーボ系（前置補償）"
+  },
+  "Servo: integrator": {
+    "ja": "サーボ系（積分器）"
+  },
+  "The input set above is the reference r of the output followed. Precompensation: u = −Kx + Nr. Integrator: u = −Kx + kI∫(r − y)dt, with n + 1 poles (the states and the integrator).": {
+    "ja": "上で設定した入力が、追従させる出力の目標値 r になる。前置補償：u = −Kx + Nr。積分器：u = −Kx + kI∫(r − y)dt、極は n + 1 個（状態と積分器の分）。"
   }
 };
   var isLang = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(LANGUAGES, x);
@@ -3561,7 +3573,11 @@ table.eig th {
     const out = sys.outputs[s.track], gain = s.mode === "precomp" ? `<tr><th>N</th><td colspan="2">${fmt(s.N)}</td></tr>` : `<tr><th>k<sub>I</sub> = −k<sub>z</sub></th><td colspan="2">${fmt(-s.kz)}</td></tr>`, cell = (v, unit = "") => Number.isFinite(v) ? `${fmt(v)}${unit}` : "—", check = (v, lim) => Number.isFinite(lim) ? Number.isFinite(v) && v <= lim ? ' <b class="ok">✓</b>' : ' <b class="ng">✗</b>' : "", row2 = (name, f, lim = NaN, unit = "") => `<tr><th>${name}</th><td>${cell(f(m2), unit)}${check(f(m2), lim)}</td>${nl ? `<td>${cell(f(nl), unit)}${check(f(nl), lim)}</td>` : ""}</tr>`;
     $("fbInfo").insertAdjacentHTML(
       "beforeend",
-      `<table class="facts servo">` + gain + `<tr><th>${esc(T("Output followed"))}</th><td colspan="2">${esc(out)}</td></tr>` + (nl ? `<tr><th></th><td>${esc(T("linear model"))}</td><td>${esc(T("before linearization"))}</td></tr>` : "") + row2(esc(T("Final value")), (x) => x.final) + row2(esc(T("Error r − y at the end")), (x) => x.error) + row2(esc(T("Overshoot (%)")), (x) => x.overshoot, st.spec.overshoot) + row2(esc(T("Rise time (s)")), (x) => x.rise) + row2(esc(T("Settling time (s)")), (x) => x.settling, st.spec.settling) + sys.inputs.map((u, j) => row2(`max |${esc(u)}|`, (x) => x.maxU[j], st.spec.umax)).join("") + `</table><p class="note">${esc(T("Measured over the response shown, before the disturbance starts: the overshoot and the settling time against its value at the end (— : not settled by then)."))}</p>`
+      `<table class="facts servo">` + gain + `<tr><th>${esc(T("Output followed"))}</th><td colspan="2">${esc(out)}</td></tr>` + (nl ? `<tr><th></th><td>${esc(T("linear model"))}</td><td>${esc(T("before linearization"))}</td></tr>` : "") + row2(esc(T("Final value")), (x) => x.final) + // an error below the accuracy of the response is shown as 0
+      row2(
+        esc(T("Error r − y at the end")),
+        (x) => Math.abs(x.error) < 1e-6 * Math.max(1, Math.abs(x.final)) ? 0 : x.error
+      ) + row2(esc(T("Overshoot (%)")), (x) => x.overshoot, st.spec.overshoot) + row2(esc(T("Rise time (s)")), (x) => x.rise) + row2(esc(T("Settling time (s)")), (x) => x.settling, st.spec.settling) + sys.inputs.map((u, j) => row2(`max |${esc(u)}|`, (x) => x.maxU[j], st.spec.umax)).join("") + `</table><p class="note">${esc(T("Measured over the response shown, before the disturbance starts: the overshoot and the settling time against its value at the end (— : not settled by then)."))}</p>`
     );
   }
 
