@@ -9,6 +9,7 @@ description: Use when changing, testing or releasing the LambdaPhi (State-Space 
 
 - リポジトリ：`m-koga/lambdaphi`（作業場所 `/home/claude/lambdaphi`）。教科書は `m-koga/lambdaphi-textbook`。
 - 公開先：アーティファクト slug `55fb916a-a1cb-43d4-b6db-462bf21181fc`（開発中。組織への共有は開発者が claude.ai で行う）。その後 GitHub Pages。
+- 開発者は Claude の複数のアカウントから作業する。別のアカウントの会話・記憶・文書は見えないので、要るものはこのリポジトリにある：計画と進み具合は `PLAN.md`、手順はこのファイル。アーティファクトの所有者でないアカウントは `publish_files` で公開できないので、3. の `edit_version` の手順を使う。
 - アーティファクトの中ではファイルの保存（ダウンロード）とアドレスの `#lang=…&s=…` が使えない（ビューアーの制限）。リンクを試すのは手元か GitHub Pages で行う。
 - 返答はすべて日本語。UI の文字列・コメント・テスト名は英語。
 
@@ -16,7 +17,9 @@ description: Use when changing, testing or releasing the LambdaPhi (State-Space 
 
 1. `npm ci`（Node ≥ 22.18）。ブラウザのテストは `/usr/bin/google-chrome` を使う。
 2. `git status` が空であることを確かめてから `git pull --rebase`。最新の版番号は `src/ts/010-changelog.ts` の先頭で確かめる。
-3. 前回の push の CI を確かめる：`gh run list -L 3`。失敗していたら先に直す。
+3. 前回の push の CI を確かめる：`gh run list -L 3`。失敗していたら先に直す（2026-12 現在、GitHub Actions はアカウントの支払いのエラーで動かない。そのときは手元のテストで代え、開発者に伝える）。
+4. 次に作るものは `PLAN.md` の「進み具合」で確かめる。
+5. 公開中の版（base_version）は `get_artifact` で確かめる（別のアカウントが公開していることがある）。
 
 ## 1. 構成
 
@@ -52,6 +55,13 @@ git -c push.negotiate=true push origin main
 
 - コミットの帰属行は `Co-Authored-By: Claude …` の 1 行だけ。`Claude-Session:` 行は入れない。
 - その後、アーティファクトを更新する：`publish_files`（slug は上、files `[{as:'index.html', path:'<作業場所>/index.html'}]`、base_version は `get_artifact` で得た公開中の版、共有中なら shared_live、label `vX.Y.Z`）。
+- `publish_files` が所有者専用（owner-only）として拒否されたとき（このアカウントが所有者でない）は、アーティファクトが組織に共有され編集の権限があれば、`edit_version` で変わった部分だけを置き換えて公開する（SigmaOmega と同じ手順）：
+  1. `get_artifact` で base_version と共有の状態（shared_live）を、`read_artifact`（limit 10）で公開中の版番号（`<meta name="version">`）を確かめる。
+  2. `npm run edits -- <公開中の版>`。公開中の版のページを git の履歴から探し、`index.html` にする置き換えを `/tmp/publish-edits.json` に書く（浅い clone で見つからないと言われたら `git fetch --depth=50 origin main` してからやり直す）。
+  3. そのファイルを Read し、`edit_version`（slug は上、base_version、edits はファイルの中身をそのまま、shared_live、label `vX.Y.Z`）を呼ぶ。old_text・new_text は空白も含めて一字一句写す。1 か所でも合わなければ何も公開されないので、手順 1 からやり直す。
+  4. `/tmp/publish-edits-checks.json` の `totalLines` が `read_artifact` の `total_lines` と一致すること、`checks` の各項目を `read_artifact`（offset・limit）で読んだ内容が `text` と一字一句同じであることを確かめる。違っていたら直す置き換えを当て直す。
+  - スクリプトが too large と言ったとき（置き換えが 64 個か、置き換え元・置き換え後が合計 64 KiB を超える）と、`edit_version` も権限で拒否されたときは、回避しない。push までで止め、「GitHub には vX.Y.Z を push 済み。アーティファクトの更新は所有者のアカウントで `index.html` を公開する必要がある」と報告する。別の新しいアーティファクトを勝手に作らない。
+- `PLAN.md` の「進み具合」の表を更新する。
 - 教科書側：版を上げたら `lambdaphi-textbook` で `node tools/numbers.mjs` を動かし、値の変化を確かめる。
 
 ## 4. 報告

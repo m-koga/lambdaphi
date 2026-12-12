@@ -9,6 +9,7 @@
     "build": "node scripts/build.ts",
     "core": "node scripts/build-core.ts",
     "check": "node scripts/build.ts --check",
+    "edits": "node scripts/publish-edits.ts",
     "typecheck": "tsc -p . && tsc -p tsconfig.node.json",
     "format": "prettier --write \"src/ts/*.ts\" scripts tests ui playwright.config.ts",
     "format:check": "prettier --check \"src/ts/*.ts\" scripts tests ui playwright.config.ts",

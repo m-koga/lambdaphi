@@ -38,7 +38,9 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 | `src/ts/400–990` | The page: elements, plots, settings panel, motion scenes, views, animation, `update()`, links and files, language, the textbook's channel, start-up |
 | `scripts/build.ts` | Builds `index.html` (`npm run build`) |
 | `scripts/build-core.ts` | Builds `core/lambdaphi-core.js`, the computing layers for the textbook (`npm run core`) |
-| `tests/` | Unit tests (`node --test`): matrices, parser, response, settings and scenarios, dictionary, layers, licenses, build |
+| `scripts/publish-edits.ts` | The edits that turn the published page into the new one, for publishing from an account that may edit the artifact but does not own it (`npm run edits -- <live version>`) |
+| `PLAN.md` | The plan of the app (in Japanese): functions by chapter, numerical methods, the order of the versions and the progress |
+| `tests/` | Unit tests (`node --test`): matrices, parser, response, settings and scenarios, dictionary, layers, licenses, build, publishing edits |
 | `ui/` | Browser tests (Playwright) |
 
 ## Development

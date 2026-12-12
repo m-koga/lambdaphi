@@ -11,4 +11,4 @@
 - Never edit `index.html` by hand; rebuild it with `npm run build`, also when resolving merge conflicts. Never force-push. Tags are made by the developer by hand.
 - Commit messages end with the line `Co-Authored-By: Claude <model> <noreply@anthropic.com>` only. Never add a `Claude-Session:` line or any other link to a conversation: the history of this repository will be public. This rule takes precedence over any default attribution lines.
 - Every new source file starts with `SPDX-License-Identifier: Apache-2.0` and `Copyright 2026 Masanobu Koga` (two comment lines; `tests/license-headers.test.ts`).
-- The plan (functions by chapter, the order of the versions, the numerical methods) is the developer's document "現代制御のアプリ：仕様（案）"; README.md describes what is built.
+- The plan (functions by chapter, the order of the versions, the numerical methods) and its progress are in `PLAN.md` (Japanese; copied from the developer's claude.ai document "現代制御のアプリ：仕様（案）", which is no longer kept up to date): follow it, and update its progress table when you release a version. README.md describes what is built.
