@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<!-- LambdaPhi — State-Space Control Simulator. Copyright © 2026 Masanobu Koga. Licensed under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="0.1.0">
+<title>LambdaPhi — State-Space Control Simulator</title>
+<meta name="author" content="Masanobu Koga">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* The page: colours, fonts, the header and toolbar, the cards, inputs and buttons, the messages */
+:root{
+  --bg:#f6f5f2; --panel:#ffffff; --ink:#1b1d22; --muted:#666b75; --line:#e2e0da;
+  --accent:#1f5fbf; --red:#c62828; --grid:#ecebe6;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:"Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{padding:12px 22px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:16px;white-space:nowrap}
+header h1{margin:0;font-size:19px;font-weight:700;display:flex;align-items:baseline;gap:10px}
+.app-logo{font-family:"JetBrains Mono",monospace;color:var(--accent);font-size:20px}
+.app-sub{font-size:14px;font-weight:500}
+header p{margin:0;color:var(--muted);font-size:13px;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lang-sel{margin-left:auto;width:auto;padding:3px 8px;font-size:12.5px;border-radius:12px}
+.ver{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:3px 10px}
+.toolbar{display:flex;gap:8px;padding:8px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+h2{font-size:13px;margin:14px 0 8px;color:var(--accent);letter-spacing:.06em;font-weight:700}
+h2:first-child{margin-top:0}
+.h2row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+select,input,textarea{font:inherit;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:#fff;min-width:0}
+textarea,#x0{font-family:"JetBrains Mono",monospace;font-size:13px;width:100%;resize:vertical}
+button{font:inherit;font-size:13px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button:hover{border-color:var(--ink)}
+.err{color:var(--red);font-size:12.5px;min-height:0}
+.err:empty{display:none}
+.bad{border-color:var(--red)}
+.note{color:var(--muted);font-size:12px;margin:4px 0 8px}
+.toast{position:fixed;right:18px;bottom:18px;z-index:50;max-width:420px;padding:10px 14px;border-radius:8px;background:#1b1d22;color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+footer{padding:16px 22px;color:var(--muted);font-size:12px}
+footer a{color:var(--muted)}
+/* The layout: the settings on the left, the views on the right (one column on narrow screens) */
+main{display:grid;grid-template-columns:340px 1fr;gap:14px;padding:14px 22px;align-items:start}
+.views{display:grid;grid-template-columns:1fr;gap:14px;min-width:0}
+.settings .row{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:8px;margin:6px 0}
+.settings .row > span{font-size:13px}
+.settings .mat{display:grid;grid-template-columns:44px 1fr;align-items:start;gap:8px;margin:6px 0}
+.settings .mat > span{font-family:"JetBrains Mono",monospace;padding-top:6px;font-weight:600}
+.settings .param{display:grid;grid-template-columns:28px 1fr 90px 64px;align-items:center;gap:6px;margin:5px 0;font-size:13px}
+.settings .param .sym{font-family:"JetBrains Mono",monospace;font-weight:600}
+.settings .param .unit{color:var(--muted);font-size:12px}
+#toMatrices{margin-top:6px}
+.shows{display:flex;gap:12px;font-size:13px}
+.plot{width:100%;height:300px;display:block}
+.eig-wrap{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:16px;align-items:start}
+.plot.square{height:auto;aspect-ratio:1}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-top:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+.legend i.dash{border-top-style:dashed}
+table.eig{border-collapse:collapse;font-size:13px}
+table.eig th,table.eig td{padding:3px 10px;border-bottom:1px solid var(--line);text-align:right;font-family:"JetBrains Mono",monospace}
+table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
+.verdict{margin:10px 0 0;font-weight:600}
+.verdict.stable{color:#2e7d32}.verdict.unstable{color:var(--red)}.verdict.boundary{color:#b26a00}
+.mats{display:flex;flex-wrap:wrap;gap:18px;align-items:center;font-family:"JetBrains Mono",monospace;font-size:13px}
+.matv{display:inline-flex;align-items:center;gap:6px}
+.matv table{border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);border-radius:4px;border-collapse:separate;padding:0 4px}
+.matv td{padding:1px 6px;text-align:right}
+.dims{color:var(--muted);font-size:12.5px;margin-top:8px}
+@media (max-width:900px){main{grid-template-columns:1fr}.eig-wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="app-logo" aria-hidden="true">ΛΦ</span><span class="app-name">LambdaPhi</span><span class="app-sub" data-i18n>State-Space Control Simulator</span></h1>
+  <p data-i18n>Enter a state equation and see its response and eigenvalues</p>
+  <select id="langSel" class="lang-sel" aria-label="Language / 言語"></select>
+  <span class="ver" id="ver"></span>
+</header>
+<nav class="toolbar" aria-label="File">
+  <button type="button" id="copyLink" data-i18n>Copy link</button>
+  <button type="button" id="saveFile" data-i18n>Save</button>
+  <button type="button" id="openFile" data-i18n>Open</button>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  <button type="button" id="reset" data-i18n>Reset</button>
+</nav>
+<main>
+  <section class="card settings" id="settings" aria-label="Settings">
+    <h2 data-i18n>System</h2>
+    <label class="row"><span data-i18n>Model</span><select id="model"></select></label>
+    <div id="paramBox"></div>
+    <div id="matrixBox">
+      <label class="mat"><span>A</span><textarea id="matA" rows="2" spellcheck="false"></textarea></label>
+      <div class="err" id="errA"></div>
+      <label class="mat"><span>B</span><textarea id="matB" rows="2" spellcheck="false"></textarea></label>
+      <div class="err" id="errB"></div>
+      <label class="mat"><span>C</span><textarea id="matC" rows="1" spellcheck="false"></textarea></label>
+      <div class="err" id="errC"></div>
+      <label class="mat"><span>D</span><textarea id="matD" rows="1" spellcheck="false"></textarea></label>
+      <div class="err" id="errD"></div>
+      <p class="note" data-i18n>Write a matrix as [0 1; -2 -3]. An empty C gives the states as the outputs; an empty D is zero.</p>
+    </div>
+    <div class="err" id="errParam"></div>
+    <button type="button" id="toMatrices" data-i18n>Edit as matrices</button>
+    <h2 data-i18n>Initial state</h2>
+    <label class="mat"><span>x(0)</span><input id="x0" spellcheck="false" placeholder="0"></label>
+    <div class="err" id="errX0"></div>
+    <h2 data-i18n>Input</h2>
+    <label class="row"><span data-i18n>Kind</span><select id="inputKind">
+      <option value="none" data-i18n>None (zero-input response)</option>
+      <option value="step" data-i18n>Step</option>
+      <option value="impulse" data-i18n>Impulse</option>
+      <option value="sine" data-i18n>Sine</option>
+    </select></label>
+    <label class="row" id="chRow"><span data-i18n>Applied to</span><select id="inputCh"></select></label>
+    <label class="row" id="ampRow"><span data-i18n>Amplitude</span><input id="amp" type="number" step="any"></label>
+    <label class="row" id="freqRow"><span data-i18n>Angular frequency (rad/s)</span><input id="freq" type="number" step="any" min="0"></label>
+    <h2 data-i18n>Time</h2>
+    <label class="row"><span data-i18n>End time (s)</span><input id="tEnd" type="number" step="any" min="0"></label>
+  </section>
+  <div class="views">
+    <section class="card" id="timePanel">
+      <div class="h2row"><h2 data-i18n>Time response</h2>
+        <span class="shows">
+          <label><input type="checkbox" id="showX"> <span data-i18n>States</span></label>
+          <label><input type="checkbox" id="showY"> <span data-i18n>Outputs</span></label>
+          <label><input type="checkbox" id="showU"> <span data-i18n>Inputs</span></label>
+        </span>
+      </div>
+      <canvas id="timePlot" class="plot"></canvas>
+      <div class="legend" id="timeLegend"></div>
+    </section>
+    <section class="card" id="eigPanel">
+      <h2 data-i18n>Eigenvalues of A</h2>
+      <div class="eig-wrap">
+        <canvas id="eigPlot" class="plot square"></canvas>
+        <div id="eigInfo"></div>
+      </div>
+    </section>
+    <section class="card" id="sysPanel">
+      <h2 data-i18n>State equation</h2>
+      <div id="sysInfo"></div>
+    </section>
+  </div>
+</main>
+<footer><span>Copyright © 2026 Masanobu Koga</span> · <a href="https://github.com/m-koga/lambdaphi">GitHub</a></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  var __defProp = Object.defineProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+
+  // src/ts/010-changelog.ts
+  var changelog_exports = {};
+  __export(changelog_exports, {
+    CHANGELOG: () => CHANGELOG
+  });
+  var CHANGELOG = [
+    {
+      v: "0.1.0",
+      d: "2026-12-12",
+      en: [
+        "First version: enter the matrices A, B, C, D of a state equation (or pick an example system and its parameters), and see the time response of the states and outputs and the eigenvalues of A in the complex plane.",
+        "The example systems: a DC motor, a mass-spring-damper and a cart inverted pendulum (linearized about the upright position).",
+        "Inputs: none (zero-input response from the initial state), step, impulse and sine, applied to one input of the system.",
+        "Links: the address of the page (#lang=…&s=…) holds the language and the settings, so that a link opens the same state; a page of the textbook can open a state in a running page."
+      ],
+      ja: [
+        "最初の版：状態方程式の行列 A・B・C・D を入れる（または例の系とそのパラメータを選ぶ）と、状態と出力の時間応答と、A の固有値の複素平面の図が見える。",
+        "例の系：DC モーター、ばね・質量・ダンパ、台車型倒立振子（直立の位置で線形化）。",
+        "入力：なし（初期状態からの零入力応答）、ステップ、インパルス、正弦波。系の 1 つの入力に加える。",
+        "リンク：ページのアドレス（#lang=…&s=…）が言語と設定を持つので、リンクで同じ状態を開ける。教科書のページから、開いているページに状態を送れる。"
+      ]
+    }
+  ];
+
+  // src/ts/015-languages.ts
+  var languages_exports = {};
+  __export(languages_exports, {
+    LANGUAGES: () => LANGUAGES
+  });
+  var LANGUAGES = {
+    ja: { tag: "ja", name: "日本語", font: '"Noto Sans JP",sans-serif' },
+    en: { tag: "en", name: "English", font: '"Noto Sans JP",sans-serif' }
+  };
+
+  // src/ts/020-i18n.ts
+  var i18n_exports = {};
+  __export(i18n_exports, {
+    I18N: () => I18N,
+    LANG: () => LANG,
+    LANG_KEY: () => LANG_KEY,
+    T: () => T,
+    isLang: () => isLang,
+    setLangCode: () => setLangCode
+  });
+  var I18N = {
+ "State-Space Control Simulator": {
+  "ja": "状態空間 制御シミュレーター"
+ },
+ "Enter a state equation and see its response and eigenvalues": {
+  "ja": "状態方程式を入れて、応答と固有値を見る"
+ },
+ "Copy link": {
+  "ja": "リンクをコピー"
+ },
+ "Save": {
+  "ja": "ファイルに保存"
+ },
+ "Open": {
+  "ja": "ファイルを開く"
+ },
+ "Reset": {
+  "ja": "初期値に戻す"
+ },
+ "System": {
+  "ja": "系"
+ },
+ "Model": {
+  "ja": "モデル"
+ },
+ "Write a matrix as [0 1; -2 -3]. An empty C gives the states as the outputs; an empty D is zero.": {
+  "ja": "行列は [0 1; -2 -3] のように書きます。C を空にすると状態がそのまま出力になり、D を空にすると零行列になります。"
+ },
+ "Edit as matrices": {
+  "ja": "行列として編集"
+ },
+ "Initial state": {
+  "ja": "初期状態"
+ },
+ "Input": {
+  "ja": "入力"
+ },
+ "Kind": {
+  "ja": "種類"
+ },
+ "None (zero-input response)": {
+  "ja": "なし（零入力応答）"
+ },
+ "Step": {
+  "ja": "ステップ"
+ },
+ "Impulse": {
+  "ja": "インパルス"
+ },
+ "Sine": {
+  "ja": "正弦波"
+ },
+ "Applied to": {
+  "ja": "加える入力"
+ },
+ "Amplitude": {
+  "ja": "振幅"
+ },
+ "Angular frequency (rad/s)": {
+  "ja": "角周波数 (rad/s)"
+ },
+ "Time": {
+  "ja": "時間"
+ },
+ "End time (s)": {
+  "ja": "終了時刻 (s)"
+ },
+ "Time response": {
+  "ja": "時間応答"
+ },
+ "States": {
+  "ja": "状態"
+ },
+ "Outputs": {
+  "ja": "出力"
+ },
+ "Inputs": {
+  "ja": "入力"
+ },
+ "Eigenvalues of A": {
+  "ja": "A の固有値"
+ },
+ "State equation": {
+  "ja": "状態方程式"
+ },
+ "Matrices (enter A, B, C, D)": {
+  "ja": "行列（A・B・C・D を入れる）"
+ },
+ "DC motor": {
+  "ja": "DC モーター"
+ },
+ "Mass-spring-damper": {
+  "ja": "ばね・質量・ダンパ"
+ },
+ "Cart inverted pendulum": {
+  "ja": "台車型倒立振子"
+ },
+ "Moment of inertia": {
+  "ja": "慣性モーメント"
+ },
+ "Viscous friction": {
+  "ja": "粘性摩擦係数"
+ },
+ "Motor constant": {
+  "ja": "モーター定数"
+ },
+ "Resistance": {
+  "ja": "抵抗"
+ },
+ "Inductance": {
+  "ja": "インダクタンス"
+ },
+ "Mass": {
+  "ja": "質量"
+ },
+ "Damping coefficient": {
+  "ja": "減衰係数"
+ },
+ "Spring constant": {
+  "ja": "ばね定数"
+ },
+ "Mass of the cart": {
+  "ja": "台車の質量"
+ },
+ "Mass of the pendulum": {
+  "ja": "振子の質量"
+ },
+ "Length of the pendulum": {
+  "ja": "振子の長さ"
+ },
+ "Gravitational acceleration": {
+  "ja": "重力加速度"
+ },
+ "Time t (s)": {
+  "ja": "時間 t (s)"
+ },
+ "Real part": {
+  "ja": "実部"
+ },
+ "Imaginary part": {
+  "ja": "虚部"
+ },
+ "Asymptotically stable: every eigenvalue has a negative real part": {
+  "ja": "漸近安定：すべての固有値の実部が負です"
+ },
+ "Not asymptotically stable: an eigenvalue is on the imaginary axis": {
+  "ja": "漸近安定ではありません：虚軸上に固有値があります"
+ },
+ "Unstable: an eigenvalue has a positive real part": {
+  "ja": "不安定：実部が正の固有値があります"
+ },
+ "States ({n}): {states} · Inputs ({m}): {inputs} · Outputs ({p}): {outputs}": {
+  "ja": "状態（{n} 個）：{states}　・　入力（{m} 個）：{inputs}　・　出力（{p} 個）：{outputs}"
+ },
+ "This link cannot be opened": {
+  "ja": "このリンクは開けません"
+ },
+ "The link was copied": {
+  "ja": "リンクをコピーしました"
+ },
+ "The link is in the address bar": {
+  "ja": "リンクをアドレス欄に入れました"
+ },
+ "This file cannot be opened": {
+  "ja": "このファイルは開けません"
+ },
+ "Cannot read \"{text}\"": {
+  "ja": "「{text}」を読めません"
+ },
+ "Unknown name \"{name}\"": {
+  "ja": "「{name}」という名前はありません"
+ },
+ "Enter a value": {
+  "ja": "値を入れてください"
+ },
+ "\"{text}\" is not a finite number": {
+  "ja": "「{text}」は有限の数ではありません"
+ },
+ "A \"]\" is missing": {
+  "ja": "「]」がありません"
+ },
+ "Every row must have the same number of elements": {
+  "ja": "各行の要素の数をそろえてください"
+ },
+ "{sym} must be a number greater than 0": {
+  "ja": "{sym} は 0 より大きい数にしてください"
+ },
+ "A must be a square matrix": {
+  "ja": "A は正方行列にしてください"
+ },
+ "At most {max} states": {
+  "ja": "状態は {max} 個までです"
+ },
+ "B must have {n} rows (the number of states)": {
+  "ja": "B の行の数は {n}（状態の数）にしてください"
+ },
+ "C must have {n} columns (the number of states)": {
+  "ja": "C の列の数は {n}（状態の数）にしてください"
+ },
+ "D must be {p} × {m} (outputs × inputs)": {
+  "ja": "D は {p} × {m}（出力の数 × 入力の数）にしてください"
+ },
+ "x(0) must have {n} elements (the number of states)": {
+  "ja": "x(0) の要素の数は {n}（状態の数）にしてください"
+ }
+};
+  var isLang = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(LANGUAGES, x);
+  var LANG_KEY = "lambdaphi-lang";
+  function detectLang() {
+    try {
+      const sv = globalThis.localStorage?.getItem(LANG_KEY);
+      if (isLang(sv)) return sv;
+    } catch (e) {
+    }
+    const nav = globalThis.navigator, list = nav ? nav.languages?.length ? nav.languages : [nav.language || "en"] : ["en"];
+    for (const x of list) {
+      const p = String(x).toLowerCase().split("-")[0];
+      if (isLang(p)) return p;
+    }
+    return "en";
+  }
+  var LANG = detectLang();
+  function setLangCode(l2) {
+    LANG = l2;
+  }
+  function T(k, vars) {
+    let s = k;
+    if (LANG !== "en") {
+      const t = I18N[k]?.[LANG];
+      if (t) s = t;
+    }
+    if (vars) s = s.replace(/\{(\w+)\}/g, (m2, n) => n in vars ? String(vars[n]) : m2);
+    return s;
+  }
+
+  // src/ts/030-matrix.ts
+  var matrix_exports = {};
+  __export(matrix_exports, {
+    add: () => add,
+    blocks: () => blocks,
+    clone: () => clone,
+    cols: () => cols,
+    eig: () => eig,
+    expm: () => expm,
+    eye: () => eye,
+    inv: () => inv,
+    mul: () => mul,
+    mulVec: () => mulVec,
+    norm1: () => norm1,
+    part: () => part,
+    rows: () => rows,
+    scale: () => scale,
+    solve: () => solve,
+    sub: () => sub,
+    transpose: () => transpose,
+    zeros: () => zeros
+  });
+  var zeros = (r, c) => Array.from({ length: r }, () => new Array(c).fill(0));
+  var eye = (n) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_2, j) => +(i === j)));
+  var clone = (A) => A.map((r) => r.slice());
+  var rows = (A) => A.length;
+  var cols = (A) => A.length ? A[0].length : 0;
+  var add = (A, B) => A.map((r, i) => r.map((x, j) => x + B[i][j]));
+  var sub = (A, B) => A.map((r, i) => r.map((x, j) => x - B[i][j]));
+  var scale = (A, k) => A.map((r) => r.map((x) => x * k));
+  var transpose = (A) => Array.from({ length: cols(A) }, (_, j) => A.map((r) => r[j]));
+  function mul(A, B) {
+    const n = rows(A), m2 = cols(B), p = cols(A), C = zeros(n, m2);
+    for (let i = 0; i < n; i++)
+      for (let k = 0; k < p; k++) {
+        const a = A[i][k];
+        if (a !== 0) for (let j = 0; j < m2; j++) C[i][j] += a * B[k][j];
+      }
+    return C;
+  }
+  var mulVec = (A, x) => A.map((r) => r.reduce((s, a, j) => s + a * x[j], 0));
+  var norm1 = (A) => Array.from({ length: cols(A) }, (_, j) => A.reduce((s, r) => s + Math.abs(r[j]), 0)).reduce(
+    (a, b) => Math.max(a, b),
+    0
+  );
+  var blocks = (A, B, C, D) => [
+    ...A.map((r, i) => [...r, ...B[i]]),
+    ...C.map((r, i) => [...r, ...D[i]])
+  ];
+  var part = (A, r0, r1, c0, c1) => A.slice(r0, r1).map((r) => r.slice(c0, c1));
+  function solve(A, B) {
+    const n = rows(A), a = clone(A), x = clone(B), m2 = cols(B), scaleA = norm1(A) || 1;
+    for (let k = 0; k < n; k++) {
+      let p = k;
+      for (let i = k + 1; i < n; i++) if (Math.abs(a[i][k]) > Math.abs(a[p][k])) p = i;
+      if (Math.abs(a[p][k]) <= 1e-14 * scaleA) throw new Error("singular matrix");
+      if (p !== k) {
+        [a[p], a[k]] = [a[k], a[p]];
+        [x[p], x[k]] = [x[k], x[p]];
+      }
+      for (let i = k + 1; i < n; i++) {
+        const f = a[i][k] / a[k][k];
+        if (f === 0) continue;
+        for (let j = k; j < n; j++) a[i][j] -= f * a[k][j];
+        for (let j = 0; j < m2; j++) x[i][j] -= f * x[k][j];
+      }
+    }
+    for (let k = n - 1; k >= 0; k--)
+      for (let j = 0; j < m2; j++) {
+        let s = x[k][j];
+        for (let i = k + 1; i < n; i++) s -= a[k][i] * x[i][j];
+        x[k][j] = s / a[k][k];
+      }
+    return x;
+  }
+  var inv = (A) => solve(A, eye(rows(A)));
+  function expm(A) {
+    const n = rows(A);
+    if (!n) return [];
+    const nrm = norm1(A), s = nrm > 0.5 ? Math.ceil(Math.log2(nrm / 0.5)) : 0, X = scale(A, 2 ** -s), q = 6;
+    let c = 1, Xk = eye(n), N = eye(n), D = eye(n);
+    for (let k = 1; k <= q; k++) {
+      c = c * (q - k + 1) / (k * (2 * q - k + 1));
+      Xk = mul(Xk, X);
+      N = add(N, scale(Xk, c));
+      D = add(D, scale(Xk, k % 2 ? -c : c));
+    }
+    let F = solve(D, N);
+    for (let k = 0; k < s; k++) F = mul(F, F);
+    return F;
+  }
+  function eig(A) {
+    const n = rows(A);
+    if (!n) return [];
+    const a = [[]];
+    for (let i = 0; i < n; i++) a.push([0, ...A[i]]);
+    balance(a, n);
+    hessenberg(a, n);
+    for (let i = 3; i <= n; i++) for (let j = 1; j <= i - 2; j++) a[i][j] = 0;
+    const wr = new Array(n + 1).fill(0), wi = new Array(n + 1).fill(0);
+    hqr(a, n, wr, wi);
+    const out = [];
+    for (let i = 1; i <= n; i++) out.push({ re: wr[i] + 0, im: wi[i] + 0 });
+    return out.sort((x, y) => y.re - x.re || y.im - x.im);
+  }
+  function balance(a, n) {
+    const RADIX = 2, sqrdx = RADIX * RADIX;
+    let last = false;
+    while (!last) {
+      last = true;
+      for (let i = 1; i <= n; i++) {
+        let r = 0, c = 0;
+        for (let j = 1; j <= n; j++)
+          if (j !== i) {
+            c += Math.abs(a[j][i]);
+            r += Math.abs(a[i][j]);
+          }
+        if (c && r) {
+          let g = r / RADIX, f = 1;
+          const s = c + r;
+          while (c < g) {
+            f *= RADIX;
+            c *= sqrdx;
+          }
+          g = r * RADIX;
+          while (c > g) {
+            f /= RADIX;
+            c /= sqrdx;
+          }
+          if ((c + r) / f < 0.95 * s) {
+            last = false;
+            g = 1 / f;
+            for (let j = 1; j <= n; j++) a[i][j] *= g;
+            for (let j = 1; j <= n; j++) a[j][i] *= f;
+          }
+        }
+      }
+    }
+  }
+  function hessenberg(a, n) {
+    for (let m2 = 2; m2 < n; m2++) {
+      let x = 0, i = m2;
+      for (let j = m2; j <= n; j++)
+        if (Math.abs(a[j][m2 - 1]) > Math.abs(x)) {
+          x = a[j][m2 - 1];
+          i = j;
+        }
+      if (i !== m2) {
+        for (let j = m2 - 1; j <= n; j++) [a[i][j], a[m2][j]] = [a[m2][j], a[i][j]];
+        for (let j = 1; j <= n; j++) [a[j][i], a[j][m2]] = [a[j][m2], a[j][i]];
+      }
+      if (x)
+        for (i = m2 + 1; i <= n; i++) {
+          let y = a[i][m2 - 1];
+          if (y !== 0) {
+            y /= x;
+            a[i][m2 - 1] = y;
+            for (let j = m2; j <= n; j++) a[i][j] -= y * a[m2][j];
+            for (let j = 1; j <= n; j++) a[j][m2] += y * a[j][i];
+          }
+        }
+    }
+  }
+  var sign = (a, b) => b >= 0 ? Math.abs(a) : -Math.abs(a);
+  function hqr(a, n, wr, wi) {
+    let anorm = 0;
+    for (let i = 1; i <= n; i++) for (let j = Math.max(i - 1, 1); j <= n; j++) anorm += Math.abs(a[i][j]);
+    let nn = n, t = 0;
+    while (nn >= 1) {
+      let its = 0, l2;
+      do {
+        for (l2 = nn; l2 >= 2; l2--) {
+          let s = Math.abs(a[l2 - 1][l2 - 1]) + Math.abs(a[l2][l2]);
+          if (s === 0) s = anorm;
+          if (Math.abs(a[l2][l2 - 1]) + s === s) {
+            a[l2][l2 - 1] = 0;
+            break;
+          }
+        }
+        let x = a[nn][nn];
+        if (l2 === nn) {
+          wr[nn] = x + t;
+          wi[nn--] = 0;
+        } else {
+          let y = a[nn - 1][nn - 1], w = a[nn][nn - 1] * a[nn - 1][nn];
+          if (l2 === nn - 1) {
+            const p = 0.5 * (y - x), q = p * p + w;
+            let z = Math.sqrt(Math.abs(q));
+            x += t;
+            if (q >= 0) {
+              z = p + sign(z, p);
+              wr[nn - 1] = wr[nn] = x + z;
+              if (z) wr[nn] = x - w / z;
+              wi[nn - 1] = wi[nn] = 0;
+            } else {
+              wr[nn - 1] = wr[nn] = x + p;
+              wi[nn - 1] = -(wi[nn] = z);
+            }
+            nn -= 2;
+          } else {
+            if (its === 60) throw new Error("the eigenvalues did not converge");
+            if (its === 10 || its === 20) {
+              t += x;
+              for (let i = 1; i <= nn; i++) a[i][i] -= x;
+              const s = Math.abs(a[nn][nn - 1]) + Math.abs(a[nn - 1][nn - 2]);
+              y = x = 0.75 * s;
+              w = -0.4375 * s * s;
+            }
+            ++its;
+            let m2, p = 0, q = 0, r = 0, z;
+            for (m2 = nn - 2; m2 >= l2; m2--) {
+              z = a[m2][m2];
+              r = x - z;
+              const s0 = y - z;
+              p = (r * s0 - w) / a[m2 + 1][m2] + a[m2][m2 + 1];
+              q = a[m2 + 1][m2 + 1] - z - r - s0;
+              r = a[m2 + 2][m2 + 1];
+              const s = Math.abs(p) + Math.abs(q) + Math.abs(r);
+              p /= s;
+              q /= s;
+              r /= s;
+              if (m2 === l2) break;
+              const u = Math.abs(a[m2][m2 - 1]) * (Math.abs(q) + Math.abs(r)), v = Math.abs(p) * (Math.abs(a[m2 - 1][m2 - 1]) + Math.abs(z) + Math.abs(a[m2 + 1][m2 + 1]));
+              if (u + v === v) break;
+            }
+            for (let i = m2 + 2; i <= nn; i++) {
+              a[i][i - 2] = 0;
+              if (i !== m2 + 2) a[i][i - 3] = 0;
+            }
+            for (let k = m2; k <= nn - 1; k++) {
+              if (k !== m2) {
+                p = a[k][k - 1];
+                q = a[k + 1][k - 1];
+                r = 0;
+                if (k !== nn - 1) r = a[k + 2][k - 1];
+                if ((x = Math.abs(p) + Math.abs(q) + Math.abs(r)) !== 0) {
+                  p /= x;
+                  q /= x;
+                  r /= x;
+                }
+              }
+              const s = sign(Math.sqrt(p * p + q * q + r * r), p);
+              if (s !== 0) {
+                if (k === m2) {
+                  if (l2 !== m2) a[k][k - 1] = -a[k][k - 1];
+                } else a[k][k - 1] = -s * x;
+                p += s;
+                x = p / s;
+                y = q / s;
+                z = r / s;
+                q /= p;
+                r /= p;
+                for (let j = k; j <= nn; j++) {
+                  p = a[k][j] + q * a[k + 1][j];
+                  if (k !== nn - 1) {
+                    p += r * a[k + 2][j];
+                    a[k + 2][j] -= p * z;
+                  }
+                  a[k + 1][j] -= p * y;
+                  a[k][j] -= p * x;
+                }
+                const mmin = nn < k + 3 ? nn : k + 3;
+                for (let i = l2; i <= mmin; i++) {
+                  p = x * a[i][k] + y * a[i][k + 1];
+                  if (k !== nn - 1) {
+                    p += z * a[i][k + 2];
+                    a[i][k + 2] -= p * r;
+                  }
+                  a[i][k + 1] -= p * q;
+                  a[i][k] -= p;
+                }
+              }
+            }
+          }
+        }
+      } while (l2 < nn - 1);
+    }
+  }
+
+  // src/ts/040-parser.ts
+  var parser_exports = {};
+  __export(parser_exports, {
+    InputError: () => InputError,
+    evalExpr: () => evalExpr,
+    matrixText: () => matrixText,
+    parseMatrix: () => parseMatrix
+  });
+  var InputError = class extends Error {
+    vars;
+    constructor(message, vars = {}) {
+      super(message);
+      this.vars = vars;
+    }
+  };
+  var FUNCS = {
+    sqrt: Math.sqrt,
+    exp: Math.exp,
+    log: Math.log,
+    sin: Math.sin,
+    cos: Math.cos,
+    tan: Math.tan,
+    abs: Math.abs
+  };
+  var CONSTS = { pi: Math.PI };
+  function evalExpr(text, vars = {}) {
+    const src = text.trim();
+    let i = 0;
+    const peek = () => {
+      while (src[i] === " " || src[i] === "	") i++;
+      return src[i];
+    };
+    const fail = () => {
+      throw new InputError('Cannot read "{text}"', { text: src });
+    };
+    function primary() {
+      const c = peek();
+      if (c === "(") {
+        i++;
+        const v2 = expr();
+        if (peek() !== ")") fail();
+        i++;
+        return v2;
+      }
+      const num = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(src.slice(i));
+      if (num) {
+        i += num[0].length;
+        return Number(num[0]);
+      }
+      const name = /^[A-Za-z_]\w*/.exec(src.slice(i));
+      if (!name) fail();
+      const n = name[0];
+      i += n.length;
+      if (n in FUNCS) {
+        if (peek() !== "(") fail();
+        return FUNCS[n](primary());
+      }
+      if (Object.prototype.hasOwnProperty.call(vars, n)) return vars[n];
+      if (n in CONSTS) return CONSTS[n];
+      throw new InputError('Unknown name "{name}"', { name: n });
+    }
+    function power() {
+      const b = primary();
+      if (peek() === "^") {
+        i++;
+        return b ** unary();
+      }
+      return b;
+    }
+    function unary() {
+      const c = peek();
+      if (c === "-" || c === "+") {
+        i++;
+        const v2 = unary();
+        return c === "-" ? -v2 : v2;
+      }
+      return power();
+    }
+    function term() {
+      let v2 = unary();
+      for (let c = peek(); c === "*" || c === "/"; c = peek()) {
+        i++;
+        const w = unary();
+        v2 = c === "*" ? v2 * w : v2 / w;
+      }
+      return v2;
+    }
+    function expr() {
+      let v2 = term();
+      for (let c = peek(); c === "+" || c === "-"; c = peek()) {
+        i++;
+        const w = term();
+        v2 = c === "+" ? v2 + w : v2 - w;
+      }
+      return v2;
+    }
+    if (!src) throw new InputError("Enter a value");
+    const v = expr();
+    if (peek() !== void 0) fail();
+    if (!Number.isFinite(v)) throw new InputError('"{text}" is not a finite number', { text: src });
+    return v;
+  }
+  function splitRow(row) {
+    const out = [];
+    let cur = "", depth = 0;
+    const isOp = (c) => c !== void 0 && "+-*/^".includes(c);
+    for (let i = 0; i < row.length; i++) {
+      const c = row[i];
+      if (c === "(") depth++;
+      if (c === ")") depth--;
+      if (depth === 0 && c === ",") {
+        out.push(cur);
+        cur = "";
+        continue;
+      }
+      if (depth === 0 && (c === " " || c === "	")) {
+        let j = i;
+        while (row[j] === " " || row[j] === "	") j++;
+        const next = row[j], last = cur.trimEnd().slice(-1);
+        const joins = !cur.trim() || isOp(last) || last === "(" || next === void 0 || next === "," || "*/^".includes(next) || (next === "+" || next === "-") && (row[j + 1] === " " || row[j + 1] === "	");
+        if (!joins) {
+          out.push(cur);
+          cur = "";
+        }
+        i = j - 1;
+        continue;
+      }
+      cur += c;
+    }
+    if (cur.trim()) out.push(cur);
+    return out.map((s) => s.trim());
+  }
+  function parseMatrix(text, vars = {}) {
+    let t = text.trim();
+    if (t.startsWith("[")) {
+      if (!t.endsWith("]")) throw new InputError('A "]" is missing');
+      t = t.slice(1, -1);
+    }
+    const lines = t.split(/[;\n]/).map((r) => r.trim()).filter((r) => r);
+    const M = lines.map((r) => splitRow(r).map((e) => evalExpr(e, vars)));
+    if (M.some((r) => r.length !== M[0].length)) throw new InputError("Every row must have the same number of elements");
+    return M;
+  }
+  var matrixText = (M, fmt2 = (x) => String(x)) => "[" + M.map((r) => r.map(fmt2).join(" ")).join("; ") + "]";
+
+  // src/ts/050-models.ts
+  var models_exports = {};
+  __export(models_exports, {
+    MODELS: () => MODELS,
+    MODEL_KEYS: () => MODEL_KEYS,
+    defaultParams: () => defaultParams,
+    isModelKey: () => isModelKey,
+    modelOf: () => modelOf
+  });
+  var MODELS = {
+    dcmotor: {
+      name: "DC motor",
+      params: [
+        { sym: "J", name: "Moment of inertia", unit: "kg·m²", def: 1, positive: true },
+        { sym: "b", name: "Viscous friction", unit: "N·m·s/rad", def: 1 },
+        { sym: "K", name: "Motor constant", unit: "N·m/A", def: 1 },
+        { sym: "R", name: "Resistance", unit: "Ω", def: 2 },
+        { sym: "L", name: "Inductance", unit: "H", def: 0.5, positive: true }
+      ],
+      // states: angular velocity, current; input: voltage; output: angular velocity
+      states: ["ω", "i"],
+      inputs: ["v"],
+      outputs: ["ω"],
+      matrices: ({ J, b, K, R, L }) => ({
+        A: [
+          [-b / J, K / J],
+          [-K / L, -R / L]
+        ],
+        B: [[0], [1 / L]],
+        C: [[1, 0]],
+        D: [[0]]
+      })
+    },
+    msd: {
+      name: "Mass-spring-damper",
+      params: [
+        { sym: "m", name: "Mass", unit: "kg", def: 1, positive: true },
+        { sym: "c", name: "Damping coefficient", unit: "N·s/m", def: 3 },
+        { sym: "k", name: "Spring constant", unit: "N/m", def: 2 }
+      ],
+      // states: position, velocity; input: force; output: position
+      states: ["x", "v"],
+      inputs: ["f"],
+      outputs: ["x"],
+      matrices: ({ m: m2, c, k }) => ({
+        A: [
+          [0, 1],
+          [-k / m2, -c / m2]
+        ],
+        B: [[0], [1 / m2]],
+        C: [[1, 0]],
+        D: [[0]]
+      })
+    },
+    pendulum: {
+      name: "Cart inverted pendulum",
+      // a point mass m at the distance l from the pivot on a cart of mass M; no friction
+      params: [
+        { sym: "M", name: "Mass of the cart", unit: "kg", def: 1, positive: true },
+        { sym: "m", name: "Mass of the pendulum", unit: "kg", def: 0.1, positive: true },
+        { sym: "l", name: "Length of the pendulum", unit: "m", def: 0.5, positive: true },
+        { sym: "g", name: "Gravitational acceleration", unit: "m/s²", def: 9.8 }
+      ],
+      // states: position of the cart, angle of the pendulum from the upright position, and their velocities; input:
+      // force on the cart; outputs: position and angle. Linearized about the upright position:
+      //   M d²x/dt² = f − m g θ,  M l d²θ/dt² = (M + m) g θ − f
+      states: ["x", "θ", "ẋ", "θ̇"],
+      inputs: ["f"],
+      outputs: ["x", "θ"],
+      matrices: ({ M, m: m2, l: l2, g }) => ({
+        A: [
+          [0, 0, 1, 0],
+          [0, 0, 0, 1],
+          [0, -m2 * g / M, 0, 0],
+          [0, (M + m2) * g / (M * l2), 0, 0]
+        ],
+        B: [[0], [0], [1 / M], [-1 / (M * l2)]],
+        C: [
+          [1, 0, 0, 0],
+          [0, 1, 0, 0]
+        ],
+        D: [[0], [0]]
+      })
+    }
+  };
+  var MODEL_KEYS = ["custom", ...Object.keys(MODELS)];
+  var isModelKey = (x) => typeof x === "string" && MODEL_KEYS.includes(x);
+  var modelOf = (k) => k === "custom" ? void 0 : MODELS[k];
+  var defaultParams = () => Object.fromEntries(
+    Object.entries(MODELS).map(([k, m2]) => [k, Object.fromEntries(m2.params.map((p) => [p.sym, p.def]))])
+  );
+
+  // src/ts/060-state.ts
+  var state_exports = {};
+  __export(state_exports, {
+    INPUT_KINDS: () => INPUT_KINDS,
+    MAX_STATES: () => MAX_STATES,
+    S: () => S,
+    applySettings: () => applySettings,
+    defaultSettings: () => defaultSettings,
+    initialState: () => initialState,
+    systemOf: () => systemOf
+  });
+  var INPUT_KINDS = ["none", "step", "impulse", "sine"];
+  var MAX_STATES = 20;
+  var defaultSettings = () => ({
+    model: "dcmotor",
+    params: defaultParams(),
+    A: "[0 1; -2 -3]",
+    B: "[0; 1]",
+    C: "[1 0]",
+    D: "",
+    x0: "",
+    input: "step",
+    amp: 1,
+    freq: 1,
+    ch: 0,
+    tEnd: 5,
+    plot: { x: true, y: false, u: false }
+  });
+  var S = defaultSettings();
+  function systemOf(st = S) {
+    const errors = {}, model = modelOf(st.model);
+    if (model) {
+      const p2 = { ...Object.fromEntries(model.params.map((q) => [q.sym, q.def])), ...st.params[st.model] };
+      const bad = model.params.find((q) => !Number.isFinite(p2[q.sym]) || q.positive && !(p2[q.sym] > 0));
+      if (bad) {
+        errors.param = new InputError("{sym} must be a number greater than 0", { sym: bad.sym });
+        return { sys: null, errors };
+      }
+      const { A: A2, B: B2, C: C2, D: D2 } = model.matrices(p2);
+      const sys = { A: A2, B: B2, C: C2, D: D2, n: A2.length, m: cols(B2), p: C2.length };
+      return {
+        sys: { ...sys, states: [...model.states], inputs: [...model.inputs], outputs: [...model.outputs] },
+        errors
+      };
+    }
+    const read = (f) => {
+      try {
+        return parseMatrix(st[f]);
+      } catch (e) {
+        errors[f] = e instanceof InputError ? e : new InputError(String(e));
+        return null;
+      }
+    };
+    const A = read("A"), B0 = read("B"), C0 = read("C"), D0 = read("D");
+    if (!A) return { sys: null, errors };
+    const n = rows(A);
+    if (!n || cols(A) !== n) errors.A = new InputError("A must be a square matrix");
+    else if (n > MAX_STATES) errors.A = new InputError("At most {max} states", { max: MAX_STATES });
+    if (errors.A || !B0 || !C0 || !D0) return { sys: null, errors };
+    const B = rows(B0) ? B0 : zeros(n, 1), C = rows(C0) ? C0 : eye(n), m2 = cols(B), p = rows(C);
+    if (rows(B) !== n) errors.B = new InputError("B must have {n} rows (the number of states)", { n });
+    if (cols(C) !== n) errors.C = new InputError("C must have {n} columns (the number of states)", { n });
+    const D = rows(D0) ? D0 : zeros(p, m2);
+    if (!errors.B && !errors.C && (rows(D) !== p || cols(D) !== m2))
+      errors.D = new InputError("D must be {p} × {m} (outputs × inputs)", { p, m: m2 });
+    if (Object.keys(errors).length) return { sys: null, errors };
+    const names = (s, k) => Array.from({ length: k }, (_, i) => `${s}${k > 1 ? i + 1 : ""}`);
+    return {
+      sys: { A, B, C, D, n, m: m2, p, states: names("x", n), inputs: names("u", m2), outputs: names("y", p) },
+      errors
+    };
+  }
+  function initialState(n, st = S) {
+    if (!st.x0.trim()) return new Array(n).fill(0);
+    const M = parseMatrix(st.x0), v = rows(M) === 1 ? M[0] : M.map((r) => r.length === 1 ? r[0] : NaN);
+    if (v.length !== n || v.some((x) => Number.isNaN(x)))
+      throw new InputError("x(0) must have {n} elements (the number of states)", { n });
+    return v;
+  }
+  function applySettings(d, st = S, base = defaultSettings()) {
+    const o = d && typeof d === "object" ? d : {}, next = base;
+    if (isModelKey(o.model)) next.model = o.model;
+    if (o.params && typeof o.params === "object") {
+      for (const [k, v] of Object.entries(o.params))
+        if (next.params[k] && v && typeof v === "object") {
+          for (const [sym, x] of Object.entries(v))
+            if (sym in next.params[k] && typeof x === "number" && Number.isFinite(x)) next.params[k][sym] = x;
+        }
+    }
+    for (const f of ["A", "B", "C", "D", "x0"]) if (typeof o[f] === "string") next[f] = o[f];
+    if (INPUT_KINDS.includes(o.input)) next.input = o.input;
+    const num = (f, ok) => {
+      if (typeof o[f] === "number" && ok(o[f])) next[f] = o[f];
+    };
+    num("amp", Number.isFinite);
+    num("freq", (x) => x > 0 && Number.isFinite(x));
+    num("ch", (x) => Number.isInteger(x) && x >= 0);
+    num("tEnd", (x) => x > 0 && x <= 1e6);
+    if (o.plot && typeof o.plot === "object")
+      for (const k of ["x", "y", "u"]) {
+        const v = o.plot[k];
+        if (typeof v === "boolean") next.plot[k] = v;
+      }
+    Object.assign(st, next);
+  }
+
+  // src/ts/070-response.ts
+  var response_exports = {};
+  __export(response_exports, {
+    STEPS: () => STEPS,
+    eigenvalues: () => eigenvalues,
+    simulate: () => simulate,
+    stabilityOf: () => stabilityOf
+  });
+  var STEPS = 500;
+  function simulate(sys, x0, input2, tEnd, N = STEPS) {
+    const { A, B, C, D, n, m: m2 } = sys, ch = Math.min(Math.max(0, input2.ch), m2 - 1), g = input2.kind === "step" ? 1 : input2.kind === "sine" ? 2 : 0, G = input2.kind === "sine" ? [
+      [0, input2.freq],
+      [-input2.freq, 0]
+    ] : zeros(g, g), g0 = input2.kind === "sine" ? [0, 1] : input2.kind === "step" ? [1] : [], a = input2.amp;
+    const F = zeros(n + g, n + g);
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) F[i][j] = A[i][j];
+      if (g) F[i][n] = a * B[i][ch];
+    }
+    for (let i = 0; i < g; i++) for (let j = 0; j < g; j++) F[n + i][n + j] = G[i][j];
+    const h = tEnd / N, E = expm(scale(F, h));
+    let z = [...x0, ...g0];
+    if (input2.kind === "impulse") for (let i = 0; i < n; i++) z[i] += a * B[i][ch];
+    const out = { t: [], x: [], y: [], u: [] };
+    for (let k = 0; k <= N; k++) {
+      const x = z.slice(0, n), u = new Array(m2).fill(0);
+      if (g) u[ch] = a * z[n];
+      out.t.push(k * h);
+      out.x.push(x);
+      out.u.push(u);
+      out.y.push(mulVec(C, x).map((v, i) => v + D[i].reduce((s, d, j) => s + d * u[j], 0)));
+      z = mulVec(E, z);
+    }
+    return out;
+  }
+  function stabilityOf(eigs) {
+    const size = eigs.reduce((s, e) => Math.max(s, Math.hypot(e.re, e.im)), 0), tol = 1e-9 * (1 + size), maxRe = eigs.reduce((s, e) => Math.max(s, e.re), -Infinity);
+    return maxRe > tol ? "unstable" : maxRe >= -tol ? "boundary" : "stable";
+  }
+  var eigenvalues = (sys) => eig(sys.A);
+
+  // src/ts/080-scenario.ts
+  var scenario_exports = {};
+  __export(scenario_exports, {
+    SCENARIO_FORMAT: () => SCENARIO_FORMAT,
+    applyScenario: () => applyScenario,
+    b64urlDecode: () => b64urlDecode,
+    b64urlEncode: () => b64urlEncode,
+    fmt: () => fmt,
+    fmtComplex: () => fmtComplex,
+    linkHash: () => linkHash,
+    scenarioInHash: () => scenarioInHash,
+    scenarioOf: () => scenarioOf
+  });
+  var SCENARIO_FORMAT = 1;
+  var scenarioOf = (name = "", st = S) => ({
+    format: SCENARIO_FORMAT,
+    name,
+    ...JSON.parse(JSON.stringify(st))
+  });
+  function applyScenario(d, st = S) {
+    if (!d || typeof d !== "object" || typeof d.format !== "number") throw new Error("not a scenario");
+    if (d.format > SCENARIO_FORMAT) throw new Error("a scenario of a newer version");
+    applySettings(d, st);
+  }
+  function b64urlEncode(text) {
+    let bin = "";
+    for (const b of new TextEncoder().encode(text)) bin += String.fromCharCode(b);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function b64urlDecode(s) {
+    const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+    return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+  }
+  var linkHash = (lang, st = S) => `#lang=${lang}&s=${b64urlEncode(JSON.stringify(scenarioOf("", st)))}`;
+  function scenarioInHash(hash) {
+    const m2 = hash.match(/[#&]s=([A-Za-z0-9_-]+)/);
+    if (!m2) return null;
+    try {
+      return JSON.parse(b64urlDecode(m2[1]));
+    } catch (e) {
+      return null;
+    }
+  }
+  function fmt(x, sig = 4) {
+    if (!Number.isFinite(x)) return String(x);
+    if (Math.abs(x) < 1e-12) return "0";
+    const a = Math.abs(x);
+    if (a >= 1e5 || a < 1e-3) return x.toExponential(sig - 1).replace(/\.?0+e/, "e");
+    return String(Number(x.toPrecision(sig)));
+  }
+  var fmtComplex = (re, im, sig = 4) => Math.abs(im) < 1e-12 ? fmt(re, sig) : `${fmt(re, sig)} ${im < 0 ? "−" : "+"} ${fmt(Math.abs(im), sig)}j`;
+
+  // src/ts/400-dom.ts
+  var dom_exports = {};
+  __export(dom_exports, {
+    $: () => $,
+    applyI18n: () => applyI18n,
+    esc: () => esc,
+    textEl: () => textEl,
+    toast: () => toast
+  });
+  function $(id) {
+    const el = document.getElementById(id);
+    if (!el) throw new Error(`no element #${id}`);
+    return el;
+  }
+  function applyI18n(root = document) {
+    root.querySelectorAll("[data-i18n]").forEach((el) => {
+      el.dataset.en ??= el.textContent ?? "";
+      el.textContent = T(el.dataset.en);
+    });
+    root.querySelectorAll("[data-i18n-title]").forEach((el) => {
+      el.dataset.enTitle ??= el.title;
+      el.title = T(el.dataset.enTitle);
+    });
+  }
+  function textEl(tag, english, cls = "") {
+    const el = document.createElement(tag);
+    el.dataset.i18n = "";
+    el.dataset.en = english;
+    el.textContent = T(english);
+    if (cls) el.className = cls;
+    return el;
+  }
+  var toastTimer = 0;
+  function toast(text) {
+    const el = $("toast");
+    el.textContent = text;
+    el.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => el.classList.remove("on"), 2500);
+  }
+  var esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  // src/ts/410-plot.ts
+  var plot_exports = {};
+  __export(plot_exports, {
+    COLORS: () => COLORS,
+    drawPlot: () => drawPlot
+  });
+  var COLORS = ["#1f5fbf", "#c62828", "#2e7d32", "#d9822b", "#7b3fa0", "#00838f", "#6d4c41", "#455a64"];
+  function ticks(lo, hi, count = 6) {
+    const span = hi - lo || 1, raw = span / count, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map((k) => k * p).find((s) => s >= raw), out = [];
+    for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step)
+      out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
+    return out;
+  }
+  function range(vals, pad = 0.05) {
+    const fin = vals.filter(Number.isFinite);
+    let lo = Math.min(...fin), hi = Math.max(...fin);
+    if (!fin.length) [lo, hi] = [-1, 1];
+    if (hi - lo < 1e-12 * (1 + Math.abs(hi))) [lo, hi] = [lo - 1, hi + 1];
+    const m2 = (hi - lo) * pad;
+    return [lo - m2, hi + m2];
+  }
+  var label = (v) => v !== 0 && (Math.abs(v) >= 1e5 || Math.abs(v) < 1e-3) ? v.toExponential(2).replace(/\.?0+e/, "e").replace("e+", "e") : String(Number(v.toPrecision(6)));
+  function drawPlot(canvas, spec) {
+    const dpr = window.devicePixelRatio || 1, W = canvas.clientWidth || 600, H = canvas.clientHeight || 300;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    const g = canvas.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const font = LANGUAGES[LANG].font, L = 56, R = 14, Tp = 12, B = 40, pw = W - L - R, ph = H - Tp - B;
+    const xs = [...(spec.curves ?? []).flatMap((c) => c.x), ...(spec.marks ?? []).map((m2) => m2.x)], ys = [...(spec.curves ?? []).flatMap((c) => c.y), ...(spec.marks ?? []).map((m2) => m2.y)];
+    let [x0, x1] = spec.plane ? range([...xs, 0], 0.15) : range(xs, 0), [y0, y1] = range(spec.plane ? [...ys, 0] : ys, spec.plane ? 0.15 : 0.05);
+    if (spec.plane) {
+      const k = Math.max((x1 - x0) / pw, (y1 - y0) / ph), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      [x0, x1] = [cx - k * pw / 2, cx + k * pw / 2];
+      [y0, y1] = [cy - k * ph / 2, cy + k * ph / 2];
+    }
+    const X = (x) => L + (x - x0) / (x1 - x0) * pw, Y = (y) => Tp + (y1 - y) / (y1 - y0) * ph;
+    if (spec.plane && x0 < 0) {
+      g.fillStyle = "rgba(46,125,50,0.07)";
+      g.fillRect(L, Tp, Math.min(X(0), L + pw) - L, ph);
+    }
+    g.font = `11px ${font}`;
+    g.fillStyle = "#666b75";
+    g.strokeStyle = "#ecebe6";
+    g.lineWidth = 1;
+    g.textAlign = "center";
+    g.textBaseline = "top";
+    for (const v of ticks(x0, x1)) {
+      g.beginPath();
+      g.moveTo(X(v), Tp);
+      g.lineTo(X(v), Tp + ph);
+      g.stroke();
+      g.fillText(label(v), X(v), Tp + ph + 4);
+    }
+    g.textAlign = "right";
+    g.textBaseline = "middle";
+    for (const v of ticks(y0, y1, 5)) {
+      g.beginPath();
+      g.moveTo(L, Y(v));
+      g.lineTo(L + pw, Y(v));
+      g.stroke();
+      g.fillText(label(v), L - 5, Y(v));
+    }
+    g.strokeStyle = "#9a9ea6";
+    if (y0 < 0 && y1 > 0) {
+      g.beginPath();
+      g.moveTo(L, Y(0));
+      g.lineTo(L + pw, Y(0));
+      g.stroke();
+    }
+    if (spec.plane && x0 < 0 && x1 > 0) {
+      g.beginPath();
+      g.moveTo(X(0), Tp);
+      g.lineTo(X(0), Tp + ph);
+      g.stroke();
+    }
+    g.strokeStyle = "#c9c6bf";
+    g.strokeRect(L, Tp, pw, ph);
+    g.fillStyle = "#1b1d22";
+    g.font = `12px ${font}`;
+    g.textAlign = "center";
+    g.textBaseline = "bottom";
+    g.fillText(spec.xLabel, L + pw / 2, H - 2);
+    g.save();
+    g.translate(13, Tp + ph / 2);
+    g.rotate(-Math.PI / 2);
+    g.textBaseline = "middle";
+    g.fillText(spec.yLabel, 0, 0);
+    g.restore();
+    g.save();
+    g.beginPath();
+    g.rect(L, Tp, pw, ph);
+    g.clip();
+    for (const c of spec.curves ?? []) {
+      g.strokeStyle = c.color;
+      g.lineWidth = 2;
+      g.setLineDash(c.dash ? [6, 4] : []);
+      g.beginPath();
+      c.x.forEach((x, i) => i ? g.lineTo(X(x), Y(c.y[i])) : g.moveTo(X(x), Y(c.y[i])));
+      g.stroke();
+    }
+    g.setLineDash([]);
+    const seen2 = /* @__PURE__ */ new Map();
+    for (const m2 of spec.marks ?? []) {
+      const key = `${Math.round(X(m2.x))},${Math.round(Y(m2.y))}`, count = (seen2.get(key) ?? 0) + 1;
+      seen2.set(key, count);
+      if (count > 1) {
+        g.fillStyle = m2.color;
+        g.font = `bold 12px ${font}`;
+        g.textAlign = "left";
+        g.textBaseline = "bottom";
+        g.clearRect(X(m2.x) + 7, Y(m2.y) - 21, 14, 14);
+        g.fillText(String(count), X(m2.x) + 8, Y(m2.y) - 7);
+        continue;
+      }
+      const px = X(m2.x), py = Y(m2.y), r = 6;
+      g.strokeStyle = m2.color;
+      g.lineWidth = 2.5;
+      g.beginPath();
+      g.moveTo(px - r, py - r);
+      g.lineTo(px + r, py + r);
+      g.moveTo(px - r, py + r);
+      g.lineTo(px + r, py - r);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  // src/ts/420-settings.ts
+  var settings_exports = {};
+  __export(settings_exports, {
+    fillSettings: () => fillSettings,
+    initSettings: () => initSettings,
+    setOnChange: () => setOnChange,
+    showErrors: () => showErrors
+  });
+  var onChange = () => {
+  };
+  function setOnChange(f) {
+    onChange = f;
+  }
+  var input = (id) => $(id);
+  var area = (id) => $(id);
+  function renderParams() {
+    const model = modelOf(S.model), box = $("paramBox");
+    box.innerHTML = "";
+    $("matrixBox").hidden = !!model;
+    $("toMatrices").hidden = !model;
+    if (!model) return;
+    for (const p of model.params) {
+      const row = document.createElement("label");
+      row.className = "param";
+      row.innerHTML = `<span class="sym">${esc(p.sym)}</span><span>${esc(T(p.name))}</span><input type="number" step="any" data-sym="${esc(p.sym)}"><span class="unit">${esc(p.unit)}</span>`;
+      const inp = row.querySelector("input");
+      inp.value = String(S.params[S.model][p.sym]);
+      inp.addEventListener("input", () => {
+        S.params[S.model][p.sym] = inp.value.trim() === "" ? NaN : Number(inp.value);
+        onChange();
+      });
+      box.append(row);
+    }
+  }
+  function renderChannels() {
+    const { sys } = systemOf(), sel = $("inputCh"), names = sys ? sys.inputs : [];
+    sel.innerHTML = names.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("");
+    sel.value = String(Math.min(S.ch, Math.max(0, names.length - 1)));
+    $("chRow").hidden = names.length < 2;
+  }
+  function showInputFields() {
+    $("ampRow").hidden = S.input === "none";
+    $("freqRow").hidden = S.input !== "sine";
+  }
+  function fillSettings() {
+    const sel = $("model");
+    sel.innerHTML = MODEL_KEYS.map(
+      (k) => `<option value="${k}">${esc(k === "custom" ? T("Matrices (enter A, B, C, D)") : T(MODELS[k].name))}</option>`
+    ).join("");
+    sel.value = S.model;
+    for (const f of ["A", "B", "C", "D"]) area(`mat${f}`).value = S[f];
+    input("x0").value = S.x0;
+    $("inputKind").value = S.input;
+    input("amp").value = String(S.amp);
+    input("freq").value = String(S.freq);
+    input("tEnd").value = String(S.tEnd);
+    input("showX").checked = S.plot.x;
+    input("showY").checked = S.plot.y;
+    input("showU").checked = S.plot.u;
+    renderParams();
+    renderChannels();
+    showInputFields();
+  }
+  function showErrors(errors) {
+    const fields = [
+      ["A", "errA", "matA"],
+      ["B", "errB", "matB"],
+      ["C", "errC", "matC"],
+      ["D", "errD", "matD"],
+      ["x0", "errX0", "x0"],
+      ["param", "errParam", ""]
+    ];
+    for (const [f, errId, inId] of fields) {
+      const e = errors[f];
+      $(errId).textContent = e ? T(e.message, e.vars) : "";
+      if (inId) $(inId).classList.toggle("bad", !!e);
+    }
+  }
+  function initSettings() {
+    $("model").addEventListener("change", (e) => {
+      S.model = e.target.value;
+      renderParams();
+      renderChannels();
+      onChange();
+    });
+    for (const f of ["A", "B", "C", "D"])
+      area(`mat${f}`).addEventListener("input", () => {
+        S[f] = area(`mat${f}`).value;
+        renderChannels();
+        onChange();
+      });
+    input("x0").addEventListener("input", () => {
+      S.x0 = input("x0").value;
+      onChange();
+    });
+    $("inputKind").addEventListener("change", (e) => {
+      S.input = e.target.value;
+      showInputFields();
+      onChange();
+    });
+    $("inputCh").addEventListener("change", (e) => {
+      S.ch = Number(e.target.value);
+      onChange();
+    });
+    const num = (id, ok) => input(id).addEventListener("input", () => {
+      const v = Number(input(id).value), good = input(id).value.trim() !== "" && Number.isFinite(v) && ok(v);
+      input(id).classList.toggle("bad", !good);
+      if (good) {
+        S[id] = v;
+        onChange();
+      }
+    });
+    num("amp", () => true);
+    num("freq", (x) => x > 0);
+    num("tEnd", (x) => x > 0 && x <= 1e6);
+    for (const [id, k] of [
+      ["showX", "x"],
+      ["showY", "y"],
+      ["showU", "u"]
+    ])
+      input(id).addEventListener("change", () => {
+        S.plot[k] = input(id).checked;
+        onChange();
+      });
+    $("toMatrices").addEventListener("click", () => {
+      const { sys } = systemOf();
+      if (!sys) return;
+      const num12 = (x) => String(Number(x.toPrecision(12)) + 0);
+      S.A = matrixText(sys.A, num12);
+      S.B = matrixText(sys.B, num12);
+      S.C = matrixText(sys.C, num12);
+      S.D = matrixText(sys.D, num12);
+      S.model = "custom";
+      fillSettings();
+      onChange();
+    });
+  }
+
+  // src/ts/430-views.ts
+  var views_exports = {};
+  __export(views_exports, {
+    clearViews: () => clearViews,
+    drawEigs: () => drawEigs,
+    drawSystem: () => drawSystem,
+    drawTime: () => drawTime
+  });
+  function drawTime(sys, r, st) {
+    const curves = [], legend = [];
+    let c = 0;
+    const add2 = (vals, names, dash) => names.forEach((name, i) => {
+      const color = COLORS[c++ % COLORS.length];
+      curves.push({ x: r.t, y: vals.map((v) => v[i]), color, dash });
+      legend.push(`<span><i class="${dash ? "dash" : ""}" style="border-color:${color}"></i>${esc(name)}</span>`);
+    });
+    if (st.plot.x) add2(r.x, sys.states, false);
+    if (st.plot.y) add2(r.y, sys.outputs, true);
+    if (st.plot.u) add2(r.u, sys.inputs, true);
+    drawPlot($("timePlot"), { curves, xLabel: T("Time t (s)"), yLabel: "" });
+    $("timeLegend").innerHTML = legend.join("");
+  }
+  function drawEigs(eigs) {
+    drawPlot($("eigPlot"), {
+      marks: eigs.map((e) => ({ x: e.re, y: e.im, color: COLORS[1] })),
+      xLabel: T("Real part"),
+      yLabel: T("Imaginary part"),
+      plane: true
+    });
+    const st = stabilityOf(eigs), verdict = {
+      stable: "Asymptotically stable: every eigenvalue has a negative real part",
+      boundary: "Not asymptotically stable: an eigenvalue is on the imaginary axis",
+      unstable: "Unstable: an eigenvalue has a positive real part"
+    }[st];
+    $("eigInfo").innerHTML = `<table class="eig"><tr><th>λ</th><th>${esc(T("Real part"))}</th><th>${esc(T("Imaginary part"))}</th></tr>` + eigs.map((e) => `<tr><td>${esc(fmtComplex(e.re, e.im))}</td><td>${fmt(e.re)}</td><td>${fmt(e.im)}</td></tr>`).join("") + `</table><p class="verdict ${st}">${esc(T(verdict))}</p>`;
+  }
+  var matHtml = (name, M) => `<span class="matv">${name} =<table>${M.map((r) => `<tr>${r.map((x) => `<td>${fmt(x)}</td>`).join("")}</tr>`).join("")}</table></span>`;
+  function drawSystem(sys) {
+    $("sysInfo").innerHTML = `<div class="mats">${matHtml("A", sys.A)}${matHtml("B", sys.B)}${matHtml("C", sys.C)}${matHtml("D", sys.D)}</div><p class="dims">${esc(
+      T("States ({n}): {states} · Inputs ({m}): {inputs} · Outputs ({p}): {outputs}", {
+        n: sys.n,
+        m: sys.m,
+        p: sys.p,
+        states: sys.states.join(", "),
+        inputs: sys.inputs.join(", "),
+        outputs: sys.outputs.join(", ")
+      })
+    )}</p>`;
+  }
+  function clearViews() {
+    for (const id of ["timePlot", "eigPlot"]) {
+      const c = $(id);
+      c.getContext("2d").clearRect(0, 0, c.width, c.height);
+    }
+    for (const id of ["timeLegend", "eigInfo", "sysInfo"]) $(id).innerHTML = "";
+  }
+
+  // src/ts/440-update.ts
+  var update_exports = {};
+  __export(update_exports, {
+    lastResult: () => lastResult,
+    update: () => update
+  });
+  var lastResult = null;
+  function update() {
+    const { sys, errors } = systemOf();
+    let x0 = null;
+    if (sys)
+      try {
+        x0 = initialState(sys.n);
+      } catch (e) {
+        errors.x0 = e instanceof InputError ? e : new InputError(String(e));
+      }
+    showErrors(errors);
+    if (!sys || !x0) {
+      lastResult = null;
+      clearViews();
+      return;
+    }
+    const eigs = eigenvalues(sys), response = simulate(sys, x0, { kind: S.input, amp: S.amp, freq: S.freq, ch: S.ch }, S.tEnd);
+    lastResult = { sys, eigs, response };
+    drawSystem(sys);
+    drawEigs(eigs);
+    drawTime(sys, response, S);
+  }
+  setOnChange(update);
+
+  // src/ts/450-files.ts
+  var files_exports = {};
+  __export(files_exports, {
+    initFiles: () => initFiles,
+    loadScenarioFromURL: () => loadScenarioFromURL,
+    openScenario: () => openScenario
+  });
+  function loadScenarioFromURL(hash = location.hash) {
+    const d = scenarioInHash(hash);
+    if (!d) return;
+    try {
+      applyScenario(d);
+    } catch (e) {
+      toast(T("This link cannot be opened"));
+      return;
+    }
+    fillSettings();
+    update();
+  }
+  function openScenario(d) {
+    applyScenario(d);
+    fillSettings();
+    update();
+  }
+  function initFiles() {
+    $("copyLink").addEventListener("click", async () => {
+      const url = location.href.replace(/#.*$/, "") + linkHash(LANG);
+      try {
+        history.replaceState(null, "", linkHash(LANG));
+      } catch (e) {
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        toast(T("The link was copied"));
+      } catch (e) {
+        toast(T("The link is in the address bar"));
+      }
+    });
+    $("saveFile").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(scenarioOf(), null, 2)], { type: "application/json" }));
+      a.download = "lambdaphi.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
+    });
+    const fileInput = $("fileInput");
+    $("openFile").addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", async () => {
+      const f = fileInput.files?.[0];
+      fileInput.value = "";
+      if (!f) return;
+      try {
+        openScenario(JSON.parse(await f.text()));
+      } catch (e) {
+        toast(T("This file cannot be opened"));
+      }
+    });
+    $("reset").addEventListener("click", () => {
+      Object.assign(S, defaultSettings());
+      fillSettings();
+      update();
+    });
+  }
+
+  // src/ts/460-language.ts
+  var language_exports = {};
+  __export(language_exports, {
+    initLanguage: () => initLanguage,
+    setLang: () => setLang
+  });
+  function setLang(l2) {
+    setLangCode(l2);
+    try {
+      localStorage.setItem(LANG_KEY, l2);
+    } catch (e) {
+    }
+    document.documentElement.lang = LANGUAGES[l2].tag;
+    $("langSel").value = l2;
+    applyI18n();
+    fillSettings();
+    update();
+  }
+  function initLanguage() {
+    const sel = $("langSel");
+    sel.innerHTML = Object.keys(LANGUAGES).map((l2) => `<option value="${l2}">${LANGUAGES[l2].name}</option>`).join("");
+    sel.value = LANG;
+    sel.addEventListener("change", () => isLang(sel.value) && setLang(sel.value));
+  }
+
+  // src/ts/470-link-tab.ts
+  var link_tab_exports = {};
+  __export(link_tab_exports, {
+    LINK_TAB: () => LINK_TAB,
+    listenForLinks: () => listenForLinks,
+    openLinkHash: () => openLinkHash
+  });
+  var LINK_TAB = "lambdaphi";
+  var TAB_ID = Math.random().toString(36).slice(2);
+  var lastUsed = Date.now();
+  function openLinkHash(hash) {
+    const m2 = hash.match(/[#&]lang=([A-Za-z-]+)/), l2 = m2 && m2[1].toLowerCase();
+    if (isLang(l2) && l2 !== LANG) setLang(l2);
+    loadScenarioFromURL(hash);
+  }
+  function onChannel(ch, d) {
+    if (!d || typeof d !== "object") return;
+    const msg = d;
+    if (msg.type === "ping") ch.postMessage({ type: "pong", id: msg.id, tab: TAB_ID, used: lastUsed });
+    else if (msg.type === "open" && msg.tab === TAB_ID && typeof msg.hash === "string") {
+      const hash = "#" + msg.hash.replace(/^#/, "");
+      try {
+        history.replaceState(null, "", hash);
+      } catch (e) {
+      }
+      openLinkHash(hash);
+      lastUsed = Date.now();
+    }
+  }
+  function listenForLinks() {
+    try {
+      if (!window.name) window.name = LINK_TAB;
+    } catch (e) {
+    }
+    addEventListener("hashchange", () => openLinkHash(location.hash));
+    addEventListener("focus", () => lastUsed = Date.now());
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") lastUsed = Date.now();
+    });
+    if (typeof BroadcastChannel === "undefined") return;
+    const ch = new BroadcastChannel(LINK_TAB);
+    ch.onmessage = (e) => onChannel(ch, e.data);
+  }
+
+  // src/ts/990-init.ts
+  var init_exports = {};
+  $("ver").textContent = "v" + CHANGELOG[0].v;
+  initLanguage();
+  initSettings();
+  initFiles();
+  listenForLinks();
+  var m = location.hash.match(/[#&]lang=([A-Za-z-]+)/);
+  var l = m && m[1].toLowerCase();
+  setLang(isLang(l) ? l : LANG);
+  loadScenarioFromURL();
+  var resizeTimer = 0;
+  addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(update, 100);
+  });
+
+  // src/ts/entry.js
+  var seen = {};
+  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["440-update.ts", update_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["990-init.ts", init_exports]])
+    for (const name of Object.keys(m2)) {
+      if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
+      seen[name] = file;
+      Object.defineProperty(globalThis, name, { get: () => m2[name], configurable: true, enumerable: true });
+    }
+})();
+</script>
+</body>
+</html>

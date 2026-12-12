@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= The settings S, and the system they define =================
+   S holds everything the user sets (and a scenario or a link holds): the system (an example model with its parameters,
+   or the matrices written by the user), the initial state, the input and the time span. systemOf() reads the system
+   from the settings: the matrices with their sizes and the names of the states, inputs and outputs, or the errors of
+   the texts, by field. */
+import { eye, type Mat, rows, cols, zeros } from './030-matrix.ts';
+import { InputError, parseMatrix } from './040-parser.ts';
+import { defaultParams, isModelKey, type ModelKey, modelOf } from './050-models.ts';
+
+export const INPUT_KINDS = ['none', 'step', 'impulse', 'sine'] as const;
+export type InputKind = (typeof INPUT_KINDS)[number];
+export interface Settings {
+  model: ModelKey;
+  /** the values of the parameters of each model, by the key of the model and the symbol of the parameter */
+  params: Record<string, Record<string, number>>;
+  /** the matrices of the system 'custom', as the user wrote them */
+  A: string;
+  B: string;
+  C: string;
+  D: string;
+  /** the initial state x(0) (empty: zero) */
+  x0: string;
+  /** the input: its kind, amplitude, angular frequency (rad/s, sine) and the input it is applied to (0, 1, …) */
+  input: InputKind;
+  amp: number;
+  freq: number;
+  ch: number;
+  /** the end of the time span of the response (s) */
+  tEnd: number;
+  /** the curves of the time response: the states, the outputs, the inputs */
+  plot: { x: boolean; y: boolean; u: boolean };
+}
+/** The largest number of states */
+export const MAX_STATES = 20;
+
+export const defaultSettings = (): Settings => ({
+  model: 'dcmotor',
+  params: defaultParams(),
+  A: '[0 1; -2 -3]',
+  B: '[0; 1]',
+  C: '[1 0]',
+  D: '',
+  x0: '',
+  input: 'step',
+  amp: 1,
+  freq: 1,
+  ch: 0,
+  tEnd: 5,
+  plot: { x: true, y: false, u: false },
+});
+/** The current settings (changed in place by the page and by applySettings) */
+export const S: Settings = defaultSettings();
+
+/** The system defined by the settings */
+export interface System {
+  A: Mat;
+  B: Mat;
+  C: Mat;
+  D: Mat;
+  n: number;
+  m: number;
+  p: number;
+  /** the symbols of the states, inputs and outputs */
+  states: string[];
+  inputs: string[];
+  outputs: string[];
+}
+/** The fields of the settings whose text can be wrong */
+export type Field = 'A' | 'B' | 'C' | 'D' | 'x0' | 'param';
+export type Errors = Partial<Record<Field, InputError>>;
+
+/** The system of the settings, or the errors of its texts */
+export function systemOf(st: Settings = S): { sys: System | null; errors: Errors } {
+  const errors: Errors = {},
+    model = modelOf(st.model);
+  if (model) {
+    const p = { ...Object.fromEntries(model.params.map(q => [q.sym, q.def])), ...st.params[st.model] };
+    const bad = model.params.find(q => !Number.isFinite(p[q.sym]) || (q.positive && !(p[q.sym] > 0)));
+    if (bad) {
+      errors.param = new InputError('{sym} must be a number greater than 0', { sym: bad.sym });
+      return { sys: null, errors };
+    }
+    const { A, B, C, D } = model.matrices(p);
+    const sys = { A, B, C, D, n: A.length, m: cols(B), p: C.length };
+    return {
+      sys: { ...sys, states: [...model.states], inputs: [...model.inputs], outputs: [...model.outputs] },
+      errors,
+    };
+  }
+  const read = (f: 'A' | 'B' | 'C' | 'D'): Mat | null => {
+    try {
+      return parseMatrix(st[f]);
+    } catch (e) {
+      errors[f] = e instanceof InputError ? e : new InputError(String(e));
+      return null;
+    }
+  };
+  const A = read('A'),
+    B0 = read('B'),
+    C0 = read('C'),
+    D0 = read('D');
+  if (!A) return { sys: null, errors };
+  const n = rows(A);
+  if (!n || cols(A) !== n) errors.A = new InputError('A must be a square matrix');
+  else if (n > MAX_STATES) errors.A = new InputError('At most {max} states', { max: MAX_STATES });
+  if (errors.A || !B0 || !C0 || !D0) return { sys: null, errors };
+  // an empty B is one input with no effect, an empty C gives the states as the outputs, an empty D is zero
+  const B = rows(B0) ? B0 : zeros(n, 1),
+    C = rows(C0) ? C0 : eye(n),
+    m = cols(B),
+    p = rows(C);
+  if (rows(B) !== n) errors.B = new InputError('B must have {n} rows (the number of states)', { n });
+  if (cols(C) !== n) errors.C = new InputError('C must have {n} columns (the number of states)', { n });
+  const D = rows(D0) ? D0 : zeros(p, m);
+  if (!errors.B && !errors.C && (rows(D) !== p || cols(D) !== m))
+    errors.D = new InputError('D must be {p} × {m} (outputs × inputs)', { p, m });
+  if (Object.keys(errors).length) return { sys: null, errors };
+  const names = (s: string, k: number) => Array.from({ length: k }, (_, i) => `${s}${k > 1 ? i + 1 : ''}`);
+  return {
+    sys: { A, B, C, D, n, m, p, states: names('x', n), inputs: names('u', m), outputs: names('y', p) },
+    errors,
+  };
+}
+
+/** The initial state x(0) of a system of n states (an empty text is zero) */
+export function initialState(n: number, st: Settings = S): number[] {
+  if (!st.x0.trim()) return new Array<number>(n).fill(0);
+  const M = parseMatrix(st.x0),
+    v = rows(M) === 1 ? M[0] : M.map(r => (r.length === 1 ? r[0] : NaN));
+  if (v.length !== n || v.some(x => Number.isNaN(x)))
+    throw new InputError('x(0) must have {n} elements (the number of states)', { n });
+  return v;
+}
+
+/** Puts the values of a scenario (or any object) into the settings: the fields of the right kind are taken, the
+ *  others keep their values (default: from the default settings) */
+export function applySettings(d: unknown, st: Settings = S, base: Settings = defaultSettings()) {
+  const o = (d && typeof d === 'object' ? d : {}) as Record<string, unknown>,
+    next = base;
+  if (isModelKey(o.model)) next.model = o.model;
+  if (o.params && typeof o.params === 'object')
+    for (const [k, v] of Object.entries(o.params as Record<string, unknown>))
+      if (next.params[k] && v && typeof v === 'object')
+        for (const [sym, x] of Object.entries(v as Record<string, unknown>))
+          if (sym in next.params[k] && typeof x === 'number' && Number.isFinite(x)) next.params[k][sym] = x;
+  for (const f of ['A', 'B', 'C', 'D', 'x0'] as const) if (typeof o[f] === 'string') next[f] = o[f] as string;
+  if ((INPUT_KINDS as readonly unknown[]).includes(o.input)) next.input = o.input as InputKind;
+  const num = (f: 'amp' | 'freq' | 'ch' | 'tEnd', ok: (x: number) => boolean) => {
+    if (typeof o[f] === 'number' && ok(o[f] as number)) next[f] = o[f] as number;
+  };
+  num('amp', Number.isFinite);
+  num('freq', x => x > 0 && Number.isFinite(x));
+  num('ch', x => Number.isInteger(x) && x >= 0);
+  num('tEnd', x => x > 0 && x <= 1e6);
+  if (o.plot && typeof o.plot === 'object')
+    for (const k of ['x', 'y', 'u'] as const) {
+      const v = (o.plot as Record<string, unknown>)[k];
+      if (typeof v === 'boolean') next.plot[k] = v;
+    }
+  Object.assign(st, next);
+}

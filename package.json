@@ -1,0 +1,30 @@
+{
+  "name": "lambdaphi",
+  "private": true,
+  "description": "LambdaPhi — State-Space Control Simulator",
+  "author": "Masanobu Koga",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "core": "node scripts/build-core.ts",
+    "check": "node scripts/build.ts --check",
+    "typecheck": "tsc -p . && tsc -p tsconfig.node.json",
+    "format": "prettier --write \"src/ts/*.ts\" scripts tests ui playwright.config.ts",
+    "format:check": "prettier --check \"src/ts/*.ts\" scripts tests ui playwright.config.ts",
+    "test": "node scripts/build.ts && npm run typecheck && node --test \"tests/*.test.ts\"",
+    "test:ui": "playwright test",
+    "test:all": "npm test && npm run test:ui"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "mathjax": "^3.2.2",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2"
+  }
+}

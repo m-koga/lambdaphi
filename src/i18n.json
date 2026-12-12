@@ -1,0 +1,206 @@
+{
+ "State-Space Control Simulator": {
+  "ja": "状態空間 制御シミュレーター"
+ },
+ "Enter a state equation and see its response and eigenvalues": {
+  "ja": "状態方程式を入れて、応答と固有値を見る"
+ },
+ "Copy link": {
+  "ja": "リンクをコピー"
+ },
+ "Save": {
+  "ja": "ファイルに保存"
+ },
+ "Open": {
+  "ja": "ファイルを開く"
+ },
+ "Reset": {
+  "ja": "初期値に戻す"
+ },
+ "System": {
+  "ja": "系"
+ },
+ "Model": {
+  "ja": "モデル"
+ },
+ "Write a matrix as [0 1; -2 -3]. An empty C gives the states as the outputs; an empty D is zero.": {
+  "ja": "行列は [0 1; -2 -3] のように書きます。C を空にすると状態がそのまま出力になり、D を空にすると零行列になります。"
+ },
+ "Edit as matrices": {
+  "ja": "行列として編集"
+ },
+ "Initial state": {
+  "ja": "初期状態"
+ },
+ "Input": {
+  "ja": "入力"
+ },
+ "Kind": {
+  "ja": "種類"
+ },
+ "None (zero-input response)": {
+  "ja": "なし（零入力応答）"
+ },
+ "Step": {
+  "ja": "ステップ"
+ },
+ "Impulse": {
+  "ja": "インパルス"
+ },
+ "Sine": {
+  "ja": "正弦波"
+ },
+ "Applied to": {
+  "ja": "加える入力"
+ },
+ "Amplitude": {
+  "ja": "振幅"
+ },
+ "Angular frequency (rad/s)": {
+  "ja": "角周波数 (rad/s)"
+ },
+ "Time": {
+  "ja": "時間"
+ },
+ "End time (s)": {
+  "ja": "終了時刻 (s)"
+ },
+ "Time response": {
+  "ja": "時間応答"
+ },
+ "States": {
+  "ja": "状態"
+ },
+ "Outputs": {
+  "ja": "出力"
+ },
+ "Inputs": {
+  "ja": "入力"
+ },
+ "Eigenvalues of A": {
+  "ja": "A の固有値"
+ },
+ "State equation": {
+  "ja": "状態方程式"
+ },
+ "Matrices (enter A, B, C, D)": {
+  "ja": "行列（A・B・C・D を入れる）"
+ },
+ "DC motor": {
+  "ja": "DC モーター"
+ },
+ "Mass-spring-damper": {
+  "ja": "ばね・質量・ダンパ"
+ },
+ "Cart inverted pendulum": {
+  "ja": "台車型倒立振子"
+ },
+ "Moment of inertia": {
+  "ja": "慣性モーメント"
+ },
+ "Viscous friction": {
+  "ja": "粘性摩擦係数"
+ },
+ "Motor constant": {
+  "ja": "モーター定数"
+ },
+ "Resistance": {
+  "ja": "抵抗"
+ },
+ "Inductance": {
+  "ja": "インダクタンス"
+ },
+ "Mass": {
+  "ja": "質量"
+ },
+ "Damping coefficient": {
+  "ja": "減衰係数"
+ },
+ "Spring constant": {
+  "ja": "ばね定数"
+ },
+ "Mass of the cart": {
+  "ja": "台車の質量"
+ },
+ "Mass of the pendulum": {
+  "ja": "振子の質量"
+ },
+ "Length of the pendulum": {
+  "ja": "振子の長さ"
+ },
+ "Gravitational acceleration": {
+  "ja": "重力加速度"
+ },
+ "Time t (s)": {
+  "ja": "時間 t (s)"
+ },
+ "Real part": {
+  "ja": "実部"
+ },
+ "Imaginary part": {
+  "ja": "虚部"
+ },
+ "Asymptotically stable: every eigenvalue has a negative real part": {
+  "ja": "漸近安定：すべての固有値の実部が負です"
+ },
+ "Not asymptotically stable: an eigenvalue is on the imaginary axis": {
+  "ja": "漸近安定ではありません：虚軸上に固有値があります"
+ },
+ "Unstable: an eigenvalue has a positive real part": {
+  "ja": "不安定：実部が正の固有値があります"
+ },
+ "States ({n}): {states} · Inputs ({m}): {inputs} · Outputs ({p}): {outputs}": {
+  "ja": "状態（{n} 個）：{states}　・　入力（{m} 個）：{inputs}　・　出力（{p} 個）：{outputs}"
+ },
+ "This link cannot be opened": {
+  "ja": "このリンクは開けません"
+ },
+ "The link was copied": {
+  "ja": "リンクをコピーしました"
+ },
+ "The link is in the address bar": {
+  "ja": "リンクをアドレス欄に入れました"
+ },
+ "This file cannot be opened": {
+  "ja": "このファイルは開けません"
+ },
+ "Cannot read \"{text}\"": {
+  "ja": "「{text}」を読めません"
+ },
+ "Unknown name \"{name}\"": {
+  "ja": "「{name}」という名前はありません"
+ },
+ "Enter a value": {
+  "ja": "値を入れてください"
+ },
+ "\"{text}\" is not a finite number": {
+  "ja": "「{text}」は有限の数ではありません"
+ },
+ "A \"]\" is missing": {
+  "ja": "「]」がありません"
+ },
+ "Every row must have the same number of elements": {
+  "ja": "各行の要素の数をそろえてください"
+ },
+ "{sym} must be a number greater than 0": {
+  "ja": "{sym} は 0 より大きい数にしてください"
+ },
+ "A must be a square matrix": {
+  "ja": "A は正方行列にしてください"
+ },
+ "At most {max} states": {
+  "ja": "状態は {max} 個までです"
+ },
+ "B must have {n} rows (the number of states)": {
+  "ja": "B の行の数は {n}（状態の数）にしてください"
+ },
+ "C must have {n} columns (the number of states)": {
+  "ja": "C の列の数は {n}（状態の数）にしてください"
+ },
+ "D must be {p} × {m} (outputs × inputs)": {
+  "ja": "D は {p} × {m}（出力の数 × 入力の数）にしてください"
+ },
+ "x(0) must have {n} elements (the number of states)": {
+  "ja": "x(0) の要素の数は {n}（状態の数）にしてください"
+ }
+}

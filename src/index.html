@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!-- LambdaPhi — State-Space Control Simulator. @@COPYRIGHT@@. Licensed under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="@@VERSION@@">
+<title>LambdaPhi — State-Space Control Simulator</title>
+<meta name="author" content="Masanobu Koga">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/*@@CSS@@*/
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="app-logo" aria-hidden="true">ΛΦ</span><span class="app-name">LambdaPhi</span><span class="app-sub" data-i18n>State-Space Control Simulator</span></h1>
+  <p data-i18n>Enter a state equation and see its response and eigenvalues</p>
+  <select id="langSel" class="lang-sel" aria-label="Language / 言語"></select>
+  <span class="ver" id="ver"></span>
+</header>
+<nav class="toolbar" aria-label="File">
+  <button type="button" id="copyLink" data-i18n>Copy link</button>
+  <button type="button" id="saveFile" data-i18n>Save</button>
+  <button type="button" id="openFile" data-i18n>Open</button>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  <button type="button" id="reset" data-i18n>Reset</button>
+</nav>
+<main>
+  <section class="card settings" id="settings" aria-label="Settings">
+    <h2 data-i18n>System</h2>
+    <label class="row"><span data-i18n>Model</span><select id="model"></select></label>
+    <div id="paramBox"></div>
+    <div id="matrixBox">
+      <label class="mat"><span>A</span><textarea id="matA" rows="2" spellcheck="false"></textarea></label>
+      <div class="err" id="errA"></div>
+      <label class="mat"><span>B</span><textarea id="matB" rows="2" spellcheck="false"></textarea></label>
+      <div class="err" id="errB"></div>
+      <label class="mat"><span>C</span><textarea id="matC" rows="1" spellcheck="false"></textarea></label>
+      <div class="err" id="errC"></div>
+      <label class="mat"><span>D</span><textarea id="matD" rows="1" spellcheck="false"></textarea></label>
+      <div class="err" id="errD"></div>
+      <p class="note" data-i18n>Write a matrix as [0 1; -2 -3]. An empty C gives the states as the outputs; an empty D is zero.</p>
+    </div>
+    <div class="err" id="errParam"></div>
+    <button type="button" id="toMatrices" data-i18n>Edit as matrices</button>
+    <h2 data-i18n>Initial state</h2>
+    <label class="mat"><span>x(0)</span><input id="x0" spellcheck="false" placeholder="0"></label>
+    <div class="err" id="errX0"></div>
+    <h2 data-i18n>Input</h2>
+    <label class="row"><span data-i18n>Kind</span><select id="inputKind">
+      <option value="none" data-i18n>None (zero-input response)</option>
+      <option value="step" data-i18n>Step</option>
+      <option value="impulse" data-i18n>Impulse</option>
+      <option value="sine" data-i18n>Sine</option>
+    </select></label>
+    <label class="row" id="chRow"><span data-i18n>Applied to</span><select id="inputCh"></select></label>
+    <label class="row" id="ampRow"><span data-i18n>Amplitude</span><input id="amp" type="number" step="any"></label>
+    <label class="row" id="freqRow"><span data-i18n>Angular frequency (rad/s)</span><input id="freq" type="number" step="any" min="0"></label>
+    <h2 data-i18n>Time</h2>
+    <label class="row"><span data-i18n>End time (s)</span><input id="tEnd" type="number" step="any" min="0"></label>
+  </section>
+  <div class="views">
+    <section class="card" id="timePanel">
+      <div class="h2row"><h2 data-i18n>Time response</h2>
+        <span class="shows">
+          <label><input type="checkbox" id="showX"> <span data-i18n>States</span></label>
+          <label><input type="checkbox" id="showY"> <span data-i18n>Outputs</span></label>
+          <label><input type="checkbox" id="showU"> <span data-i18n>Inputs</span></label>
+        </span>
+      </div>
+      <canvas id="timePlot" class="plot"></canvas>
+      <div class="legend" id="timeLegend"></div>
+    </section>
+    <section class="card" id="eigPanel">
+      <h2 data-i18n>Eigenvalues of A</h2>
+      <div class="eig-wrap">
+        <canvas id="eigPlot" class="plot square"></canvas>
+        <div id="eigInfo"></div>
+      </div>
+    </section>
+    <section class="card" id="sysPanel">
+      <h2 data-i18n>State equation</h2>
+      <div id="sysInfo"></div>
+    </section>
+  </div>
+</main>
+<footer><span>@@COPYRIGHT@@</span> · <a href="https://github.com/m-koga/lambdaphi">GitHub</a></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+//@@JS@@
+</script>
+</body>
+</html>

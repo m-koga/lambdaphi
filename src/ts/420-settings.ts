@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= The settings panel: the system, the initial state, the input and the time =================
+   The inputs of the panel write S; every change calls the function set by setOnChange (440-update.ts). fillSettings
+   writes S back into the inputs (after a scenario is opened, a reset or a change of the language). */
+import { T } from './020-i18n.ts';
+import { matrixText } from './040-parser.ts';
+import { MODEL_KEYS, MODELS, modelOf, type ModelKey } from './050-models.ts';
+import { type Errors, type InputKind, S, systemOf } from './060-state.ts';
+import { $, esc } from './400-dom.ts';
+
+let onChange: () => void = () => {};
+/** The function called after each change of the settings */
+export function setOnChange(f: () => void) {
+  onChange = f;
+}
+const input = (id: string) => $<HTMLInputElement>(id);
+const area = (id: string) => $<HTMLTextAreaElement>(id);
+
+// the parameters of the model, one row each: symbol, name, value, unit
+function renderParams() {
+  const model = modelOf(S.model),
+    box = $('paramBox');
+  box.innerHTML = '';
+  $('matrixBox').hidden = !!model;
+  $('toMatrices').hidden = !model;
+  if (!model) return;
+  for (const p of model.params) {
+    const row = document.createElement('label');
+    row.className = 'param';
+    row.innerHTML = `<span class="sym">${esc(p.sym)}</span><span>${esc(T(p.name))}</span><input type="number" step="any" data-sym="${esc(p.sym)}"><span class="unit">${esc(p.unit)}</span>`;
+    const inp = row.querySelector('input')!;
+    inp.value = String(S.params[S.model][p.sym]);
+    inp.addEventListener('input', () => {
+      S.params[S.model][p.sym] = inp.value.trim() === '' ? NaN : Number(inp.value);
+      onChange();
+    });
+    box.append(row);
+  }
+}
+// the choices of the input the signal is applied to
+function renderChannels() {
+  const { sys } = systemOf(),
+    sel = $<HTMLSelectElement>('inputCh'),
+    names = sys ? sys.inputs : [];
+  sel.innerHTML = names.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+  sel.value = String(Math.min(S.ch, Math.max(0, names.length - 1)));
+  $('chRow').hidden = names.length < 2;
+}
+// the inputs that the kind of input uses
+function showInputFields() {
+  $('ampRow').hidden = S.input === 'none';
+  $('freqRow').hidden = S.input !== 'sine';
+}
+
+/** Writes S into every input of the panel */
+export function fillSettings() {
+  const sel = $<HTMLSelectElement>('model');
+  sel.innerHTML = MODEL_KEYS.map(
+    k => `<option value="${k}">${esc(k === 'custom' ? T('Matrices (enter A, B, C, D)') : T(MODELS[k].name))}</option>`,
+  ).join('');
+  sel.value = S.model;
+  for (const f of ['A', 'B', 'C', 'D'] as const) area(`mat${f}`).value = S[f];
+  input('x0').value = S.x0;
+  $<HTMLSelectElement>('inputKind').value = S.input;
+  input('amp').value = String(S.amp);
+  input('freq').value = String(S.freq);
+  input('tEnd').value = String(S.tEnd);
+  input('showX').checked = S.plot.x;
+  input('showY').checked = S.plot.y;
+  input('showU').checked = S.plot.u;
+  renderParams();
+  renderChannels();
+  showInputFields();
+}
+
+/** Shows the errors of the texts next to their inputs */
+export function showErrors(errors: Errors) {
+  const fields = [
+    ['A', 'errA', 'matA'],
+    ['B', 'errB', 'matB'],
+    ['C', 'errC', 'matC'],
+    ['D', 'errD', 'matD'],
+    ['x0', 'errX0', 'x0'],
+    ['param', 'errParam', ''],
+  ] as const;
+  for (const [f, errId, inId] of fields) {
+    const e = errors[f];
+    $(errId).textContent = e ? T(e.message, e.vars) : '';
+    if (inId) $(inId).classList.toggle('bad', !!e);
+  }
+}
+
+/** Connects the inputs of the panel to S (once, at start-up) */
+export function initSettings() {
+  $<HTMLSelectElement>('model').addEventListener('change', e => {
+    S.model = (e.target as HTMLSelectElement).value as ModelKey;
+    renderParams();
+    renderChannels();
+    onChange();
+  });
+  for (const f of ['A', 'B', 'C', 'D'] as const)
+    area(`mat${f}`).addEventListener('input', () => {
+      S[f] = area(`mat${f}`).value;
+      renderChannels();
+      onChange();
+    });
+  input('x0').addEventListener('input', () => {
+    S.x0 = input('x0').value;
+    onChange();
+  });
+  $<HTMLSelectElement>('inputKind').addEventListener('change', e => {
+    S.input = (e.target as HTMLSelectElement).value as InputKind;
+    showInputFields();
+    onChange();
+  });
+  $<HTMLSelectElement>('inputCh').addEventListener('change', e => {
+    S.ch = Number((e.target as HTMLSelectElement).value);
+    onChange();
+  });
+  const num = (id: 'amp' | 'freq' | 'tEnd', ok: (x: number) => boolean) =>
+    input(id).addEventListener('input', () => {
+      const v = Number(input(id).value),
+        good = input(id).value.trim() !== '' && Number.isFinite(v) && ok(v);
+      input(id).classList.toggle('bad', !good);
+      if (good) {
+        S[id] = v;
+        onChange();
+      }
+    });
+  num('amp', () => true);
+  num('freq', x => x > 0);
+  num('tEnd', x => x > 0 && x <= 1e6);
+  for (const [id, k] of [
+    ['showX', 'x'],
+    ['showY', 'y'],
+    ['showU', 'u'],
+  ] as const)
+    input(id).addEventListener('change', () => {
+      S.plot[k] = input(id).checked;
+      onChange();
+    });
+  // the matrices of the example, to edit them as the user's own system
+  $('toMatrices').addEventListener('click', () => {
+    const { sys } = systemOf();
+    if (!sys) return;
+    const num12 = (x: number) => String(Number(x.toPrecision(12)) + 0);
+    S.A = matrixText(sys.A, num12);
+    S.B = matrixText(sys.B, num12);
+    S.C = matrixText(sys.C, num12);
+    S.D = matrixText(sys.D, num12);
+    S.model = 'custom';
+    fillSettings();
+    onChange();
+  });
+}

@@ -1,0 +1,188 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= Plots on a canvas: axes with round ticks, curves and marks ================= */
+import { LANG } from './020-i18n.ts';
+import { LANGUAGES } from './015-languages.ts';
+
+export interface Curve {
+  x: number[];
+  y: number[];
+  color: string;
+  dash?: boolean;
+}
+export interface Mark {
+  x: number;
+  y: number;
+  color: string;
+}
+export interface PlotSpec {
+  curves?: Curve[];
+  /** marks drawn as × (the eigenvalues) */
+  marks?: Mark[];
+  xLabel: string;
+  yLabel: string;
+  /** the same scale on both axes, the origin in view, and the left half-plane shaded */
+  plane?: boolean;
+}
+/** The colours of the curves, in order */
+export const COLORS = ['#1f5fbf', '#c62828', '#2e7d32', '#d9822b', '#7b3fa0', '#00838f', '#6d4c41', '#455a64'];
+
+// round tick values covering [lo, hi]
+function ticks(lo: number, hi: number, count = 6): number[] {
+  const span = hi - lo || 1,
+    raw = span / count,
+    p = 10 ** Math.floor(Math.log10(raw)),
+    step = [1, 2, 5, 10].map(k => k * p).find(s => s >= raw)!,
+    out: number[] = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step)
+    out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
+  return out;
+}
+// a range with a margin, never empty
+function range(vals: number[], pad = 0.05): [number, number] {
+  const fin = vals.filter(Number.isFinite);
+  let lo = Math.min(...fin),
+    hi = Math.max(...fin);
+  if (!fin.length) [lo, hi] = [-1, 1];
+  if (hi - lo < 1e-12 * (1 + Math.abs(hi))) [lo, hi] = [lo - 1, hi + 1];
+  const m = (hi - lo) * pad;
+  return [lo - m, hi + m];
+}
+// the text of a tick: round numbers, and powers of ten for large or small ones
+const label = (v: number) =>
+  v !== 0 && (Math.abs(v) >= 1e5 || Math.abs(v) < 1e-3)
+    ? v
+        .toExponential(2)
+        .replace(/\.?0+e/, 'e')
+        .replace('e+', 'e')
+    : String(Number(v.toPrecision(6)));
+
+/** Draws a plot on a canvas (sized to its box on the page) */
+export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
+  const dpr = window.devicePixelRatio || 1,
+    W = canvas.clientWidth || 600,
+    H = canvas.clientHeight || 300;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  const g = canvas.getContext('2d')!;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const font = LANGUAGES[LANG].font,
+    L = 56,
+    R = 14,
+    Tp = 12,
+    B = 40,
+    pw = W - L - R,
+    ph = H - Tp - B;
+  const xs = [...(spec.curves ?? []).flatMap(c => c.x), ...(spec.marks ?? []).map(m => m.x)],
+    ys = [...(spec.curves ?? []).flatMap(c => c.y), ...(spec.marks ?? []).map(m => m.y)];
+  let [x0, x1] = spec.plane ? range([...xs, 0], 0.15) : range(xs, 0),
+    [y0, y1] = range(spec.plane ? [...ys, 0] : ys, spec.plane ? 0.15 : 0.05);
+  if (spec.plane) {
+    // the same scale on both axes
+    const k = Math.max((x1 - x0) / pw, (y1 - y0) / ph),
+      cx = (x0 + x1) / 2,
+      cy = (y0 + y1) / 2;
+    [x0, x1] = [cx - (k * pw) / 2, cx + (k * pw) / 2];
+    [y0, y1] = [cy - (k * ph) / 2, cy + (k * ph) / 2];
+  }
+  const X = (x: number) => L + ((x - x0) / (x1 - x0)) * pw,
+    Y = (y: number) => Tp + ((y1 - y) / (y1 - y0)) * ph;
+  if (spec.plane && x0 < 0) {
+    g.fillStyle = 'rgba(46,125,50,0.07)';
+    g.fillRect(L, Tp, Math.min(X(0), L + pw) - L, ph);
+  }
+  // grid and ticks
+  g.font = `11px ${font}`;
+  g.fillStyle = '#666b75';
+  g.strokeStyle = '#ecebe6';
+  g.lineWidth = 1;
+  g.textAlign = 'center';
+  g.textBaseline = 'top';
+  for (const v of ticks(x0, x1)) {
+    g.beginPath();
+    g.moveTo(X(v), Tp);
+    g.lineTo(X(v), Tp + ph);
+    g.stroke();
+    g.fillText(label(v), X(v), Tp + ph + 4);
+  }
+  g.textAlign = 'right';
+  g.textBaseline = 'middle';
+  for (const v of ticks(y0, y1, 5)) {
+    g.beginPath();
+    g.moveTo(L, Y(v));
+    g.lineTo(L + pw, Y(v));
+    g.stroke();
+    g.fillText(label(v), L - 5, Y(v));
+  }
+  // the axes through the origin, and the frame
+  g.strokeStyle = '#9a9ea6';
+  if (y0 < 0 && y1 > 0) {
+    g.beginPath();
+    g.moveTo(L, Y(0));
+    g.lineTo(L + pw, Y(0));
+    g.stroke();
+  }
+  if (spec.plane && x0 < 0 && x1 > 0) {
+    g.beginPath();
+    g.moveTo(X(0), Tp);
+    g.lineTo(X(0), Tp + ph);
+    g.stroke();
+  }
+  g.strokeStyle = '#c9c6bf';
+  g.strokeRect(L, Tp, pw, ph);
+  // labels of the axes
+  g.fillStyle = '#1b1d22';
+  g.font = `12px ${font}`;
+  g.textAlign = 'center';
+  g.textBaseline = 'bottom';
+  g.fillText(spec.xLabel, L + pw / 2, H - 2);
+  g.save();
+  g.translate(13, Tp + ph / 2);
+  g.rotate(-Math.PI / 2);
+  g.textBaseline = 'middle';
+  g.fillText(spec.yLabel, 0, 0);
+  g.restore();
+  // curves and marks, clipped to the frame
+  g.save();
+  g.beginPath();
+  g.rect(L, Tp, pw, ph);
+  g.clip();
+  for (const c of spec.curves ?? []) {
+    g.strokeStyle = c.color;
+    g.lineWidth = 2;
+    g.setLineDash(c.dash ? [6, 4] : []);
+    g.beginPath();
+    c.x.forEach((x, i) => (i ? g.lineTo(X(x), Y(c.y[i])) : g.moveTo(X(x), Y(c.y[i]))));
+    g.stroke();
+  }
+  g.setLineDash([]);
+  const seen = new Map<string, number>();
+  for (const m of spec.marks ?? []) {
+    // marks at the same place (repeated eigenvalues) are drawn once, with their number
+    const key = `${Math.round(X(m.x))},${Math.round(Y(m.y))}`,
+      count = (seen.get(key) ?? 0) + 1;
+    seen.set(key, count);
+    if (count > 1) {
+      g.fillStyle = m.color;
+      g.font = `bold 12px ${font}`;
+      g.textAlign = 'left';
+      g.textBaseline = 'bottom';
+      g.clearRect(X(m.x) + 7, Y(m.y) - 21, 14, 14);
+      g.fillText(String(count), X(m.x) + 8, Y(m.y) - 7);
+      continue;
+    }
+    const px = X(m.x),
+      py = Y(m.y),
+      r = 6;
+    g.strokeStyle = m.color;
+    g.lineWidth = 2.5;
+    g.beginPath();
+    g.moveTo(px - r, py - r);
+    g.lineTo(px + r, py + r);
+    g.moveTo(px - r, py + r);
+    g.lineTo(px + r, py - r);
+    g.stroke();
+  }
+  g.restore();
+}
