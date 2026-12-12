@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+// State feedback and pole placement: the poles as text, Ackermann's formula against hand results, the closed loop
+// and its response, and the errors
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { eig, mul, sub } from '../src/ts/030-matrix.ts';
+import { InputError } from '../src/ts/040-parser.ts';
+import { defaultSettings, systemOf, type System } from '../src/ts/060-state.ts';
+import { simulate, simulateNonlinear } from '../src/ts/070-response.ts';
+import {
+  closedLoop,
+  feedbackOf,
+  maxInput,
+  parsePoles,
+  placePoles,
+  polesText,
+  simulateLoop,
+} from '../src/ts/095-feedback.ts';
+
+const close = (a: number, b: number, tol = 1e-9) =>
+  assert.ok(Math.abs(a - b) <= tol * (1 + Math.abs(b)), `${a} is not ${b}`);
+const model = (k: 'dcmotor' | 'pendulum' | 'msd'): System => systemOf({ ...defaultSettings(), model: k }).sys!;
+const sorted = (zs: { re: number; im: number }[]) => [...zs].sort((a, b) => a.re - b.re || a.im - b.im);
+
+test('the poles are read from text: commas or spaces, ± for a pair, expressions', () => {
+  assert.deepEqual(parsePoles('-2, -3'), [
+    { re: -2, im: 0 },
+    { re: -3, im: 0 },
+  ]);
+  assert.deepEqual(parsePoles('[-2 -3]'), parsePoles('-2, -3'));
+  assert.deepEqual(parsePoles('-1±2j'), [
+    { re: -1, im: 2 },
+    { re: -1, im: -2 },
+  ]);
+  assert.deepEqual(parsePoles('-1 + 2j, -1 - 2j'), parsePoles('-1±2j'));
+  assert.deepEqual(parsePoles('-2, ±j'), [
+    { re: -2, im: 0 },
+    { re: 0, im: 1 },
+    { re: 0, im: -1 },
+  ]);
+  const p = parsePoles('-sqrt(2)±sqrt(2)j, -1e-1');
+  close(p[0].re, -Math.SQRT2);
+  close(p[0].im, Math.SQRT2);
+  close(p[2].re, -0.1);
+  for (const bad of ['', '-1+2j', '-1+2j, -1+2j', 'abc', '-1±']) assert.throws(() => parsePoles(bad), InputError, bad);
+  // the text written back reads as the same poles
+  const q = parsePoles('-2, -1.5±0.5j, -4');
+  assert.equal(polesText(q), '-2, -1.5±0.5j, -4');
+  assert.deepEqual(parsePoles(polesText(q)), q);
+});
+
+test('Ackermann: the DC motor with poles -4, -5 gives K = [5 2] (the hand calculation of Chapter 7)', () => {
+  const K = placePoles(model('dcmotor'), parsePoles('-4, -5'));
+  close(K[0][0], 5);
+  close(K[0][1], 2);
+});
+
+test('the placed poles are the eigenvalues of A − BK, for every example and for complex poles', () => {
+  for (const [k, poles] of [
+    ['dcmotor', '-3±3j'],
+    ['msd', '-5, -6'],
+    ['pendulum', '-2, -3, -4, -5'],
+    ['pendulum', '-2±2j, -3±1j'],
+  ] as const) {
+    const sys = model(k),
+      want = sorted(parsePoles(poles)),
+      got = sorted(eig(sub(sys.A, mul(sys.B, placePoles(sys, want)))));
+    got.forEach((g, i) => (close(g.re, want[i].re, 1e-7), close(g.im, want[i].im, 1e-7)));
+  }
+});
+
+test('pole placement refuses a wrong number of poles, several inputs and a system that is not controllable', () => {
+  const motor = model('dcmotor');
+  assert.throws(() => placePoles(motor, parsePoles('-1')), /Write \{n\} poles/);
+  const twin: System = {
+    A: [
+      [-1, 0],
+      [0, -2],
+    ],
+    B: [[1], [0]],
+    C: [[1, 1]],
+    D: [[0]],
+    n: 2,
+    m: 1,
+    p: 1,
+    states: ['x1', 'x2'],
+    inputs: ['u'],
+    outputs: ['y'],
+  };
+  assert.throws(
+    () => placePoles(twin, parsePoles('-3, -4')),
+    (e: InputError) => /not controllable/.test(e.message) && e.vars.list === '-2',
+  );
+  const two = {
+    ...twin,
+    B: [
+      [1, 0],
+      [0, 1],
+    ],
+    m: 2,
+    inputs: ['u1', 'u2'],
+  };
+  assert.throws(() => placePoles(two, parsePoles('-3, -4')), /several inputs/);
+});
+
+test('feedbackOf reads the poles or the gain of the settings, with their errors', () => {
+  const sys = model('dcmotor'),
+    st = { ...defaultSettings(), control: 'statefb' as const, poles: '-4, -5' };
+  assert.equal(feedbackOf(sys, { ...st, control: 'none' }), null);
+  assert.deepEqual(
+    feedbackOf(sys, st)!.K!.map(r => r.map(x => Math.round(x * 1e9) / 1e9)),
+    [[5, 2]],
+  );
+  assert.ok(feedbackOf(sys, { ...st, poles: '-4' })!.errors.poles);
+  const g = feedbackOf(sys, { ...st, gainBy: 'gain', K: '[1 2]' })!;
+  assert.deepEqual(g.K, [[1, 2]]);
+  assert.ok(feedbackOf(sys, { ...st, gainBy: 'gain', K: '[1 2 3]' })!.errors.K);
+});
+
+test('the response of the closed loop: u = v − Kx, the same as the plant driven by that u', () => {
+  const sys = model('dcmotor'),
+    K = [[5, 2]],
+    v = { kind: 'step' as const, amp: 1, freq: 1, ch: 0 },
+    r = simulateLoop(sys, K, [1, 0], v, 3);
+  r.u.forEach((u, k) => close(u[0], 1 - 5 * r.x[k][0] - 2 * r.x[k][1], 1e-12));
+  // the closed loop as a system: its eigenvalues are the poles, and its outputs are C x + D u
+  const cl = closedLoop(sys, K);
+  assert.deepEqual(
+    sorted(eig(cl.A)).map(z => Math.round(z.re * 1e9) / 1e9),
+    [-5, -4],
+  );
+  const plain = simulate(cl, [1, 0], v, 3);
+  r.x.forEach((x, k) => close(x[0], plain.x[k][0], 1e-12));
+  // the step response settles, so the last u is constant
+  close(r.u.at(-1)![0], r.u.at(-2)![0], 1e-6);
+  assert.equal(maxInput(r).length, 1);
+  close(maxInput(r)[0], Math.max(...r.u.map(u => Math.abs(u[0]))));
+});
+
+test('the pendulum with feedback: the linear and nonlinear responses from a small angle agree and come back to 0', () => {
+  const sys = model('pendulum'),
+    K = placePoles(sys, parsePoles('-2, -3, -4, -5')),
+    none = { kind: 'none' as const, amp: 1, freq: 1, ch: 0 },
+    lin = simulateLoop(sys, K, [0, 0.05, 0, 0], none, 6),
+    nl = simulateLoop(sys, K, [0, 0.05, 0, 0], none, 6, true);
+  close(lin.x.at(-1)![1], 0, 1e-3);
+  lin.x.forEach((x, k) => assert.ok(Math.abs(x[1] - nl.x[k][1]) < 2e-3, `angle at ${lin.t[k]}`));
+  // the nonlinear model receives u = −Kx: the same as simulating it with that feedback by hand
+  const f = sys.nonlinear!,
+    byHand = simulateNonlinear(
+      sys,
+      (x, vv) => f(x, [vv[0] - K[0].reduce((s, k, j) => s + k * x[j], 0)]),
+      [0, 0.05, 0, 0],
+      none,
+      6,
+    );
+  nl.x.forEach((x, k) => close(x[1], byHand.x[k][1], 1e-12));
+});

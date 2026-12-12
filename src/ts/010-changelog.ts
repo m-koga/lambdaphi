@@ -4,6 +4,20 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '0.4.0',
+    d: '2026-12-12',
+    en: [
+      "State feedback u = −Kx + v (Control): the gain K is placed from the poles of the closed loop, written as -2, -3, -1±2j (Ackermann's formula, one input), or entered. The time response, the motion and the phase plane show the closed loop; the input shown is the input of the plant, v − Kx. The model before linearization gets the same feedback, so the cart inverted pendulum can be stood up from a tilted angle.",
+      'The plot of the poles shows the eigenvalues of A in grey and the poles of the closed loop in red; a red × can be dragged (a complex pair moves together), and the response follows.',
+      'The panel of the state feedback: K, the poles of the closed loop, det(sI − A + BK) and the largest |u|. A system that is not controllable names the eigenvalues that no K moves.',
+    ],
+    ja: [
+      '状態フィードバック u = −Kx + v（制御）：ゲイン K を閉ループの極（-2, -3, -1±2j のように書く）から求めるか（アッカーマンの式、1 入力）、直接入れる。時間応答・動き・位相面は閉ループを示し、入力の図は制御対象の入力 v − Kx を示す。線形化する前のモデルにも同じフィードバックをかけるので、傾いた倒立振子を立て直せる。',
+      '極の図は、A の固有値を灰色、閉ループの極を赤で示す。赤い × はドラッグで動かせ（複素数の組は一緒に動く）、応答が追いかける。',
+      '状態フィードバックのパネル：K、閉ループの極、det(sI − A + BK)、|u| の最大値。可制御でない系では、どの K でも動かない固有値を示す。',
+    ],
+  },
+  {
     v: '0.3.0',
     d: '2026-12-12',
     en: [

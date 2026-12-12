@@ -34,6 +34,15 @@ export interface PlotSpec {
   /** straight lines through the origin in the direction (dx, dy) (the eigenvectors) */
   lines?: { dx: number; dy: number; color: string }[];
 }
+/** The place of the last plot drawn on each canvas: from the values to the pixels (CSS) and back */
+export interface Frame {
+  X: (x: number) => number;
+  Y: (y: number) => number;
+  x: (px: number) => number;
+  y: (py: number) => number;
+}
+const frames = new WeakMap<HTMLCanvasElement, Frame>();
+export const frameOf = (canvas: HTMLCanvasElement): Frame | undefined => frames.get(canvas);
 /** The colours of the curves, in order */
 export const COLORS = ['#1f5fbf', '#c62828', '#2e7d32', '#d9822b', '#7b3fa0', '#00838f', '#6d4c41', '#455a64'];
 
@@ -99,6 +108,7 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
   }
   const X = (x: number) => L + ((x - x0) / (x1 - x0)) * pw,
     Y = (y: number) => Tp + ((y1 - y) / (y1 - y0)) * ph;
+  frames.set(canvas, { X, Y, x: px => x0 + ((px - L) / pw) * (x1 - x0), y: py => y1 - ((py - Tp) / ph) * (y1 - y0) });
   if (spec.plane && x0 < 0) {
     g.fillStyle = 'rgba(46,125,50,0.07)';
     g.fillRect(L, Tp, Math.min(X(0), L + pw) - L, ph);
@@ -210,7 +220,7 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
   const seen = new Map<string, number>();
   for (const m of spec.marks ?? []) {
     // marks at the same place (repeated eigenvalues) are drawn once, with their number
-    const key = `${m.ring ? 'o' : 'x'}${Math.round(X(m.x))},${Math.round(Y(m.y))}`,
+    const key = `${m.ring ? 'o' : 'x'}${m.color}${Math.round(X(m.x))},${Math.round(Y(m.y))}`,
       count = (seen.get(key) ?? 0) + 1;
     seen.set(key, count);
     if (count > 1) {

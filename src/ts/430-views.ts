@@ -34,14 +34,25 @@ export function drawTime(sys: System, r: Response, st: Settings, nl: Response | 
   $('timeLegend').innerHTML = legend.join('');
 }
 
-/** Draws the eigenvalues in the complex plane and lists them with the stability they mean */
-export function drawEigs(eigs: Complex[]) {
+/** The colour of the eigenvalues of A when the closed loop is shown too */
+export const OPEN_COLOR = '#9a9ea6';
+/** Draws the eigenvalues in the complex plane and lists them with the stability they mean; with a state feedback,
+ *  the eigenvalues of A pale and those of the closed loop (closed) in red, listed instead */
+export function drawEigs(open: Complex[], closed: Complex[] | null = null) {
+  const eigs = closed ?? open;
+  $('eigTitle').textContent = closed ? T('Poles of the closed loop (eigenvalues of A − BK)') : T('Eigenvalues of A');
   drawPlot($<HTMLCanvasElement>('eigPlot'), {
-    marks: eigs.map(e => ({ x: e.re, y: e.im, color: COLORS[1] })),
+    marks: [
+      ...(closed ? open.map(e => ({ x: e.re, y: e.im, color: OPEN_COLOR })) : []),
+      ...eigs.map(e => ({ x: e.re, y: e.im, color: COLORS[1] })),
+    ],
     xLabel: T('Real part'),
     yLabel: T('Imaginary part'),
     plane: true,
   });
+  $('eigNote').textContent = closed
+    ? T('Grey ×: the eigenvalues of A (without feedback). Red ×: the poles of the closed loop.')
+    : '';
   const st = stabilityOf(eigs),
     // T: the verdicts (translated below)
     verdict = {
@@ -117,5 +128,5 @@ export function clearViews() {
     const c = $<HTMLCanvasElement>(id);
     c.getContext('2d')!.clearRect(0, 0, c.width, c.height);
   }
-  for (const id of ['timeLegend', 'eigInfo', 'sysInfo', 'phaseNote']) $(id).innerHTML = '';
+  for (const id of ['timeLegend', 'eigInfo', 'sysInfo', 'phaseNote', 'eigNote', 'fbInfo']) $(id).innerHTML = '';
 }

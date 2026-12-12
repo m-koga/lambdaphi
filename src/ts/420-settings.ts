@@ -8,7 +8,7 @@ import type { Mat } from './030-matrix.ts';
 import { matrixText } from './040-parser.ts';
 import { MODEL_KEYS, MODELS, modelOf, type ModelKey } from './050-models.ts';
 import type { Realization } from './055-poly.ts';
-import { type Errors, type InputKind, S, systemOf } from './060-state.ts';
+import { type Control, type Errors, type GainBy, type InputKind, S, systemOf } from './060-state.ts';
 import { $, esc } from './400-dom.ts';
 
 let onChange: () => void = () => {};
@@ -68,10 +68,24 @@ function renderChannels() {
     $(row).hidden = list.length < 2;
   }
 }
-// the inputs that the kind of input uses
+// the inputs that the kind of input uses, and those of the control
 function showInputFields() {
   $('ampRow').hidden = S.input === 'none';
   $('freqRow').hidden = S.input !== 'sine';
+  $('fbBox').hidden = S.control === 'none';
+  $('polesRow').hidden = S.gainBy !== 'poles';
+  $('gainRow').hidden = S.gainBy !== 'gain';
+}
+// when the feedback is turned on with nothing written: the poles -1, -2, …, -n, or K = 0
+function defaultFeedback() {
+  const { sys } = systemOf();
+  if (!sys) return;
+  if (S.gainBy === 'poles' && !S.poles.trim())
+    S.poles = Array.from({ length: sys.n }, (_, i) => String(-(i + 1))).join(', ');
+  if (S.gainBy === 'gain' && !S.K.trim())
+    S.K = '[' + Array.from({ length: sys.m }, () => new Array(sys.n).fill(0).join(' ')).join('; ') + ']';
+  input('poles').value = S.poles;
+  input('gainK').value = S.K;
 }
 
 /** Writes S into every input of the panel */
@@ -101,6 +115,10 @@ export function fillSettings() {
   input('showY').checked = S.plot.y;
   input('showU').checked = S.plot.u;
   input('compare').checked = S.compare;
+  $<HTMLSelectElement>('control').value = S.control;
+  $<HTMLSelectElement>('gainBy').value = S.gainBy;
+  input('poles').value = S.poles;
+  input('gainK').value = S.K;
   renderParams();
   renderChannels();
   showInputFields();
@@ -117,6 +135,8 @@ export function showErrors(errors: Errors) {
     ['den', 'errDen', 'tfDen'],
     ['x0', 'errX0', 'x0'],
     ['param', 'errParam', ''],
+    ['poles', 'errPoles', 'poles'],
+    ['K', 'errK', 'gainK'],
   ] as const;
   for (const [f, errId, inId] of fields) {
     const e = errors[f];
@@ -211,6 +231,26 @@ export function initSettings() {
     S.compare = input('compare').checked;
     onChange();
   });
+  for (const [id, k] of [
+    ['control', 'control'],
+    ['gainBy', 'gainBy'],
+  ] as const)
+    $<HTMLSelectElement>(id).addEventListener('change', e => {
+      const v = (e.target as HTMLSelectElement).value;
+      if (k === 'control') S.control = v as Control;
+      else S.gainBy = v as GainBy;
+      defaultFeedback();
+      showInputFields();
+      onChange();
+    });
+  for (const [id, k] of [
+    ['poles', 'poles'],
+    ['gainK', 'K'],
+  ] as const)
+    input(id).addEventListener('input', () => {
+      S[k] = input(id).value;
+      onChange();
+    });
   for (const k of ['x', 'y'] as const)
     $<HTMLSelectElement>(k === 'x' ? 'phaseX' : 'phaseY').addEventListener('change', e => {
       S.phase[k] = Number((e.target as HTMLSelectElement).value);

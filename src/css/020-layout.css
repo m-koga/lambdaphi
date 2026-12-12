@@ -1,51 +1,264 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Copyright 2026 Masanobu Koga */
 /* The layout: the settings on the left, the views on the right (one column on narrow screens) */
-main{display:grid;grid-template-columns:340px 1fr;gap:14px;padding:14px 22px;align-items:start}
-.views{display:grid;grid-template-columns:1fr;gap:14px;min-width:0}
-.settings .row{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:8px;margin:6px 0}
-.settings .row > span{font-size:13px}
-.settings .mat{display:grid;grid-template-columns:44px 1fr;align-items:start;gap:8px;margin:6px 0}
-.settings .mat > span{font-family:"JetBrains Mono",monospace;padding-top:6px;font-weight:600}
-.settings .param{display:grid;grid-template-columns:28px 1fr 90px 64px;align-items:center;gap:6px;margin:5px 0;font-size:13px}
-.settings .param .sym{font-family:"JetBrains Mono",monospace;font-weight:600}
-.settings .param .unit{color:var(--muted);font-size:12px}
-#toMatrices{margin-top:6px}
-.shows{display:flex;gap:12px;font-size:13px}
-.plot{width:100%;height:300px;display:block}
-.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px}
-.eig-wrap{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:16px;align-items:start}
-.scene{width:100%;height:280px;display:block}
-.playbar{display:flex;align-items:center;gap:10px;margin-top:6px}
-.playbar input{flex:1}
-#tNow{font-family:"JetBrains Mono",monospace;font-size:12.5px;min-width:64px;text-align:right}
-.axes{display:flex;gap:10px;font-size:13px}
-.settings .check{display:flex;gap:6px;align-items:center;margin:8px 0;font-size:13px}
-.plot.square{height:auto;aspect-ratio:1}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-top:6px}
-.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
-.legend i.dash{border-top-style:dashed}
-.legend i.dot{border-top-style:dotted;border-top-width:3px}
-table.eig{border-collapse:collapse;font-size:13px}
-table.eig th,table.eig td{padding:3px 10px;border-bottom:1px solid var(--line);text-align:right;font-family:"JetBrains Mono",monospace}
-table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
-.verdict{margin:10px 0 0;font-weight:600}
-.verdict.stable{color:#2e7d32}.verdict.unstable{color:var(--red)}.verdict.boundary{color:#b26a00}
-.mats{display:flex;flex-wrap:wrap;gap:18px;align-items:center;font-family:"JetBrains Mono",monospace;font-size:13px}
-.matv{display:inline-flex;align-items:center;gap:6px}
-.matv table{border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);border-radius:4px;border-collapse:separate;padding:0 4px}
-.matv td{padding:1px 6px;text-align:right}
-.dims{color:var(--muted);font-size:12.5px;margin-top:8px}
-@media (max-width:1100px){.pair{grid-template-columns:1fr}}
-@media (max-width:900px){main{grid-template-columns:1fr}.eig-wrap{grid-template-columns:1fr}}
-.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px}
-.frac > span{padding:1px 6px}
-.frac > span:first-child{border-bottom:1.5px solid var(--ink)}
-.tf{font-family:"JetBrains Mono",monospace;font-size:14px;display:flex;align-items:center;gap:6px;margin:4px 0 10px}
-.facts{border-collapse:collapse;font-size:13px;margin:6px 0}
-.facts th{text-align:left;color:var(--muted);font-weight:500;padding:3px 12px 3px 0}
-.facts td{font-family:"JetBrains Mono",monospace;padding:3px 0}
-.yes{color:#2e7d32;font-weight:600}.no{color:var(--red);font-weight:600}
-.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:10px}
-.forms h3{font-size:13px;margin:0 0 6px}
-.forms button{margin-top:8px}
+main {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 14px;
+  padding: 14px 22px;
+  align-items: start;
+}
+.views {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  min-width: 0;
+}
+.settings .row {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+.settings .row > span {
+  font-size: 13px;
+}
+.settings .mat {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: start;
+  gap: 8px;
+  margin: 6px 0;
+}
+.settings .mat > span {
+  font-family: 'JetBrains Mono', monospace;
+  padding-top: 6px;
+  font-weight: 600;
+}
+.settings .param {
+  display: grid;
+  grid-template-columns: 28px 1fr 90px 64px;
+  align-items: center;
+  gap: 6px;
+  margin: 5px 0;
+  font-size: 13px;
+}
+.settings .param .sym {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+}
+.settings .param .unit {
+  color: var(--muted);
+  font-size: 12px;
+}
+#toMatrices {
+  margin-top: 6px;
+}
+.shows {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+}
+.plot {
+  width: 100%;
+  height: 300px;
+  display: block;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 14px;
+}
+.eig-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.scene {
+  width: 100%;
+  height: 280px;
+  display: block;
+}
+.playbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.playbar input {
+  flex: 1;
+}
+#tNow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  min-width: 64px;
+  text-align: right;
+}
+.axes {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+}
+.settings .check {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.plot.square {
+  height: auto;
+  aspect-ratio: 1;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12.5px;
+  margin-top: 6px;
+}
+.legend i {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 2px solid;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+.legend i.dash {
+  border-top-style: dashed;
+}
+.legend i.dot {
+  border-top-style: dotted;
+  border-top-width: 3px;
+}
+table.eig {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.eig th,
+table.eig td {
+  padding: 3px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+}
+table.eig th {
+  font-family: inherit;
+  color: var(--muted);
+  font-weight: 500;
+}
+.verdict {
+  margin: 10px 0 0;
+  font-weight: 600;
+}
+.verdict.stable {
+  color: #2e7d32;
+}
+.verdict.unstable {
+  color: var(--red);
+}
+.verdict.boundary {
+  color: #b26a00;
+}
+.mats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+.matv {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.matv table {
+  border-left: 1.5px solid var(--ink);
+  border-right: 1.5px solid var(--ink);
+  border-radius: 4px;
+  border-collapse: separate;
+  padding: 0 4px;
+}
+.matv td {
+  padding: 1px 6px;
+  text-align: right;
+}
+.dims {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-top: 8px;
+}
+@media (max-width: 1100px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+  .eig-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 4px;
+}
+.frac > span {
+  padding: 1px 6px;
+}
+.frac > span:first-child {
+  border-bottom: 1.5px solid var(--ink);
+}
+.tf {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+.facts {
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 6px 0;
+}
+.facts th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 500;
+  padding: 3px 12px 3px 0;
+}
+.facts td {
+  font-family: 'JetBrains Mono', monospace;
+  padding: 3px 0;
+}
+.yes {
+  color: #2e7d32;
+  font-weight: 600;
+}
+.no {
+  color: var(--red);
+  font-weight: 600;
+}
+.forms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+}
+.forms h3 {
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+.forms button {
+  margin-top: 8px;
+}

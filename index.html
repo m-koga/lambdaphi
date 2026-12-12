@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.3.0">
+<meta name="version" content="0.4.0">
 <title>LambdaPhi — State-Space Control Simulator</title>
 <meta name="claude:search" content="A browser simulator of state equations for a course of modern control. Enter the matrices A, B, C, D or pick an example system such as a DC motor or a cart inverted pendulum, and see the time response of the states and the eigenvalues of A in the complex plane. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -12,86 +12,442 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* The page: colours, fonts, the header and toolbar, the cards, inputs and buttons, the messages */
-:root{
-  --bg:#f6f5f2; --panel:#ffffff; --ink:#1b1d22; --muted:#666b75; --line:#e2e0da;
-  --accent:#1f5fbf; --red:#c62828; --grid:#ecebe6;
+:root {
+  --bg: #f6f5f2;
+  --panel: #ffffff;
+  --ink: #1b1d22;
+  --muted: #666b75;
+  --line: #e2e0da;
+  --accent: #1f5fbf;
+  --red: #c62828;
+  --grid: #ecebe6;
 }
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;font-family:"Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
-header{padding:12px 22px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:16px;white-space:nowrap}
-header h1{margin:0;font-size:19px;font-weight:700;display:flex;align-items:baseline;gap:10px}
-.app-logo{font-family:"JetBrains Mono",monospace;color:var(--accent);font-size:20px}
-.app-sub{font-size:14px;font-weight:500}
-header p{margin:0;color:var(--muted);font-size:13px;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.lang-sel{margin-left:auto;width:auto;padding:3px 8px;font-size:12.5px;border-radius:12px}
-.ver{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:3px 10px}
-.toolbar{display:flex;gap:8px;padding:8px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-h2{font-size:13px;margin:14px 0 8px;color:var(--accent);letter-spacing:.06em;font-weight:700}
-h2:first-child{margin-top:0}
-.h2row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-select,input,textarea{font:inherit;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:#fff;min-width:0}
-textarea,#x0{font-family:"JetBrains Mono",monospace;font-size:13px;width:100%;resize:vertical}
-button{font:inherit;font-size:13px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
-button:hover{border-color:var(--ink)}
-.err{color:var(--red);font-size:12.5px;min-height:0}
-.err:empty{display:none}
-.bad{border-color:var(--red)}
-.note{color:var(--muted);font-size:12px;margin:4px 0 8px}
-.toast{position:fixed;right:18px;bottom:18px;z-index:50;max-width:420px;padding:10px 14px;border-radius:8px;background:#1b1d22;color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
-.toast.on{opacity:1}
-footer{padding:16px 22px;color:var(--muted);font-size:12px}
-footer a{color:var(--muted)}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  font-family: 'Noto Sans JP', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+}
+header {
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  white-space: nowrap;
+}
+header h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.app-logo {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--accent);
+  font-size: 20px;
+}
+.app-sub {
+  font-size: 14px;
+  font-weight: 500;
+}
+header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lang-sel {
+  margin-left: auto;
+  width: auto;
+  padding: 3px 8px;
+  font-size: 12.5px;
+  border-radius: 12px;
+}
+.ver {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 3px 10px;
+}
+.toolbar {
+  display: flex;
+  gap: 8px;
+  padding: 8px 22px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+h2 {
+  font-size: 13px;
+  margin: 14px 0 8px;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+h2:first-child {
+  margin-top: 0;
+}
+.h2row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+select,
+input,
+textarea {
+  font: inherit;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #fff;
+  min-width: 0;
+}
+textarea,
+#x0 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  width: 100%;
+  resize: vertical;
+}
+button {
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #fff;
+  cursor: pointer;
+}
+button:hover {
+  border-color: var(--ink);
+}
+.err {
+  color: var(--red);
+  font-size: 12.5px;
+  min-height: 0;
+}
+.err:empty {
+  display: none;
+}
+.bad {
+  border-color: var(--red);
+}
+.note {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 4px 0 8px;
+}
+.toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 50;
+  max-width: 420px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #1b1d22;
+  color: #fff;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.toast.on {
+  opacity: 1;
+}
+footer {
+  padding: 16px 22px;
+  color: var(--muted);
+  font-size: 12px;
+}
+footer a {
+  color: var(--muted);
+}
 /* The layout: the settings on the left, the views on the right (one column on narrow screens) */
-main{display:grid;grid-template-columns:340px 1fr;gap:14px;padding:14px 22px;align-items:start}
-.views{display:grid;grid-template-columns:1fr;gap:14px;min-width:0}
-.settings .row{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:8px;margin:6px 0}
-.settings .row > span{font-size:13px}
-.settings .mat{display:grid;grid-template-columns:44px 1fr;align-items:start;gap:8px;margin:6px 0}
-.settings .mat > span{font-family:"JetBrains Mono",monospace;padding-top:6px;font-weight:600}
-.settings .param{display:grid;grid-template-columns:28px 1fr 90px 64px;align-items:center;gap:6px;margin:5px 0;font-size:13px}
-.settings .param .sym{font-family:"JetBrains Mono",monospace;font-weight:600}
-.settings .param .unit{color:var(--muted);font-size:12px}
-#toMatrices{margin-top:6px}
-.shows{display:flex;gap:12px;font-size:13px}
-.plot{width:100%;height:300px;display:block}
-.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px}
-.eig-wrap{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:16px;align-items:start}
-.scene{width:100%;height:280px;display:block}
-.playbar{display:flex;align-items:center;gap:10px;margin-top:6px}
-.playbar input{flex:1}
-#tNow{font-family:"JetBrains Mono",monospace;font-size:12.5px;min-width:64px;text-align:right}
-.axes{display:flex;gap:10px;font-size:13px}
-.settings .check{display:flex;gap:6px;align-items:center;margin:8px 0;font-size:13px}
-.plot.square{height:auto;aspect-ratio:1}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-top:6px}
-.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
-.legend i.dash{border-top-style:dashed}
-.legend i.dot{border-top-style:dotted;border-top-width:3px}
-table.eig{border-collapse:collapse;font-size:13px}
-table.eig th,table.eig td{padding:3px 10px;border-bottom:1px solid var(--line);text-align:right;font-family:"JetBrains Mono",monospace}
-table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
-.verdict{margin:10px 0 0;font-weight:600}
-.verdict.stable{color:#2e7d32}.verdict.unstable{color:var(--red)}.verdict.boundary{color:#b26a00}
-.mats{display:flex;flex-wrap:wrap;gap:18px;align-items:center;font-family:"JetBrains Mono",monospace;font-size:13px}
-.matv{display:inline-flex;align-items:center;gap:6px}
-.matv table{border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);border-radius:4px;border-collapse:separate;padding:0 4px}
-.matv td{padding:1px 6px;text-align:right}
-.dims{color:var(--muted);font-size:12.5px;margin-top:8px}
-@media (max-width:1100px){.pair{grid-template-columns:1fr}}
-@media (max-width:900px){main{grid-template-columns:1fr}.eig-wrap{grid-template-columns:1fr}}
-.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px}
-.frac > span{padding:1px 6px}
-.frac > span:first-child{border-bottom:1.5px solid var(--ink)}
-.tf{font-family:"JetBrains Mono",monospace;font-size:14px;display:flex;align-items:center;gap:6px;margin:4px 0 10px}
-.facts{border-collapse:collapse;font-size:13px;margin:6px 0}
-.facts th{text-align:left;color:var(--muted);font-weight:500;padding:3px 12px 3px 0}
-.facts td{font-family:"JetBrains Mono",monospace;padding:3px 0}
-.yes{color:#2e7d32;font-weight:600}.no{color:var(--red);font-weight:600}
-.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:10px}
-.forms h3{font-size:13px;margin:0 0 6px}
-.forms button{margin-top:8px}
+main {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 14px;
+  padding: 14px 22px;
+  align-items: start;
+}
+.views {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  min-width: 0;
+}
+.settings .row {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+.settings .row > span {
+  font-size: 13px;
+}
+.settings .mat {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: start;
+  gap: 8px;
+  margin: 6px 0;
+}
+.settings .mat > span {
+  font-family: 'JetBrains Mono', monospace;
+  padding-top: 6px;
+  font-weight: 600;
+}
+.settings .param {
+  display: grid;
+  grid-template-columns: 28px 1fr 90px 64px;
+  align-items: center;
+  gap: 6px;
+  margin: 5px 0;
+  font-size: 13px;
+}
+.settings .param .sym {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+}
+.settings .param .unit {
+  color: var(--muted);
+  font-size: 12px;
+}
+#toMatrices {
+  margin-top: 6px;
+}
+.shows {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+}
+.plot {
+  width: 100%;
+  height: 300px;
+  display: block;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 14px;
+}
+.eig-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.scene {
+  width: 100%;
+  height: 280px;
+  display: block;
+}
+.playbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.playbar input {
+  flex: 1;
+}
+#tNow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  min-width: 64px;
+  text-align: right;
+}
+.axes {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+}
+.settings .check {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.plot.square {
+  height: auto;
+  aspect-ratio: 1;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12.5px;
+  margin-top: 6px;
+}
+.legend i {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 2px solid;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+.legend i.dash {
+  border-top-style: dashed;
+}
+.legend i.dot {
+  border-top-style: dotted;
+  border-top-width: 3px;
+}
+table.eig {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.eig th,
+table.eig td {
+  padding: 3px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+}
+table.eig th {
+  font-family: inherit;
+  color: var(--muted);
+  font-weight: 500;
+}
+.verdict {
+  margin: 10px 0 0;
+  font-weight: 600;
+}
+.verdict.stable {
+  color: #2e7d32;
+}
+.verdict.unstable {
+  color: var(--red);
+}
+.verdict.boundary {
+  color: #b26a00;
+}
+.mats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+.matv {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.matv table {
+  border-left: 1.5px solid var(--ink);
+  border-right: 1.5px solid var(--ink);
+  border-radius: 4px;
+  border-collapse: separate;
+  padding: 0 4px;
+}
+.matv td {
+  padding: 1px 6px;
+  text-align: right;
+}
+.dims {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-top: 8px;
+}
+@media (max-width: 1100px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+  .eig-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 4px;
+}
+.frac > span {
+  padding: 1px 6px;
+}
+.frac > span:first-child {
+  border-bottom: 1.5px solid var(--ink);
+}
+.tf {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+.facts {
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 6px 0;
+}
+.facts th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 500;
+  padding: 3px 12px 3px 0;
+}
+.facts td {
+  font-family: 'JetBrains Mono', monospace;
+  padding: 3px 0;
+}
+.yes {
+  color: #2e7d32;
+  font-weight: 600;
+}
+.no {
+  color: var(--red);
+  font-weight: 600;
+}
+.forms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+}
+.forms h3 {
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+.forms button {
+  margin-top: 8px;
+}
 </style>
 </head>
 <body>
@@ -151,6 +507,27 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     <label class="row" id="chRow"><span data-i18n>Applied to</span><select id="inputCh"></select></label>
     <label class="row" id="ampRow"><span data-i18n>Amplitude</span><input id="amp" type="number" step="any"></label>
     <label class="row" id="freqRow"><span data-i18n>Angular frequency (rad/s)</span><input id="freq" type="number" step="any" min="0"></label>
+    <h2 data-i18n>Control</h2>
+    <label class="row"><span data-i18n>Control</span><select id="control">
+      <option value="none" data-i18n>None</option>
+      <option value="statefb" data-i18n>State feedback u = −Kx + v</option>
+    </select></label>
+    <div id="fbBox">
+      <label class="row"><span data-i18n>Gain K</span><select id="gainBy">
+        <option value="poles" data-i18n>Pole placement</option>
+        <option value="gain" data-i18n>Enter K</option>
+      </select></label>
+      <div id="polesRow">
+        <label class="mat"><span data-i18n>Poles</span><input id="poles" spellcheck="false"></label>
+        <div class="err" id="errPoles"></div>
+        <p class="note" data-i18n>Separate the poles with commas: -2, -3, -1±2j (± gives a pair). You can also drag the red × in the plot of the poles.</p>
+      </div>
+      <div id="gainRow">
+        <label class="mat"><span>K</span><input id="gainK" spellcheck="false"></label>
+        <div class="err" id="errK"></div>
+      </div>
+      <p class="note" data-i18n>The input set above becomes v, added to −Kx.</p>
+    </div>
     <h2 data-i18n>Time</h2>
     <label class="row"><span data-i18n>End time (s)</span><input id="tEnd" type="number" step="any" min="0"></label>
   </section>
@@ -185,13 +562,18 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       <p class="note" id="phaseNote"></p>
     </section>
     <section class="card" id="eigPanel">
-      <h2 data-i18n>Eigenvalues of A</h2>
+      <h2 id="eigTitle">Eigenvalues of A</h2>
       <div class="eig-wrap">
         <canvas id="eigPlot" class="plot square"></canvas>
         <div id="eigInfo"></div>
       </div>
+      <p class="note" id="eigNote"></p>
     </section>
     </div>
+    <section class="card" id="fbPanel">
+      <h2 data-i18n>State feedback</h2>
+      <div id="fbInfo"></div>
+    </section>
     <section class="card" id="tfPanel">
       <div class="h2row"><h2 data-i18n>Transfer function</h2>
         <span class="axes"><label id="tfInRow"><span data-i18n>From input</span> <select id="tfIn"></select></label>
@@ -228,6 +610,20 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.4.0",
+      d: "2026-12-12",
+      en: [
+        "State feedback u = −Kx + v (Control): the gain K is placed from the poles of the closed loop, written as -2, -3, -1±2j (Ackermann's formula, one input), or entered. The time response, the motion and the phase plane show the closed loop; the input shown is the input of the plant, v − Kx. The model before linearization gets the same feedback, so the cart inverted pendulum can be stood up from a tilted angle.",
+        "The plot of the poles shows the eigenvalues of A in grey and the poles of the closed loop in red; a red × can be dragged (a complex pair moves together), and the response follows.",
+        "The panel of the state feedback: K, the poles of the closed loop, det(sI − A + BK) and the largest |u|. A system that is not controllable names the eigenvalues that no K moves."
+      ],
+      ja: [
+        "状態フィードバック u = −Kx + v（制御）：ゲイン K を閉ループの極（-2, -3, -1±2j のように書く）から求めるか（アッカーマンの式、1 入力）、直接入れる。時間応答・動き・位相面は閉ループを示し、入力の図は制御対象の入力 v − Kx を示す。線形化する前のモデルにも同じフィードバックをかけるので、傾いた倒立振子を立て直せる。",
+        "極の図は、A の固有値を灰色、閉ループの極を赤で示す。赤い × はドラッグで動かせ（複素数の組は一緒に動く）、応答が追いかける。",
+        "状態フィードバックのパネル：K、閉ループの極、det(sI − A + BK)、|u| の最大値。可制御でない系では、どの K でも動かない固有値を示す。"
+      ]
+    },
     {
       v: "0.3.0",
       d: "2026-12-12",
@@ -295,354 +691,420 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     setLangCode: () => setLangCode
   });
   var I18N = {
- "State-Space Control Simulator": {
-  "ja": "状態空間 制御シミュレーター"
- },
- "Enter a state equation and see its response and eigenvalues": {
-  "ja": "状態方程式を入れて、応答と固有値を見る"
- },
- "Copy link": {
-  "ja": "リンクをコピー"
- },
- "Save": {
-  "ja": "ファイルに保存"
- },
- "Open": {
-  "ja": "ファイルを開く"
- },
- "Reset": {
-  "ja": "初期値に戻す"
- },
- "System": {
-  "ja": "系"
- },
- "Model": {
-  "ja": "モデル"
- },
- "Write a matrix as [0 1; -2 -3]. An empty C gives the states as the outputs; an empty D is zero.": {
-  "ja": "行列は [0 1; -2 -3] のように書きます。C を空にすると状態がそのまま出力になり、D を空にすると零行列になります。"
- },
- "Edit as matrices": {
-  "ja": "行列として編集"
- },
- "Initial state": {
-  "ja": "初期状態"
- },
- "Input": {
-  "ja": "入力"
- },
- "Kind": {
-  "ja": "種類"
- },
- "None (zero-input response)": {
-  "ja": "なし（零入力応答）"
- },
- "Step": {
-  "ja": "ステップ"
- },
- "Impulse": {
-  "ja": "インパルス"
- },
- "Sine": {
-  "ja": "正弦波"
- },
- "Applied to": {
-  "ja": "加える入力"
- },
- "Amplitude": {
-  "ja": "振幅"
- },
- "Angular frequency (rad/s)": {
-  "ja": "角周波数 (rad/s)"
- },
- "Time": {
-  "ja": "時間"
- },
- "End time (s)": {
-  "ja": "終了時刻 (s)"
- },
- "Time response": {
-  "ja": "時間応答"
- },
- "States": {
-  "ja": "状態"
- },
- "Outputs": {
-  "ja": "出力"
- },
- "Inputs": {
-  "ja": "入力"
- },
- "Eigenvalues of A": {
-  "ja": "A の固有値"
- },
- "State equation": {
-  "ja": "状態方程式"
- },
- "Matrices (enter A, B, C, D)": {
-  "ja": "行列（A・B・C・D を入れる）"
- },
- "DC motor": {
-  "ja": "DC モーター"
- },
- "Mass-spring-damper": {
-  "ja": "ばね・質量・ダンパ"
- },
- "Cart inverted pendulum": {
-  "ja": "台車型倒立振子"
- },
- "Moment of inertia": {
-  "ja": "慣性モーメント"
- },
- "Viscous friction": {
-  "ja": "粘性摩擦係数"
- },
- "Motor constant": {
-  "ja": "モーター定数"
- },
- "Resistance": {
-  "ja": "抵抗"
- },
- "Inductance": {
-  "ja": "インダクタンス"
- },
- "Mass": {
-  "ja": "質量"
- },
- "Damping coefficient": {
-  "ja": "減衰係数"
- },
- "Spring constant": {
-  "ja": "ばね定数"
- },
- "Mass of the cart": {
-  "ja": "台車の質量"
- },
- "Mass of the pendulum": {
-  "ja": "振子の質量"
- },
- "Length of the pendulum": {
-  "ja": "振子の長さ"
- },
- "Gravitational acceleration": {
-  "ja": "重力加速度"
- },
- "Time t (s)": {
-  "ja": "時間 t (s)"
- },
- "Real part": {
-  "ja": "実部"
- },
- "Imaginary part": {
-  "ja": "虚部"
- },
- "Asymptotically stable: every eigenvalue has a negative real part": {
-  "ja": "漸近安定：すべての固有値の実部が負です"
- },
- "Not asymptotically stable: an eigenvalue is on the imaginary axis": {
-  "ja": "漸近安定ではありません：虚軸上に固有値があります"
- },
- "Unstable: an eigenvalue has a positive real part": {
-  "ja": "不安定：実部が正の固有値があります"
- },
- "States ({n}): {states} · Inputs ({m}): {inputs} · Outputs ({p}): {outputs}": {
-  "ja": "状態（{n} 個）：{states}　・　入力（{m} 個）：{inputs}　・　出力（{p} 個）：{outputs}"
- },
- "This link cannot be opened": {
-  "ja": "このリンクは開けません"
- },
- "The link was copied": {
-  "ja": "リンクをコピーしました"
- },
- "The link is in the address bar": {
-  "ja": "リンクをアドレス欄に入れました"
- },
- "This file cannot be opened": {
-  "ja": "このファイルは開けません"
- },
- "Cannot read \"{text}\"": {
-  "ja": "「{text}」を読めません"
- },
- "Unknown name \"{name}\"": {
-  "ja": "「{name}」という名前はありません"
- },
- "Enter a value": {
-  "ja": "値を入れてください"
- },
- "\"{text}\" is not a finite number": {
-  "ja": "「{text}」は有限の数ではありません"
- },
- "A \"]\" is missing": {
-  "ja": "「]」がありません"
- },
- "Every row must have the same number of elements": {
-  "ja": "各行の要素の数をそろえてください"
- },
- "{sym} must be a number greater than 0": {
-  "ja": "{sym} は 0 より大きい数にしてください"
- },
- "A must be a square matrix": {
-  "ja": "A は正方行列にしてください"
- },
- "At most {max} states": {
-  "ja": "状態は {max} 個までです"
- },
- "B must have {n} rows (the number of states)": {
-  "ja": "B の行の数は {n}（状態の数）にしてください"
- },
- "C must have {n} columns (the number of states)": {
-  "ja": "C の列の数は {n}（状態の数）にしてください"
- },
- "D must be {p} × {m} (outputs × inputs)": {
-  "ja": "D は {p} × {m}（出力の数 × 入力の数）にしてください"
- },
- "x(0) must have {n} elements (the number of states)": {
-  "ja": "x(0) の要素の数は {n}（状態の数）にしてください"
- },
- "Compare with the model before linearization": {
-  "ja": "線形化する前のモデルと比べる"
- },
- "Motion": {
-  "ja": "動き"
- },
- "Play": {
-  "ja": "再生"
- },
- "Pause": {
-  "ja": "一時停止"
- },
- "Phase plane": {
-  "ja": "位相面"
- },
- "Horizontal": {
-  "ja": "横軸"
- },
- "Vertical": {
-  "ja": "縦軸"
- },
- "{name} (before linearization)": {
-  "ja": "{name}（線形化する前）"
- },
- "× is the initial state. The arrows show dx/dt without input; the dotted lines are the directions of the eigenvectors of the real eigenvalues.": {
-  "ja": "× は初期状態です。矢印は入力がないときの dx/dt の向き、点線は実数の固有値の固有ベクトルの向きです。"
- },
- "× is the initial state.": {
-  "ja": "× は初期状態です。"
- },
- "Write the coefficients in descending powers of s: [1 3 2] is s^2 + 3s + 2.": {
-  "ja": "係数を s の降べきの順に書きます。[1 3 2] は s^2 + 3s + 2 です。"
- },
- "Realization": {
-  "ja": "実現"
- },
- "Controllable canonical form": {
-  "ja": "可制御正準形"
- },
- "Observable canonical form": {
-  "ja": "可観測正準形"
- },
- "Transfer function": {
-  "ja": "伝達関数"
- },
- "From input": {
-  "ja": "入力"
- },
- "To output": {
-  "ja": "出力"
- },
- "Controllability and observability": {
-  "ja": "可制御性と可観測性"
- },
- "none": {
-  "ja": "なし"
- },
- "Poles (×)": {
-  "ja": "極（×）"
- },
- "Zeros (○)": {
-  "ja": "零点（○）"
- },
- "Gain at s = 0": {
-  "ja": "s = 0 のゲイン"
- },
- "Final value of the step response": {
-  "ja": "ステップ応答の最終値"
- },
- "Rise time (10–90 %)": {
-  "ja": "立ち上がり時間（10〜90 %）"
- },
- "Overshoot (relative to the final value)": {
-  "ja": "行き過ぎ量（最終値に対する）"
- },
- "Peak time": {
-  "ja": "行き過ぎ時間"
- },
- "Settling time (2 %)": {
-  "ja": "整定時間（2 %）"
- },
- "The measures of the step response are shown for a stable system with a nonzero final value.": {
-  "ja": "ステップ応答の指標は、最終値が 0 でない安定な系についてだけ表示します。"
- },
- "A pole and a zero are at the same place: a part of the system is not moved by this input or not seen in this output (Chapter 6).": {
-  "ja": "極と零点が同じ位置にあります。系の一部が、この入力では動かないか、この出力には現れません（第 6 章）。"
- },
- "Controllability": {
-  "ja": "可制御性"
- },
- "Observability": {
-  "ja": "可観測性"
- },
- "Controllable": {
-  "ja": "可制御"
- },
- "Not controllable": {
-  "ja": "可制御でない"
- },
- "Observable": {
-  "ja": "可観測"
- },
- "Not observable": {
-  "ja": "可観測でない"
- },
- "rank {r} of {n}": {
-  "ja": "ランク {r}（状態の数 {n}）"
- },
- "Controllability matrix": {
-  "ja": "可制御行列"
- },
- "Observability matrix": {
-  "ja": "可観測行列"
- },
- "Equivalent to this system when it is controllable.": {
-  "ja": "系が可制御なら、この系と等価です。"
- },
- "Equivalent to this system when it is observable.": {
-  "ja": "系が可観測なら、この系と等価です。"
- },
- "Use these matrices": {
-  "ja": "この行列を使う"
- },
- "The canonical forms are shown for a system of one input and one output.": {
-  "ja": "正準形は 1 入力 1 出力の系について表示します。"
- },
- "Write the coefficients in one row, as [1 3 2]": {
-  "ja": "係数は [1 3 2] のように 1 行で書いてください"
- },
- "The denominator must be of degree 1 or more": {
-  "ja": "分母は 1 次以上にしてください"
- },
- "The numerator must not be of higher degree than the denominator": {
-  "ja": "分子の次数は分母の次数以下にしてください"
- },
- "Transfer function N(s)/D(s)": {
-  "ja": "伝達関数 N(s)/D(s)"
- },
- "This system is not controllable: this form only has the same transfer function.": {
-  "ja": "この系は可制御でないので、この形は伝達関数が同じになるだけです。"
- },
- "This system is not observable: this form only has the same transfer function.": {
-  "ja": "この系は可観測でないので、この形は伝達関数が同じになるだけです。"
- }
+  "State-Space Control Simulator": {
+    "ja": "状態空間 制御シミュレーター"
+  },
+  "Enter a state equation and see its response and eigenvalues": {
+    "ja": "状態方程式を入れて、応答と固有値を見る"
+  },
+  "Copy link": {
+    "ja": "リンクをコピー"
+  },
+  "Save": {
+    "ja": "ファイルに保存"
+  },
+  "Open": {
+    "ja": "ファイルを開く"
+  },
+  "Reset": {
+    "ja": "初期値に戻す"
+  },
+  "System": {
+    "ja": "系"
+  },
+  "Model": {
+    "ja": "モデル"
+  },
+  "Write a matrix as [0 1; -2 -3]. An empty C gives the states as the outputs; an empty D is zero.": {
+    "ja": "行列は [0 1; -2 -3] のように書きます。C を空にすると状態がそのまま出力になり、D を空にすると零行列になります。"
+  },
+  "Edit as matrices": {
+    "ja": "行列として編集"
+  },
+  "Initial state": {
+    "ja": "初期状態"
+  },
+  "Input": {
+    "ja": "入力"
+  },
+  "Kind": {
+    "ja": "種類"
+  },
+  "None (zero-input response)": {
+    "ja": "なし（零入力応答）"
+  },
+  "Step": {
+    "ja": "ステップ"
+  },
+  "Impulse": {
+    "ja": "インパルス"
+  },
+  "Sine": {
+    "ja": "正弦波"
+  },
+  "Applied to": {
+    "ja": "加える入力"
+  },
+  "Amplitude": {
+    "ja": "振幅"
+  },
+  "Angular frequency (rad/s)": {
+    "ja": "角周波数 (rad/s)"
+  },
+  "Time": {
+    "ja": "時間"
+  },
+  "End time (s)": {
+    "ja": "終了時刻 (s)"
+  },
+  "Time response": {
+    "ja": "時間応答"
+  },
+  "States": {
+    "ja": "状態"
+  },
+  "Outputs": {
+    "ja": "出力"
+  },
+  "Inputs": {
+    "ja": "入力"
+  },
+  "Eigenvalues of A": {
+    "ja": "A の固有値"
+  },
+  "State equation": {
+    "ja": "状態方程式"
+  },
+  "Matrices (enter A, B, C, D)": {
+    "ja": "行列（A・B・C・D を入れる）"
+  },
+  "DC motor": {
+    "ja": "DC モーター"
+  },
+  "Mass-spring-damper": {
+    "ja": "ばね・質量・ダンパ"
+  },
+  "Cart inverted pendulum": {
+    "ja": "台車型倒立振子"
+  },
+  "Moment of inertia": {
+    "ja": "慣性モーメント"
+  },
+  "Viscous friction": {
+    "ja": "粘性摩擦係数"
+  },
+  "Motor constant": {
+    "ja": "モーター定数"
+  },
+  "Resistance": {
+    "ja": "抵抗"
+  },
+  "Inductance": {
+    "ja": "インダクタンス"
+  },
+  "Mass": {
+    "ja": "質量"
+  },
+  "Damping coefficient": {
+    "ja": "減衰係数"
+  },
+  "Spring constant": {
+    "ja": "ばね定数"
+  },
+  "Mass of the cart": {
+    "ja": "台車の質量"
+  },
+  "Mass of the pendulum": {
+    "ja": "振子の質量"
+  },
+  "Length of the pendulum": {
+    "ja": "振子の長さ"
+  },
+  "Gravitational acceleration": {
+    "ja": "重力加速度"
+  },
+  "Time t (s)": {
+    "ja": "時間 t (s)"
+  },
+  "Real part": {
+    "ja": "実部"
+  },
+  "Imaginary part": {
+    "ja": "虚部"
+  },
+  "Asymptotically stable: every eigenvalue has a negative real part": {
+    "ja": "漸近安定：すべての固有値の実部が負です"
+  },
+  "Not asymptotically stable: an eigenvalue is on the imaginary axis": {
+    "ja": "漸近安定ではありません：虚軸上に固有値があります"
+  },
+  "Unstable: an eigenvalue has a positive real part": {
+    "ja": "不安定：実部が正の固有値があります"
+  },
+  "States ({n}): {states} · Inputs ({m}): {inputs} · Outputs ({p}): {outputs}": {
+    "ja": "状態（{n} 個）：{states}　・　入力（{m} 個）：{inputs}　・　出力（{p} 個）：{outputs}"
+  },
+  "This link cannot be opened": {
+    "ja": "このリンクは開けません"
+  },
+  "The link was copied": {
+    "ja": "リンクをコピーしました"
+  },
+  "The link is in the address bar": {
+    "ja": "リンクをアドレス欄に入れました"
+  },
+  "This file cannot be opened": {
+    "ja": "このファイルは開けません"
+  },
+  "Cannot read \"{text}\"": {
+    "ja": "「{text}」を読めません"
+  },
+  "Unknown name \"{name}\"": {
+    "ja": "「{name}」という名前はありません"
+  },
+  "Enter a value": {
+    "ja": "値を入れてください"
+  },
+  "\"{text}\" is not a finite number": {
+    "ja": "「{text}」は有限の数ではありません"
+  },
+  "A \"]\" is missing": {
+    "ja": "「]」がありません"
+  },
+  "Every row must have the same number of elements": {
+    "ja": "各行の要素の数をそろえてください"
+  },
+  "{sym} must be a number greater than 0": {
+    "ja": "{sym} は 0 より大きい数にしてください"
+  },
+  "A must be a square matrix": {
+    "ja": "A は正方行列にしてください"
+  },
+  "At most {max} states": {
+    "ja": "状態は {max} 個までです"
+  },
+  "B must have {n} rows (the number of states)": {
+    "ja": "B の行の数は {n}（状態の数）にしてください"
+  },
+  "C must have {n} columns (the number of states)": {
+    "ja": "C の列の数は {n}（状態の数）にしてください"
+  },
+  "D must be {p} × {m} (outputs × inputs)": {
+    "ja": "D は {p} × {m}（出力の数 × 入力の数）にしてください"
+  },
+  "x(0) must have {n} elements (the number of states)": {
+    "ja": "x(0) の要素の数は {n}（状態の数）にしてください"
+  },
+  "Compare with the model before linearization": {
+    "ja": "線形化する前のモデルと比べる"
+  },
+  "Motion": {
+    "ja": "動き"
+  },
+  "Play": {
+    "ja": "再生"
+  },
+  "Pause": {
+    "ja": "一時停止"
+  },
+  "Phase plane": {
+    "ja": "位相面"
+  },
+  "Horizontal": {
+    "ja": "横軸"
+  },
+  "Vertical": {
+    "ja": "縦軸"
+  },
+  "{name} (before linearization)": {
+    "ja": "{name}（線形化する前）"
+  },
+  "× is the initial state. The arrows show dx/dt without input; the dotted lines are the directions of the eigenvectors of the real eigenvalues.": {
+    "ja": "× は初期状態です。矢印は入力がないときの dx/dt の向き、点線は実数の固有値の固有ベクトルの向きです。"
+  },
+  "× is the initial state.": {
+    "ja": "× は初期状態です。"
+  },
+  "Write the coefficients in descending powers of s: [1 3 2] is s^2 + 3s + 2.": {
+    "ja": "係数を s の降べきの順に書きます。[1 3 2] は s^2 + 3s + 2 です。"
+  },
+  "Realization": {
+    "ja": "実現"
+  },
+  "Controllable canonical form": {
+    "ja": "可制御正準形"
+  },
+  "Observable canonical form": {
+    "ja": "可観測正準形"
+  },
+  "Transfer function": {
+    "ja": "伝達関数"
+  },
+  "From input": {
+    "ja": "入力"
+  },
+  "To output": {
+    "ja": "出力"
+  },
+  "Controllability and observability": {
+    "ja": "可制御性と可観測性"
+  },
+  "none": {
+    "ja": "なし"
+  },
+  "Poles (×)": {
+    "ja": "極（×）"
+  },
+  "Zeros (○)": {
+    "ja": "零点（○）"
+  },
+  "Gain at s = 0": {
+    "ja": "s = 0 のゲイン"
+  },
+  "Final value of the step response": {
+    "ja": "ステップ応答の最終値"
+  },
+  "Rise time (10–90 %)": {
+    "ja": "立ち上がり時間（10〜90 %）"
+  },
+  "Overshoot (relative to the final value)": {
+    "ja": "行き過ぎ量（最終値に対する）"
+  },
+  "Peak time": {
+    "ja": "行き過ぎ時間"
+  },
+  "Settling time (2 %)": {
+    "ja": "整定時間（2 %）"
+  },
+  "The measures of the step response are shown for a stable system with a nonzero final value.": {
+    "ja": "ステップ応答の指標は、最終値が 0 でない安定な系についてだけ表示します。"
+  },
+  "A pole and a zero are at the same place: a part of the system is not moved by this input or not seen in this output (Chapter 6).": {
+    "ja": "極と零点が同じ位置にあります。系の一部が、この入力では動かないか、この出力には現れません（第 6 章）。"
+  },
+  "Controllability": {
+    "ja": "可制御性"
+  },
+  "Observability": {
+    "ja": "可観測性"
+  },
+  "Controllable": {
+    "ja": "可制御"
+  },
+  "Not controllable": {
+    "ja": "可制御でない"
+  },
+  "Observable": {
+    "ja": "可観測"
+  },
+  "Not observable": {
+    "ja": "可観測でない"
+  },
+  "rank {r} of {n}": {
+    "ja": "ランク {r}（状態の数 {n}）"
+  },
+  "Controllability matrix": {
+    "ja": "可制御行列"
+  },
+  "Observability matrix": {
+    "ja": "可観測行列"
+  },
+  "Equivalent to this system when it is controllable.": {
+    "ja": "系が可制御なら、この系と等価です。"
+  },
+  "Equivalent to this system when it is observable.": {
+    "ja": "系が可観測なら、この系と等価です。"
+  },
+  "Use these matrices": {
+    "ja": "この行列を使う"
+  },
+  "The canonical forms are shown for a system of one input and one output.": {
+    "ja": "正準形は 1 入力 1 出力の系について表示します。"
+  },
+  "Write the coefficients in one row, as [1 3 2]": {
+    "ja": "係数は [1 3 2] のように 1 行で書いてください"
+  },
+  "The denominator must be of degree 1 or more": {
+    "ja": "分母は 1 次以上にしてください"
+  },
+  "The numerator must not be of higher degree than the denominator": {
+    "ja": "分子の次数は分母の次数以下にしてください"
+  },
+  "Transfer function N(s)/D(s)": {
+    "ja": "伝達関数 N(s)/D(s)"
+  },
+  "This system is not controllable: this form only has the same transfer function.": {
+    "ja": "この系は可制御でないので、この形は伝達関数が同じになるだけです。"
+  },
+  "This system is not observable: this form only has the same transfer function.": {
+    "ja": "この系は可観測でないので、この形は伝達関数が同じになるだけです。"
+  },
+  "Control": {
+    "ja": "制御"
+  },
+  "None": {
+    "ja": "なし"
+  },
+  "State feedback u = −Kx + v": {
+    "ja": "状態フィードバック u = −Kx + v"
+  },
+  "Gain K": {
+    "ja": "ゲイン K"
+  },
+  "Poles": {
+    "ja": "極"
+  },
+  "Separate the poles with commas: -2, -3, -1±2j (± gives a pair). You can also drag the red × in the plot of the poles.": {
+    "ja": "極はコンマで区切る：-2, -3, -1±2j（± で組になる）。極の図の赤い × をドラッグしても動かせる。"
+  },
+  "The input set above becomes v, added to −Kx.": {
+    "ja": "上で設定した入力は v になり、−Kx に加わる。"
+  },
+  "State feedback": {
+    "ja": "状態フィードバック"
+  },
+  "Write the poles, as -2, -3, -1±2j": {
+    "ja": "極を -2, -3, -1±2j のように書く"
+  },
+  "Cannot read the pole \"{text}\"": {
+    "ja": "極「{text}」を読めない"
+  },
+  "A complex pole needs its conjugate: write -1±2j for both": {
+    "ja": "複素数の極には共役の極が要る：-1±2j と書けば両方になる"
+  },
+  "Pole placement for several inputs comes in a later version: enter K": {
+    "ja": "多入力の極配置は後の版で入る：K を直接入れる"
+  },
+  "Write {n} poles (the number of states)": {
+    "ja": "極を {n} 個（状態の数）書く"
+  },
+  "The system is not controllable: no K moves the eigenvalues {list}": {
+    "ja": "可制御でない：固有値 {list} はどの K でも動かない"
+  },
+  "K must be {m} × {n} (inputs × states)": {
+    "ja": "K は {m} × {n}（入力 × 状態）にする"
+  },
+  "Poles of the closed loop (eigenvalues of A − BK)": {
+    "ja": "閉ループの極（A − BK の固有値）"
+  },
+  "Grey ×: the eigenvalues of A (without feedback). Red ×: the poles of the closed loop.": {
+    "ja": "灰色の ×：A の固有値（フィードバックなし）。赤い ×：閉ループの極。"
+  },
+  "Poles of the closed loop": {
+    "ja": "閉ループの極"
+  },
+  "linear model": {
+    "ja": "線形モデル"
+  },
+  "before linearization": {
+    "ja": "線形化する前"
+  },
+  "Pole placement": {
+    "ja": "極配置"
+  },
+  "Enter K": {
+    "ja": "直接入れる"
+  }
 };
   var isLang = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(LANGUAGES, x);
   var LANG_KEY = "lambdaphi-lang";
@@ -1286,6 +1748,8 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
   // src/ts/060-state.ts
   var state_exports = {};
   __export(state_exports, {
+    CONTROLS: () => CONTROLS,
+    GAIN_BY: () => GAIN_BY,
     INPUT_KINDS: () => INPUT_KINDS,
     MAX_STATES: () => MAX_STATES,
     S: () => S,
@@ -1295,6 +1759,8 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     systemOf: () => systemOf
   });
   var INPUT_KINDS = ["none", "step", "impulse", "sine"];
+  var CONTROLS = ["none", "statefb"];
+  var GAIN_BY = ["poles", "gain"];
   var MAX_STATES = 20;
   var defaultSettings = () => ({
     model: "dcmotor",
@@ -1315,7 +1781,11 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     tEnd: 5,
     plot: { x: true, y: false, u: false },
     compare: false,
-    phase: { x: 0, y: 1 }
+    phase: { x: 0, y: 1 },
+    control: "none",
+    gainBy: "poles",
+    poles: "",
+    K: ""
   });
   var S = defaultSettings();
   function systemOf(st = S) {
@@ -1406,10 +1876,12 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
             if (sym in next.params[k] && typeof x === "number" && Number.isFinite(x)) next.params[k][sym] = x;
         }
     }
-    for (const f of ["A", "B", "C", "D", "num", "den", "x0"])
+    for (const f of ["A", "B", "C", "D", "num", "den", "x0", "poles", "K"])
       if (typeof o[f] === "string") next[f] = o[f];
     if (o.realization === "controllable" || o.realization === "observable") next.realization = o.realization;
     if (INPUT_KINDS.includes(o.input)) next.input = o.input;
+    if (CONTROLS.includes(o.control)) next.control = o.control;
+    if (GAIN_BY.includes(o.gainBy)) next.gainBy = o.gainBy;
     const num = (f, ok) => {
       if (typeof o[f] === "number" && ok(o[f])) next[f] = o[f];
     };
@@ -1675,6 +2147,126 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     };
   }
 
+  // src/ts/095-feedback.ts
+  var feedback_exports = {};
+  __export(feedback_exports, {
+    closedLoop: () => closedLoop,
+    feedbackOf: () => feedbackOf,
+    maxInput: () => maxInput,
+    parsePoles: () => parsePoles,
+    placePoles: () => placePoles,
+    polesText: () => polesText,
+    simulateLoop: () => simulateLoop
+  });
+  var near = (a, b, tol) => Math.abs(a - b) <= tol * (1 + Math.abs(a) + Math.abs(b));
+  function parsePoles(text) {
+    const src = text.trim().replace(/^\[/, "").replace(/\]$/, "").trim();
+    if (!src) throw new InputError("Write the poles, as -2, -3, -1±2j");
+    const terms = (/[,;]/.test(src) ? src.split(/[,;]/) : src.split(/\s+/)).map((t) => t.replace(/\s+/g, ""));
+    const out = [];
+    for (const t of terms) {
+      if (!t) continue;
+      const bad = () => new InputError('Cannot read the pole "{text}"', { text: t });
+      if (!/[ji]$/.test(t) || /(sqrt|pi|sin|exp)$/.test(t)) {
+        if (t.includes("±")) throw bad();
+        out.push({ re: evalExpr(t), im: 0 });
+        continue;
+      }
+      const body = t.slice(0, -1);
+      let k = -1;
+      for (let i = body.length - 1; i > 0; i--)
+        if ("+-±".includes(body[i]) && !/[eE(*/^]/.test(body[i - 1])) {
+          k = i;
+          break;
+        }
+      const reText = k < 0 ? "" : body.slice(0, k), sign2 = k < 0 ? body.startsWith("-") ? "-" : body.startsWith("±") ? "±" : "+" : body[k], imText = (k < 0 ? body.replace(/^[+\-±]/, "") : body.slice(k + 1)).replace(/\*$/, "") || "1";
+      let re, im;
+      try {
+        re = reText ? evalExpr(reText) : 0;
+        im = evalExpr(imText);
+      } catch {
+        throw bad();
+      }
+      if (!Number.isFinite(re) || !Number.isFinite(im)) throw bad();
+      if (sign2 === "±") out.push({ re, im: Math.abs(im) }, { re, im: -Math.abs(im) });
+      else out.push({ re, im: sign2 === "-" ? -im : im });
+    }
+    const left = out.filter((p) => p.im !== 0);
+    for (const p of left.filter((q) => q.im > 0)) {
+      const j = left.findIndex((q) => q.im < 0 && near(q.re, p.re, 1e-12) && near(-q.im, p.im, 1e-12));
+      if (j < 0) throw new InputError("A complex pole needs its conjugate: write -1±2j for both");
+      left.splice(j, 1);
+      left.splice(left.indexOf(p), 1);
+    }
+    if (left.length) throw new InputError("A complex pole needs its conjugate: write -1±2j for both");
+    return out;
+  }
+  function polesText(poles, sig = 4) {
+    const out = [];
+    for (const p of poles) {
+      if (p.im < 0 && poles.some((q) => q.im > 0 && near(q.re, p.re, 1e-9) && near(q.im, -p.im, 1e-9))) continue;
+      out.push(Math.abs(p.im) < 1e-12 ? fmt(p.re, sig) : `${fmt(p.re, sig)}±${fmt(Math.abs(p.im), sig)}j`);
+    }
+    return out.join(", ");
+  }
+  function polyMat(p, A) {
+    let M = scale(eye(rows(A)), p[0]);
+    for (const c of p.slice(1)) M = add(mul(M, A), scale(eye(rows(A)), c));
+    return M;
+  }
+  function placePoles(sys, poles) {
+    const { A, B, n } = sys;
+    if (cols(B) !== 1) throw new InputError("Pole placement for several inputs comes in a later version: enter K");
+    if (poles.length !== n) throw new InputError("Write {n} poles (the number of states)", { n });
+    const U = ctrbMatrix(A, B);
+    if (rank(U) < n) {
+      const fixed = modes(sys, eig(A)).filter((o) => !o.controllable).map((o) => Math.abs(o.lam.im) < 1e-12 ? fmt(o.lam.re) : `${fmt(o.lam.re)}±${fmt(Math.abs(o.lam.im))}j`);
+      throw new InputError("The system is not controllable: no K moves the eigenvalues {list}", {
+        list: fixed.join(", ")
+      });
+    }
+    const e = new Array(n).fill(0);
+    e[n - 1] = 1;
+    const w = solve(
+      transpose(U),
+      e.map((x) => [x])
+    ).map((r) => r[0]), P = polyMat(fromRoots(poles), A);
+    return [w.map((_, j) => w.reduce((s, wi, i) => s + wi * P[i][j], 0))];
+  }
+  function feedbackOf(sys, st) {
+    if (st.control !== "statefb") return null;
+    const fb = { K: null, poles: null, errors: {} };
+    if (st.gainBy === "poles") {
+      try {
+        fb.poles = parsePoles(st.poles);
+        fb.K = placePoles(sys, fb.poles);
+      } catch (e) {
+        fb.errors.poles = e instanceof InputError ? e : new InputError(String(e));
+      }
+      return fb;
+    }
+    try {
+      const K = parseMatrix(st.K);
+      if (rows(K) !== sys.m || cols(K) !== sys.n)
+        throw new InputError("K must be {m} × {n} (inputs × states)", { m: sys.m, n: sys.n });
+      fb.K = K;
+    } catch (e) {
+      fb.errors.K = e instanceof InputError ? e : new InputError(String(e));
+    }
+    return fb;
+  }
+  function closedLoop(sys, K) {
+    const { nonlinear: f, ...rest } = sys, cl = { ...rest, A: sub(sys.A, mul(sys.B, K)), C: sub(sys.C, mul(sys.D, K)) };
+    if (f) cl.nonlinear = (x, v) => f(x, sub([v], [mulVec(K, x)])[0]);
+    return cl;
+  }
+  function simulateLoop(sys, K, x0, v, tEnd, nonlinear = false) {
+    const cl = closedLoop(sys, K), r = nonlinear && cl.nonlinear ? simulateNonlinear(cl, cl.nonlinear, x0, v, tEnd) : simulate(cl, x0, v, tEnd);
+    r.u = r.u.map((vk, k) => vk.map((x, i) => x - K[i].reduce((s, kij, j) => s + kij * r.x[k][j], 0)));
+    return r;
+  }
+  var maxInput = (r) => r.u.length ? r.u[0].map((_, i) => Math.max(...r.u.map((u) => Math.abs(u[i])))) : [];
+
   // src/ts/400-dom.ts
   var dom_exports = {};
   __export(dom_exports, {
@@ -1721,8 +2313,11 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
   var plot_exports = {};
   __export(plot_exports, {
     COLORS: () => COLORS,
-    drawPlot: () => drawPlot
+    drawPlot: () => drawPlot,
+    frameOf: () => frameOf
   });
+  var frames = /* @__PURE__ */ new WeakMap();
+  var frameOf = (canvas) => frames.get(canvas);
   var COLORS = ["#1f5fbf", "#c62828", "#2e7d32", "#d9822b", "#7b3fa0", "#00838f", "#6d4c41", "#455a64"];
   function ticks(lo, hi, count = 6) {
     const span = hi - lo || 1, raw = span / count, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map((k) => k * p).find((s) => s >= raw), out = [];
@@ -1756,6 +2351,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       [y0, y1] = [cy - k * ph / 2, cy + k * ph / 2];
     }
     const X = (x) => L + (x - x0) / (x1 - x0) * pw, Y = (y) => Tp + (y1 - y) / (y1 - y0) * ph;
+    frames.set(canvas, { X, Y, x: (px) => x0 + (px - L) / pw * (x1 - x0), y: (py) => y1 - (py - Tp) / ph * (y1 - y0) });
     if (spec.plane && x0 < 0) {
       g.fillStyle = "rgba(46,125,50,0.07)";
       g.fillRect(L, Tp, Math.min(X(0), L + pw) - L, ph);
@@ -1852,7 +2448,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     g.setLineDash([]);
     const seen2 = /* @__PURE__ */ new Map();
     for (const m2 of spec.marks ?? []) {
-      const key = `${m2.ring ? "o" : "x"}${Math.round(X(m2.x))},${Math.round(Y(m2.y))}`, count = (seen2.get(key) ?? 0) + 1;
+      const key = `${m2.ring ? "o" : "x"}${m2.color}${Math.round(X(m2.x))},${Math.round(Y(m2.y))}`, count = (seen2.get(key) ?? 0) + 1;
       seen2.set(key, count);
       if (count > 1) {
         g.fillStyle = m2.color;
@@ -1942,6 +2538,19 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
   function showInputFields() {
     $("ampRow").hidden = S.input === "none";
     $("freqRow").hidden = S.input !== "sine";
+    $("fbBox").hidden = S.control === "none";
+    $("polesRow").hidden = S.gainBy !== "poles";
+    $("gainRow").hidden = S.gainBy !== "gain";
+  }
+  function defaultFeedback() {
+    const { sys } = systemOf();
+    if (!sys) return;
+    if (S.gainBy === "poles" && !S.poles.trim())
+      S.poles = Array.from({ length: sys.n }, (_, i) => String(-(i + 1))).join(", ");
+    if (S.gainBy === "gain" && !S.K.trim())
+      S.K = "[" + Array.from({ length: sys.m }, () => new Array(sys.n).fill(0).join(" ")).join("; ") + "]";
+    input("poles").value = S.poles;
+    input("gainK").value = S.K;
   }
   function fillSettings() {
     const sel = $("model");
@@ -1964,6 +2573,10 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     input("showY").checked = S.plot.y;
     input("showU").checked = S.plot.u;
     input("compare").checked = S.compare;
+    $("control").value = S.control;
+    $("gainBy").value = S.gainBy;
+    input("poles").value = S.poles;
+    input("gainK").value = S.K;
     renderParams();
     renderChannels();
     showInputFields();
@@ -1977,7 +2590,9 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       ["num", "errNum", "tfNum"],
       ["den", "errDen", "tfDen"],
       ["x0", "errX0", "x0"],
-      ["param", "errParam", ""]
+      ["param", "errParam", ""],
+      ["poles", "errPoles", "poles"],
+      ["K", "errK", "gainK"]
     ];
     for (const [f, errId, inId] of fields) {
       const e = errors[f];
@@ -2066,6 +2681,26 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       S.compare = input("compare").checked;
       onChange();
     });
+    for (const [id, k] of [
+      ["control", "control"],
+      ["gainBy", "gainBy"]
+    ])
+      $(id).addEventListener("change", (e) => {
+        const v = e.target.value;
+        if (k === "control") S.control = v;
+        else S.gainBy = v;
+        defaultFeedback();
+        showInputFields();
+        onChange();
+      });
+    for (const [id, k] of [
+      ["poles", "poles"],
+      ["gainK", "K"]
+    ])
+      input(id).addEventListener("input", () => {
+        S[k] = input(id).value;
+        onChange();
+      });
     for (const k of ["x", "y"])
       $(k === "x" ? "phaseX" : "phaseY").addEventListener("change", (e) => {
         S.phase[k] = Number(e.target.value);
@@ -2220,6 +2855,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
   // src/ts/430-views.ts
   var views_exports = {};
   __export(views_exports, {
+    OPEN_COLOR: () => OPEN_COLOR,
     clearViews: () => clearViews,
     drawEigs: () => drawEigs,
     drawPhase: () => drawPhase,
@@ -2247,13 +2883,20 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     drawPlot($("timePlot"), { curves, xLabel: T("Time t (s)"), yLabel: "" });
     $("timeLegend").innerHTML = legend.join("");
   }
-  function drawEigs(eigs) {
+  var OPEN_COLOR = "#9a9ea6";
+  function drawEigs(open, closed = null) {
+    const eigs = closed ?? open;
+    $("eigTitle").textContent = closed ? T("Poles of the closed loop (eigenvalues of A − BK)") : T("Eigenvalues of A");
     drawPlot($("eigPlot"), {
-      marks: eigs.map((e) => ({ x: e.re, y: e.im, color: COLORS[1] })),
+      marks: [
+        ...closed ? open.map((e) => ({ x: e.re, y: e.im, color: OPEN_COLOR })) : [],
+        ...eigs.map((e) => ({ x: e.re, y: e.im, color: COLORS[1] }))
+      ],
       xLabel: T("Real part"),
       yLabel: T("Imaginary part"),
       plane: true
     });
+    $("eigNote").textContent = closed ? T("Grey ×: the eigenvalues of A (without feedback). Red ×: the poles of the closed loop.") : "";
     const st = stabilityOf(eigs), verdict = {
       stable: "Asymptotically stable: every eigenvalue has a negative real part",
       boundary: "Not asymptotically stable: an eigenvalue is on the imaginary axis",
@@ -2301,7 +2944,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       const c = $(id);
       c.getContext("2d").clearRect(0, 0, c.width, c.height);
     }
-    for (const id of ["timeLegend", "eigInfo", "sysInfo", "phaseNote"]) $(id).innerHTML = "";
+    for (const id of ["timeLegend", "eigInfo", "sysInfo", "phaseNote", "eigNote", "fbInfo"]) $(id).innerHTML = "";
   }
 
   // src/ts/435-animation.ts
@@ -2364,6 +3007,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
   var analysis_views_exports = {};
   __export(analysis_views_exports, {
     drawCo: () => drawCo,
+    drawFeedback: () => drawFeedback,
     drawTf: () => drawTf,
     polyHtml: () => polyHtml
   });
@@ -2377,7 +3021,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
   var list = (zs) => zs.length ? zs.map((z) => esc(fmtComplex(z.re, z.im))).join(", ") : esc(T("none"));
   var row = (name, value) => `<tr><th>${esc(name)}</th><td>${value}</td></tr>`;
   function drawTf(sys, eigs, st) {
-    const i = Math.min(st.io.out, sys.p - 1), j = Math.min(st.io.in, sys.m - 1), g = transferFunction(sys, i, j), name = sys.m * sys.p > 1 ? `G<sub>${i + 1}${j + 1}</sub>(s)` : "G(s)", near = (a, b) => Math.hypot(a.re - b.re, a.im - b.im) < 1e-6 * (1 + Math.hypot(b.re, b.im)), cancel = g.zeros.some((z) => g.poles.some((p) => near(z, p))), m2 = stepMeasures(sys, eigs, i, j);
+    const i = Math.min(st.io.out, sys.p - 1), j = Math.min(st.io.in, sys.m - 1), g = transferFunction(sys, i, j), name = sys.m * sys.p > 1 ? `G<sub>${i + 1}${j + 1}</sub>(s)` : "G(s)", near2 = (a, b) => Math.hypot(a.re - b.re, a.im - b.im) < 1e-6 * (1 + Math.hypot(b.re, b.im)), cancel = g.zeros.some((z) => g.poles.some((p) => near2(z, p))), m2 = stepMeasures(sys, eigs, i, j);
     drawPlot($("pzPlot"), {
       marks: [
         ...g.poles.map((p) => ({ x: p.re, y: p.im, color: COLORS[1] })),
@@ -2421,6 +3065,12 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     } else
       $("coInfo").innerHTML = html + `<p class="note">${esc(T("The canonical forms are shown for a system of one input and one output."))}</p>`;
   }
+  function drawFeedback(sys, K, closedEigs, maxU, maxUnl) {
+    const p = charPoly(sub(sys.A, mul(sys.B, K))), big = Math.max(...p.map(Math.abs)), clean = p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c), rowsU = sys.inputs.map(
+      (u, i) => `<tr><th>max |${esc(u)}|</th><td>${fmt(maxU[i])}</td>${maxUnl ? `<td>${fmt(maxUnl[i])}</td>` : ""}</tr>`
+    ).join("");
+    $("fbInfo").innerHTML = `<div class="mats">${matHtml("K", K)}</div><table class="facts"><tr><th>${esc(T("Poles of the closed loop"))}</th><td colspan="2">${list(closedEigs)}</td></tr><tr><th>det(sI − A + BK)</th><td colspan="2">${polyHtml(clean)}</td></tr>` + (maxUnl ? `<tr><th></th><td>${esc(T("linear model"))}</td><td>${esc(T("before linearization"))}</td></tr>` : "") + rowsU + `</table>`;
+  }
 
   // src/ts/440-update.ts
   var update_exports = {};
@@ -2438,7 +3088,10 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       } catch (e) {
         errors.x0 = e instanceof InputError ? e : new InputError(String(e));
       }
+    const fb = sys ? feedbackOf(sys, S) : null;
+    if (fb) Object.assign(errors, fb.errors);
     showErrors(errors);
+    $("fbPanel").hidden = !fb;
     if (!sys || !x0) {
       lastResult = null;
       clearViews();
@@ -2448,13 +3101,18 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       $("coPanel").hidden = true;
       return;
     }
-    const input2 = { kind: S.input, amp: S.amp, freq: S.freq, ch: S.ch }, eigs = eigenvalues(sys), response = simulate(sys, x0, input2, S.tEnd), nonlinear = S.compare && sys.nonlinear ? simulateNonlinear(sys, sys.nonlinear, x0, input2, S.tEnd) : null;
-    lastResult = { sys, eigs, response, nonlinear };
+    const input2 = { kind: S.input, amp: S.amp, freq: S.freq, ch: S.ch }, eigs = eigenvalues(sys), K = fb?.K ?? null, closed = K ? closedLoop(sys, K) : null, closedEigs = closed ? eig(closed.A) : null, withNl = S.compare && !!sys.nonlinear, response = K ? simulateLoop(sys, K, x0, input2, S.tEnd) : simulate(sys, x0, input2, S.tEnd), nonlinear = !withNl ? null : K ? simulateLoop(sys, K, x0, input2, S.tEnd, true) : simulateNonlinear(sys, sys.nonlinear, x0, input2, S.tEnd), maxU = maxInput(response);
+    lastResult = { sys, eigs, K, closed, closedEigs, response, nonlinear, maxU };
     drawSystem(sys);
-    drawEigs(eigs);
+    drawEigs(eigs, closedEigs);
     drawTime(sys, response, S, nonlinear);
     $("phasePanel").hidden = sys.n < 2;
-    if (sys.n >= 2) drawPhase(sys, eigs, response, S, nonlinear);
+    if (sys.n >= 2) drawPhase(closed ?? sys, closedEigs ?? eigs, response, S, nonlinear);
+    if (K && closedEigs) drawFeedback(sys, K, closedEigs, maxU, nonlinear ? maxInput(nonlinear) : null);
+    else {
+      const e = fb?.errors.poles ?? fb?.errors.K;
+      $("fbInfo").innerHTML = e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : "";
+    }
     setMotion(S.model, S.params[S.model] ?? {}, response, nonlinear ?? void 0);
     $("tfPanel").hidden = false;
     $("coPanel").hidden = false;
@@ -2462,6 +3120,74 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     drawCo(sys, eigs);
   }
   setOnChange(update);
+
+  // src/ts/445-pole-drag.ts
+  var pole_drag_exports = {};
+  __export(pole_drag_exports, {
+    initPoleDrag: () => initPoleDrag
+  });
+  var PICK = 10;
+  function stepOf(px) {
+    const raw = Math.abs(px), p = 10 ** Math.floor(Math.log10(raw || 1));
+    return [1, 2, 5, 10].map((k) => k * p).find((s) => s >= raw);
+  }
+  var draggable = () => S.control === "statefb" && S.gainBy === "poles";
+  function initPoleDrag() {
+    const canvas = $("eigPlot");
+    let drag = null;
+    const at = (e) => {
+      const r = canvas.getBoundingClientRect();
+      return { px: e.clientX - r.left, py: e.clientY - r.top };
+    };
+    const polesNow = () => {
+      try {
+        return parsePoles(S.poles);
+      } catch {
+        return null;
+      }
+    };
+    canvas.addEventListener("pointerdown", (e) => {
+      const f = frameOf(canvas), poles = draggable() ? polesNow() : null;
+      if (!f || !poles) return;
+      const { px, py } = at(e);
+      let best = -1, dist = PICK;
+      poles.forEach((p2, i) => {
+        const d = Math.hypot(f.X(p2.re) - px, f.Y(p2.im) - py);
+        if (d <= dist) [best, dist] = [i, d];
+      });
+      if (best < 0) return;
+      const p = poles[best], pair = p.im === 0 ? -1 : poles.findIndex((q, i) => i !== best && q.re === p.re && q.im === -p.im);
+      drag = { poles, k: best, pair };
+      canvas.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      const f = frameOf(canvas);
+      if (!f) return;
+      const { px, py } = at(e);
+      if (!drag) {
+        const poles = draggable() ? polesNow() : null;
+        canvas.style.cursor = poles && poles.some((p2) => Math.hypot(f.X(p2.re) - px, f.Y(p2.im) - py) <= PICK) ? "grab" : "";
+        return;
+      }
+      const step = stepOf(f.x(px + 1) - f.x(px)), round = (v) => Math.round(v / step) * step, re = round(f.x(px)), p = drag.poles[drag.k];
+      if (p.im === 0) p.re = re;
+      else {
+        const im = round(f.y(py));
+        p.re = re;
+        p.im = Math.sign(p.im) * Math.max(step, Math.abs(im));
+        if (drag.pair >= 0) drag.poles[drag.pair] = { re: p.re, im: -p.im };
+      }
+      S.poles = polesText(drag.poles, 6);
+      $("poles").value = S.poles;
+      update();
+    });
+    const end = () => {
+      drag = null;
+    };
+    canvas.addEventListener("pointerup", end);
+    canvas.addEventListener("pointercancel", end);
+  }
 
   // src/ts/450-files.ts
   var files_exports = {};
@@ -2602,6 +3328,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
   initLanguage();
   initSettings();
   initMotion();
+  initPoleDrag();
   initFiles();
   listenForLinks();
   var m = location.hash.match(/[#&]lang=([A-Za-z-]+)/);
@@ -2616,7 +3343,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["055-poly.ts", poly_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["425-motion.ts", motion_exports], ["430-views.ts", views_exports], ["435-animation.ts", animation_exports], ["438-analysis-views.ts", analysis_views_exports], ["440-update.ts", update_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["990-init.ts", init_exports]])
+  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["055-poly.ts", poly_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["095-feedback.ts", feedback_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["425-motion.ts", motion_exports], ["430-views.ts", views_exports], ["435-animation.ts", animation_exports], ["438-analysis-views.ts", analysis_views_exports], ["440-update.ts", update_exports], ["445-pole-drag.ts", pole_drag_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m2)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

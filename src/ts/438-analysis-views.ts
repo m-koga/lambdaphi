@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= The views of the analysis: the transfer function, controllability and observability ================= */
+/* ================= The views of the analysis: the transfer function, controllability and observability, and the
+   state feedback ================= */
 import { T } from './020-i18n.ts';
-import type { Complex } from './030-matrix.ts';
-import { type Poly, realize } from './055-poly.ts';
+import { type Complex, type Mat, mul, sub } from './030-matrix.ts';
+import { charPoly, type Poly, realize } from './055-poly.ts';
 import type { Settings, System } from './060-state.ts';
 import { fmt, fmtComplex } from './080-scenario.ts';
 import { ctrbMatrix, modes, obsvMatrix, rank, stepMeasures, transferFunction } from './090-analysis.ts';
@@ -128,4 +129,26 @@ export function drawCo(sys: System, eigs: Complex[]) {
   } else
     $('coInfo').innerHTML =
       html + `<p class="note">${esc(T('The canonical forms are shown for a system of one input and one output.'))}</p>`;
+}
+
+/** Shows the state feedback: the gain K, the poles of the closed loop and its characteristic polynomial, and the
+ *  largest input of the response (of the model before linearization too, if shown) */
+export function drawFeedback(sys: System, K: Mat, closedEigs: Complex[], maxU: number[], maxUnl: number[] | null) {
+  const p = charPoly(sub(sys.A, mul(sys.B, K))),
+    big = Math.max(...p.map(Math.abs)),
+    clean = p.map(c => (Math.abs(c) < 1e-10 * big ? 0 : c)),
+    rowsU = sys.inputs
+      .map(
+        (u, i) =>
+          `<tr><th>max |${esc(u)}|</th><td>${fmt(maxU[i])}</td>${maxUnl ? `<td>${fmt(maxUnl[i])}</td>` : ''}</tr>`,
+      )
+      .join('');
+  $('fbInfo').innerHTML =
+    `<div class="mats">${matHtml('K', K)}</div>` +
+    `<table class="facts">` +
+    `<tr><th>${esc(T('Poles of the closed loop'))}</th><td colspan="2">${list(closedEigs)}</td></tr>` +
+    `<tr><th>det(sI − A + BK)</th><td colspan="2">${polyHtml(clean)}</td></tr>` +
+    (maxUnl ? `<tr><th></th><td>${esc(T('linear model'))}</td><td>${esc(T('before linearization'))}</td></tr>` : '') +
+    rowsU +
+    `</table>`;
 }

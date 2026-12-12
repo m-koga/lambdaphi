@@ -71,6 +71,27 @@
     <label class="row" id="chRow"><span data-i18n>Applied to</span><select id="inputCh"></select></label>
     <label class="row" id="ampRow"><span data-i18n>Amplitude</span><input id="amp" type="number" step="any"></label>
     <label class="row" id="freqRow"><span data-i18n>Angular frequency (rad/s)</span><input id="freq" type="number" step="any" min="0"></label>
+    <h2 data-i18n>Control</h2>
+    <label class="row"><span data-i18n>Control</span><select id="control">
+      <option value="none" data-i18n>None</option>
+      <option value="statefb" data-i18n>State feedback u = −Kx + v</option>
+    </select></label>
+    <div id="fbBox">
+      <label class="row"><span data-i18n>Gain K</span><select id="gainBy">
+        <option value="poles" data-i18n>Pole placement</option>
+        <option value="gain" data-i18n>Enter K</option>
+      </select></label>
+      <div id="polesRow">
+        <label class="mat"><span data-i18n>Poles</span><input id="poles" spellcheck="false"></label>
+        <div class="err" id="errPoles"></div>
+        <p class="note" data-i18n>Separate the poles with commas: -2, -3, -1±2j (± gives a pair). You can also drag the red × in the plot of the poles.</p>
+      </div>
+      <div id="gainRow">
+        <label class="mat"><span>K</span><input id="gainK" spellcheck="false"></label>
+        <div class="err" id="errK"></div>
+      </div>
+      <p class="note" data-i18n>The input set above becomes v, added to −Kx.</p>
+    </div>
     <h2 data-i18n>Time</h2>
     <label class="row"><span data-i18n>End time (s)</span><input id="tEnd" type="number" step="any" min="0"></label>
   </section>
@@ -105,13 +126,18 @@
       <p class="note" id="phaseNote"></p>
     </section>
     <section class="card" id="eigPanel">
-      <h2 data-i18n>Eigenvalues of A</h2>
+      <h2 id="eigTitle">Eigenvalues of A</h2>
       <div class="eig-wrap">
         <canvas id="eigPlot" class="plot square"></canvas>
         <div id="eigInfo"></div>
       </div>
+      <p class="note" id="eigNote"></p>
     </section>
     </div>
+    <section class="card" id="fbPanel">
+      <h2 data-i18n>State feedback</h2>
+      <div id="fbInfo"></div>
+    </section>
     <section class="card" id="tfPanel">
       <div class="h2row"><h2 data-i18n>Transfer function</h2>
         <span class="axes"><label id="tfInRow"><span data-i18n>From input</span> <select id="tfIn"></select></label>

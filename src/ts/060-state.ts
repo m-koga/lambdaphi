@@ -11,6 +11,12 @@ import { defaultParams, isModelKey, type ModelKey, modelOf } from './050-models.
 import { type Realization, realize } from './055-poly.ts';
 
 export const INPUT_KINDS = ['none', 'step', 'impulse', 'sine'] as const;
+/** the control: none, or the state feedback u = −K x + v (095-feedback.ts) */
+export const CONTROLS = ['none', 'statefb'] as const;
+export type Control = (typeof CONTROLS)[number];
+/** how K is given: by the poles of the closed loop, or written */
+export const GAIN_BY = ['poles', 'gain'] as const;
+export type GainBy = (typeof GAIN_BY)[number];
 export type InputKind = (typeof INPUT_KINDS)[number];
 export interface Settings {
   model: ModelKey;
@@ -43,6 +49,11 @@ export interface Settings {
   compare: boolean;
   /** the states on the axes of the phase plane (0, 1, …) */
   phase: { x: number; y: number };
+  /** the control, how its gain is given, the poles of the closed loop (as "-2, -3, -1±2j") and the gain K */
+  control: Control;
+  gainBy: GainBy;
+  poles: string;
+  K: string;
 }
 /** The largest number of states */
 export const MAX_STATES = 20;
@@ -67,6 +78,10 @@ export const defaultSettings = (): Settings => ({
   plot: { x: true, y: false, u: false },
   compare: false,
   phase: { x: 0, y: 1 },
+  control: 'none',
+  gainBy: 'poles',
+  poles: '',
+  K: '',
 });
 /** The current settings (changed in place by the page and by applySettings) */
 export const S: Settings = defaultSettings();
@@ -88,7 +103,7 @@ export interface System {
   nonlinear?: (x: number[], u: number[]) => number[];
 }
 /** The fields of the settings whose text can be wrong */
-export type Field = 'A' | 'B' | 'C' | 'D' | 'num' | 'den' | 'x0' | 'param';
+export type Field = 'A' | 'B' | 'C' | 'D' | 'num' | 'den' | 'x0' | 'param' | 'poles' | 'K';
 export type Errors = Partial<Record<Field, InputError>>;
 
 /** The system of the settings, or the errors of its texts */
@@ -196,10 +211,12 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
       if (next.params[k] && v && typeof v === 'object')
         for (const [sym, x] of Object.entries(v as Record<string, unknown>))
           if (sym in next.params[k] && typeof x === 'number' && Number.isFinite(x)) next.params[k][sym] = x;
-  for (const f of ['A', 'B', 'C', 'D', 'num', 'den', 'x0'] as const)
+  for (const f of ['A', 'B', 'C', 'D', 'num', 'den', 'x0', 'poles', 'K'] as const)
     if (typeof o[f] === 'string') next[f] = o[f] as string;
   if (o.realization === 'controllable' || o.realization === 'observable') next.realization = o.realization;
   if ((INPUT_KINDS as readonly unknown[]).includes(o.input)) next.input = o.input as InputKind;
+  if ((CONTROLS as readonly unknown[]).includes(o.control)) next.control = o.control as Control;
+  if ((GAIN_BY as readonly unknown[]).includes(o.gainBy)) next.gainBy = o.gainBy as GainBy;
   const num = (f: 'amp' | 'freq' | 'ch' | 'tEnd', ok: (x: number) => boolean) => {
     if (typeof o[f] === 'number' && ok(o[f] as number)) next[f] = o[f] as number;
   };

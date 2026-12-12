@@ -8,7 +8,7 @@ LambdaPhi (λΦ: the eigenvalues λ and the transition matrix Φ) is a simulator
 browser, for a course of modern control and its textbook "Hands-On Modern Control". It is the sister app of
 [SigmaOmega](https://github.com/m-koga/sigmaomega) (classical control).
 
-## What it does (version 0.3)
+## What it does (version 0.4)
 
 - **System**: an example system with its physical parameters (DC motor, mass-spring-damper, cart inverted pendulum
   linearized about the upright position), or the matrices A, B, C, D written as `[0 1; -2 -3]` (with expressions
@@ -26,6 +26,9 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 - **Controllability and observability**: the ranks of the two matrices, the test of each eigenvalue, and the
   controllable and observable canonical forms ("Use these matrices").
 - **Eigenvalues of A** in the complex plane and in a table, with the stability they mean.
+- **State feedback** u = −Kx + v: K placed from the poles of the closed loop (Ackermann's formula, one input) or
+  entered; the closed loop in every view (also with the model before linearization), the poles draggable in the
+  plot, and K, det(sI − A + BK) and the largest |u| in a panel.
 - **Links and files**: "Copy link" puts the settings in the address (`#lang=…&s=…`); "Save" and "Open" use a JSON
   file. Japanese and English.
 
@@ -34,13 +37,13 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 | Path | What it is |
 |---|---|
 | `src/index.html`, `src/css/`, `src/i18n.json` | The page template, its style sheet and the Japanese texts |
-| `src/ts/010–090` | The computing layers (no page): change log, languages, translation, matrices (solve, `expm`, `eig`), parser, models, polynomials and realizations, settings, response, scenarios, analysis (transfer functions, step measures, ranks, controllability and observability) |
-| `src/ts/400–990` | The page: elements, plots, settings panel, motion scenes, views, animation, `update()`, links and files, language, the textbook's channel, start-up |
+| `src/ts/010–095` | The computing layers (no page): change log, languages, translation, matrices (solve, `expm`, `eig`), parser, models, polynomials and realizations, settings, response, scenarios, analysis (transfer functions, step measures, ranks, controllability and observability), state feedback (poles as text, pole placement, the closed loop) |
+| `src/ts/400–990` | The page: elements, plots, settings panel, motion scenes, views, animation, `update()`, dragging the poles, links and files, language, the textbook's channel, start-up |
 | `scripts/build.ts` | Builds `index.html` (`npm run build`) |
 | `scripts/build-core.ts` | Builds `core/lambdaphi-core.js`, the computing layers for the textbook (`npm run core`) |
 | `scripts/publish-edits.ts` | The edits that turn the published page into the new one, for publishing from an account that may edit the artifact but does not own it (`npm run edits -- <live version>`) |
 | `PLAN.md` | The plan of the app (in Japanese): functions by chapter, numerical methods, the order of the versions and the progress |
-| `tests/` | Unit tests (`node --test`): matrices, parser, response, settings and scenarios, dictionary, layers, licenses, build, publishing edits |
+| `tests/` | Unit tests (`node --test`): matrices, parser, response, settings and scenarios, analysis, state feedback, dictionary, layers, licenses, build, publishing edits |
 | `ui/` | Browser tests (Playwright) |
 
 ## Development
