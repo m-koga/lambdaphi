@@ -16,6 +16,8 @@ export interface Mark {
   x: number;
   y: number;
   color: string;
+  /** a circle (a zero) instead of a cross */
+  ring?: boolean;
 }
 export interface PlotSpec {
   curves?: Curve[];
@@ -208,7 +210,7 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
   const seen = new Map<string, number>();
   for (const m of spec.marks ?? []) {
     // marks at the same place (repeated eigenvalues) are drawn once, with their number
-    const key = `${Math.round(X(m.x))},${Math.round(Y(m.y))}`,
+    const key = `${m.ring ? 'o' : 'x'}${Math.round(X(m.x))},${Math.round(Y(m.y))}`,
       count = (seen.get(key) ?? 0) + 1;
     seen.set(key, count);
     if (count > 1) {
@@ -226,6 +228,11 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
     g.strokeStyle = m.color;
     g.lineWidth = 2.5;
     g.beginPath();
+    if (m.ring) {
+      g.arc(px, py, r, 0, 2 * Math.PI);
+      g.stroke();
+      continue;
+    }
     g.moveTo(px - r, py - r);
     g.lineTo(px + r, py + r);
     g.moveTo(px - r, py + r);

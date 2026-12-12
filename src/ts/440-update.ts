@@ -11,6 +11,7 @@ import { $ } from './400-dom.ts';
 import { setOnChange, showErrors } from './420-settings.ts';
 import { clearViews, drawEigs, drawPhase, drawSystem, drawTime } from './430-views.ts';
 import { setMotion } from './435-animation.ts';
+import { drawCo, drawTf } from './438-analysis-views.ts';
 
 /** The results of the last update (null when the settings have an error) */
 export let lastResult: { sys: System; eigs: Complex[]; response: Response; nonlinear: Response | null } | null = null;
@@ -31,6 +32,8 @@ export function update() {
     clearViews();
     setMotion(S.model, {}, null);
     $('phasePanel').hidden = true;
+    $('tfPanel').hidden = true;
+    $('coPanel').hidden = true;
     return;
   }
   const input = { kind: S.input, amp: S.amp, freq: S.freq, ch: S.ch },
@@ -44,5 +47,9 @@ export function update() {
   $('phasePanel').hidden = sys.n < 2;
   if (sys.n >= 2) drawPhase(sys, eigs, response, S, nonlinear);
   setMotion(S.model, S.params[S.model] ?? {}, response, nonlinear ?? undefined);
+  $('tfPanel').hidden = false;
+  $('coPanel').hidden = false;
+  drawTf(sys, eigs, S);
+  drawCo(sys, eigs);
 }
 setOnChange(update);

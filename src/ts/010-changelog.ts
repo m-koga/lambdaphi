@@ -4,6 +4,20 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '0.3.0',
+    d: '2026-12-12',
+    en: [
+      'Transfer function: the transfer function from an input to an output, with its poles and zeros (also in the complex plane), its gain at s = 0 and, for a stable system, the measures of its step response: final value, rise time (10–90 %), overshoot relative to the final value, peak time and settling time (2 %). A pole and a zero at the same place are pointed out.',
+      'Controllability and observability: the ranks of the controllability and observability matrices, the test of each eigenvalue (whether its mode is moved by the inputs and seen in the outputs), and, for one input and one output, the controllable and observable canonical forms, which "Use these matrices" turns into the matrices of the system.',
+      'A system written as a transfer function N(s)/D(s) (coefficients in descending powers of s), realized in the controllable or observable canonical form.',
+    ],
+    ja: [
+      '伝達関数：入力から出力までの伝達関数と、その極と零点（複素平面の図にも）、s = 0 のゲイン、安定な系ではステップ応答の指標（最終値、立ち上がり時間（10〜90 %）、最終値に対する行き過ぎ量、行き過ぎ時間、整定時間（2 %））。極と零点が同じ位置にあるときは、そのことを示す。',
+      '可制御性と可観測性：可制御行列と可観測行列のランク、固有値ごとの判定（そのモードが入力で動き、出力に現れるか）、1 入力 1 出力の系では可制御正準形と可観測正準形。「この行列を使う」でそれを系の行列にできる。',
+      '伝達関数 N(s)/D(s)（係数を s の降べきの順に書く）で系を入れる。可制御正準形か可観測正準形で実現する。',
+    ],
+  },
+  {
     v: '0.2.0',
     d: '2026-12-12',
     en: [

@@ -8,6 +8,7 @@
 import { eye, type Mat, rows, cols, zeros } from './030-matrix.ts';
 import { InputError, parseMatrix } from './040-parser.ts';
 import { defaultParams, isModelKey, type ModelKey, modelOf } from './050-models.ts';
+import { type Realization, realize } from './055-poly.ts';
 
 export const INPUT_KINDS = ['none', 'step', 'impulse', 'sine'] as const;
 export type InputKind = (typeof INPUT_KINDS)[number];
@@ -20,6 +21,13 @@ export interface Settings {
   B: string;
   C: string;
   D: string;
+  /** the transfer function of the system 'tf': its numerator and denominator (coefficients in descending powers of s),
+   *  and the canonical form that realizes it */
+  num: string;
+  den: string;
+  realization: Realization;
+  /** the input and output of the transfer function shown (0, 1, …) */
+  io: { in: number; out: number };
   /** the initial state x(0) (empty: zero) */
   x0: string;
   /** the input: its kind, amplitude, angular frequency (rad/s, sine) and the input it is applied to (0, 1, …) */
@@ -46,6 +54,10 @@ export const defaultSettings = (): Settings => ({
   B: '[0; 1]',
   C: '[1 0]',
   D: '',
+  num: '[1]',
+  den: '[1 3 2]',
+  realization: 'controllable',
+  io: { in: 0, out: 0 },
   x0: '',
   input: 'step',
   amp: 1,
@@ -76,7 +88,7 @@ export interface System {
   nonlinear?: (x: number[], u: number[]) => number[];
 }
 /** The fields of the settings whose text can be wrong */
-export type Field = 'A' | 'B' | 'C' | 'D' | 'x0' | 'param';
+export type Field = 'A' | 'B' | 'C' | 'D' | 'num' | 'den' | 'x0' | 'param';
 export type Errors = Partial<Record<Field, InputError>>;
 
 /** The system of the settings, or the errors of its texts */
@@ -102,6 +114,32 @@ export function systemOf(st: Settings = S): { sys: System | null; errors: Errors
       },
       errors,
     };
+  }
+  const names = (s: string, k: number) => Array.from({ length: k }, (_, i) => `${s}${k > 1 ? i + 1 : ''}`);
+  if (st.model === 'tf') {
+    const poly = (f: 'num' | 'den'): number[] | null => {
+      try {
+        const M = parseMatrix(st[f]);
+        if (rows(M) !== 1) throw new InputError('Write the coefficients in one row, as [1 3 2]');
+        return M[0];
+      } catch (e) {
+        errors[f] = e instanceof InputError ? e : new InputError(String(e));
+        return null;
+      }
+    };
+    const num = poly('num'),
+      den = poly('den');
+    if (!num || !den) return { sys: null, errors };
+    const dd = den.findIndex(c => c !== 0),
+      nd = num.findIndex(c => c !== 0);
+    if (dd < 0 || den.length - dd < 2) errors.den = new InputError('The denominator must be of degree 1 or more');
+    else if (den.length - dd - 1 > MAX_STATES) errors.den = new InputError('At most {max} states', { max: MAX_STATES });
+    else if (nd >= 0 && num.length - nd > den.length - dd)
+      errors.num = new InputError('The numerator must not be of higher degree than the denominator');
+    if (errors.den || errors.num) return { sys: null, errors };
+    const r = realize(nd < 0 ? [0] : num, den, st.realization),
+      n = r.A.length;
+    return { sys: { ...r, n, m: 1, p: 1, states: names('x', n), inputs: ['u'], outputs: ['y'] }, errors };
   }
   const read = (f: 'A' | 'B' | 'C' | 'D'): Mat | null => {
     try {
@@ -131,7 +169,6 @@ export function systemOf(st: Settings = S): { sys: System | null; errors: Errors
   if (!errors.B && !errors.C && (rows(D) !== p || cols(D) !== m))
     errors.D = new InputError('D must be {p} × {m} (outputs × inputs)', { p, m });
   if (Object.keys(errors).length) return { sys: null, errors };
-  const names = (s: string, k: number) => Array.from({ length: k }, (_, i) => `${s}${k > 1 ? i + 1 : ''}`);
   return {
     sys: { A, B, C, D, n, m, p, states: names('x', n), inputs: names('u', m), outputs: names('y', p) },
     errors,
@@ -159,7 +196,9 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
       if (next.params[k] && v && typeof v === 'object')
         for (const [sym, x] of Object.entries(v as Record<string, unknown>))
           if (sym in next.params[k] && typeof x === 'number' && Number.isFinite(x)) next.params[k][sym] = x;
-  for (const f of ['A', 'B', 'C', 'D', 'x0'] as const) if (typeof o[f] === 'string') next[f] = o[f] as string;
+  for (const f of ['A', 'B', 'C', 'D', 'num', 'den', 'x0'] as const)
+    if (typeof o[f] === 'string') next[f] = o[f] as string;
+  if (o.realization === 'controllable' || o.realization === 'observable') next.realization = o.realization;
   if ((INPUT_KINDS as readonly unknown[]).includes(o.input)) next.input = o.input as InputKind;
   const num = (f: 'amp' | 'freq' | 'ch' | 'tEnd', ok: (x: number) => boolean) => {
     if (typeof o[f] === 'number' && ok(o[f] as number)) next[f] = o[f] as number;
@@ -174,6 +213,11 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
       if (typeof v === 'boolean') next.plot[k] = v;
     }
   if (typeof o.compare === 'boolean') next.compare = o.compare;
+  if (o.io && typeof o.io === 'object')
+    for (const k of ['in', 'out'] as const) {
+      const v = (o.io as Record<string, unknown>)[k];
+      if (typeof v === 'number' && Number.isInteger(v) && v >= 0) next.io[k] = v;
+    }
   if (o.phase && typeof o.phase === 'object')
     for (const k of ['x', 'y'] as const) {
       const v = (o.phase as Record<string, unknown>)[k];

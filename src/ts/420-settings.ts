@@ -4,8 +4,10 @@
    The inputs of the panel write S; every change calls the function set by setOnChange (440-update.ts). fillSettings
    writes S back into the inputs (after a scenario is opened, a reset or a change of the language). */
 import { T } from './020-i18n.ts';
+import type { Mat } from './030-matrix.ts';
 import { matrixText } from './040-parser.ts';
 import { MODEL_KEYS, MODELS, modelOf, type ModelKey } from './050-models.ts';
+import type { Realization } from './055-poly.ts';
 import { type Errors, type InputKind, S, systemOf } from './060-state.ts';
 import { $, esc } from './400-dom.ts';
 
@@ -22,8 +24,9 @@ function renderParams() {
   const model = modelOf(S.model),
     box = $('paramBox');
   box.innerHTML = '';
-  $('matrixBox').hidden = !!model;
-  $('toMatrices').hidden = !model;
+  $('matrixBox').hidden = S.model !== 'custom';
+  $('tfBox').hidden = S.model !== 'tf';
+  $('toMatrices').hidden = S.model === 'custom';
   $('compareRow').hidden = !model?.nonlinear;
   if (!model) return;
   for (const p of model.params) {
@@ -54,6 +57,16 @@ function renderChannels() {
     ax.innerHTML = states.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
     ax.value = String(Math.min(S.phase[k], Math.max(0, states.length - 1)));
   }
+  // the input and output of the transfer function shown
+  for (const [id, row, list, k] of [
+    ['tfIn', 'tfInRow', sys ? sys.inputs : [], 'in'],
+    ['tfOut', 'tfOutRow', sys ? sys.outputs : [], 'out'],
+  ] as const) {
+    const sl = $<HTMLSelectElement>(id);
+    sl.innerHTML = list.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+    sl.value = String(Math.min(S.io[k], Math.max(0, list.length - 1)));
+    $(row).hidden = list.length < 2;
+  }
 }
 // the inputs that the kind of input uses
 function showInputFields() {
@@ -65,10 +78,20 @@ function showInputFields() {
 export function fillSettings() {
   const sel = $<HTMLSelectElement>('model');
   sel.innerHTML = MODEL_KEYS.map(
-    k => `<option value="${k}">${esc(k === 'custom' ? T('Matrices (enter A, B, C, D)') : T(MODELS[k].name))}</option>`,
+    k =>
+      `<option value="${k}">${esc(
+        k === 'custom'
+          ? T('Matrices (enter A, B, C, D)')
+          : k === 'tf'
+            ? T('Transfer function N(s)/D(s)')
+            : T(MODELS[k].name),
+      )}</option>`,
   ).join('');
   sel.value = S.model;
   for (const f of ['A', 'B', 'C', 'D'] as const) area(`mat${f}`).value = S[f];
+  input('tfNum').value = S.num;
+  input('tfDen').value = S.den;
+  $<HTMLSelectElement>('realization').value = S.realization;
   input('x0').value = S.x0;
   $<HTMLSelectElement>('inputKind').value = S.input;
   input('amp').value = String(S.amp);
@@ -90,6 +113,8 @@ export function showErrors(errors: Errors) {
     ['B', 'errB', 'matB'],
     ['C', 'errC', 'matC'],
     ['D', 'errD', 'matD'],
+    ['num', 'errNum', 'tfNum'],
+    ['den', 'errDen', 'tfDen'],
     ['x0', 'errX0', 'x0'],
     ['param', 'errParam', ''],
   ] as const;
@@ -98,6 +123,18 @@ export function showErrors(errors: Errors) {
     $(errId).textContent = e ? T(e.message, e.vars) : '';
     if (inId) $(inId).classList.toggle('bad', !!e);
   }
+}
+
+/** Makes matrices the user's own system ('custom'), to edit them */
+export function useMatrices(m: { A: Mat; B: Mat; C: Mat; D: Mat }) {
+  const num12 = (x: number) => String(Number(x.toPrecision(12)) + 0);
+  S.A = matrixText(m.A, num12);
+  S.B = matrixText(m.B, num12);
+  S.C = matrixText(m.C, num12);
+  S.D = matrixText(m.D, num12);
+  S.model = 'custom';
+  fillSettings();
+  onChange();
 }
 
 /** Connects the inputs of the panel to S (once, at start-up) */
@@ -112,6 +149,27 @@ export function initSettings() {
     area(`mat${f}`).addEventListener('input', () => {
       S[f] = area(`mat${f}`).value;
       renderChannels();
+      onChange();
+    });
+  for (const [id, f] of [
+    ['tfNum', 'num'],
+    ['tfDen', 'den'],
+  ] as const)
+    input(id).addEventListener('input', () => {
+      S[f] = input(id).value;
+      renderChannels();
+      onChange();
+    });
+  $<HTMLSelectElement>('realization').addEventListener('change', e => {
+    S.realization = (e.target as HTMLSelectElement).value as Realization;
+    onChange();
+  });
+  for (const [id, k] of [
+    ['tfIn', 'in'],
+    ['tfOut', 'out'],
+  ] as const)
+    $<HTMLSelectElement>(id).addEventListener('change', e => {
+      S.io[k] = Number((e.target as HTMLSelectElement).value);
       onChange();
     });
   input('x0').addEventListener('input', () => {
@@ -161,14 +219,6 @@ export function initSettings() {
   // the matrices of the example, to edit them as the user's own system
   $('toMatrices').addEventListener('click', () => {
     const { sys } = systemOf();
-    if (!sys) return;
-    const num12 = (x: number) => String(Number(x.toPrecision(12)) + 0);
-    S.A = matrixText(sys.A, num12);
-    S.B = matrixText(sys.B, num12);
-    S.C = matrixText(sys.C, num12);
-    S.D = matrixText(sys.D, num12);
-    S.model = 'custom';
-    fillSettings();
-    onChange();
+    if (sys) useMatrices(sys);
   });
 }

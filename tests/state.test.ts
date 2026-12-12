@@ -88,3 +88,18 @@ test('numbers on the page', () => {
   assert.equal(fmtComplex(-1, 2), '-1 + 2j');
   assert.equal(fmtComplex(-1, -2), '-1 − 2j');
 });
+
+test('a system written as a transfer function, and its errors', () => {
+  const st = { ...defaultSettings(), model: 'tf' as const };
+  let r = systemOf({ ...st, num: '[1 1]', den: '[1 3 2]' });
+  assert.equal(r.sys?.n, 2);
+  assert.deepEqual(r.sys?.A, [
+    [0, 1],
+    [-2, -3],
+  ]);
+  r = systemOf({ ...st, num: '[1 1]', den: '[1 3 2]', realization: 'observable' });
+  assert.deepEqual(r.sys?.C, [[0, 1]]);
+  assert.match(systemOf({ ...st, num: '[1 0 0 0]', den: '[1 3 2]' }).errors.num!.message, /higher degree/);
+  assert.match(systemOf({ ...st, den: '[2]' }).errors.den!.message, /degree 1/);
+  assert.match(systemOf({ ...st, den: '[1; 2]' }).errors.den!.message, /one row/);
+});

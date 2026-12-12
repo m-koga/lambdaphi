@@ -1,0 +1,131 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= The views of the analysis: the transfer function, controllability and observability ================= */
+import { T } from './020-i18n.ts';
+import type { Complex } from './030-matrix.ts';
+import { type Poly, realize } from './055-poly.ts';
+import type { Settings, System } from './060-state.ts';
+import { fmt, fmtComplex } from './080-scenario.ts';
+import { ctrbMatrix, modes, obsvMatrix, rank, stepMeasures, transferFunction } from './090-analysis.ts';
+import { $, esc } from './400-dom.ts';
+import { COLORS, drawPlot } from './410-plot.ts';
+import { useMatrices } from './420-settings.ts';
+import { matHtml } from './430-views.ts';
+
+/** A polynomial in s as HTML: 2s<sup>2</sup> − 3s + 1 */
+export function polyHtml(p: Poly): string {
+  const n = p.length - 1,
+    terms = p
+      .map((c, k) => ({ c, e: n - k }))
+      .filter(t => t.c !== 0)
+      .map((t, i) => {
+        const a = Math.abs(t.c),
+          sign = t.c < 0 ? (i ? ' − ' : '−') : i ? ' + ' : '',
+          coef = a === 1 && t.e > 0 ? '' : fmt(a),
+          pow = t.e === 0 ? '' : t.e === 1 ? 's' : `s<sup>${t.e}</sup>`;
+        return sign + coef + pow;
+      });
+  return terms.length ? terms.join('') : '0';
+}
+const list = (zs: Complex[]) => (zs.length ? zs.map(z => esc(fmtComplex(z.re, z.im))).join(', ') : esc(T('none')));
+const row = (name: string, value: string) => `<tr><th>${esc(name)}</th><td>${value}</td></tr>`;
+
+/** The transfer function chosen in the settings: its formula, poles and zeros (also in the complex plane), its gain
+ *  at s = 0 and the measures of its step response */
+export function drawTf(sys: System, eigs: Complex[], st: Settings) {
+  const i = Math.min(st.io.out, sys.p - 1),
+    j = Math.min(st.io.in, sys.m - 1),
+    g = transferFunction(sys, i, j),
+    name = sys.m * sys.p > 1 ? `G<sub>${i + 1}${j + 1}</sub>(s)` : 'G(s)',
+    near = (a: Complex, b: Complex) => Math.hypot(a.re - b.re, a.im - b.im) < 1e-6 * (1 + Math.hypot(b.re, b.im)),
+    cancel = g.zeros.some(z => g.poles.some(p => near(z, p))),
+    m = stepMeasures(sys, eigs, i, j);
+  drawPlot($<HTMLCanvasElement>('pzPlot'), {
+    marks: [
+      ...g.poles.map(p => ({ x: p.re, y: p.im, color: COLORS[1] })),
+      ...g.zeros.map(z => ({ x: z.re, y: z.im, color: COLORS[0], ring: true })),
+    ],
+    xLabel: T('Real part'),
+    yLabel: T('Imaginary part'),
+    plane: true,
+  });
+  const gain = Number.isFinite(g.dcGain) ? fmt(g.dcGain) : Number.isNaN(g.dcGain) ? '—' : '∞';
+  $('tfInfo').innerHTML =
+    `<div class="tf">${name} = <span class="frac"><span>${polyHtml(g.num)}</span><span>${polyHtml(g.den)}</span></span></div>` +
+    `<table class="facts">${row(T('Poles (×)'), list(g.poles))}${row(T('Zeros (○)'), list(g.zeros))}${row(T('Gain at s = 0'), gain)}` +
+    (m
+      ? row(T('Final value of the step response'), fmt(m.final)) +
+        row(T('Rise time (10–90 %)'), `${fmt(m.rise, 3)} s`) +
+        row(T('Overshoot (relative to the final value)'), `${fmt(m.overshoot, 3)} %`) +
+        row(T('Peak time'), m.overshoot > 0 ? `${fmt(m.peakTime, 3)} s` : '—') +
+        row(T('Settling time (2 %)'), `${fmt(m.settling, 3)} s`)
+      : '') +
+    `</table>` +
+    (m
+      ? ''
+      : `<p class="note">${esc(T('The measures of the step response are shown for a stable system with a nonzero final value.'))}</p>`) +
+    (cancel
+      ? `<p class="note">${esc(T('A pole and a zero are at the same place: a part of the system is not moved by this input or not seen in this output (Chapter 6).'))}</p>`
+      : '');
+}
+
+/** The controllability and observability of the system: the ranks of its matrices, each eigenvalue, and, for one
+ *  input and one output, its canonical forms */
+export function drawCo(sys: System, eigs: Complex[]) {
+  const Co = ctrbMatrix(sys.A, sys.B),
+    Ob = obsvMatrix(sys.A, sys.C),
+    rc = rank(Co),
+    ro = rank(Ob),
+    n = sys.n,
+    yes = (ok: boolean) => `<span class="${ok ? 'yes' : 'no'}">${ok ? '○' : '×'}</span>`,
+    verdict = (ok: boolean, good: string, bad: string, r: number) =>
+      `<span class="${ok ? 'yes' : 'no'}">${esc(ok ? good : bad)}</span> (${esc(T('rank {r} of {n}', { r, n }))})`;
+  let html =
+    `<table class="facts">${row(T('Controllability'), verdict(rc === n, T('Controllable'), T('Not controllable'), rc))}` +
+    `${row(T('Observability'), verdict(ro === n, T('Observable'), T('Not observable'), ro))}</table>` +
+    `<table class="eig"><tr><th>λ</th><th>${esc(T('Controllable'))}</th><th>${esc(T('Observable'))}</th></tr>` +
+    modes(sys, eigs)
+      .map(
+        o =>
+          `<tr><td>${esc(fmtComplex(o.lam.re, o.lam.im).replace(/ \+ /, ' ± '))}</td><td>${yes(o.controllable)}</td><td>${yes(o.observable)}</td></tr>`,
+      )
+      .join('') +
+    `</table><div class="mats" style="margin-top:10px">${matHtml(T('Controllability matrix'), Co)}${matHtml(T('Observability matrix'), Ob)}</div>`;
+  const forms: { key: 'controllable' | 'observable'; title: string; note: string; not: string; ok: boolean }[] = [
+    {
+      key: 'controllable',
+      title: T('Controllable canonical form'),
+      note: T('Equivalent to this system when it is controllable.'),
+      not: T('This system is not controllable: this form only has the same transfer function.'),
+      ok: rc === n,
+    },
+    {
+      key: 'observable',
+      title: T('Observable canonical form'),
+      note: T('Equivalent to this system when it is observable.'),
+      not: T('This system is not observable: this form only has the same transfer function.'),
+      ok: ro === n,
+    },
+  ];
+  if (sys.m === 1 && sys.p === 1) {
+    const g = transferFunction(sys, 0, 0),
+      made = forms.map(f => ({ ...f, r: realize(g.num, g.den, f.key) }));
+    html +=
+      `<div class="forms">` +
+      made
+        .map(
+          f =>
+            `<div><h3>${esc(f.title)}</h3><div class="mats">${matHtml('A', f.r.A)}${matHtml('B', f.r.B)}${matHtml('C', f.r.C)}${matHtml('D', f.r.D)}</div>` +
+            `<p class="note">${esc(f.ok ? f.note : f.not)}</p>` +
+            `<button type="button" data-form="${f.key}">${esc(T('Use these matrices'))}</button></div>`,
+        )
+        .join('') +
+      `</div>`;
+    $('coInfo').innerHTML = html;
+    $('coInfo')
+      .querySelectorAll<HTMLButtonElement>('button[data-form]')
+      .forEach(b => b.addEventListener('click', () => useMatrices(made.find(f => f.key === b.dataset.form)!.r)));
+  } else
+    $('coInfo').innerHTML =
+      html + `<p class="note">${esc(T('The canonical forms are shown for a system of one input and one output.'))}</p>`;
+}

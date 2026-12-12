@@ -130,3 +130,39 @@ test('the motion plays, and is hidden for the matrices of the user', async ({ pa
   await page.fill('#matC', '[1]');
   await expect(page.locator('#phasePanel')).toBeHidden();
 });
+
+test('the transfer function and its measures, controllability and the canonical forms', async ({ page }) => {
+  await open(page);
+  // the DC motor: 2/(s² + 5s + 6), gain 1/3
+  await expect(page.locator('#tfInfo .tf')).toContainText('s2 + 5s + 6');
+  await expect(page.locator('#tfInfo')).toContainText('0.3333');
+  await expect(page.locator('#coInfo')).toContainText('可制御');
+  // the controllable canonical form as the user's matrices
+  await page.click('#coInfo button[data-form="controllable"]');
+  await expect(page.locator('#model')).toHaveValue('custom');
+  await expect(page.locator('#matA')).toHaveValue('[0 1; -6 -5]');
+  await expect(page.locator('#matC')).toHaveValue('[2 0]');
+});
+
+test('a transfer function entered as N(s)/D(s), with a pole and a zero that cancel', async ({ page }) => {
+  await open(page);
+  await page.selectOption('#model', 'tf');
+  await expect(page.locator('#tfBox')).toBeVisible();
+  await page.fill('#tfNum', '[1 1]');
+  await page.fill('#tfDen', '[1 3 2]');
+  await expect(page.locator('#coInfo')).toContainText('可観測でない');
+  await expect(page.locator('#tfInfo')).toContainText('極と零点が同じ位置にあります');
+  await page.fill('#tfNum', '[1 0 0 0]');
+  await expect(page.locator('#errNum')).toHaveText('分子の次数は分母の次数以下にしてください');
+  await expect(page.locator('#tfPanel')).toBeHidden();
+});
+
+test('the transfer function from the force to the angle of the pendulum', async ({ page }) => {
+  await open(page);
+  await page.selectOption('#model', 'pendulum');
+  await expect(page.locator('#tfOutRow')).toBeVisible();
+  await expect(page.locator('#tfInRow')).toBeHidden();
+  await page.selectOption('#tfOut', '1');
+  await expect(page.locator('#tfInfo .tf')).toContainText('−2s2');
+  await expect(page.locator('#tfInfo')).toContainText('4.643, 0, 0, -4.643');
+});

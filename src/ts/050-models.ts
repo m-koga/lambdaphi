@@ -124,11 +124,12 @@ export const MODELS = {
       },
   },
 } as const satisfies Record<string, Model>;
-export type ModelKey = keyof typeof MODELS | 'custom';
-export const MODEL_KEYS = ['custom', ...Object.keys(MODELS)] as ModelKey[];
+/** The example models, and the systems the user writes: as matrices ('custom') or as a transfer function ('tf') */
+export type ModelKey = keyof typeof MODELS | 'custom' | 'tf';
+export const MODEL_KEYS = ['custom', 'tf', ...Object.keys(MODELS)] as ModelKey[];
 export const isModelKey = (x: unknown): x is ModelKey => typeof x === 'string' && (MODEL_KEYS as string[]).includes(x);
-/** The model of a key (undefined for 'custom') */
-export const modelOf = (k: ModelKey): Model | undefined => (k === 'custom' ? undefined : MODELS[k]);
+/** The model of a key (undefined for the systems the user writes) */
+export const modelOf = (k: ModelKey): Model | undefined => (k === 'custom' || k === 'tf' ? undefined : MODELS[k]);
 /** The default values of the parameters of every model */
 export const defaultParams = (): Record<string, Record<string, number>> =>
   Object.fromEntries(

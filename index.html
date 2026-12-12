@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.2.0">
+<meta name="version" content="0.3.0">
 <title>LambdaPhi — State-Space Control Simulator</title>
 <meta name="claude:search" content="A browser simulator of state equations for a course of modern control. Enter the matrices A, B, C, D or pick an example system such as a DC motor or a cart inverted pendulum, and see the time response of the states and the eigenvalues of A in the complex plane. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -81,6 +81,17 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
 .dims{color:var(--muted);font-size:12.5px;margin-top:8px}
 @media (max-width:1100px){.pair{grid-template-columns:1fr}}
 @media (max-width:900px){main{grid-template-columns:1fr}.eig-wrap{grid-template-columns:1fr}}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px}
+.frac > span{padding:1px 6px}
+.frac > span:first-child{border-bottom:1.5px solid var(--ink)}
+.tf{font-family:"JetBrains Mono",monospace;font-size:14px;display:flex;align-items:center;gap:6px;margin:4px 0 10px}
+.facts{border-collapse:collapse;font-size:13px;margin:6px 0}
+.facts th{text-align:left;color:var(--muted);font-weight:500;padding:3px 12px 3px 0}
+.facts td{font-family:"JetBrains Mono",monospace;padding:3px 0}
+.yes{color:#2e7d32;font-weight:600}.no{color:var(--red);font-weight:600}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:10px}
+.forms h3{font-size:13px;margin:0 0 6px}
+.forms button{margin-top:8px}
 </style>
 </head>
 <body>
@@ -112,6 +123,17 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       <label class="mat"><span>D</span><textarea id="matD" rows="1" spellcheck="false"></textarea></label>
       <div class="err" id="errD"></div>
       <p class="note" data-i18n>Write a matrix as [0 1; -2 -3]. An empty C gives the states as the outputs; an empty D is zero.</p>
+    </div>
+    <div id="tfBox">
+      <label class="mat"><span>N(s)</span><input id="tfNum" spellcheck="false"></label>
+      <div class="err" id="errNum"></div>
+      <label class="mat"><span>D(s)</span><input id="tfDen" spellcheck="false"></label>
+      <div class="err" id="errDen"></div>
+      <p class="note" data-i18n>Write the coefficients in descending powers of s: [1 3 2] is s^2 + 3s + 2.</p>
+      <label class="row"><span data-i18n>Realization</span><select id="realization">
+        <option value="controllable" data-i18n>Controllable canonical form</option>
+        <option value="observable" data-i18n>Observable canonical form</option>
+      </select></label>
     </div>
     <div class="err" id="errParam"></div>
     <label class="check" id="compareRow"><input type="checkbox" id="compare"> <span data-i18n>Compare with the model before linearization</span></label>
@@ -170,6 +192,20 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       </div>
     </section>
     </div>
+    <section class="card" id="tfPanel">
+      <div class="h2row"><h2 data-i18n>Transfer function</h2>
+        <span class="axes"><label id="tfInRow"><span data-i18n>From input</span> <select id="tfIn"></select></label>
+          <label id="tfOutRow"><span data-i18n>To output</span> <select id="tfOut"></select></label></span>
+      </div>
+      <div class="eig-wrap">
+        <canvas id="pzPlot" class="plot square"></canvas>
+        <div id="tfInfo"></div>
+      </div>
+    </section>
+    <section class="card" id="coPanel">
+      <h2 data-i18n>Controllability and observability</h2>
+      <div id="coInfo"></div>
+    </section>
     <section class="card" id="sysPanel">
       <h2 data-i18n>State equation</h2>
       <div id="sysInfo"></div>
@@ -192,6 +228,20 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.3.0",
+      d: "2026-12-12",
+      en: [
+        "Transfer function: the transfer function from an input to an output, with its poles and zeros (also in the complex plane), its gain at s = 0 and, for a stable system, the measures of its step response: final value, rise time (10–90 %), overshoot relative to the final value, peak time and settling time (2 %). A pole and a zero at the same place are pointed out.",
+        'Controllability and observability: the ranks of the controllability and observability matrices, the test of each eigenvalue (whether its mode is moved by the inputs and seen in the outputs), and, for one input and one output, the controllable and observable canonical forms, which "Use these matrices" turns into the matrices of the system.',
+        "A system written as a transfer function N(s)/D(s) (coefficients in descending powers of s), realized in the controllable or observable canonical form."
+      ],
+      ja: [
+        "伝達関数：入力から出力までの伝達関数と、その極と零点（複素平面の図にも）、s = 0 のゲイン、安定な系ではステップ応答の指標（最終値、立ち上がり時間（10〜90 %）、最終値に対する行き過ぎ量、行き過ぎ時間、整定時間（2 %））。極と零点が同じ位置にあるときは、そのことを示す。",
+        "可制御性と可観測性：可制御行列と可観測行列のランク、固有値ごとの判定（そのモードが入力で動き、出力に現れるか）、1 入力 1 出力の系では可制御正準形と可観測正準形。「この行列を使う」でそれを系の行列にできる。",
+        "伝達関数 N(s)/D(s)（係数を s の降べきの順に書く）で系を入れる。可制御正準形か可観測正準形で実現する。"
+      ]
+    },
     {
       v: "0.2.0",
       d: "2026-12-12",
@@ -478,6 +528,120 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
  },
  "× is the initial state.": {
   "ja": "× は初期状態です。"
+ },
+ "Write the coefficients in descending powers of s: [1 3 2] is s^2 + 3s + 2.": {
+  "ja": "係数を s の降べきの順に書きます。[1 3 2] は s^2 + 3s + 2 です。"
+ },
+ "Realization": {
+  "ja": "実現"
+ },
+ "Controllable canonical form": {
+  "ja": "可制御正準形"
+ },
+ "Observable canonical form": {
+  "ja": "可観測正準形"
+ },
+ "Transfer function": {
+  "ja": "伝達関数"
+ },
+ "From input": {
+  "ja": "入力"
+ },
+ "To output": {
+  "ja": "出力"
+ },
+ "Controllability and observability": {
+  "ja": "可制御性と可観測性"
+ },
+ "none": {
+  "ja": "なし"
+ },
+ "Poles (×)": {
+  "ja": "極（×）"
+ },
+ "Zeros (○)": {
+  "ja": "零点（○）"
+ },
+ "Gain at s = 0": {
+  "ja": "s = 0 のゲイン"
+ },
+ "Final value of the step response": {
+  "ja": "ステップ応答の最終値"
+ },
+ "Rise time (10–90 %)": {
+  "ja": "立ち上がり時間（10〜90 %）"
+ },
+ "Overshoot (relative to the final value)": {
+  "ja": "行き過ぎ量（最終値に対する）"
+ },
+ "Peak time": {
+  "ja": "行き過ぎ時間"
+ },
+ "Settling time (2 %)": {
+  "ja": "整定時間（2 %）"
+ },
+ "The measures of the step response are shown for a stable system with a nonzero final value.": {
+  "ja": "ステップ応答の指標は、最終値が 0 でない安定な系についてだけ表示します。"
+ },
+ "A pole and a zero are at the same place: a part of the system is not moved by this input or not seen in this output (Chapter 6).": {
+  "ja": "極と零点が同じ位置にあります。系の一部が、この入力では動かないか、この出力には現れません（第 6 章）。"
+ },
+ "Controllability": {
+  "ja": "可制御性"
+ },
+ "Observability": {
+  "ja": "可観測性"
+ },
+ "Controllable": {
+  "ja": "可制御"
+ },
+ "Not controllable": {
+  "ja": "可制御でない"
+ },
+ "Observable": {
+  "ja": "可観測"
+ },
+ "Not observable": {
+  "ja": "可観測でない"
+ },
+ "rank {r} of {n}": {
+  "ja": "ランク {r}（状態の数 {n}）"
+ },
+ "Controllability matrix": {
+  "ja": "可制御行列"
+ },
+ "Observability matrix": {
+  "ja": "可観測行列"
+ },
+ "Equivalent to this system when it is controllable.": {
+  "ja": "系が可制御なら、この系と等価です。"
+ },
+ "Equivalent to this system when it is observable.": {
+  "ja": "系が可観測なら、この系と等価です。"
+ },
+ "Use these matrices": {
+  "ja": "この行列を使う"
+ },
+ "The canonical forms are shown for a system of one input and one output.": {
+  "ja": "正準形は 1 入力 1 出力の系について表示します。"
+ },
+ "Write the coefficients in one row, as [1 3 2]": {
+  "ja": "係数は [1 3 2] のように 1 行で書いてください"
+ },
+ "The denominator must be of degree 1 or more": {
+  "ja": "分母は 1 次以上にしてください"
+ },
+ "The numerator must not be of higher degree than the denominator": {
+  "ja": "分子の次数は分母の次数以下にしてください"
+ },
+ "Transfer function N(s)/D(s)": {
+  "ja": "伝達関数 N(s)/D(s)"
+ },
+ "This system is not controllable: this form only has the same transfer function.": {
+  "ja": "この系は可制御でないので、この形は伝達関数が同じになるだけです。"
+ },
+ "This system is not observable: this form only has the same transfer function.": {
+  "ja": "この系は可観測でないので、この形は伝達関数が同じになるだけです。"
  }
 };
   var isLang = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(LANGUAGES, x);
@@ -488,8 +652,8 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       if (isLang(sv)) return sv;
     } catch (e) {
     }
-    const nav = globalThis.navigator, list = nav ? nav.languages?.length ? nav.languages : [nav.language || "en"] : ["en"];
-    for (const x of list) {
+    const nav = globalThis.navigator, list2 = nav ? nav.languages?.length ? nav.languages : [nav.language || "en"] : ["en"];
+    for (const x of list2) {
       const p = String(x).toLowerCase().split("-")[0];
       if (isLang(p)) return p;
     }
@@ -905,12 +1069,12 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     if (!Number.isFinite(v)) throw new InputError('"{text}" is not a finite number', { text: src });
     return v;
   }
-  function splitRow(row) {
+  function splitRow(row2) {
     const out = [];
     let cur = "", depth = 0;
     const isOp = (c) => c !== void 0 && "+-*/^".includes(c);
-    for (let i = 0; i < row.length; i++) {
-      const c = row[i];
+    for (let i = 0; i < row2.length; i++) {
+      const c = row2[i];
       if (c === "(") depth++;
       if (c === ")") depth--;
       if (depth === 0 && c === ",") {
@@ -920,9 +1084,9 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       }
       if (depth === 0 && (c === " " || c === "	")) {
         let j = i;
-        while (row[j] === " " || row[j] === "	") j++;
-        const next = row[j], last = cur.trimEnd().slice(-1);
-        const joins = !cur.trim() || isOp(last) || last === "(" || next === void 0 || next === "," || "*/^".includes(next) || (next === "+" || next === "-") && (row[j + 1] === " " || row[j + 1] === "	");
+        while (row2[j] === " " || row2[j] === "	") j++;
+        const next = row2[j], last = cur.trimEnd().slice(-1);
+        const joins = !cur.trim() || isOp(last) || last === "(" || next === void 0 || next === "," || "*/^".includes(next) || (next === "+" || next === "-") && (row2[j + 1] === " " || row2[j + 1] === "	");
         if (!joins) {
           out.push(cur);
           cur = "";
@@ -1039,12 +1203,85 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       }
     }
   };
-  var MODEL_KEYS = ["custom", ...Object.keys(MODELS)];
+  var MODEL_KEYS = ["custom", "tf", ...Object.keys(MODELS)];
   var isModelKey = (x) => typeof x === "string" && MODEL_KEYS.includes(x);
-  var modelOf = (k) => k === "custom" ? void 0 : MODELS[k];
+  var modelOf = (k) => k === "custom" || k === "tf" ? void 0 : MODELS[k];
   var defaultParams = () => Object.fromEntries(
     Object.entries(MODELS).map(([k, m2]) => [k, Object.fromEntries(m2.params.map((p) => [p.sym, p.def]))])
   );
+
+  // src/ts/055-poly.ts
+  var poly_exports = {};
+  __export(poly_exports, {
+    charPoly: () => charPoly,
+    degree: () => degree,
+    fromRoots: () => fromRoots,
+    polyAdd: () => polyAdd,
+    polyDiv: () => polyDiv,
+    polyEval: () => polyEval,
+    polyMul: () => polyMul,
+    realize: () => realize,
+    roots: () => roots,
+    trim: () => trim
+  });
+  function trim(p, tol = 0) {
+    const big = p.reduce((m2, c) => Math.max(m2, Math.abs(c)), 0), k = p.findIndex((c) => Math.abs(c) > tol * big);
+    return k < 0 ? [0] : p.slice(k);
+  }
+  var degree = (p) => trim(p).length - 1;
+  function polyMul(a, b) {
+    const out = new Array(a.length + b.length - 1).fill(0);
+    a.forEach((x, i) => b.forEach((y, j) => out[i + j] += x * y));
+    return out;
+  }
+  function polyAdd(a, b, kb = 1) {
+    const n = Math.max(a.length, b.length), pa = [...new Array(n - a.length).fill(0), ...a], pb = [...new Array(n - b.length).fill(0), ...b];
+    return pa.map((x, i) => x + kb * pb[i]);
+  }
+  var polyEval = (p, s) => p.reduce((v, c) => v * s + c, 0);
+  function roots(p) {
+    const q = trim(p), n = q.length - 1;
+    if (n < 1) return [];
+    const C = zeros(n, n);
+    for (let j = 0; j < n; j++) C[0][j] = -q[j + 1] / q[0];
+    for (let i = 1; i < n; i++) C[i][i - 1] = 1;
+    const rs = eig(C), size = rs.reduce((m2, r) => Math.max(m2, Math.hypot(r.re, r.im)), 0), tol = 1e-7 * (1 + size);
+    return rs.map((r) => ({ re: Math.abs(r.re) < tol ? 0 : r.re, im: Math.abs(r.im) < tol ? 0 : r.im }));
+  }
+  function fromRoots(rs) {
+    let p = [1];
+    for (const r of rs) {
+      if (Math.abs(r.im) <= 1e-14 * (1 + Math.abs(r.re))) p = polyMul(p, [1, -r.re]);
+      else if (r.im > 0) p = polyMul(p, [1, -2 * r.re, r.re * r.re + r.im * r.im]);
+    }
+    return p;
+  }
+  var charPoly = (A) => fromRoots(eig(A));
+  function polyDiv(a, b) {
+    const B = trim(b);
+    let r = trim(a).slice();
+    const q = [];
+    while (r.length >= B.length) {
+      const c = r[0] / B[0];
+      q.push(c);
+      r = polyAdd(r, [...B, ...new Array(r.length - B.length).fill(0)], -c).slice(1);
+    }
+    return { q: q.length ? q : [0], r: r.length ? r : [0] };
+  }
+  function realize(num, den, form = "controllable") {
+    const d = trim(den), n = d.length - 1;
+    if (n < 1) throw new Error("the denominator must be of degree 1 or more");
+    if (degree(num) > n) throw new Error("the numerator must not be of higher degree than the denominator");
+    const a = d.map((c) => c / d[0]), N = [...new Array(n + 1 - trim(num).length).fill(0), ...trim(num)].map((c) => c / d[0]), d0 = N[0], b = N.slice(1).map((c, i) => c - d0 * a[i + 1]);
+    const A = zeros(n, n);
+    for (let i = 0; i < n - 1; i++) A[i][i + 1] = 1;
+    for (let j = 0; j < n; j++) A[n - 1][j] = -a[n - j];
+    const B = zeros(n, 1);
+    B[n - 1][0] = 1;
+    const C = [b.slice().reverse()], D = [[d0]];
+    if (form === "controllable") return { A, B, C, D };
+    return { A: A[0].map((_, j) => A.map((r) => r[j])), B: C[0].map((c) => [c]), C: [B.map((r) => r[0])], D };
+  }
 
   // src/ts/060-state.ts
   var state_exports = {};
@@ -1066,6 +1303,10 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     B: "[0; 1]",
     C: "[1 0]",
     D: "",
+    num: "[1]",
+    den: "[1 3 2]",
+    realization: "controllable",
+    io: { in: 0, out: 0 },
     x0: "",
     input: "step",
     amp: 1,
@@ -1099,6 +1340,29 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
         errors
       };
     }
+    const names = (s, k) => Array.from({ length: k }, (_, i) => `${s}${k > 1 ? i + 1 : ""}`);
+    if (st.model === "tf") {
+      const poly = (f) => {
+        try {
+          const M = parseMatrix(st[f]);
+          if (rows(M) !== 1) throw new InputError("Write the coefficients in one row, as [1 3 2]");
+          return M[0];
+        } catch (e) {
+          errors[f] = e instanceof InputError ? e : new InputError(String(e));
+          return null;
+        }
+      };
+      const num = poly("num"), den = poly("den");
+      if (!num || !den) return { sys: null, errors };
+      const dd = den.findIndex((c) => c !== 0), nd = num.findIndex((c) => c !== 0);
+      if (dd < 0 || den.length - dd < 2) errors.den = new InputError("The denominator must be of degree 1 or more");
+      else if (den.length - dd - 1 > MAX_STATES) errors.den = new InputError("At most {max} states", { max: MAX_STATES });
+      else if (nd >= 0 && num.length - nd > den.length - dd)
+        errors.num = new InputError("The numerator must not be of higher degree than the denominator");
+      if (errors.den || errors.num) return { sys: null, errors };
+      const r = realize(nd < 0 ? [0] : num, den, st.realization), n2 = r.A.length;
+      return { sys: { ...r, n: n2, m: 1, p: 1, states: names("x", n2), inputs: ["u"], outputs: ["y"] }, errors };
+    }
     const read = (f) => {
       try {
         return parseMatrix(st[f]);
@@ -1120,7 +1384,6 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     if (!errors.B && !errors.C && (rows(D) !== p || cols(D) !== m2))
       errors.D = new InputError("D must be {p} × {m} (outputs × inputs)", { p, m: m2 });
     if (Object.keys(errors).length) return { sys: null, errors };
-    const names = (s, k) => Array.from({ length: k }, (_, i) => `${s}${k > 1 ? i + 1 : ""}`);
     return {
       sys: { A, B, C, D, n, m: m2, p, states: names("x", n), inputs: names("u", m2), outputs: names("y", p) },
       errors
@@ -1143,7 +1406,9 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
             if (sym in next.params[k] && typeof x === "number" && Number.isFinite(x)) next.params[k][sym] = x;
         }
     }
-    for (const f of ["A", "B", "C", "D", "x0"]) if (typeof o[f] === "string") next[f] = o[f];
+    for (const f of ["A", "B", "C", "D", "num", "den", "x0"])
+      if (typeof o[f] === "string") next[f] = o[f];
+    if (o.realization === "controllable" || o.realization === "observable") next.realization = o.realization;
     if (INPUT_KINDS.includes(o.input)) next.input = o.input;
     const num = (f, ok) => {
       if (typeof o[f] === "number" && ok(o[f])) next[f] = o[f];
@@ -1158,6 +1423,11 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
         if (typeof v === "boolean") next.plot[k] = v;
       }
     if (typeof o.compare === "boolean") next.compare = o.compare;
+    if (o.io && typeof o.io === "object")
+      for (const k of ["in", "out"]) {
+        const v = o.io[k];
+        if (typeof v === "number" && Number.isInteger(v) && v >= 0) next.io[k] = v;
+      }
     if (o.phase && typeof o.phase === "object")
       for (const k of ["x", "y"]) {
         const v = o.phase[k];
@@ -1292,6 +1562,118 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     return String(Number(x.toPrecision(sig)));
   }
   var fmtComplex = (re, im, sig = 4) => Math.abs(im) < 1e-12 ? fmt(re, sig) : `${fmt(re, sig)} ${im < 0 ? "−" : "+"} ${fmt(Math.abs(im), sig)}j`;
+
+  // src/ts/090-analysis.ts
+  var analysis_exports = {};
+  __export(analysis_exports, {
+    ctrbMatrix: () => ctrbMatrix,
+    modes: () => modes,
+    obsvMatrix: () => obsvMatrix,
+    rank: () => rank,
+    singularValues: () => singularValues,
+    stepMeasures: () => stepMeasures,
+    transferFunction: () => transferFunction
+  });
+  function singularValues(M) {
+    const A = cols(M) > rows(M) ? M[0].map((_, j) => M.map((r) => r[j])) : M.map((r) => r.slice()), m2 = rows(A), n = cols(A);
+    for (let sweep = 0; sweep < 60; sweep++) {
+      let off = 0;
+      for (let p = 0; p < n - 1; p++)
+        for (let q = p + 1; q < n; q++) {
+          let a = 0, b = 0, c = 0;
+          for (let i = 0; i < m2; i++) {
+            a += A[i][p] * A[i][p];
+            b += A[i][q] * A[i][q];
+            c += A[i][p] * A[i][q];
+          }
+          if (Math.abs(c) <= 1e-15 * Math.sqrt(a * b)) continue;
+          off = Math.max(off, Math.abs(c) / Math.sqrt(a * b));
+          const z = (b - a) / (2 * c), t = Math.sign(z || 1) / (Math.abs(z) + Math.sqrt(1 + z * z)), cs = 1 / Math.sqrt(1 + t * t), sn = cs * t;
+          for (let i = 0; i < m2; i++) {
+            const x = A[i][p], y = A[i][q];
+            A[i][p] = cs * x - sn * y;
+            A[i][q] = sn * x + cs * y;
+          }
+        }
+      if (off < 1e-15) break;
+    }
+    return Array.from({ length: n }, (_, j) => Math.hypot(...A.map((r) => r[j]))).sort((x, y) => y - x);
+  }
+  function rank(M) {
+    if (!rows(M) || !cols(M)) return 0;
+    const s = singularValues(M), tol = Math.max(rows(M), cols(M)) * 1e-10 * s[0];
+    return s.filter((x) => x > tol).length;
+  }
+  function ctrbMatrix(A, B) {
+    const blocks2 = [B];
+    for (let k = 1; k < rows(A); k++) blocks2.push(mul(A, blocks2[k - 1]));
+    return A.map((_, i) => blocks2.flatMap((Bk) => Bk[i]));
+  }
+  function obsvMatrix(A, C) {
+    const blocks2 = [C];
+    for (let k = 1; k < rows(A); k++) blocks2.push(mul(blocks2[k - 1], A));
+    return blocks2.flat();
+  }
+  function complexRank(Re, Im) {
+    const top = Re.map((r, i) => [...r, ...Im[i].map((x) => -x)]), bottom = Re.map((r, i) => [...Im[i], ...r]);
+    return rank([...top, ...bottom]) / 2;
+  }
+  function modes(sys, eigs) {
+    const { A, B, C, n } = sys, out = [];
+    for (const lam of eigs) {
+      if (lam.im < -1e-14 * (1 + Math.abs(lam.re))) continue;
+      if (out.some(
+        (o) => Math.abs(o.lam.re - lam.re) < 1e-9 * (1 + Math.abs(lam.re)) && Math.abs(o.lam.im - lam.im) < 1e-9 * (1 + Math.abs(lam.im))
+      ))
+        continue;
+      const re = A.map((r, i) => r.map((x, j) => x - (i === j ? lam.re : 0))), im = A.map((_, i) => A.map((__, j) => i === j ? -lam.im : 0)), ctrl = complexRank(
+        re.map((r, i) => [...r, ...B[i]]),
+        im.map((r, i) => [...r, ...B[i].map(() => 0)])
+      ), obs = complexRank([...re, ...C], [...im, ...C.map((r) => r.map(() => 0))]);
+      out.push({ lam, controllable: ctrl === n, observable: obs === n });
+    }
+    return out;
+  }
+  function transferFunction(sys, i, j) {
+    const { A, B, C, D } = sys, den = charPoly(A), BC = B.map((r) => C[i].map((c) => r[j] * c)), shifted = charPoly(A.map((r, a) => r.map((x, b) => x - BC[a][b]))), strict = polyAdd(shifted, den, -1), raw = polyAdd(
+      strict,
+      den.map((c) => c * D[i][j])
+    ), scale2 = den.reduce((s, c) => Math.max(s, Math.abs(c)), 0), num = raw.map((c) => Math.abs(c) < 1e-10 * scale2 ? 0 : c), n0 = polyEval(den, 0), nn = polyEval(num, 0);
+    return {
+      num: trim(num),
+      den,
+      // the poles are the eigenvalues of A (more accurate than the roots of its characteristic polynomial)
+      poles: eig(A),
+      zeros: roots(trim(num)),
+      dcGain: Math.abs(n0) > 1e-12 * scale2 ? nn / n0 : nn === 0 ? NaN : nn * Math.sign(n0 || 1) * Infinity
+    };
+  }
+  function stepMeasures(sys, eigs, i, j) {
+    const slowest = Math.max(...eigs.map((e) => e.re));
+    if (!(slowest < 0)) return null;
+    const x = solve(
+      sys.A,
+      sys.B.map((r2) => [-r2[j]])
+    ), final = sys.C[i].reduce((s, c, k) => s + c * x[k][0], 0) + sys.D[i][j];
+    if (Math.abs(final) < 1e-12) return null;
+    const T2 = Math.min(1e5, 12 / -slowest), N = 4e3, r = simulate(sys, new Array(sys.n).fill(0), { kind: "step", amp: 1, freq: 1, ch: j }, T2, N), y = r.y.map((v) => v[i] / final), reach = (v) => {
+      const k = y.findIndex((z) => z >= v);
+      return k <= 0 ? 0 : r.t[k - 1] + (v - y[k - 1]) / (y[k] - y[k - 1]) * (r.t[k] - r.t[k - 1]);
+    };
+    let peak = 0;
+    y.forEach((v, k) => v > y[peak] ? peak = k : 0);
+    let last = -1;
+    y.forEach((v, k) => Math.abs(v - 1) > 0.02 ? last = k : 0);
+    return {
+      final,
+      rise: reach(0.9) - reach(0.1),
+      peakTime: r.t[peak],
+      overshoot: Math.max(0, (y[peak] - 1) * 100),
+      settling: last < 0 ? 0 : r.t[Math.min(last + 1, N)],
+      t: r.t,
+      y: r.y.map((v) => v[i])
+    };
+  }
 
   // src/ts/400-dom.ts
   var dom_exports = {};
@@ -1470,7 +1852,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     g.setLineDash([]);
     const seen2 = /* @__PURE__ */ new Map();
     for (const m2 of spec.marks ?? []) {
-      const key = `${Math.round(X(m2.x))},${Math.round(Y(m2.y))}`, count = (seen2.get(key) ?? 0) + 1;
+      const key = `${m2.ring ? "o" : "x"}${Math.round(X(m2.x))},${Math.round(Y(m2.y))}`, count = (seen2.get(key) ?? 0) + 1;
       seen2.set(key, count);
       if (count > 1) {
         g.fillStyle = m2.color;
@@ -1485,6 +1867,11 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       g.strokeStyle = m2.color;
       g.lineWidth = 2.5;
       g.beginPath();
+      if (m2.ring) {
+        g.arc(px, py, r, 0, 2 * Math.PI);
+        g.stroke();
+        continue;
+      }
       g.moveTo(px - r, py - r);
       g.lineTo(px + r, py + r);
       g.moveTo(px - r, py + r);
@@ -1500,7 +1887,8 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     fillSettings: () => fillSettings,
     initSettings: () => initSettings,
     setOnChange: () => setOnChange,
-    showErrors: () => showErrors
+    showErrors: () => showErrors,
+    useMatrices: () => useMatrices
   });
   var onChange = () => {
   };
@@ -1512,21 +1900,22 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
   function renderParams() {
     const model = modelOf(S.model), box = $("paramBox");
     box.innerHTML = "";
-    $("matrixBox").hidden = !!model;
-    $("toMatrices").hidden = !model;
+    $("matrixBox").hidden = S.model !== "custom";
+    $("tfBox").hidden = S.model !== "tf";
+    $("toMatrices").hidden = S.model === "custom";
     $("compareRow").hidden = !model?.nonlinear;
     if (!model) return;
     for (const p of model.params) {
-      const row = document.createElement("label");
-      row.className = "param";
-      row.innerHTML = `<span class="sym">${esc(p.sym)}</span><span>${esc(T(p.name))}</span><input type="number" step="any" data-sym="${esc(p.sym)}"><span class="unit">${esc(p.unit)}</span>`;
-      const inp = row.querySelector("input");
+      const row2 = document.createElement("label");
+      row2.className = "param";
+      row2.innerHTML = `<span class="sym">${esc(p.sym)}</span><span>${esc(T(p.name))}</span><input type="number" step="any" data-sym="${esc(p.sym)}"><span class="unit">${esc(p.unit)}</span>`;
+      const inp = row2.querySelector("input");
       inp.value = String(S.params[S.model][p.sym]);
       inp.addEventListener("input", () => {
         S.params[S.model][p.sym] = inp.value.trim() === "" ? NaN : Number(inp.value);
         onChange();
       });
-      box.append(row);
+      box.append(row2);
     }
   }
   function renderChannels() {
@@ -1540,6 +1929,15 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       ax.innerHTML = states.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("");
       ax.value = String(Math.min(S.phase[k], Math.max(0, states.length - 1)));
     }
+    for (const [id, row2, list2, k] of [
+      ["tfIn", "tfInRow", sys ? sys.inputs : [], "in"],
+      ["tfOut", "tfOutRow", sys ? sys.outputs : [], "out"]
+    ]) {
+      const sl = $(id);
+      sl.innerHTML = list2.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("");
+      sl.value = String(Math.min(S.io[k], Math.max(0, list2.length - 1)));
+      $(row2).hidden = list2.length < 2;
+    }
   }
   function showInputFields() {
     $("ampRow").hidden = S.input === "none";
@@ -1548,10 +1946,15 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
   function fillSettings() {
     const sel = $("model");
     sel.innerHTML = MODEL_KEYS.map(
-      (k) => `<option value="${k}">${esc(k === "custom" ? T("Matrices (enter A, B, C, D)") : T(MODELS[k].name))}</option>`
+      (k) => `<option value="${k}">${esc(
+        k === "custom" ? T("Matrices (enter A, B, C, D)") : k === "tf" ? T("Transfer function N(s)/D(s)") : T(MODELS[k].name)
+      )}</option>`
     ).join("");
     sel.value = S.model;
     for (const f of ["A", "B", "C", "D"]) area(`mat${f}`).value = S[f];
+    input("tfNum").value = S.num;
+    input("tfDen").value = S.den;
+    $("realization").value = S.realization;
     input("x0").value = S.x0;
     $("inputKind").value = S.input;
     input("amp").value = String(S.amp);
@@ -1571,6 +1974,8 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       ["B", "errB", "matB"],
       ["C", "errC", "matC"],
       ["D", "errD", "matD"],
+      ["num", "errNum", "tfNum"],
+      ["den", "errDen", "tfDen"],
       ["x0", "errX0", "x0"],
       ["param", "errParam", ""]
     ];
@@ -1579,6 +1984,16 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       $(errId).textContent = e ? T(e.message, e.vars) : "";
       if (inId) $(inId).classList.toggle("bad", !!e);
     }
+  }
+  function useMatrices(m2) {
+    const num12 = (x) => String(Number(x.toPrecision(12)) + 0);
+    S.A = matrixText(m2.A, num12);
+    S.B = matrixText(m2.B, num12);
+    S.C = matrixText(m2.C, num12);
+    S.D = matrixText(m2.D, num12);
+    S.model = "custom";
+    fillSettings();
+    onChange();
   }
   function initSettings() {
     $("model").addEventListener("change", (e) => {
@@ -1591,6 +2006,27 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       area(`mat${f}`).addEventListener("input", () => {
         S[f] = area(`mat${f}`).value;
         renderChannels();
+        onChange();
+      });
+    for (const [id, f] of [
+      ["tfNum", "num"],
+      ["tfDen", "den"]
+    ])
+      input(id).addEventListener("input", () => {
+        S[f] = input(id).value;
+        renderChannels();
+        onChange();
+      });
+    $("realization").addEventListener("change", (e) => {
+      S.realization = e.target.value;
+      onChange();
+    });
+    for (const [id, k] of [
+      ["tfIn", "in"],
+      ["tfOut", "out"]
+    ])
+      $(id).addEventListener("change", (e) => {
+        S.io[k] = Number(e.target.value);
         onChange();
       });
     input("x0").addEventListener("input", () => {
@@ -1637,15 +2073,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       });
     $("toMatrices").addEventListener("click", () => {
       const { sys } = systemOf();
-      if (!sys) return;
-      const num12 = (x) => String(Number(x.toPrecision(12)) + 0);
-      S.A = matrixText(sys.A, num12);
-      S.B = matrixText(sys.B, num12);
-      S.C = matrixText(sys.C, num12);
-      S.D = matrixText(sys.D, num12);
-      S.model = "custom";
-      fillSettings();
-      onChange();
+      if (sys) useMatrices(sys);
     });
   }
 
@@ -1796,7 +2224,8 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     drawEigs: () => drawEigs,
     drawPhase: () => drawPhase,
     drawSystem: () => drawSystem,
-    drawTime: () => drawTime
+    drawTime: () => drawTime,
+    matHtml: () => matHtml
   });
   function drawTime(sys, r, st, nl) {
     const curves = [], legend = [];
@@ -1931,6 +2360,68 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     });
   }
 
+  // src/ts/438-analysis-views.ts
+  var analysis_views_exports = {};
+  __export(analysis_views_exports, {
+    drawCo: () => drawCo,
+    drawTf: () => drawTf,
+    polyHtml: () => polyHtml
+  });
+  function polyHtml(p) {
+    const n = p.length - 1, terms = p.map((c, k) => ({ c, e: n - k })).filter((t) => t.c !== 0).map((t, i) => {
+      const a = Math.abs(t.c), sign2 = t.c < 0 ? i ? " − " : "−" : i ? " + " : "", coef = a === 1 && t.e > 0 ? "" : fmt(a), pow = t.e === 0 ? "" : t.e === 1 ? "s" : `s<sup>${t.e}</sup>`;
+      return sign2 + coef + pow;
+    });
+    return terms.length ? terms.join("") : "0";
+  }
+  var list = (zs) => zs.length ? zs.map((z) => esc(fmtComplex(z.re, z.im))).join(", ") : esc(T("none"));
+  var row = (name, value) => `<tr><th>${esc(name)}</th><td>${value}</td></tr>`;
+  function drawTf(sys, eigs, st) {
+    const i = Math.min(st.io.out, sys.p - 1), j = Math.min(st.io.in, sys.m - 1), g = transferFunction(sys, i, j), name = sys.m * sys.p > 1 ? `G<sub>${i + 1}${j + 1}</sub>(s)` : "G(s)", near = (a, b) => Math.hypot(a.re - b.re, a.im - b.im) < 1e-6 * (1 + Math.hypot(b.re, b.im)), cancel = g.zeros.some((z) => g.poles.some((p) => near(z, p))), m2 = stepMeasures(sys, eigs, i, j);
+    drawPlot($("pzPlot"), {
+      marks: [
+        ...g.poles.map((p) => ({ x: p.re, y: p.im, color: COLORS[1] })),
+        ...g.zeros.map((z) => ({ x: z.re, y: z.im, color: COLORS[0], ring: true }))
+      ],
+      xLabel: T("Real part"),
+      yLabel: T("Imaginary part"),
+      plane: true
+    });
+    const gain = Number.isFinite(g.dcGain) ? fmt(g.dcGain) : Number.isNaN(g.dcGain) ? "—" : "∞";
+    $("tfInfo").innerHTML = `<div class="tf">${name} = <span class="frac"><span>${polyHtml(g.num)}</span><span>${polyHtml(g.den)}</span></span></div><table class="facts">${row(T("Poles (×)"), list(g.poles))}${row(T("Zeros (○)"), list(g.zeros))}${row(T("Gain at s = 0"), gain)}` + (m2 ? row(T("Final value of the step response"), fmt(m2.final)) + row(T("Rise time (10–90 %)"), `${fmt(m2.rise, 3)} s`) + row(T("Overshoot (relative to the final value)"), `${fmt(m2.overshoot, 3)} %`) + row(T("Peak time"), m2.overshoot > 0 ? `${fmt(m2.peakTime, 3)} s` : "—") + row(T("Settling time (2 %)"), `${fmt(m2.settling, 3)} s`) : "") + `</table>` + (m2 ? "" : `<p class="note">${esc(T("The measures of the step response are shown for a stable system with a nonzero final value."))}</p>`) + (cancel ? `<p class="note">${esc(T("A pole and a zero are at the same place: a part of the system is not moved by this input or not seen in this output (Chapter 6)."))}</p>` : "");
+  }
+  function drawCo(sys, eigs) {
+    const Co = ctrbMatrix(sys.A, sys.B), Ob = obsvMatrix(sys.A, sys.C), rc = rank(Co), ro = rank(Ob), n = sys.n, yes = (ok) => `<span class="${ok ? "yes" : "no"}">${ok ? "○" : "×"}</span>`, verdict = (ok, good, bad, r) => `<span class="${ok ? "yes" : "no"}">${esc(ok ? good : bad)}</span> (${esc(T("rank {r} of {n}", { r, n }))})`;
+    let html = `<table class="facts">${row(T("Controllability"), verdict(rc === n, T("Controllable"), T("Not controllable"), rc))}${row(T("Observability"), verdict(ro === n, T("Observable"), T("Not observable"), ro))}</table><table class="eig"><tr><th>λ</th><th>${esc(T("Controllable"))}</th><th>${esc(T("Observable"))}</th></tr>` + modes(sys, eigs).map(
+      (o) => `<tr><td>${esc(fmtComplex(o.lam.re, o.lam.im).replace(/ \+ /, " ± "))}</td><td>${yes(o.controllable)}</td><td>${yes(o.observable)}</td></tr>`
+    ).join("") + `</table><div class="mats" style="margin-top:10px">${matHtml(T("Controllability matrix"), Co)}${matHtml(T("Observability matrix"), Ob)}</div>`;
+    const forms = [
+      {
+        key: "controllable",
+        title: T("Controllable canonical form"),
+        note: T("Equivalent to this system when it is controllable."),
+        not: T("This system is not controllable: this form only has the same transfer function."),
+        ok: rc === n
+      },
+      {
+        key: "observable",
+        title: T("Observable canonical form"),
+        note: T("Equivalent to this system when it is observable."),
+        not: T("This system is not observable: this form only has the same transfer function."),
+        ok: ro === n
+      }
+    ];
+    if (sys.m === 1 && sys.p === 1) {
+      const g = transferFunction(sys, 0, 0), made = forms.map((f) => ({ ...f, r: realize(g.num, g.den, f.key) }));
+      html += `<div class="forms">` + made.map(
+        (f) => `<div><h3>${esc(f.title)}</h3><div class="mats">${matHtml("A", f.r.A)}${matHtml("B", f.r.B)}${matHtml("C", f.r.C)}${matHtml("D", f.r.D)}</div><p class="note">${esc(f.ok ? f.note : f.not)}</p><button type="button" data-form="${f.key}">${esc(T("Use these matrices"))}</button></div>`
+      ).join("") + `</div>`;
+      $("coInfo").innerHTML = html;
+      $("coInfo").querySelectorAll("button[data-form]").forEach((b) => b.addEventListener("click", () => useMatrices(made.find((f) => f.key === b.dataset.form).r)));
+    } else
+      $("coInfo").innerHTML = html + `<p class="note">${esc(T("The canonical forms are shown for a system of one input and one output."))}</p>`;
+  }
+
   // src/ts/440-update.ts
   var update_exports = {};
   __export(update_exports, {
@@ -1953,6 +2444,8 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
       clearViews();
       setMotion(S.model, {}, null);
       $("phasePanel").hidden = true;
+      $("tfPanel").hidden = true;
+      $("coPanel").hidden = true;
       return;
     }
     const input2 = { kind: S.input, amp: S.amp, freq: S.freq, ch: S.ch }, eigs = eigenvalues(sys), response = simulate(sys, x0, input2, S.tEnd), nonlinear = S.compare && sys.nonlinear ? simulateNonlinear(sys, sys.nonlinear, x0, input2, S.tEnd) : null;
@@ -1963,6 +2456,10 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
     $("phasePanel").hidden = sys.n < 2;
     if (sys.n >= 2) drawPhase(sys, eigs, response, S, nonlinear);
     setMotion(S.model, S.params[S.model] ?? {}, response, nonlinear ?? void 0);
+    $("tfPanel").hidden = false;
+    $("coPanel").hidden = false;
+    drawTf(sys, eigs, S);
+    drawCo(sys, eigs);
   }
   setOnChange(update);
 
@@ -2119,7 +2616,7 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["425-motion.ts", motion_exports], ["430-views.ts", views_exports], ["435-animation.ts", animation_exports], ["440-update.ts", update_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["990-init.ts", init_exports]])
+  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["055-poly.ts", poly_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["425-motion.ts", motion_exports], ["430-views.ts", views_exports], ["435-animation.ts", animation_exports], ["438-analysis-views.ts", analysis_views_exports], ["440-update.ts", update_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m2)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

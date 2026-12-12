@@ -94,7 +94,7 @@ export function drawPhase(sys: System, eigs: Complex[], r: Response, st: Setting
     : T('× is the initial state.');
 }
 
-const matHtml = (name: string, M: Mat) =>
+export const matHtml = (name: string, M: Mat) =>
   `<span class="matv">${name} =<table>${M.map(r => `<tr>${r.map(x => `<td>${fmt(x)}</td>`).join('')}</tr>`).join('')}</table></span>`;
 /** Shows the matrices of the system and its sizes */
 export function drawSystem(sys: System) {

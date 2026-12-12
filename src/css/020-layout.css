@@ -38,3 +38,14 @@ table.eig th{font-family:inherit;color:var(--muted);font-weight:500}
 .dims{color:var(--muted);font-size:12.5px;margin-top:8px}
 @media (max-width:1100px){.pair{grid-template-columns:1fr}}
 @media (max-width:900px){main{grid-template-columns:1fr}.eig-wrap{grid-template-columns:1fr}}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px}
+.frac > span{padding:1px 6px}
+.frac > span:first-child{border-bottom:1.5px solid var(--ink)}
+.tf{font-family:"JetBrains Mono",monospace;font-size:14px;display:flex;align-items:center;gap:6px;margin:4px 0 10px}
+.facts{border-collapse:collapse;font-size:13px;margin:6px 0}
+.facts th{text-align:left;color:var(--muted);font-weight:500;padding:3px 12px 3px 0}
+.facts td{font-family:"JetBrains Mono",monospace;padding:3px 0}
+.yes{color:#2e7d32;font-weight:600}.no{color:var(--red);font-weight:600}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:10px}
+.forms h3{font-size:13px;margin:0 0 6px}
+.forms button{margin-top:8px}
