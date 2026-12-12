@@ -8,7 +8,8 @@ description: Use when changing, testing or releasing the LambdaPhi (State-Space 
 > **開発者（メンテナー）用。** Claude Code がこのリポジトリで作業するときに読む手順書（日本語）。SigmaOmega の手順書（`m-koga/sigmaomega` の `.claude/skills/control-sim-dev/SKILL.md`）と同じ考え方で、このアプリに合わせて短くしたもの。
 
 - リポジトリ：`m-koga/lambdaphi`（作業場所 `/home/claude/lambdaphi`）。教科書は `m-koga/lambdaphi-textbook`。
-- 公開先：組織に共有するアーティファクト（開発中）。その後 GitHub Pages。slug は下の「公開」に書く。
+- 公開先：アーティファクト slug `55fb916a-a1cb-43d4-b6db-462bf21181fc`（開発中。組織への共有は開発者が claude.ai で行う）。その後 GitHub Pages。
+- アーティファクトの中ではファイルの保存（ダウンロード）とアドレスの `#lang=…&s=…` が使えない（ビューアーの制限）。リンクを試すのは手元か GitHub Pages で行う。
 - 返答はすべて日本語。UI の文字列・コメント・テスト名は英語。
 
 ## 0. 準備
@@ -50,7 +51,7 @@ git -c push.negotiate=true push origin main
 ```
 
 - コミットの帰属行は `Co-Authored-By: Claude …` の 1 行だけ。`Claude-Session:` 行は入れない。
-- その後、アーティファクトを更新する：`publish_files`（files `[{as:'index.html', path:'<作業場所>/index.html'}]`、base_version は `get_artifact` で得た公開中の版、label `vX.Y.Z`）。
+- その後、アーティファクトを更新する：`publish_files`（slug は上、files `[{as:'index.html', path:'<作業場所>/index.html'}]`、base_version は `get_artifact` で得た公開中の版、共有中なら shared_live、label `vX.Y.Z`）。
 - 教科書側：版を上げたら `lambdaphi-textbook` で `node tools/numbers.mjs` を動かし、値の変化を確かめる。
 
 ## 4. 報告
