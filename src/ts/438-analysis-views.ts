@@ -10,13 +10,14 @@ import { fmt, fmtComplex } from './080-scenario.ts';
 import { ctrbMatrix, modes, obsvMatrix, rank, stepMeasures, transferFunction } from './090-analysis.ts';
 import type { Servo, ServoMeasures } from './097-servo.ts';
 import { controllerSystem, type Observer, type ObserverResponse } from './098-observer.ts';
+import { controllerCode, type Digital, radius } from './099-digital.ts';
 import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
 import { useMatrices } from './420-settings.ts';
-import { matHtml } from './430-views.ts';
+import { matHtml, OBS_COLOR, OPEN_COLOR } from './430-views.ts';
 
 /** A polynomial in s as HTML: 2s<sup>2</sup> − 3s + 1 */
-export function polyHtml(p: Poly): string {
+export function polyHtml(p: Poly, v = 's'): string {
   const n = p.length - 1,
     terms = p
       .map((c, k) => ({ c, e: n - k }))
@@ -25,7 +26,7 @@ export function polyHtml(p: Poly): string {
         const a = Math.abs(t.c),
           sign = t.c < 0 ? (i ? ' − ' : '−') : i ? ' + ' : '',
           coef = a === 1 && t.e > 0 ? '' : fmt(a),
-          pow = t.e === 0 ? '' : t.e === 1 ? 's' : `s<sup>${t.e}</sup>`;
+          pow = t.e === 0 ? '' : t.e === 1 ? v : `${v}<sup>${t.e}</sup>`;
         return sign + coef + pow;
       });
   return terms.length ? terms.join('') : '0';
@@ -143,6 +144,7 @@ export function drawFeedback(
   maxUnl: number[] | null,
   servo = false,
   lqr: LqrInfo | null = null,
+  sampled = false,
 ) {
   // with the integrator the poles are those of the augmented system, and so is the polynomial
   const p = servo ? fromRoots(closedEigs) : charPoly(sub(sys.A, mul(sys.B, K))),
@@ -166,8 +168,10 @@ export function drawFeedback(
     `<div class="mats">${lqr ? matHtml('P', lqr.P) : ''}${matHtml('K', K)}</div>` +
     `<table class="facts">` +
     lqrRows +
-    `<tr><th>${esc(T('Poles of the closed loop'))}</th><td colspan="2">${list(closedEigs)}</td></tr>` +
-    `<tr><th>${servo ? esc(T('Characteristic polynomial')) : 'det(sI − A + BK)'}</th><td colspan="2">${polyHtml(clean)}</td></tr>` +
+    (sampled
+      ? `<tr><th></th><td colspan="2">${esc(T('The poles are in the panel of the digital control.'))}</td></tr>`
+      : `<tr><th>${esc(T('Poles of the closed loop'))}</th><td colspan="2">${list(closedEigs)}</td></tr>` +
+        `<tr><th>${servo ? esc(T('Characteristic polynomial')) : 'det(sI − A + BK)'}</th><td colspan="2">${polyHtml(clean)}</td></tr>`) +
     (maxUnl ? `<tr><th></th><td>${esc(T('linear model'))}</td><td>${esc(T('before linearization'))}</td></tr>` : '') +
     rowsU +
     `</table>`;
@@ -254,4 +258,85 @@ export function drawObserver(sys: System, o: Observer, s: Servo | null, loop: Co
     (loop ? `<tr><th>${esc(T('Poles of the whole loop'))}</th><td colspan="2">${list(loop)}</td></tr>` : '') +
     rowsTf +
     `</table>`;
+}
+
+/** Shows the digital control: the z-plane (the eigenvalues of A_d, the poles of the sampled loop and of the
+ *  observer, the unit circle), A_d and B_d, the pulse transfer function, the gains, the poles with their largest |z|
+ *  (also with a plant of its own), and the update equations of the controller as a program */
+export function drawDigital(
+  sys: System,
+  dig: Digital,
+  loop: Complex[] | null,
+  withPlant: Complex[] | null,
+  st: Settings,
+) {
+  const open = eig(dig.sysd.A),
+    control = !!dig.K,
+    marks = [
+      ...open.map(e => ({ x: e.re, y: e.im, color: loop ? OPEN_COLOR : COLORS[1] })),
+      ...(loop ?? []).map(e => ({ x: e.re, y: e.im, color: COLORS[1] })),
+      ...(dig.obsPoles ?? []).map(e => ({ x: e.re, y: e.im, color: OBS_COLOR })),
+    ];
+  drawPlot($<HTMLCanvasElement>('zPlot'), {
+    marks,
+    xLabel: T('Real part'),
+    yLabel: T('Imaginary part'),
+    plane: true,
+    unit: true,
+  });
+  $('zNote').textContent = loop
+    ? T(
+        'Grey ×: the eigenvalues of A_d (e^(λT) of those of A). Red ×: the poles of the digital control system. Blue ×: the poles of the observer. Stable when every pole is inside the unit circle.',
+      )
+    : T('Red ×: the eigenvalues of A_d (e^(λT) of those of A). Stable when every one is inside the unit circle.');
+  const i = Math.min(st.io.out, sys.p - 1),
+    j = Math.min(st.io.in, sys.m - 1),
+    g = transferFunction(dig.sysd, i, j),
+    name = sys.m * sys.p > 1 ? `G<sub>${i + 1}${j + 1}</sub>(z)` : 'G(z)',
+    clean = (p: Poly) => {
+      const big = Math.max(...p.map(Math.abs));
+      return p.map(c => (Math.abs(c) < 1e-10 * big ? 0 : c));
+    },
+    radiusRow = (zs: Complex[]) => {
+      const rho = radius(zs);
+      return `${fmt(rho)} <b class="${rho < 1 ? 'ok' : 'ng'}">${rho < 1 ? '✓' : '✗'}</b>`;
+    },
+    rowsHtml =
+      row(T('Sampling period T (s)'), fmt(dig.T)) +
+      row(T('Eigenvalues of A_d'), list(open)) +
+      row(
+        T('Pulse transfer function'),
+        `${name} = <span class="frac"><span>${polyHtml(clean(g.num), 'z')}</span><span>${polyHtml(clean(g.den), 'z')}</span></span>`,
+      ) +
+      (control
+        ? row(
+            T('Design'),
+            esc(
+              T(
+                dig.design === 'continuous'
+                  ? 'In continuous time, then sampled'
+                  : 'For the discrete-time model (poles as z)',
+              ),
+            ),
+          ) + (dig.poles ? row(T('Poles of the design (z)'), list(dig.poles)) : '')
+        : '') +
+      (loop
+        ? row(T('Poles of the digital control system'), list(loop)) +
+          row(T('Largest |z| (stable below 1)'), radiusRow(loop))
+        : row(T('Largest |z| (stable below 1)'), radiusRow(open))) +
+      (withPlant
+        ? row(T('Poles with the plant simulated'), list(withPlant)) +
+          row(T('Largest |z| with the plant'), radiusRow(withPlant))
+        : '');
+  $('dtInfo').innerHTML =
+    `<div class="mats">${matHtml('A<sub>d</sub>', dig.sysd.A)}${matHtml('B<sub>d</sub>', dig.sysd.B)}${
+      dig.L ? matHtml('L', dig.L) : ''
+    }</div>` + `<table class="facts">${rowsHtml}</table>`;
+  $('codeBox').hidden = !control;
+  if (control)
+    $('code').textContent = controllerCode(
+      dig,
+      $<HTMLSelectElement>('codeLang').value === 'python' ? 'python' : 'c',
+      sys,
+    );
 }

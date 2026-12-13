@@ -10,6 +10,7 @@ import { eigenvalues, type Response, simulate, simulateNonlinear, STEPS } from '
 import { type Complex, eig, type Mat } from './030-matrix.ts';
 import { lqrCost, returnDifference } from './093-lqr.ts';
 import { closedLoop, maxInput, simulateLoop } from './095-feedback.ts';
+import { type Digital, type DigitalResponse, digitalOf, digitalPoles, simulateDigital } from './099-digital.ts';
 import {
   augmented,
   type Servo,
@@ -34,7 +35,15 @@ import { $, esc } from './400-dom.ts';
 import { setOnChange, showErrors } from './420-settings.ts';
 import { clearViews, drawEigs, drawPhase, drawSystem, drawTime } from './430-views.ts';
 import { setMotion } from './435-animation.ts';
-import { drawCo, drawFeedback, drawObserver, drawServo, drawTf, type LqrInfo } from './438-analysis-views.ts';
+import {
+  drawCo,
+  drawDigital,
+  drawFeedback,
+  drawObserver,
+  drawServo,
+  drawTf,
+  type LqrInfo,
+} from './438-analysis-views.ts';
 
 /** The results of the last update (null when the settings have an error): the system (the model of the design) and
  *  the plant simulated, the eigenvalues of A; with a control, its gain K, the controller (servo), the closed loop of
@@ -57,6 +66,9 @@ export let lastResult: {
   obsEigs: Complex[] | null;
   loopEigs: Complex[] | null;
   lqr: LqrInfo | null;
+  dig: Digital | null;
+  dPoles: Complex[] | null;
+  dPlant: Complex[] | null;
 } | null = null;
 
 /** Computes everything again from S and draws it */
@@ -71,9 +83,15 @@ export function update() {
     }
   const fb = sys ? servoOf(sys, S) : null;
   if (fb) Object.assign(errors, fb.errors);
+  // digital control (Chapters 12, 13): its errors replace those of the continuous design when it designs itself
+  const dg = sys ? digitalOf(sys, S) : null;
+  if (dg && S.sample.design === 'discrete') {
+    for (const k of ['poles', 'K', 'Q', 'R'] as const) delete (errors as Errors)[k];
+  }
+  if (dg) Object.assign(errors, dg.errors);
   // the observer, designed with the model, and its initial estimate
   const ob = sys ? observerOf(sys, S) : null;
-  if (ob) Object.assign(errors, ob.errors);
+  if (ob && !(dg && S.sample.design === 'discrete')) Object.assign(errors, ob.errors);
   let xh0: number[] | null = null;
   if (sys && ob?.obs)
     try {
@@ -90,8 +108,9 @@ export function update() {
   }
   showErrors(errors);
   $('fbPanel').hidden = !fb;
-  $('obsPanel').hidden = !ob;
-  if (!sys || !x0) {
+  $('obsPanel').hidden = !ob || !!dg;
+  $('dtPanel').hidden = !dg;
+  if (!sys || !x0 || (dg && !dg.dig)) {
     lastResult = null;
     clearViews();
     setMotion(S.model, {}, null);
@@ -113,14 +132,14 @@ export function update() {
     // plant of its own: the joined simulation (Chapter 8); else that of Chapters 1–7
     withObs = !!obs || S.noise > 0,
     joined = withObs || isServo || S.dist.kind !== 'none' || plant !== sys,
-    response: Response = withObs
+    contResponse: Response = withObs
       ? simulateObserver(plant!, servo, obs, x0, xh0 ?? x0, input, S.dist, S.noise, S.tEnd)
       : joined
         ? simulateServo(plant!, servo, x0, input, S.dist, S.tEnd)
         : K
           ? simulateLoop(sys, K, x0, input, S.tEnd)
           : simulate(sys, x0, input, S.tEnd),
-    nonlinear: Response | null = !withNl
+    contNl: Response | null = !withNl
       ? null
       : withObs
         ? simulateObserver(plant!, servo, obs, x0, xh0 ?? x0, input, S.dist, S.noise, S.tEnd, STEPS, true)
@@ -129,16 +148,48 @@ export function update() {
           : K
             ? simulateLoop(sys, K, x0, input, S.tEnd, true)
             : simulateNonlinear(sys, sys.nonlinear!, x0, input, S.tEnd),
+    dig = dg?.dig ?? null,
+    // digital control: the sampled loop; the response of the continuous-time control drawn beside it
+    response: Response = dig
+      ? simulateDigital(plant!, dig, x0, xh0 ?? new Array<number>(sys.n).fill(0), input, S.dist, S.noise, S.tEnd)
+      : contResponse,
+    nonlinear: Response | null =
+      dig && withNl
+        ? simulateDigital(
+            plant!,
+            dig,
+            x0,
+            xh0 ?? new Array<number>(sys.n).fill(0),
+            input,
+            S.dist,
+            S.noise,
+            S.tEnd,
+            true,
+          )
+        : dig
+          ? null
+          : contNl,
     maxU = maxInput(response),
+    // the controller acting: the digital one when sampled
+    act: Servo | null = dig
+      ? dig.K
+        ? { mode: dig.mode, K: dig.K, N: dig.N, kz: dig.kz, track: dig.track }
+        : null
+      : servo,
+    actServo = act?.mode === 'precomp' || act?.mode === 'integral',
     // the measures of a servo: before a disturbance starts, if it does within the time shown
     until = S.dist.kind !== 'none' ? S.dist.t0 : Infinity,
-    measures = isServo ? servoMeasures(response as ServoResponse, servo!.track, until) : null;
+    measures = actServo ? servoMeasures(response as ServoResponse, act!.track, until) : null;
+  // the poles of the sampled loop, with the model and with a plant of its own
+  const dPoles = dig && (dig.K || dig.L) ? digitalPoles(dig) : null,
+    dPlant = dig && dPoles && plant !== sys ? digitalPoles(dig, plant!) : null;
   // the poles of the observer, and those of the whole loop (control and observer, the separation theorem)
   const obsEigs = obs ? observerPoles(obs) : null,
     loopEigs = obs && servo && K ? eig(loopMatrix(sys, servo, obs)) : null;
   // the optimal regulator: its P, the least cost from x(0) (with z(0) = 0 for the integrator), the return difference
   let lqrInfo: LqrInfo | null = null;
-  if (fb?.lqr && servo) {
+  if (dig?.lqr) lqrInfo = { P: dig.lqr.P, J: lqrCost(dig.lqr.P, dig.mode === 'integral' ? [...x0, 0] : x0), rd: null };
+  else if (!dig && fb?.lqr && servo) {
     const design = servo.mode === 'integral' ? augmented(sys, servo.track) : sys,
       xs = servo.mode === 'integral' ? [...x0, 0] : x0;
     lqrInfo = {
@@ -163,27 +214,36 @@ export function update() {
     nonlinear,
     maxU,
     measures,
+    dig,
+    dPoles,
+    dPlant,
   };
   drawSystem(sys);
-  drawEigs(eigs, closedEigs, obsEigs, loopEigs);
-  if (obs) drawObserver(sys, obs, servo && K ? servo : null, loopEigs, response as ObserverResponse);
+  if (dig) drawEigs(eigs);
+  else drawEigs(eigs, closedEigs, obsEigs, loopEigs);
+  if (dig) drawDigital(sys, dig, dPoles, dPlant, S);
+  else if (obs) drawObserver(sys, obs, servo && K ? servo : null, loopEigs, response as ObserverResponse);
   else {
     const e = ob?.errors.obsPoles ?? ob?.errors.xhat0;
     $('obsInfo').innerHTML = e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : '';
   }
-  drawTime(sys, response, S, nonlinear, joined ? (response as ServoResponse) : null, isServo);
+  drawTime(
+    sys,
+    response,
+    S,
+    nonlinear,
+    joined || dig ? (response as ServoResponse) : null,
+    actServo,
+    dig ? (response as DigitalResponse).ks : null,
+    dig && S.sample.design === 'continuous' && (servo || obs) ? contResponse : null,
+  );
   $('phasePanel').hidden = sys.n < 2;
-  if (sys.n >= 2) drawPhase(closed ?? sys, closedEigs ?? eigs, response, S, nonlinear, joined);
-  if (K && closedEigs) {
-    drawFeedback(sys, K, closedEigs, maxU, nonlinear ? maxInput(nonlinear) : null, isServo, lqrInfo);
-    if (isServo)
-      drawServo(
-        sys,
-        servo!,
-        measures!,
-        S,
-        nonlinear ? servoMeasures(nonlinear as ServoResponse, servo!.track, until) : null,
-      );
+  if (sys.n >= 2)
+    drawPhase(dig ? sys : (closed ?? sys), dig ? eigs : (closedEigs ?? eigs), response, S, nonlinear, joined || !!dig);
+  if (act?.K && (dig || closedEigs)) {
+    drawFeedback(sys, act.K, closedEigs ?? [], maxU, nonlinear ? maxInput(nonlinear) : null, actServo, lqrInfo, !!dig);
+    if (actServo)
+      drawServo(sys, act, measures!, S, nonlinear ? servoMeasures(nonlinear as ServoResponse, act.track, until) : null);
   } else {
     const e = fb?.errors.poles ?? fb?.errors.K;
     $('fbInfo').innerHTML = e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : '';

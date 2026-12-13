@@ -18,15 +18,28 @@ export function drawTime(
   nl: Response | null,
   joined: { r: number[]; d: number[] } | null = null,
   servo = false,
+  ks: number[] | null = null,
+  cont: Response | null = null,
 ) {
   const curves: Curve[] = [],
     legend: string[] = [];
   let c = 0;
-  const add = (vals: number[][], other: number[][] | null, names: string[], dash: boolean) =>
+  // with digital control: the values at the samples as dots (when they are not too many), and the same series
+  // under the continuous-time control, pale
+  const dots = ks && ks.length <= 200 ? ks : null;
+  const add = (vals: number[][], other: number[][] | null, names: string[], dash: boolean, ctn?: number[][]) =>
     names.forEach((name, i) => {
       const color = COLORS[c++ % COLORS.length];
       curves.push({ x: r.t, y: vals.map(v => v[i]), color, dash });
       legend.push(`<span><i class="${dash ? 'dash' : ''}" style="border-color:${color}"></i>${esc(name)}</span>`);
+      if (dots && !(vals === r.u))
+        curves.push({ x: dots.map(k => r.t[k]), y: dots.map(k => vals[k][i]), color, dots: true });
+      if (cont && ctn) {
+        curves.push({ x: cont.t, y: ctn.map(v => v[i]), color, faint: true });
+        legend.push(
+          `<span><i class="faint" style="border-color:${color}"></i>${esc(T('{name} (continuous-time control)', { name }))}</span>`,
+        );
+      }
       if (nl && other) {
         curves.push({ x: nl.t, y: other.map(v => v[i]), color, dot: true });
         legend.push(
@@ -34,7 +47,7 @@ export function drawTime(
         );
       }
     });
-  if (st.plot.x) add(r.x, nl && nl.x, sys.states, false);
+  if (st.plot.x) add(r.x, nl && nl.x, sys.states, false, cont?.x);
   // the estimates of an observer: the colours of the states, dash-dot
   const xhat = (r as { xhat?: number[][] }).xhat;
   if (st.plot.x && xhat && st.observer !== 'none')
@@ -45,8 +58,8 @@ export function drawTime(
         `<span><i class="dashdot" style="border-color:${color}"></i>${esc(T('{name} (estimate)', { name }))}</span>`,
       );
     });
-  if (st.plot.y) add(r.y, nl && nl.y, sys.outputs, true);
-  if (st.plot.u) add(r.u, null, sys.inputs, true);
+  if (st.plot.y) add(r.y, nl && nl.y, sys.outputs, true, cont?.y);
+  if (st.plot.u) add(r.u, null, sys.inputs, true, cont?.u);
   // the reference of a servo with the outputs, and the disturbance with the inputs (grey)
   const grey = (vals: number[], name: string, dot: boolean) => {
     curves.push({ x: r.t, y: vals, color: OPEN_COLOR, dash: !dot, dot });

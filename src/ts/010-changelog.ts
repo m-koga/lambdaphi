@@ -4,6 +4,22 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '0.8.0',
+    d: '2026-12-13',
+    en: [
+      'Digital control: the plant sampled with a zero-order hold of period T. A new panel shows A_d and B_d, the eigenvalues of A_d (e^{λT}) in the z-plane with the unit circle, and the pulse transfer function.',
+      'The controller acts at the sampling times and holds its input; the plant moves in continuous time between them. It is designed in continuous time and sampled (the poles of the observer become e^{pT}), or for the discrete-time model with the poles written as z (deadbeat with every pole at 0), discrete LQR, or K written. The full-order observer is used in its prediction form.',
+      'A delay of one sample and the resolution of the A/D conversion of the measurements. The panel lists the poles of the sampled loop with the largest |z| (also with a plant of its own), and the time plot shows the values at the samples and, for a continuous design, the response of the continuous-time control.',
+      'The update equations of the controller written as a program in C (for a microcontroller) or Python, to copy.',
+    ],
+    ja: [
+      'ディジタル制御：制御対象を周期 T の零次ホールドでサンプリングする。新しいパネルに A_d と B_d、単位円を描いた z 平面の A_d の固有値（e^{λT}）、パルス伝達関数を示す。',
+      '制御器はサンプリング時刻に動いて入力を保ち、その間、制御対象は連続時間で動く。連続時間で設計してサンプリングする（オブザーバの極は e^{pT} になる）か、離散時間のモデルで設計する（極を z で書く。すべて 0 で有限整定）。離散時間の LQR、K の直接入力も使える。同一次元オブザーバは予測形で使う。',
+      '1 サンプルの遅れと、測定の A/D 変換の分解能。パネルにはサンプリングした閉ループの極と |z| の最大値（制御対象が設計のモデルと違うときはその値も）を示し、時間応答にはサンプル点の値と、連続時間で設計したときは連続時間の制御の応答を重ねる。',
+      '制御器の更新式を C（マイコン向け）と Python のプログラムとして書き出し、コピーできる。',
+    ],
+  },
+  {
     v: '0.7.1',
     d: '2026-12-13',
     en: ['The smallest return difference reached only as ω grows without bound is marked (ω → ∞).'],

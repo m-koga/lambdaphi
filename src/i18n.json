@@ -589,5 +589,74 @@
   },
   "Smallest |1 + K(jωI − A)⁻¹B|": {
     "ja": "|1 + K(jωI − A)⁻¹B| の最小値"
+  },
+  "Digital control": {
+    "ja": "ディジタル制御"
+  },
+  "Copy": {
+    "ja": "コピー"
+  },
+  "Digital control uses the full-order observer": {
+    "ja": "ディジタル制御では同一次元オブザーバを使う"
+  },
+  "{name} (continuous-time control)": {
+    "ja": "{name}（連続時間の制御）"
+  },
+  "The poles are in the panel of the digital control.": {
+    "ja": "極はディジタル制御のパネルに示す。"
+  },
+  "Grey ×: the eigenvalues of A_d (e^(λT) of those of A). Red ×: the poles of the digital control system. Blue ×: the poles of the observer. Stable when every pole is inside the unit circle.": {
+    "ja": "灰色の ×：A_d の固有値（A の固有値 λ の e^(λT)）。赤い ×：ディジタル制御系の極。青い ×：オブザーバの極。すべての極が単位円の内側にあれば安定。"
+  },
+  "Red ×: the eigenvalues of A_d (e^(λT) of those of A). Stable when every one is inside the unit circle.": {
+    "ja": "赤い ×：A_d の固有値（A の固有値 λ の e^(λT)）。すべてが単位円の内側にあれば安定。"
+  },
+  "Eigenvalues of A_d": {
+    "ja": "A_d の固有値"
+  },
+  "Pulse transfer function": {
+    "ja": "パルス伝達関数"
+  },
+  "Poles of the design (z)": {
+    "ja": "設計の極（z）"
+  },
+  "Poles of the digital control system": {
+    "ja": "ディジタル制御系の極"
+  },
+  "Largest |z| (stable below 1)": {
+    "ja": "|z| の最大値（1 未満で安定）"
+  },
+  "Poles with the plant simulated": {
+    "ja": "シミュレーションする制御対象での極"
+  },
+  "Largest |z| with the plant": {
+    "ja": "制御対象での |z| の最大値"
+  },
+  "Sample with a zero-order hold (the controller acts at the sampling times)": {
+    "ja": "零次ホールドでサンプリングする（制御器はサンプリング時刻に動く）"
+  },
+  "Sampling period T (s)": {
+    "ja": "サンプリング周期 T（s）"
+  },
+  "Design": {
+    "ja": "設計"
+  },
+  "In continuous time, then sampled": {
+    "ja": "連続時間で設計してサンプリング"
+  },
+  "For the discrete-time model (poles as z)": {
+    "ja": "離散時間のモデルで設計（極は z）"
+  },
+  "Delay of one sample (the input is applied at the next sample)": {
+    "ja": "1 サンプルの遅れ（入力を次のサンプルで加える）"
+  },
+  "Resolution of the A/D conversion (0: none)": {
+    "ja": "A/D 変換の分解能（0：なし）"
+  },
+  "The plant moves in continuous time; the controller measures at t = kT and holds its input until the next sample. With the discrete-time design the poles (also of the observer) are written as z: 0 for deadbeat control; LQR uses the cost Σ(xᵀQx + uᵀRu).": {
+    "ja": "制御対象は連続時間で動き、制御器は t = kT で測って次のサンプルまで入力を保つ。離散時間で設計するときは、極（オブザーバの極も）を z で書く：有限整定制御はすべて 0。LQR の評価関数は Σ(xᵀQx + uᵀRu)。"
+  },
+  "Update equations of the controller": {
+    "ja": "制御器の更新式"
   }
 }

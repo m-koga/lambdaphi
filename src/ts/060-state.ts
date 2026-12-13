@@ -23,6 +23,21 @@ export type Control = (typeof CONTROLS)[number];
 /** how K is given: by the poles of the closed loop, or written */
 export const GAIN_BY = ['poles', 'gain', 'lqr'] as const;
 export type GainBy = (typeof GAIN_BY)[number];
+/** digital control (Chapters 12, 13): designed in continuous time and then sampled, or designed for the discrete-time
+ *  model (the poles written as z) */
+export const DESIGNS = ['continuous', 'discrete'] as const;
+export type Design = (typeof DESIGNS)[number];
+export interface Sampling {
+  /** the plant driven through a zero-order hold, the controller computed at the sampling times */
+  on: boolean;
+  /** the sampling period (s) */
+  T: number;
+  design: Design;
+  /** the input computed at a sample is applied at the next one */
+  delay: boolean;
+  /** the step of the A/D conversion of the measurements (0: none) */
+  quant: number;
+}
 export type InputKind = (typeof INPUT_KINDS)[number];
 export interface Settings {
   model: ModelKey;
@@ -78,6 +93,7 @@ export interface Settings {
   obsPoles: string;
   xhat0: string;
   noise: number;
+  sample: Sampling;
 }
 /** The largest number of states */
 export const MAX_STATES = 20;
@@ -117,6 +133,7 @@ export const defaultSettings = (): Settings => ({
   obsPoles: '',
   xhat0: '',
   noise: 0,
+  sample: { on: false, T: 0.1, design: 'continuous', delay: false, quant: 0 },
 });
 /** The current settings (changed in place by the page and by applySettings) */
 export const S: Settings = defaultSettings();
@@ -283,6 +300,14 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
       const v = (o.spec as Record<string, unknown>)[k];
       if (typeof v === 'number' && v > 0) next.spec[k] = v;
     }
+  if (o.sample && typeof o.sample === 'object') {
+    const v = o.sample as Record<string, unknown>;
+    if (typeof v.on === 'boolean') next.sample.on = v.on;
+    if (typeof v.delay === 'boolean') next.sample.delay = v.delay;
+    if ((DESIGNS as readonly unknown[]).includes(v.design)) next.sample.design = v.design as Design;
+    if (typeof v.T === 'number' && v.T > 0 && v.T <= 1e3) next.sample.T = v.T;
+    if (typeof v.quant === 'number' && v.quant >= 0 && Number.isFinite(v.quant)) next.sample.quant = v.quant;
+  }
   if (o.io && typeof o.io === 'object')
     for (const k of ['in', 'out'] as const) {
       const v = (o.io as Record<string, unknown>)[k];

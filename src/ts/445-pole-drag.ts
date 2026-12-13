@@ -21,10 +21,13 @@ function stepOf(px: number): number {
 }
 // the lists of poles that can be dragged: those of the control (red) and of the observer (blue)
 type Field = 'poles' | 'obsPoles';
-const fields = (): Field[] => [
-  ...(S.control !== 'none' && S.gainBy === 'poles' ? (['poles'] as const) : []),
-  ...(S.observer !== 'none' ? (['obsPoles'] as const) : []),
-];
+const fields = (): Field[] =>
+  S.sample.on
+    ? []
+    : [
+        ...(S.control !== 'none' && S.gainBy === 'poles' ? (['poles'] as const) : []),
+        ...(S.observer !== 'none' ? (['obsPoles'] as const) : []),
+      ];
 
 /** Connects the plot of the poles to the dragging (once, at start-up) */
 export function initPoleDrag() {

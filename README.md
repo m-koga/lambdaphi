@@ -8,7 +8,7 @@ LambdaPhi (λΦ: the eigenvalues λ and the transition matrix Φ) is a simulator
 browser, for a course of modern control and its textbook "Hands-On Modern Control". It is the sister app of
 [SigmaOmega](https://github.com/m-koga/sigmaomega) (classical control).
 
-## What it does (version 0.7)
+## What it does (version 0.8)
 
 - **System**: an example system with its physical parameters (DC motor, mass-spring-damper, cart inverted pendulum
   linearized about the upright position), or the matrices A, B, C, D written as `[0 1; -2 -3]` (with expressions
@@ -35,6 +35,11 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 - **Optimal control (LQR)**: K from the weights Q and R (the rows of their diagonals or matrices; several inputs
   too), with the solution P of the Riccati equation, the least cost x(0)ᵀP x(0) and, for one input, the smallest
   return difference |1 + K(jωI − A)⁻¹B|; also for the integrator, with a weight on the integral of the error.
+- **Digital control**: the plant sampled with a zero-order hold (A_d, B_d, the eigenvalues e^{λT} in the z-plane
+  with the unit circle, the pulse transfer function); the controller at the sampling times, designed in continuous
+  time and sampled, or for the discrete-time model (poles as z, deadbeat, discrete LQR, a full-order observer);
+  a delay of one sample and the resolution of the A/D conversion; the poles of the sampled loop; the response of the
+  continuous-time control beside it; the update equations of the controller as a C or Python program.
 - **Observers** of full and reduced order (the estimate drawn with the state, the poles draggable), control with
   the estimate (the poles of the whole loop, the controller as a transfer function), and measurement noise.
 - **Links and files**: "Copy link" puts the settings in the address (`#lang=…&s=…`); "Save" and "Open" use a JSON

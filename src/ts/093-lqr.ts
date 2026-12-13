@@ -180,3 +180,50 @@ export function returnDifference(A: Mat, B: Mat, K: Mat): { min: number; w: numb
   }
   return best;
 }
+
+/** The stabilizing solution P of the discrete-time Riccati equation P = AᵀPA − AᵀPB(R + BᵀPB)⁻¹BᵀPA + Q (the cost
+ *  Σ xᵀQx + uᵀRu of x[k + 1] = A x[k] + B u[k]), by the structure-preserving doubling algorithm, or an InputError
+ *  when there is none */
+export function dare(A: Mat, B: Mat, Q: Mat, R: Mat): Mat {
+  const n = rows(A),
+    I = eye(n),
+    none = () =>
+      new InputError(
+        'The Riccati equation has no stabilizing solution: (A, B) must be stabilizable and every unstable mode seen in Q',
+      );
+  let Ak = A,
+    Gk = mul(mul(B, solve(R, eye(rows(R)))), transpose(B)),
+    Hk = Q;
+  for (let it = 0; it < 80; it++) {
+    let Wi: Mat;
+    try {
+      Wi = solve(add2(I, mul(Gk, Hk)), I);
+    } catch {
+      throw none();
+    }
+    const AW = mul(Ak, Wi),
+      nextH = add2(Hk, mul(mul(transpose(Ak), Hk), mul(Wi, Ak))),
+      nextG = add2(Gk, mul(mul(AW, Gk), transpose(Ak))),
+      nextA = mul(AW, Ak),
+      d = normF(sub(nextH, Hk)) / Math.max(1, normF(nextH));
+    Ak = nextA;
+    Gk = sym(nextG);
+    Hk = sym(nextH);
+    if (!Hk.flat().every(Number.isFinite)) throw none();
+    if (d < 1e-14) break;
+  }
+  const P = Hk,
+    K = dlqrGain(A, B, R, P);
+  if (Math.max(...eig(sub(A, mul(B, K))).map(z => Math.hypot(z.re, z.im))) >= 1) throw none();
+  return P;
+}
+/** K = (R + BᵀPB)⁻¹BᵀPA */
+const dlqrGain = (A: Mat, B: Mat, R: Mat, P: Mat): Mat => {
+  const BtP = mul(transpose(B), P);
+  return solve(add2(R, mul(BtP, B)), mul(BtP, A));
+};
+/** The optimal regulator of a discrete-time system x[k + 1] = A x[k] + B u[k] for the weights */
+export function dlqrOf(sys: Pick<System, 'A' | 'B'>, Q: Mat, R: Mat): Lqr {
+  const P = dare(sys.A, sys.B, Q, R);
+  return { K: dlqrGain(sys.A, sys.B, R, P), P, Q, R };
+}

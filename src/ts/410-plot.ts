@@ -13,6 +13,10 @@ export interface Curve {
   dot?: boolean;
   /** dash-dot (the estimate of an observer) */
   dashdot?: boolean;
+  /** pale and thinner (the continuous-time control beside the digital one) */
+  faint?: boolean;
+  /** only a dot at each point, no line (the values at the samples) */
+  dots?: boolean;
 }
 export interface Mark {
   x: number;
@@ -29,6 +33,8 @@ export interface PlotSpec {
   yLabel: string;
   /** the same scale on both axes, the origin in view, and the left half-plane shaded */
   plane?: boolean;
+  /** with plane: the unit circle drawn and its inside shaded instead (the z-plane) */
+  unit?: boolean;
   /** the origin in view */
   origin?: boolean;
   /** a vector field drawn as arrows on a grid: the direction at (x, y) */
@@ -95,8 +101,12 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
     B = 40,
     pw = W - L - R,
     ph = H - Tp - B;
-  const xs = [...(spec.curves ?? []).flatMap(c => c.x), ...(spec.marks ?? []).map(m => m.x)],
-    ys = [...(spec.curves ?? []).flatMap(c => c.y), ...(spec.marks ?? []).map(m => m.y)];
+  const xs = [
+      ...(spec.curves ?? []).flatMap(c => c.x),
+      ...(spec.marks ?? []).map(m => m.x),
+      ...(spec.unit ? [-1, 1] : []),
+    ],
+    ys = [...(spec.curves ?? []).flatMap(c => c.y), ...(spec.marks ?? []).map(m => m.y), ...(spec.unit ? [-1, 1] : [])];
   const zero = spec.plane || spec.origin ? [0] : [];
   let [x0, x1] = range([...xs, ...zero], spec.plane ? 0.15 : spec.origin ? 0.08 : 0),
     [y0, y1] = range([...ys, ...zero], spec.plane ? 0.15 : 0.05);
@@ -111,7 +121,12 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
   const X = (x: number) => L + ((x - x0) / (x1 - x0)) * pw,
     Y = (y: number) => Tp + ((y1 - y) / (y1 - y0)) * ph;
   frames.set(canvas, { X, Y, x: px => x0 + ((px - L) / pw) * (x1 - x0), y: py => y1 - ((py - Tp) / ph) * (y1 - y0) });
-  if (spec.plane && x0 < 0) {
+  if (spec.plane && spec.unit) {
+    g.fillStyle = 'rgba(46,125,50,0.07)';
+    g.beginPath();
+    g.arc(X(0), Y(0), X(1) - X(0), 0, 2 * Math.PI);
+    g.fill();
+  } else if (spec.plane && x0 < 0) {
     g.fillStyle = 'rgba(46,125,50,0.07)';
     g.fillRect(L, Tp, Math.min(X(0), L + pw) - L, ph);
   }
@@ -210,13 +225,31 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
     g.lineTo(X(far * l.dx), Y(far * l.dy));
     g.stroke();
   }
+  if (spec.plane && spec.unit) {
+    g.strokeStyle = '#2e7d32';
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.arc(X(0), Y(0), X(1) - X(0), 0, 2 * Math.PI);
+    g.stroke();
+  }
   for (const c of spec.curves ?? []) {
+    if (c.dots) {
+      g.fillStyle = c.color;
+      c.x.forEach((x, i) => {
+        g.beginPath();
+        g.arc(X(x), Y(c.y[i]), 2.6, 0, 2 * Math.PI);
+        g.fill();
+      });
+      continue;
+    }
+    g.globalAlpha = c.faint ? 0.45 : 1;
     g.strokeStyle = c.color;
-    g.lineWidth = c.dot ? 2.5 : 2;
+    g.lineWidth = c.faint ? 1.5 : c.dot ? 2.5 : 2;
     g.setLineDash(c.dot ? [1.5, 3] : c.dashdot ? [8, 3, 2, 3] : c.dash ? [6, 4] : []);
     g.beginPath();
     c.x.forEach((x, i) => (i ? g.lineTo(X(x), Y(c.y[i])) : g.moveTo(X(x), Y(c.y[i]))));
     g.stroke();
+    g.globalAlpha = 1;
   }
   g.setLineDash([]);
   const seen = new Map<string, number>();

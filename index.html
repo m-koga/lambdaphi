@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.7.1">
+<meta name="version" content="0.8.0">
 <title>LambdaPhi — State-Space Control Simulator</title>
 <meta name="claude:search" content="A browser simulator of state equations for a course of modern control. Enter the matrices A, B, C, D or pick an example system such as a DC motor or a cart inverted pendulum, and see the time response of the states and the eigenvalues of A in the complex plane. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -469,6 +469,29 @@ table.eig th {
   border-top-style: dashed;
   border-top-width: 3px;
 }
+
+/* the update equations of the digital controller */
+#codeBox {
+  margin-top: 12px;
+}
+#codeBox h3 {
+  font-size: 14px;
+  margin: 0;
+}
+pre.code {
+  max-height: 320px;
+  overflow: auto;
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  background: #f6f5f1;
+  border: 1px solid #e3e0d8;
+  border-radius: 6px;
+  font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+}
+.legend i.faint {
+  opacity: 0.45;
+}
 </style>
 </head>
 <body>
@@ -601,6 +624,18 @@ table.eig th {
       <div id="plantParams"></div>
       <div class="err" id="errPlant"></div>
     </div>
+    <h2 data-i18n>Digital control</h2>
+    <label class="check"><input type="checkbox" id="sampleOn"> <span data-i18n>Sample with a zero-order hold (the controller acts at the sampling times)</span></label>
+    <div id="sampleBox">
+      <label class="row"><span data-i18n>Sampling period T (s)</span><input id="sampleT" type="number" step="any" min="0"></label>
+      <label class="row"><span data-i18n>Design</span><select id="sampleDesign">
+        <option value="continuous" data-i18n>In continuous time, then sampled</option>
+        <option value="discrete" data-i18n>For the discrete-time model (poles as z)</option>
+      </select></label>
+      <label class="check"><input type="checkbox" id="sampleDelay"> <span data-i18n>Delay of one sample (the input is applied at the next sample)</span></label>
+      <label class="row"><span data-i18n>Resolution of the A/D conversion (0: none)</span><input id="sampleQuant" type="number" step="any" min="0"></label>
+      <p class="note" data-i18n>The plant moves in continuous time; the controller measures at t = kT and holds its input until the next sample. With the discrete-time design the poles (also of the observer) are written as z: 0 for deadbeat control; LQR uses the cost Σ(xᵀQx + uᵀRu).</p>
+    </div>
     <h2 data-i18n>Time</h2>
     <label class="row"><span data-i18n>End time (s)</span><input id="tEnd" type="number" step="any" min="0"></label>
   </section>
@@ -651,6 +686,23 @@ table.eig th {
       <h2 data-i18n>Observer</h2>
       <div id="obsInfo"></div>
     </section>
+    <section class="card" id="dtPanel">
+      <h2 data-i18n>Digital control</h2>
+      <div class="eig-wrap">
+        <canvas id="zPlot" class="plot square"></canvas>
+        <div id="dtInfo"></div>
+      </div>
+      <p class="note" id="zNote"></p>
+      <div id="codeBox">
+        <div class="h2row"><h3 data-i18n>Update equations of the controller</h3>
+          <span class="axes"><select id="codeLang" aria-label="Language of the program">
+            <option value="c">C</option>
+            <option value="python">Python</option>
+          </select> <button type="button" id="copyCode" data-i18n>Copy</button></span>
+        </div>
+        <pre id="code" class="code"></pre>
+      </div>
+    </section>
     <section class="card" id="tfPanel">
       <div class="h2row"><h2 data-i18n>Transfer function</h2>
         <span class="axes"><label id="tfInRow"><span data-i18n>From input</span> <select id="tfIn"></select></label>
@@ -687,6 +739,22 @@ table.eig th {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.8.0",
+      d: "2026-12-13",
+      en: [
+        "Digital control: the plant sampled with a zero-order hold of period T. A new panel shows A_d and B_d, the eigenvalues of A_d (e^{λT}) in the z-plane with the unit circle, and the pulse transfer function.",
+        "The controller acts at the sampling times and holds its input; the plant moves in continuous time between them. It is designed in continuous time and sampled (the poles of the observer become e^{pT}), or for the discrete-time model with the poles written as z (deadbeat with every pole at 0), discrete LQR, or K written. The full-order observer is used in its prediction form.",
+        "A delay of one sample and the resolution of the A/D conversion of the measurements. The panel lists the poles of the sampled loop with the largest |z| (also with a plant of its own), and the time plot shows the values at the samples and, for a continuous design, the response of the continuous-time control.",
+        "The update equations of the controller written as a program in C (for a microcontroller) or Python, to copy."
+      ],
+      ja: [
+        "ディジタル制御：制御対象を周期 T の零次ホールドでサンプリングする。新しいパネルに A_d と B_d、単位円を描いた z 平面の A_d の固有値（e^{λT}）、パルス伝達関数を示す。",
+        "制御器はサンプリング時刻に動いて入力を保ち、その間、制御対象は連続時間で動く。連続時間で設計してサンプリングする（オブザーバの極は e^{pT} になる）か、離散時間のモデルで設計する（極を z で書く。すべて 0 で有限整定）。離散時間の LQR、K の直接入力も使える。同一次元オブザーバは予測形で使う。",
+        "1 サンプルの遅れと、測定の A/D 変換の分解能。パネルにはサンプリングした閉ループの極と |z| の最大値（制御対象が設計のモデルと違うときはその値も）を示し、時間応答にはサンプル点の値と、連続時間で設計したときは連続時間の制御の応答を重ねる。",
+        "制御器の更新式を C（マイコン向け）と Python のプログラムとして書き出し、コピーできる。"
+      ]
+    },
     {
       v: "0.7.1",
       d: "2026-12-13",
@@ -1430,6 +1498,75 @@ table.eig th {
   },
   "Smallest |1 + K(jωI − A)⁻¹B|": {
     "ja": "|1 + K(jωI − A)⁻¹B| の最小値"
+  },
+  "Digital control": {
+    "ja": "ディジタル制御"
+  },
+  "Copy": {
+    "ja": "コピー"
+  },
+  "Digital control uses the full-order observer": {
+    "ja": "ディジタル制御では同一次元オブザーバを使う"
+  },
+  "{name} (continuous-time control)": {
+    "ja": "{name}（連続時間の制御）"
+  },
+  "The poles are in the panel of the digital control.": {
+    "ja": "極はディジタル制御のパネルに示す。"
+  },
+  "Grey ×: the eigenvalues of A_d (e^(λT) of those of A). Red ×: the poles of the digital control system. Blue ×: the poles of the observer. Stable when every pole is inside the unit circle.": {
+    "ja": "灰色の ×：A_d の固有値（A の固有値 λ の e^(λT)）。赤い ×：ディジタル制御系の極。青い ×：オブザーバの極。すべての極が単位円の内側にあれば安定。"
+  },
+  "Red ×: the eigenvalues of A_d (e^(λT) of those of A). Stable when every one is inside the unit circle.": {
+    "ja": "赤い ×：A_d の固有値（A の固有値 λ の e^(λT)）。すべてが単位円の内側にあれば安定。"
+  },
+  "Eigenvalues of A_d": {
+    "ja": "A_d の固有値"
+  },
+  "Pulse transfer function": {
+    "ja": "パルス伝達関数"
+  },
+  "Poles of the design (z)": {
+    "ja": "設計の極（z）"
+  },
+  "Poles of the digital control system": {
+    "ja": "ディジタル制御系の極"
+  },
+  "Largest |z| (stable below 1)": {
+    "ja": "|z| の最大値（1 未満で安定）"
+  },
+  "Poles with the plant simulated": {
+    "ja": "シミュレーションする制御対象での極"
+  },
+  "Largest |z| with the plant": {
+    "ja": "制御対象での |z| の最大値"
+  },
+  "Sample with a zero-order hold (the controller acts at the sampling times)": {
+    "ja": "零次ホールドでサンプリングする（制御器はサンプリング時刻に動く）"
+  },
+  "Sampling period T (s)": {
+    "ja": "サンプリング周期 T（s）"
+  },
+  "Design": {
+    "ja": "設計"
+  },
+  "In continuous time, then sampled": {
+    "ja": "連続時間で設計してサンプリング"
+  },
+  "For the discrete-time model (poles as z)": {
+    "ja": "離散時間のモデルで設計（極は z）"
+  },
+  "Delay of one sample (the input is applied at the next sample)": {
+    "ja": "1 サンプルの遅れ（入力を次のサンプルで加える）"
+  },
+  "Resolution of the A/D conversion (0: none)": {
+    "ja": "A/D 変換の分解能（0：なし）"
+  },
+  "The plant moves in continuous time; the controller measures at t = kT and holds its input until the next sample. With the discrete-time design the poles (also of the observer) are written as z: 0 for deadbeat control; LQR uses the cost Σ(xᵀQx + uᵀRu).": {
+    "ja": "制御対象は連続時間で動き、制御器は t = kT で測って次のサンプルまで入力を保つ。離散時間で設計するときは、極（オブザーバの極も）を z で書く：有限整定制御はすべて 0。LQR の評価関数は Σ(xᵀQx + uᵀRu)。"
+  },
+  "Update equations of the controller": {
+    "ja": "制御器の更新式"
   }
 };
   var isLang = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(LANGUAGES, x);
@@ -2075,6 +2212,7 @@ table.eig th {
   var state_exports = {};
   __export(state_exports, {
     CONTROLS: () => CONTROLS,
+    DESIGNS: () => DESIGNS,
     DIST_KINDS: () => DIST_KINDS,
     GAIN_BY: () => GAIN_BY,
     INPUT_KINDS: () => INPUT_KINDS,
@@ -2091,6 +2229,7 @@ table.eig th {
   var OBSERVERS = ["none", "full", "reduced"];
   var DIST_KINDS = ["none", "step", "sine"];
   var GAIN_BY = ["poles", "gain", "lqr"];
+  var DESIGNS = ["continuous", "discrete"];
   var MAX_STATES = 20;
   var defaultSettings = () => ({
     model: "dcmotor",
@@ -2126,7 +2265,8 @@ table.eig th {
     observer: "none",
     obsPoles: "",
     xhat0: "",
-    noise: 0
+    noise: 0,
+    sample: { on: false, T: 0.1, design: "continuous", delay: false, quant: 0 }
   });
   var S = defaultSettings();
   function systemOf(st = S) {
@@ -2253,6 +2393,14 @@ table.eig th {
         const v = o.spec[k];
         if (typeof v === "number" && v > 0) next.spec[k] = v;
       }
+    if (o.sample && typeof o.sample === "object") {
+      const v = o.sample;
+      if (typeof v.on === "boolean") next.sample.on = v.on;
+      if (typeof v.delay === "boolean") next.sample.delay = v.delay;
+      if (DESIGNS.includes(v.design)) next.sample.design = v.design;
+      if (typeof v.T === "number" && v.T > 0 && v.T <= 1e3) next.sample.T = v.T;
+      if (typeof v.quant === "number" && v.quant >= 0 && Number.isFinite(v.quant)) next.sample.quant = v.quant;
+    }
     if (o.io && typeof o.io === "object")
       for (const k of ["in", "out"]) {
         const v = o.io[k];
@@ -2528,6 +2676,8 @@ table.eig th {
   var lqr_exports = {};
   __export(lqr_exports, {
     care: () => care,
+    dare: () => dare,
+    dlqrOf: () => dlqrOf,
     lqrCost: () => lqrCost,
     lqrOf: () => lqrOf,
     lyap: () => lyap,
@@ -2653,6 +2803,37 @@ table.eig th {
       if (at(w) < best.min) best = { min: at(w), w };
     }
     return best;
+  }
+  function dare(A, B, Q, R) {
+    const n = rows(A), I = eye(n), none = () => new InputError(
+      "The Riccati equation has no stabilizing solution: (A, B) must be stabilizable and every unstable mode seen in Q"
+    );
+    let Ak = A, Gk = mul(mul(B, solve(R, eye(rows(R)))), transpose(B)), Hk = Q;
+    for (let it = 0; it < 80; it++) {
+      let Wi;
+      try {
+        Wi = solve(add2(I, mul(Gk, Hk)), I);
+      } catch {
+        throw none();
+      }
+      const AW = mul(Ak, Wi), nextH = add2(Hk, mul(mul(transpose(Ak), Hk), mul(Wi, Ak))), nextG = add2(Gk, mul(mul(AW, Gk), transpose(Ak))), nextA = mul(AW, Ak), d = normF(sub(nextH, Hk)) / Math.max(1, normF(nextH));
+      Ak = nextA;
+      Gk = sym(nextG);
+      Hk = sym(nextH);
+      if (!Hk.flat().every(Number.isFinite)) throw none();
+      if (d < 1e-14) break;
+    }
+    const P = Hk, K = dlqrGain(A, B, R, P);
+    if (Math.max(...eig(sub(A, mul(B, K))).map((z) => Math.hypot(z.re, z.im))) >= 1) throw none();
+    return P;
+  }
+  var dlqrGain = (A, B, R, P) => {
+    const BtP = mul(transpose(B), P);
+    return solve(add2(R, mul(BtP, B)), mul(BtP, A));
+  };
+  function dlqrOf(sys, Q, R) {
+    const P = dare(sys.A, sys.B, Q, R);
+    return { K: dlqrGain(sys.A, sys.B, R, P), P, Q, R };
   }
 
   // src/ts/095-feedback.ts
@@ -3364,6 +3545,373 @@ table.eig th {
   }
   var observerPoles = (o) => eig(o.Ao);
 
+  // src/ts/099-digital.ts
+  var digital_exports = {};
+  __export(digital_exports, {
+    augmentedD: () => augmentedD,
+    c2d: () => c2d,
+    controllerCode: () => controllerCode,
+    digitalOf: () => digitalOf,
+    digitalPoles: () => digitalPoles,
+    discreteOf: () => discreteOf,
+    loopMatrixD: () => loopMatrixD,
+    radius: () => radius,
+    sOfZ: () => sOfZ,
+    simulateDigital: () => simulateDigital,
+    zOfS: () => zOfS
+  });
+  function c2d(A, B, T2) {
+    const n = rows(A), m2 = B[0]?.length ?? 0, F = zeros(n + m2, n + m2);
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) F[i][j] = A[i][j] * T2;
+      for (let j = 0; j < m2; j++) F[i][n + j] = B[i][j] * T2;
+    }
+    const E = expm(F);
+    return { Ad: E.slice(0, n).map((r) => r.slice(0, n)), Bd: E.slice(0, n).map((r) => r.slice(n)) };
+  }
+  function discreteOf(sys, T2) {
+    const { nonlinear: _f, ...rest } = sys, { Ad, Bd } = c2d(sys.A, sys.B, T2);
+    return { ...rest, A: Ad, B: Bd };
+  }
+  var zOfS = (p, T2) => {
+    const r = Math.exp(p.re * T2);
+    return { re: r * Math.cos(p.im * T2), im: r * Math.sin(p.im * T2) };
+  };
+  var sOfZ = (z, T2) => {
+    const r = Math.hypot(z.re, z.im);
+    return r > 0 ? { re: Math.log(r) / T2, im: Math.atan2(z.im, z.re) / T2 } : null;
+  };
+  var radius = (zs) => Math.max(0, ...zs.map((z) => Math.hypot(z.re, z.im)));
+  var asError2 = (e) => e instanceof InputError ? e : new InputError(String(e));
+  function augmentedD(sysd, track, T2) {
+    const { A, B, C, D, n, m: m2 } = sysd, Aa = zeros(n + 1, n + 1), Ba = zeros(n + 1, m2);
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) Aa[i][j] = A[i][j];
+      for (let j = 0; j < m2; j++) Ba[i][j] = B[i][j];
+    }
+    for (let j = 0; j < n; j++) Aa[n][j] = -T2 * C[track][j];
+    Aa[n][n] = 1;
+    for (let j = 0; j < m2; j++) Ba[n][j] = -T2 * D[track][j];
+    return { ...sysd, A: Aa, B: Ba, n: n + 1, states: [...sysd.states, "z"] };
+  }
+  function gainD(sysd, st) {
+    if (st.gainBy === "poles") {
+      const poles = parsePoles(st.poles);
+      return { K: placePoles(sysd, poles), poles, lqr: null };
+    }
+    if (st.gainBy === "lqr") {
+      let Q;
+      try {
+        Q = parseWeight(st.Q, sysd.n, "Q", false);
+      } catch (e) {
+        throw Object.assign(asError2(e), { field: "Q" });
+      }
+      let R;
+      try {
+        R = parseWeight(st.R, sysd.m, "R", true);
+      } catch (e) {
+        throw Object.assign(asError2(e), { field: "R" });
+      }
+      try {
+        const l2 = dlqrOf(sysd, Q, R);
+        return { K: l2.K, poles: null, lqr: l2 };
+      } catch (e) {
+        throw Object.assign(asError2(e), { field: "Q" });
+      }
+    }
+    const K = parseMatrix(st.K);
+    if (rows(K) !== sysd.m || (K[0]?.length ?? 0) !== sysd.n)
+      throw new InputError("K must be {m} × {n} (inputs × states)", { m: sysd.m, n: sysd.n });
+    return { K, poles: null, lqr: null };
+  }
+  function digitalOf(sys, st) {
+    if (!st.sample.on) return null;
+    const T2 = st.sample.T, sysd = discreteOf(sys, T2), track = Math.min(st.track, sys.p - 1), base = {
+      T: T2,
+      design: st.sample.design,
+      delay: st.sample.delay,
+      quant: st.sample.quant,
+      sysd,
+      mode: st.control,
+      K: null,
+      N: null,
+      kz: null,
+      track,
+      L: null,
+      lqr: null,
+      poles: null,
+      obsPoles: null
+    }, errors = {}, field = st.gainBy === "poles" ? "poles" : st.gainBy === "lqr" ? "Q" : "K";
+    if (st.observer !== "none") {
+      try {
+        if (st.observer !== "full") throw new InputError("Digital control uses the full-order observer");
+        const ps = parsePoles(st.obsPoles);
+        if (ps.length !== sys.n) throw new InputError("Write {n} poles of the observer", { n: sys.n });
+        const zs = st.sample.design === "continuous" ? ps.map((p) => zOfS(p, T2)) : ps;
+        base.L = placeDual(sysd.A, sysd.C, zs).L;
+        base.obsPoles = zs;
+      } catch (e) {
+        errors.obsPoles = asError2(e);
+      }
+    }
+    if (st.control === "none") return { dig: errors.obsPoles ? null : base, errors };
+    if (st.sample.design === "continuous") {
+      const sv = servoOf(sys, st);
+      if (!sv.servo) return { dig: null, errors: { ...errors, ...sv.errors } };
+      const s = sv.servo;
+      Object.assign(base, { K: s.K, N: s.N, kz: s.kz, lqr: sv.lqr, poles: sv.poles?.map((p) => zOfS(p, T2)) ?? null });
+      return { dig: errors.obsPoles ? null : base, errors };
+    }
+    try {
+      if (st.control !== "statefb" && sys.m !== 1)
+        throw new InputError("Servo systems for several inputs come in a later version");
+      if (st.control === "integral") {
+        const g = gainD(augmentedD(sysd, track, T2), st);
+        Object.assign(base, { K: [g.K[0].slice(0, sys.n)], kz: g.K[0][sys.n], poles: g.poles, lqr: g.lqr });
+      } else {
+        const g = gainD(sysd, st);
+        Object.assign(base, { K: g.K, poles: g.poles, lqr: g.lqr });
+        if (st.control === "precomp") {
+          const dc = dcGainD(sysd, g.K, track);
+          if (!(Math.abs(dc) > 1e-12))
+            throw new InputError("The closed loop has no DC gain to the output followed: no N makes it follow");
+          base.N = 1 / dc;
+        }
+      }
+    } catch (e) {
+      const f = e.field ?? field;
+      return { dig: null, errors: { ...errors, [f]: asError2(e) } };
+    }
+    return { dig: errors.obsPoles ? null : base, errors };
+  }
+  function dcGainD(sysd, K, i) {
+    const { A, B, C, D, n } = sysd, M = sub(eye(n), sub(A, mul(B, K))), b = B.map((r) => [r[0]]);
+    let x;
+    try {
+      x = solveVec(
+        M,
+        b.map((r) => r[0])
+      );
+    } catch {
+      return NaN;
+    }
+    const c = C[i].map((cj, j) => cj - D[i].reduce((s, d, k) => s + d * K[k][j], 0));
+    return c.reduce((s, cj, j) => s + cj * x[j], 0) + D[i][0];
+  }
+  function solveVec(M, b) {
+    const n = rows(M), a = M.map((r, i) => [...r, b[i]]);
+    for (let k = 0; k < n; k++) {
+      let p = k;
+      for (let i = k + 1; i < n; i++) if (Math.abs(a[i][k]) > Math.abs(a[p][k])) p = i;
+      if (Math.abs(a[p][k]) < 1e-14) throw new Error("singular");
+      [a[k], a[p]] = [a[p], a[k]];
+      for (let i = k + 1; i < n; i++) {
+        const f = a[i][k] / a[k][k];
+        for (let j = k; j <= n; j++) a[i][j] -= f * a[k][j];
+      }
+    }
+    const x = new Array(n).fill(0);
+    for (let i = n - 1; i >= 0; i--) {
+      let s = a[i][n];
+      for (let j = i + 1; j < n; j++) s -= a[i][j] * x[j];
+      x[i] = s / a[i][i];
+    }
+    return x;
+  }
+  function loopParts(dig) {
+    const { n, m: m2 } = dig.sysd, no = dig.L ? n : 0, q = dig.mode === "integral" ? 1 : 0, nd = dig.delay ? m2 : 0;
+    return { n, m: m2, no, q, nd, N: n + no + q + nd };
+  }
+  function loopStep(dig, plantD, s) {
+    const { n, m: m2, no, q, nd } = loopParts(dig), { A, B } = plantD, { C, D } = dig.sysd, x = s.slice(0, n), xh = s.slice(n, n + no), z = q ? s[n + no] : 0, up = s.slice(n + no + q), e = no ? xh : x, K = dig.K ?? zeros(m2, n), uc = K.map((row2) => -row2.reduce((acc, k, j) => acc + k * e[j], 0) - (q ? dig.kz * z : 0)), ua = nd ? up : uc, y = mulVec(C, x).map((v, i) => v + D[i].reduce((acc, d, j) => acc + d * ua[j], 0)), out = mulVec(A, x).map((v, i) => v + B[i].reduce((acc, b, j) => acc + b * ua[j], 0));
+    if (no) {
+      const { A: Ad, B: Bd } = dig.sysd, yh = mulVec(C, xh).map((v, i) => v + D[i].reduce((acc, d, j) => acc + d * ua[j], 0)), L = dig.L;
+      out.push(
+        ...mulVec(Ad, xh).map(
+          (v, i) => v + Bd[i].reduce((acc, b, j) => acc + b * ua[j], 0) + L[i].reduce((acc, l2, j) => acc + l2 * (y[j] - yh[j]), 0)
+        )
+      );
+    }
+    if (q) out.push(z - dig.T * y[dig.track]);
+    if (nd) out.push(...uc);
+    return out;
+  }
+  function loopMatrixD(dig, plantD = dig.sysd) {
+    const { N } = loopParts(dig), cols2 = Array.from(
+      { length: N },
+      (_, j) => loopStep(
+        dig,
+        plantD,
+        Array.from({ length: N }, (_2, i) => i === j ? 1 : 0)
+      )
+    );
+    return Array.from({ length: N }, (_, i) => cols2.map((c) => c[i]));
+  }
+  var refAt2 = (r, t) => r.kind === "step" ? r.amp : r.kind === "ramp" ? r.amp * t : r.kind === "sine" ? r.amp * Math.sin(r.freq * t) : 0;
+  function simulateDigital(plant, dig, x0, xh0, r, d, sd, tEnd, nonlinear = false) {
+    const { A, B, C, D, n, m: m2, p } = plant, T2 = dig.T, samples = Math.max(1, Math.floor(tEnd / T2 + 1e-9)), nsub = Math.max(1, Math.min(40, Math.ceil(STEPS / samples))), h = T2 / nsub, total = Math.max(1, Math.round(tEnd / h)), ch = Math.min(Math.max(0, r.ch), m2 - 1), dch = Math.min(Math.max(0, d.ch), m2 - 1), q = dig.mode === "integral", K = dig.K ?? zeros(m2, n), rIn = new Array(m2).fill(0), nu = noiseSequence(samples + 1, p, sd), round = (v) => dig.quant > 0 ? dig.quant * Math.round(v / dig.quant) : v, k0 = d.kind === "none" ? Infinity : Math.round(d.t0 / h), t02 = k0 * h, distAt2 = (t) => t < t02 - 1e-12 ? 0 : d.kind === "step" ? d.amp : d.kind === "sine" ? d.amp * Math.sin(d.freq * (t - t02)) : 0;
+    if (dig.mode === "none" || dig.mode === "statefb") rIn[ch] = 1;
+    if (dig.mode === "precomp") rIn[0] = dig.N;
+    const gd = d.kind === "none" ? { G: [], g0: [] } : generatorOf({ kind: d.kind, freq: d.freq }), nd = gd.g0.length, NX = n + m2 + nd, F = zeros(NX, NX);
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) F[i][j] = A[i][j];
+      for (let j = 0; j < m2; j++) F[i][n + j] = B[i][j];
+      if (nd) F[i][n + m2] = B[i][dch] * d.amp;
+    }
+    for (let i = 0; i < nd; i++) for (let j = 0; j < nd; j++) F[n + m2 + i][n + m2 + j] = gd.G[i][j];
+    const E = expm(F.map((row2) => row2.map((v) => v * h))), f = plant.nonlinear;
+    let x = x0.slice(), w = new Array(m2).fill(0), g = new Array(nd).fill(0), xh = dig.L ? xh0.slice() : null, z = 0, up = new Array(m2).fill(0);
+    if (r.kind === "impulse") x = x.map((v, i) => v + B[i].reduce((acc, b, j) => acc + b * rIn[j] * r.amp, 0));
+    const out = { t: [], x: [], y: [], u: [], r: [], d: [], xhat: xh ? [] : null, ks: [] };
+    for (let i = 0; i <= total; i++) {
+      const t = i * h;
+      if (i === k0) g = gd.g0.slice();
+      if (!x.every(Number.isFinite)) break;
+      if (i % nsub === 0) {
+        const k = i / nsub, rk = r.kind === "impulse" ? 0 : refAt2(r, t), wd2 = w.map((v, j) => v + (j === dch ? distAt2(t) : 0)), ym = mulVec(C, x).map((v, j) => round(v + D[j].reduce((acc, dd, l2) => acc + dd * wd2[l2], 0) + nu[k][j])), e = xh ?? x.map(round), uc = K.map((row2, j) => -row2.reduce((acc, kk, l2) => acc + kk * e[l2], 0) - (q ? dig.kz * z : 0) + rIn[j] * rk), ua = dig.delay ? up : uc;
+        if (xh) {
+          const { A: Ad, B: Bd } = dig.sysd, L = dig.L, yh = mulVec(C, xh).map((v, j) => v + D[j].reduce((acc, dd, l2) => acc + dd * ua[l2], 0));
+          xh = mulVec(Ad, xh).map(
+            (v, j) => v + Bd[j].reduce((acc, b, l2) => acc + b * ua[l2], 0) + L[j].reduce((acc, ll, l2) => acc + ll * (ym[l2] - yh[l2]), 0)
+          );
+          out.xhat.push(e.slice());
+        }
+        if (q) z += T2 * (rk - ym[dig.track]);
+        up = uc;
+        w = ua.slice();
+        out.ks.push(out.t.length);
+      } else if (out.xhat) out.xhat.push(out.xhat.at(-1));
+      const dv = distAt2(t), wd = w.map((v, j) => v + (j === dch ? dv : 0));
+      out.t.push(t);
+      out.x.push(x.slice());
+      out.u.push(w.slice());
+      out.y.push(mulVec(C, x).map((v, j) => v + D[j].reduce((acc, dd, l2) => acc + dd * wd[l2], 0)));
+      out.r.push(r.kind === "impulse" ? 0 : refAt2(r, t));
+      out.d.push(dv);
+      if (i === total) break;
+      if (nonlinear && f) {
+        const hs = h / SUBSTEPS, fx = (xx, tt) => f(
+          xx,
+          w.map((v, j) => v + (j === dch ? distAt2(tt) : 0))
+        );
+        for (let s = 0; s < SUBSTEPS; s++) {
+          const ts = t + s * hs, a1 = fx(x, ts), a2 = fx(
+            x.map((v, j) => v + hs / 2 * a1[j]),
+            ts + hs / 2
+          ), a3 = fx(
+            x.map((v, j) => v + hs / 2 * a2[j]),
+            ts + hs / 2
+          ), a4 = fx(
+            x.map((v, j) => v + hs * a3[j]),
+            ts + hs
+          );
+          x = x.map((v, j) => v + hs / 6 * (a1[j] + 2 * a2[j] + 2 * a3[j] + a4[j]));
+        }
+      } else {
+        const X = mulVec(E, [...x, ...w, ...g]);
+        x = X.slice(0, n);
+        g = X.slice(n + m2);
+      }
+    }
+    return out;
+  }
+  var digitalPoles = (dig, plant = null) => eig(loopMatrixD(dig, plant ? discreteOf(plant, dig.T) : dig.sysd));
+  function controllerCode(dig, lang, sys) {
+    const { n, m: m2, p } = dig.sysd, num = (v) => {
+      const s = Number(v.toPrecision(10)).toString();
+      return lang === "c" && /^-?\d+$/.test(s) ? `${s}.0` : s;
+    }, obs = !!dig.L, q = dig.mode === "integral", K = dig.K ?? zeros(m2, n), rIn = new Array(m2).fill(0);
+    if (dig.mode === "statefb" || dig.mode === "none") rIn[0] = 1;
+    if (dig.mode === "precomp") rIn[0] = dig.N;
+    const mats = [["K", K]];
+    if (obs) mats.push(["Ad", dig.sysd.A], ["Bd", dig.sysd.B], ["C", dig.sysd.C], ["D", dig.sysd.D], ["L", dig.L]);
+    const ins = obs ? `y[${p}] (${sys.outputs.join(", ")})` : `x[${n}] (${sys.states.join(", ")})`, head = [
+      `LambdaPhi: digital controller, sampling period T = ${num(dig.T)} s`,
+      `design: ${dig.design === "continuous" ? "in continuous time, then sampled" : "for the discrete-time model"}` + (dig.delay ? "; the input is applied at the next sample" : ""),
+      `call step() once every T with the measurements ${ins} and the reference r;`,
+      `it returns the input u[${m2}] (${sys.inputs.join(", ")}) to hold until the next call`
+    ];
+    if (lang === "python") {
+      const mat = (M) => "[" + M.map((r) => "[" + r.map(num).join(", ") + "]").join(", ") + "]";
+      return [
+        ...head.map((l2) => `# ${l2}`),
+        ...mats.map(([k, M]) => `${k} = ${mat(M)}`),
+        `N_REF = ${mat([rIn])}[0]  # how r enters each input`,
+        ...q ? [`KZ = ${num(dig.kz)}`, `T = ${num(dig.T)}`, `TRACK = ${dig.track}`] : [],
+        "",
+        "",
+        "class Controller:",
+        "    def __init__(self):",
+        `        self.xh = [0.0] * ${n}  # the estimate of the state`,
+        "        self.z = 0.0  # the integral of the error",
+        `        self.u_prev = [0.0] * ${m2}  # the input computed at the last sample`,
+        "",
+        `    def step(self, ${obs ? "y" : "x"}, r):`,
+        `        e = ${obs ? "self.xh" : "x"}`,
+        `        uc = [-sum(K[i][j] * e[j] for j in range(${n}))${q ? " - KZ * self.z" : ""} + N_REF[i] * r for i in range(${m2})]`,
+        `        u = ${dig.delay ? "self.u_prev" : "uc"}`,
+        ...obs ? [
+          `        yh = [sum(C[i][j] * self.xh[j] for j in range(${n})) + sum(D[i][j] * u[j] for j in range(${m2})) for i in range(${p})]`,
+          `        self.xh = [sum(Ad[i][j] * self.xh[j] for j in range(${n})) + sum(Bd[i][j] * u[j] for j in range(${m2}))`,
+          `                   + sum(L[i][j] * (y[j] - yh[j]) for j in range(${p})) for i in range(${n})]`
+        ] : [],
+        ...q ? [`        self.z += T * (r - ${obs ? "y[TRACK]" : `(${C_row(dig, num)})`})`] : [],
+        "        self.u_prev = uc",
+        "        return u",
+        ""
+      ].join("\n");
+    }
+    const arr = (k, M) => `static const double ${k}[${M.length}][${M[0]?.length ?? 0}] = {${M.map((r) => "{" + r.map(num).join(", ") + "}").join(", ")}};`;
+    return [
+      "/*",
+      ...head.map((l2) => ` * ${l2}`),
+      " */",
+      `#define NX ${n}`,
+      `#define NU ${m2}`,
+      `#define NY ${p}`,
+      ...mats.map(([k, M]) => arr(k, M)),
+      `static const double N_REF[NU] = {${rIn.map(num).join(", ")}}; /* how r enters each input */`,
+      ...q ? [`static const double KZ = ${num(dig.kz)}, T = ${num(dig.T)};`] : [],
+      "",
+      ...obs ? ["static double xh[NX];     /* the estimate of the state */"] : [],
+      ...q ? ["static double z;          /* the integral of the error */"] : [],
+      "static double u_prev[NU]; /* the input computed at the last sample */",
+      "",
+      `void step(const double ${obs ? "y[NY]" : "x[NX]"}, double r, double u[NU])`,
+      "{",
+      `    const double *e = ${obs ? "xh" : "x"};`,
+      "    double uc[NU];",
+      "    int i, j;",
+      "    for (i = 0; i < NU; i++) {",
+      `        uc[i] = N_REF[i] * r${q ? " - KZ * z" : ""};`,
+      "        for (j = 0; j < NX; j++) uc[i] -= K[i][j] * e[j];",
+      "    }",
+      `    for (i = 0; i < NU; i++) u[i] = ${dig.delay ? "u_prev[i]" : "uc[i]"};`,
+      ...obs ? [
+        "    {",
+        "        double yh[NY], next[NX];",
+        "        for (i = 0; i < NY; i++) {",
+        "            yh[i] = 0.0;",
+        "            for (j = 0; j < NX; j++) yh[i] += C[i][j] * xh[j];",
+        "            for (j = 0; j < NU; j++) yh[i] += D[i][j] * u[j];",
+        "        }",
+        "        for (i = 0; i < NX; i++) {",
+        "            next[i] = 0.0;",
+        "            for (j = 0; j < NX; j++) next[i] += Ad[i][j] * xh[j];",
+        "            for (j = 0; j < NU; j++) next[i] += Bd[i][j] * u[j];",
+        "            for (j = 0; j < NY; j++) next[i] += L[i][j] * (y[j] - yh[j]);",
+        "        }",
+        "        for (i = 0; i < NX; i++) xh[i] = next[i];",
+        "    }"
+      ] : [],
+      ...q ? [`    z += T * (r - ${obs ? `y[${dig.track}]` : `(${C_row(dig, num)})`});`] : [],
+      "    for (i = 0; i < NU; i++) u_prev[i] = uc[i];",
+      "}",
+      ""
+    ].join("\n");
+  }
+  var C_row = (dig, num) => dig.sysd.C[dig.track].map((c, j) => c ? `${num(c)} * x[${j}]` : "").filter((s) => s).join(" + ") || "0";
+
   // src/ts/400-dom.ts
   var dom_exports = {};
   __export(dom_exports, {
@@ -3439,7 +3987,11 @@ table.eig th {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
     const font = LANGUAGES[LANG].font, L = 56, R = 14, Tp = 12, B = 40, pw = W - L - R, ph = H - Tp - B;
-    const xs = [...(spec.curves ?? []).flatMap((c) => c.x), ...(spec.marks ?? []).map((m2) => m2.x)], ys = [...(spec.curves ?? []).flatMap((c) => c.y), ...(spec.marks ?? []).map((m2) => m2.y)];
+    const xs = [
+      ...(spec.curves ?? []).flatMap((c) => c.x),
+      ...(spec.marks ?? []).map((m2) => m2.x),
+      ...spec.unit ? [-1, 1] : []
+    ], ys = [...(spec.curves ?? []).flatMap((c) => c.y), ...(spec.marks ?? []).map((m2) => m2.y), ...spec.unit ? [-1, 1] : []];
     const zero = spec.plane || spec.origin ? [0] : [];
     let [x0, x1] = range([...xs, ...zero], spec.plane ? 0.15 : spec.origin ? 0.08 : 0), [y0, y1] = range([...ys, ...zero], spec.plane ? 0.15 : 0.05);
     if (spec.plane) {
@@ -3449,7 +4001,12 @@ table.eig th {
     }
     const X = (x) => L + (x - x0) / (x1 - x0) * pw, Y = (y) => Tp + (y1 - y) / (y1 - y0) * ph;
     frames.set(canvas, { X, Y, x: (px) => x0 + (px - L) / pw * (x1 - x0), y: (py) => y1 - (py - Tp) / ph * (y1 - y0) });
-    if (spec.plane && x0 < 0) {
+    if (spec.plane && spec.unit) {
+      g.fillStyle = "rgba(46,125,50,0.07)";
+      g.beginPath();
+      g.arc(X(0), Y(0), X(1) - X(0), 0, 2 * Math.PI);
+      g.fill();
+    } else if (spec.plane && x0 < 0) {
       g.fillStyle = "rgba(46,125,50,0.07)";
       g.fillRect(L, Tp, Math.min(X(0), L + pw) - L, ph);
     }
@@ -3534,13 +4091,31 @@ table.eig th {
       g.lineTo(X(far * l2.dx), Y(far * l2.dy));
       g.stroke();
     }
+    if (spec.plane && spec.unit) {
+      g.strokeStyle = "#2e7d32";
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.arc(X(0), Y(0), X(1) - X(0), 0, 2 * Math.PI);
+      g.stroke();
+    }
     for (const c of spec.curves ?? []) {
+      if (c.dots) {
+        g.fillStyle = c.color;
+        c.x.forEach((x, i) => {
+          g.beginPath();
+          g.arc(X(x), Y(c.y[i]), 2.6, 0, 2 * Math.PI);
+          g.fill();
+        });
+        continue;
+      }
+      g.globalAlpha = c.faint ? 0.45 : 1;
       g.strokeStyle = c.color;
-      g.lineWidth = c.dot ? 2.5 : 2;
+      g.lineWidth = c.faint ? 1.5 : c.dot ? 2.5 : 2;
       g.setLineDash(c.dot ? [1.5, 3] : c.dashdot ? [8, 3, 2, 3] : c.dash ? [6, 4] : []);
       g.beginPath();
       c.x.forEach((x, i) => i ? g.lineTo(X(x), Y(c.y[i])) : g.moveTo(X(x), Y(c.y[i])));
       g.stroke();
+      g.globalAlpha = 1;
     }
     g.setLineDash([]);
     const seen2 = /* @__PURE__ */ new Map();
@@ -3671,6 +4246,7 @@ table.eig th {
     $("distFreqRow").hidden = S.dist.kind !== "sine";
     $("plantParams").hidden = !S.mismatch;
     $("obsBox").hidden = S.observer === "none";
+    $("sampleBox").hidden = !S.sample.on;
   }
   function defaultObserver() {
     const { sys } = systemOf();
@@ -3690,10 +4266,10 @@ table.eig th {
     }
     if (have && have.length === no) return;
     const poles = Array.from({ length: no }, (_, i) => ({
-      re: i < base.length ? 3 * base[i].re : -2 * (i + 1),
+      re: i < base.length ? discreteDesign() ? base[i].re ** 3 : 3 * base[i].re : -2 * (i + 1),
       im: 0
-    }));
-    S.obsPoles = polesText(poles, 6);
+    })).map((p, i) => discreteDesign() && i >= base.length ? zOfS(p, S.sample.T) : p);
+    S.obsPoles = polesText(poles, discreteDesign() ? 4 : 6);
     input("obsPoles").value = S.obsPoles;
   }
   function fitPoles() {
@@ -3719,7 +4295,10 @@ table.eig th {
     if (!sys) return;
     const n = sys.n + (S.control === "integral" ? 1 : 0);
     if (S.gainBy === "poles" && !S.poles.trim())
-      S.poles = Array.from({ length: n }, (_, i) => String(-(i + 1))).join(", ");
+      S.poles = discreteDesign() ? polesText(
+        Array.from({ length: n }, (_, i) => zOfS({ re: -(i + 1), im: 0 }, S.sample.T)),
+        4
+      ) : Array.from({ length: n }, (_, i) => String(-(i + 1))).join(", ");
     if (S.gainBy === "gain" && !S.K.trim())
       S.K = "[" + Array.from({ length: sys.m }, () => new Array(n).fill(0).join(" ")).join("; ") + "]";
     if (S.gainBy === "lqr") {
@@ -3738,6 +4317,22 @@ table.eig th {
     input("gainK").value = S.K;
     input("lqrQ").value = S.Q;
     input("lqrR").value = S.R;
+  }
+  var discreteDesign = () => S.sample.on && S.sample.design === "discrete";
+  function convertPoles(toZ) {
+    const T2 = S.sample.T;
+    for (const [f, id] of [
+      ["poles", "poles"],
+      ["obsPoles", "obsPoles"]
+    ]) {
+      try {
+        const ps = parsePoles(S[f]), moved = ps.map((p) => toZ ? zOfS(p, T2) : sOfZ(p, T2));
+        if (moved.some((p) => !p)) continue;
+        S[f] = polesText(moved, 4);
+        input(id).value = S[f];
+      } catch {
+      }
+    }
   }
   function fillSettings() {
     const sel = $("model");
@@ -3775,6 +4370,11 @@ table.eig th {
     input("obsPoles").value = S.obsPoles;
     input("xhat0").value = S.xhat0;
     input("noise").value = String(S.noise);
+    input("sampleOn").checked = S.sample.on;
+    input("sampleT").value = String(S.sample.T);
+    $("sampleDesign").value = S.sample.design;
+    input("sampleDelay").checked = S.sample.delay;
+    input("sampleQuant").value = String(S.sample.quant);
     input("specOs").value = Number.isFinite(S.spec.overshoot) ? String(S.spec.overshoot) : "";
     input("specTs").value = Number.isFinite(S.spec.settling) ? String(S.spec.settling) : "";
     input("specU").value = Number.isFinite(S.spec.umax) ? String(S.spec.umax) : "";
@@ -3949,6 +4549,42 @@ table.eig th {
         S[k] = input(id).value;
         onChange();
       });
+    input("sampleOn").addEventListener("change", () => {
+      const was = discreteDesign();
+      S.sample.on = input("sampleOn").checked;
+      if (was !== discreteDesign()) convertPoles(discreteDesign());
+      showInputFields();
+      onChange();
+    });
+    $("sampleDesign").addEventListener("change", (e) => {
+      const was = discreteDesign();
+      S.sample.design = e.target.value === "discrete" ? "discrete" : "continuous";
+      if (was !== discreteDesign()) convertPoles(discreteDesign());
+      onChange();
+    });
+    input("sampleDelay").addEventListener("change", () => {
+      S.sample.delay = input("sampleDelay").checked;
+      onChange();
+    });
+    input("sampleT").addEventListener("input", () => {
+      const v = Number(input("sampleT").value);
+      if (v > 0 && v <= 1e3) {
+        S.sample.T = v;
+        onChange();
+      }
+    });
+    input("sampleQuant").addEventListener("input", () => {
+      const v = Number(input("sampleQuant").value);
+      S.sample.quant = input("sampleQuant").value.trim() !== "" && v >= 0 ? v : 0;
+      onChange();
+    });
+    $("codeLang").addEventListener("change", () => onChange());
+    $("copyCode").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("code").textContent ?? "");
+      } catch {
+      }
+    });
     input("noise").addEventListener("input", () => {
       const v = Number(input("noise").value);
       S.noise = input("noise").value.trim() !== "" && v >= 0 ? v : 0;
@@ -4134,13 +4770,22 @@ table.eig th {
     drawTime: () => drawTime,
     matHtml: () => matHtml
   });
-  function drawTime(sys, r, st, nl, joined = null, servo = false) {
+  function drawTime(sys, r, st, nl, joined = null, servo = false, ks = null, cont = null) {
     const curves = [], legend = [];
     let c = 0;
-    const add3 = (vals, other, names, dash) => names.forEach((name, i) => {
+    const dots = ks && ks.length <= 200 ? ks : null;
+    const add3 = (vals, other, names, dash, ctn) => names.forEach((name, i) => {
       const color = COLORS[c++ % COLORS.length];
       curves.push({ x: r.t, y: vals.map((v) => v[i]), color, dash });
       legend.push(`<span><i class="${dash ? "dash" : ""}" style="border-color:${color}"></i>${esc(name)}</span>`);
+      if (dots && !(vals === r.u))
+        curves.push({ x: dots.map((k) => r.t[k]), y: dots.map((k) => vals[k][i]), color, dots: true });
+      if (cont && ctn) {
+        curves.push({ x: cont.t, y: ctn.map((v) => v[i]), color, faint: true });
+        legend.push(
+          `<span><i class="faint" style="border-color:${color}"></i>${esc(T("{name} (continuous-time control)", { name }))}</span>`
+        );
+      }
       if (nl && other) {
         curves.push({ x: nl.t, y: other.map((v) => v[i]), color, dot: true });
         legend.push(
@@ -4148,7 +4793,7 @@ table.eig th {
         );
       }
     });
-    if (st.plot.x) add3(r.x, nl && nl.x, sys.states, false);
+    if (st.plot.x) add3(r.x, nl && nl.x, sys.states, false, cont?.x);
     const xhat = r.xhat;
     if (st.plot.x && xhat && st.observer !== "none")
       sys.states.forEach((name, i) => {
@@ -4158,8 +4803,8 @@ table.eig th {
           `<span><i class="dashdot" style="border-color:${color}"></i>${esc(T("{name} (estimate)", { name }))}</span>`
         );
       });
-    if (st.plot.y) add3(r.y, nl && nl.y, sys.outputs, true);
-    if (st.plot.u) add3(r.u, null, sys.inputs, true);
+    if (st.plot.y) add3(r.y, nl && nl.y, sys.outputs, true, cont?.y);
+    if (st.plot.u) add3(r.u, null, sys.inputs, true, cont?.u);
     const grey = (vals, name, dot) => {
       curves.push({ x: r.t, y: vals, color: OPEN_COLOR, dash: !dot, dot });
       legend.push(`<span><i class="${dot ? "dot" : "dash"}" style="border-color:${OPEN_COLOR}"></i>${esc(name)}</span>`);
@@ -4295,15 +4940,16 @@ table.eig th {
   var analysis_views_exports = {};
   __export(analysis_views_exports, {
     drawCo: () => drawCo,
+    drawDigital: () => drawDigital,
     drawFeedback: () => drawFeedback,
     drawObserver: () => drawObserver,
     drawServo: () => drawServo,
     drawTf: () => drawTf,
     polyHtml: () => polyHtml
   });
-  function polyHtml(p) {
+  function polyHtml(p, v = "s") {
     const n = p.length - 1, terms = p.map((c, k) => ({ c, e: n - k })).filter((t) => t.c !== 0).map((t, i) => {
-      const a = Math.abs(t.c), sign2 = t.c < 0 ? i ? " − " : "−" : i ? " + " : "", coef = a === 1 && t.e > 0 ? "" : fmt(a), pow = t.e === 0 ? "" : t.e === 1 ? "s" : `s<sup>${t.e}</sup>`;
+      const a = Math.abs(t.c), sign2 = t.c < 0 ? i ? " − " : "−" : i ? " + " : "", coef = a === 1 && t.e > 0 ? "" : fmt(a), pow = t.e === 0 ? "" : t.e === 1 ? v : `${v}<sup>${t.e}</sup>`;
       return sign2 + coef + pow;
     });
     return terms.length ? terms.join("") : "0";
@@ -4355,12 +5001,12 @@ table.eig th {
     } else
       $("coInfo").innerHTML = html + `<p class="note">${esc(T("The canonical forms are shown for a system of one input and one output."))}</p>`;
   }
-  function drawFeedback(sys, K, closedEigs, maxU, maxUnl, servo = false, lqr = null) {
+  function drawFeedback(sys, K, closedEigs, maxU, maxUnl, servo = false, lqr = null, sampled = false) {
     const p = servo ? fromRoots(closedEigs) : charPoly(sub(sys.A, mul(sys.B, K))), big = Math.max(...p.map(Math.abs)), clean = p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c), rowsU = sys.inputs.map(
       (u, i) => `<tr><th>max |${esc(u)}|</th><td>${fmt(maxU[i])}</td>${maxUnl ? `<td>${fmt(maxUnl[i])}</td>` : ""}</tr>`
     ).join("");
     const lqrRows = lqr ? `<tr><th>${esc(T("Least cost J = x(0)ᵀP x(0)"))}</th><td colspan="2">${fmt(lqr.J)}</td></tr>` + (lqr.rd ? `<tr><th>${esc(T("Smallest |1 + K(jωI − A)⁻¹B|"))}</th><td colspan="2">${fmt(lqr.rd.min)}${Number.isFinite(lqr.rd.w) ? ` (ω = ${fmt(lqr.rd.w)})` : " (ω → ∞)"}</td></tr>` : "") : "";
-    $("fbInfo").innerHTML = `<div class="mats">${lqr ? matHtml("P", lqr.P) : ""}${matHtml("K", K)}</div><table class="facts">` + lqrRows + `<tr><th>${esc(T("Poles of the closed loop"))}</th><td colspan="2">${list(closedEigs)}</td></tr><tr><th>${servo ? esc(T("Characteristic polynomial")) : "det(sI − A + BK)"}</th><td colspan="2">${polyHtml(clean)}</td></tr>` + (maxUnl ? `<tr><th></th><td>${esc(T("linear model"))}</td><td>${esc(T("before linearization"))}</td></tr>` : "") + rowsU + `</table>`;
+    $("fbInfo").innerHTML = `<div class="mats">${lqr ? matHtml("P", lqr.P) : ""}${matHtml("K", K)}</div><table class="facts">` + lqrRows + (sampled ? `<tr><th></th><td colspan="2">${esc(T("The poles are in the panel of the digital control."))}</td></tr>` : `<tr><th>${esc(T("Poles of the closed loop"))}</th><td colspan="2">${list(closedEigs)}</td></tr><tr><th>${servo ? esc(T("Characteristic polynomial")) : "det(sI − A + BK)"}</th><td colspan="2">${polyHtml(clean)}</td></tr>`) + (maxUnl ? `<tr><th></th><td>${esc(T("linear model"))}</td><td>${esc(T("before linearization"))}</td></tr>` : "") + rowsU + `</table>`;
   }
   function drawServo(sys, s, m2, st, nl) {
     const out = sys.outputs[s.track], gain = s.mode === "precomp" ? `<tr><th>N</th><td colspan="2">${fmt(s.N)}</td></tr>` : `<tr><th>k<sub>I</sub> = −k<sub>z</sub></th><td colspan="2">${fmt(-s.kz)}</td></tr>`, cell = (v, unit = "") => Number.isFinite(v) ? `${fmt(v)}${unit}` : "—", check = (v, lim) => Number.isFinite(lim) ? Number.isFinite(v) && v <= lim ? ' <b class="ok">✓</b>' : ' <b class="ng">✗</b>' : "", row2 = (name, f, lim = NaN, unit = "") => `<tr><th>${name}</th><td>${cell(f(m2), unit)}${check(f(m2), lim)}</td>${nl ? `<td>${cell(f(nl), unit)}${check(f(nl), lim)}</td>` : ""}</tr>`;
@@ -4386,6 +5032,48 @@ table.eig th {
     })() : "";
     $("obsInfo").innerHTML = `<div class="mats">${matHtml("L", o.L)}</div><table class="facts"><tr><th>${esc(T("Kind"))}</th><td colspan="2">${esc(o.kind === "full" ? T("Full-order observer") : T("Reduced-order observer"))} (${esc(T("{n} states", { n: o.no }))})</td></tr>` + (o.g.length > 1 ? `<tr><th>${esc(T("Weights of the outputs"))}</th><td colspan="2">[${o.g.map((v) => fmt(v)).join(", ")}]</td></tr>` : "") + `<tr><th>${esc(T("Poles of the observer"))}</th><td colspan="2">${list(eig(o.Ao))}</td></tr><tr><th>${esc(T("Characteristic polynomial"))}</th><td colspan="2">${polyHtml(clean)}</td></tr><tr><th>${esc(T("|x − x̂| at the end"))}</th><td colspan="2">${err.map((e, i) => `${esc(sys.states[i])}: ${fmt(e)}`).join(", ")}</td></tr>` + (loop ? `<tr><th>${esc(T("Poles of the whole loop"))}</th><td colspan="2">${list(loop)}</td></tr>` : "") + rowsTf + `</table>`;
   }
+  function drawDigital(sys, dig, loop, withPlant, st) {
+    const open = eig(dig.sysd.A), control = !!dig.K, marks = [
+      ...open.map((e) => ({ x: e.re, y: e.im, color: loop ? OPEN_COLOR : COLORS[1] })),
+      ...(loop ?? []).map((e) => ({ x: e.re, y: e.im, color: COLORS[1] })),
+      ...(dig.obsPoles ?? []).map((e) => ({ x: e.re, y: e.im, color: OBS_COLOR }))
+    ];
+    drawPlot($("zPlot"), {
+      marks,
+      xLabel: T("Real part"),
+      yLabel: T("Imaginary part"),
+      plane: true,
+      unit: true
+    });
+    $("zNote").textContent = loop ? T(
+      "Grey ×: the eigenvalues of A_d (e^(λT) of those of A). Red ×: the poles of the digital control system. Blue ×: the poles of the observer. Stable when every pole is inside the unit circle."
+    ) : T("Red ×: the eigenvalues of A_d (e^(λT) of those of A). Stable when every one is inside the unit circle.");
+    const i = Math.min(st.io.out, sys.p - 1), j = Math.min(st.io.in, sys.m - 1), g = transferFunction(dig.sysd, i, j), name = sys.m * sys.p > 1 ? `G<sub>${i + 1}${j + 1}</sub>(z)` : "G(z)", clean = (p) => {
+      const big = Math.max(...p.map(Math.abs));
+      return p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c);
+    }, radiusRow = (zs) => {
+      const rho = radius(zs);
+      return `${fmt(rho)} <b class="${rho < 1 ? "ok" : "ng"}">${rho < 1 ? "✓" : "✗"}</b>`;
+    }, rowsHtml = row(T("Sampling period T (s)"), fmt(dig.T)) + row(T("Eigenvalues of A_d"), list(open)) + row(
+      T("Pulse transfer function"),
+      `${name} = <span class="frac"><span>${polyHtml(clean(g.num), "z")}</span><span>${polyHtml(clean(g.den), "z")}</span></span>`
+    ) + (control ? row(
+      T("Design"),
+      esc(
+        T(
+          dig.design === "continuous" ? "In continuous time, then sampled" : "For the discrete-time model (poles as z)"
+        )
+      )
+    ) + (dig.poles ? row(T("Poles of the design (z)"), list(dig.poles)) : "") : "") + (loop ? row(T("Poles of the digital control system"), list(loop)) + row(T("Largest |z| (stable below 1)"), radiusRow(loop)) : row(T("Largest |z| (stable below 1)"), radiusRow(open))) + (withPlant ? row(T("Poles with the plant simulated"), list(withPlant)) + row(T("Largest |z| with the plant"), radiusRow(withPlant)) : "");
+    $("dtInfo").innerHTML = `<div class="mats">${matHtml("A<sub>d</sub>", dig.sysd.A)}${matHtml("B<sub>d</sub>", dig.sysd.B)}${dig.L ? matHtml("L", dig.L) : ""}</div><table class="facts">${rowsHtml}</table>`;
+    $("codeBox").hidden = !control;
+    if (control)
+      $("code").textContent = controllerCode(
+        dig,
+        $("codeLang").value === "python" ? "python" : "c",
+        sys
+      );
+  }
 
   // src/ts/440-update.ts
   var update_exports = {};
@@ -4405,8 +5093,13 @@ table.eig th {
       }
     const fb = sys ? servoOf(sys, S) : null;
     if (fb) Object.assign(errors, fb.errors);
+    const dg = sys ? digitalOf(sys, S) : null;
+    if (dg && S.sample.design === "discrete") {
+      for (const k of ["poles", "K", "Q", "R"]) delete errors[k];
+    }
+    if (dg) Object.assign(errors, dg.errors);
     const ob = sys ? observerOf(sys, S) : null;
-    if (ob) Object.assign(errors, ob.errors);
+    if (ob && !(dg && S.sample.design === "discrete")) Object.assign(errors, ob.errors);
     let xh0 = null;
     if (sys && ob?.obs)
       try {
@@ -4422,8 +5115,9 @@ table.eig th {
     }
     showErrors(errors);
     $("fbPanel").hidden = !fb;
-    $("obsPanel").hidden = !ob;
-    if (!sys || !x0) {
+    $("obsPanel").hidden = !ob || !!dg;
+    $("dtPanel").hidden = !dg;
+    if (!sys || !x0 || dg && !dg.dig) {
       lastResult = null;
       clearViews();
       setMotion(S.model, {}, null);
@@ -4432,10 +5126,22 @@ table.eig th {
       $("coPanel").hidden = true;
       return;
     }
-    const input2 = { kind: S.input, amp: S.amp, freq: S.freq, ch: S.ch }, eigs = eigenvalues(sys), servo = fb?.servo ?? null, K = servo?.K ?? null, isServo = servo?.mode === "precomp" || servo?.mode === "integral", closed = K && !isServo ? closedLoop(sys, K) : null, closedEigs = servo ? servoPoles(sys, servo) : null, withNl = S.compare && !!plant.nonlinear, obs = ob?.obs && xh0 ? ob.obs : null, withObs = !!obs || S.noise > 0, joined = withObs || isServo || S.dist.kind !== "none" || plant !== sys, response = withObs ? simulateObserver(plant, servo, obs, x0, xh0 ?? x0, input2, S.dist, S.noise, S.tEnd) : joined ? simulateServo(plant, servo, x0, input2, S.dist, S.tEnd) : K ? simulateLoop(sys, K, x0, input2, S.tEnd) : simulate(sys, x0, input2, S.tEnd), nonlinear = !withNl ? null : withObs ? simulateObserver(plant, servo, obs, x0, xh0 ?? x0, input2, S.dist, S.noise, S.tEnd, STEPS, true) : joined ? simulateServo(plant, servo, x0, input2, S.dist, S.tEnd, STEPS, true) : K ? simulateLoop(sys, K, x0, input2, S.tEnd, true) : simulateNonlinear(sys, sys.nonlinear, x0, input2, S.tEnd), maxU = maxInput(response), until = S.dist.kind !== "none" ? S.dist.t0 : Infinity, measures = isServo ? servoMeasures(response, servo.track, until) : null;
+    const input2 = { kind: S.input, amp: S.amp, freq: S.freq, ch: S.ch }, eigs = eigenvalues(sys), servo = fb?.servo ?? null, K = servo?.K ?? null, isServo = servo?.mode === "precomp" || servo?.mode === "integral", closed = K && !isServo ? closedLoop(sys, K) : null, closedEigs = servo ? servoPoles(sys, servo) : null, withNl = S.compare && !!plant.nonlinear, obs = ob?.obs && xh0 ? ob.obs : null, withObs = !!obs || S.noise > 0, joined = withObs || isServo || S.dist.kind !== "none" || plant !== sys, contResponse = withObs ? simulateObserver(plant, servo, obs, x0, xh0 ?? x0, input2, S.dist, S.noise, S.tEnd) : joined ? simulateServo(plant, servo, x0, input2, S.dist, S.tEnd) : K ? simulateLoop(sys, K, x0, input2, S.tEnd) : simulate(sys, x0, input2, S.tEnd), contNl = !withNl ? null : withObs ? simulateObserver(plant, servo, obs, x0, xh0 ?? x0, input2, S.dist, S.noise, S.tEnd, STEPS, true) : joined ? simulateServo(plant, servo, x0, input2, S.dist, S.tEnd, STEPS, true) : K ? simulateLoop(sys, K, x0, input2, S.tEnd, true) : simulateNonlinear(sys, sys.nonlinear, x0, input2, S.tEnd), dig = dg?.dig ?? null, response = dig ? simulateDigital(plant, dig, x0, xh0 ?? new Array(sys.n).fill(0), input2, S.dist, S.noise, S.tEnd) : contResponse, nonlinear = dig && withNl ? simulateDigital(
+      plant,
+      dig,
+      x0,
+      xh0 ?? new Array(sys.n).fill(0),
+      input2,
+      S.dist,
+      S.noise,
+      S.tEnd,
+      true
+    ) : dig ? null : contNl, maxU = maxInput(response), act = dig ? dig.K ? { mode: dig.mode, K: dig.K, N: dig.N, kz: dig.kz, track: dig.track } : null : servo, actServo = act?.mode === "precomp" || act?.mode === "integral", until = S.dist.kind !== "none" ? S.dist.t0 : Infinity, measures = actServo ? servoMeasures(response, act.track, until) : null;
+    const dPoles = dig && (dig.K || dig.L) ? digitalPoles(dig) : null, dPlant = dig && dPoles && plant !== sys ? digitalPoles(dig, plant) : null;
     const obsEigs = obs ? observerPoles(obs) : null, loopEigs = obs && servo && K ? eig(loopMatrix(sys, servo, obs)) : null;
     let lqrInfo = null;
-    if (fb?.lqr && servo) {
+    if (dig?.lqr) lqrInfo = { P: dig.lqr.P, J: lqrCost(dig.lqr.P, dig.mode === "integral" ? [...x0, 0] : x0), rd: null };
+    else if (!dig && fb?.lqr && servo) {
       const design = servo.mode === "integral" ? augmented(sys, servo.track) : sys, xs = servo.mode === "integral" ? [...x0, 0] : x0;
       lqrInfo = {
         P: fb.lqr.P,
@@ -4458,28 +5164,37 @@ table.eig th {
       response,
       nonlinear,
       maxU,
-      measures
+      measures,
+      dig,
+      dPoles,
+      dPlant
     };
     drawSystem(sys);
-    drawEigs(eigs, closedEigs, obsEigs, loopEigs);
-    if (obs) drawObserver(sys, obs, servo && K ? servo : null, loopEigs, response);
+    if (dig) drawEigs(eigs);
+    else drawEigs(eigs, closedEigs, obsEigs, loopEigs);
+    if (dig) drawDigital(sys, dig, dPoles, dPlant, S);
+    else if (obs) drawObserver(sys, obs, servo && K ? servo : null, loopEigs, response);
     else {
       const e = ob?.errors.obsPoles ?? ob?.errors.xhat0;
       $("obsInfo").innerHTML = e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : "";
     }
-    drawTime(sys, response, S, nonlinear, joined ? response : null, isServo);
+    drawTime(
+      sys,
+      response,
+      S,
+      nonlinear,
+      joined || dig ? response : null,
+      actServo,
+      dig ? response.ks : null,
+      dig && S.sample.design === "continuous" && (servo || obs) ? contResponse : null
+    );
     $("phasePanel").hidden = sys.n < 2;
-    if (sys.n >= 2) drawPhase(closed ?? sys, closedEigs ?? eigs, response, S, nonlinear, joined);
-    if (K && closedEigs) {
-      drawFeedback(sys, K, closedEigs, maxU, nonlinear ? maxInput(nonlinear) : null, isServo, lqrInfo);
-      if (isServo)
-        drawServo(
-          sys,
-          servo,
-          measures,
-          S,
-          nonlinear ? servoMeasures(nonlinear, servo.track, until) : null
-        );
+    if (sys.n >= 2)
+      drawPhase(dig ? sys : closed ?? sys, dig ? eigs : closedEigs ?? eigs, response, S, nonlinear, joined || !!dig);
+    if (act?.K && (dig || closedEigs)) {
+      drawFeedback(sys, act.K, closedEigs ?? [], maxU, nonlinear ? maxInput(nonlinear) : null, actServo, lqrInfo, !!dig);
+      if (actServo)
+        drawServo(sys, act, measures, S, nonlinear ? servoMeasures(nonlinear, act.track, until) : null);
     } else {
       const e = fb?.errors.poles ?? fb?.errors.K;
       $("fbInfo").innerHTML = e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : "";
@@ -4502,7 +5217,7 @@ table.eig th {
     const raw = Math.abs(px), p = 10 ** Math.floor(Math.log10(raw || 1));
     return [1, 2, 5, 10].map((k) => k * p).find((s) => s >= raw);
   }
-  var fields = () => [
+  var fields = () => S.sample.on ? [] : [
     ...S.control !== "none" && S.gainBy === "poles" ? ["poles"] : [],
     ...S.observer !== "none" ? ["obsPoles"] : []
   ];
@@ -4722,7 +5437,7 @@ table.eig th {
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["055-poly.ts", poly_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["093-lqr.ts", lqr_exports], ["095-feedback.ts", feedback_exports], ["097-servo.ts", servo_exports], ["098-observer.ts", observer_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["425-motion.ts", motion_exports], ["430-views.ts", views_exports], ["435-animation.ts", animation_exports], ["438-analysis-views.ts", analysis_views_exports], ["440-update.ts", update_exports], ["445-pole-drag.ts", pole_drag_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["990-init.ts", init_exports]])
+  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["055-poly.ts", poly_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["093-lqr.ts", lqr_exports], ["095-feedback.ts", feedback_exports], ["097-servo.ts", servo_exports], ["098-observer.ts", observer_exports], ["099-digital.ts", digital_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["425-motion.ts", motion_exports], ["430-views.ts", views_exports], ["435-animation.ts", animation_exports], ["438-analysis-views.ts", analysis_views_exports], ["440-update.ts", update_exports], ["445-pole-drag.ts", pole_drag_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m2)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

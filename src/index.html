@@ -144,6 +144,18 @@
       <div id="plantParams"></div>
       <div class="err" id="errPlant"></div>
     </div>
+    <h2 data-i18n>Digital control</h2>
+    <label class="check"><input type="checkbox" id="sampleOn"> <span data-i18n>Sample with a zero-order hold (the controller acts at the sampling times)</span></label>
+    <div id="sampleBox">
+      <label class="row"><span data-i18n>Sampling period T (s)</span><input id="sampleT" type="number" step="any" min="0"></label>
+      <label class="row"><span data-i18n>Design</span><select id="sampleDesign">
+        <option value="continuous" data-i18n>In continuous time, then sampled</option>
+        <option value="discrete" data-i18n>For the discrete-time model (poles as z)</option>
+      </select></label>
+      <label class="check"><input type="checkbox" id="sampleDelay"> <span data-i18n>Delay of one sample (the input is applied at the next sample)</span></label>
+      <label class="row"><span data-i18n>Resolution of the A/D conversion (0: none)</span><input id="sampleQuant" type="number" step="any" min="0"></label>
+      <p class="note" data-i18n>The plant moves in continuous time; the controller measures at t = kT and holds its input until the next sample. With the discrete-time design the poles (also of the observer) are written as z: 0 for deadbeat control; LQR uses the cost Σ(xᵀQx + uᵀRu).</p>
+    </div>
     <h2 data-i18n>Time</h2>
     <label class="row"><span data-i18n>End time (s)</span><input id="tEnd" type="number" step="any" min="0"></label>
   </section>
@@ -193,6 +205,23 @@
     <section class="card" id="obsPanel">
       <h2 data-i18n>Observer</h2>
       <div id="obsInfo"></div>
+    </section>
+    <section class="card" id="dtPanel">
+      <h2 data-i18n>Digital control</h2>
+      <div class="eig-wrap">
+        <canvas id="zPlot" class="plot square"></canvas>
+        <div id="dtInfo"></div>
+      </div>
+      <p class="note" id="zNote"></p>
+      <div id="codeBox">
+        <div class="h2row"><h3 data-i18n>Update equations of the controller</h3>
+          <span class="axes"><select id="codeLang" aria-label="Language of the program">
+            <option value="c">C</option>
+            <option value="python">Python</option>
+          </select> <button type="button" id="copyCode" data-i18n>Copy</button></span>
+        </div>
+        <pre id="code" class="code"></pre>
+      </div>
     </section>
     <section class="card" id="tfPanel">
       <div class="h2row"><h2 data-i18n>Transfer function</h2>

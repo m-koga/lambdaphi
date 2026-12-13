@@ -19,6 +19,7 @@ import {
   systemOf,
 } from './060-state.ts';
 import { parsePoles, polesText } from './095-feedback.ts';
+import { sOfZ, zOfS } from './099-digital.ts';
 import { $, esc } from './400-dom.ts';
 
 let onChange: () => void = () => {};
@@ -124,6 +125,7 @@ function showInputFields() {
   $('distFreqRow').hidden = S.dist.kind !== 'sine';
   $('plantParams').hidden = !S.mismatch;
   $('obsBox').hidden = S.observer === 'none';
+  $('sampleBox').hidden = !S.sample.on;
 }
 // the observer turned on with no poles written: three times the poles of the control (or -2, -4, …), as many as
 // the observer needs
@@ -145,10 +147,10 @@ function defaultObserver() {
   }
   if (have && have.length === no) return;
   const poles = Array.from({ length: no }, (_, i) => ({
-    re: i < base.length ? 3 * base[i].re : -2 * (i + 1),
+    re: i < base.length ? (discreteDesign() ? base[i].re ** 3 : 3 * base[i].re) : -2 * (i + 1),
     im: 0,
-  }));
-  S.obsPoles = polesText(poles, 6);
+  })).map((p, i) => (discreteDesign() && i >= base.length ? zOfS(p, S.sample.T) : p));
+  S.obsPoles = polesText(poles, discreteDesign() ? 4 : 6);
   input('obsPoles').value = S.obsPoles;
 }
 // the number of poles a control needs: n, or n + 1 with the integrator; a list of another length is made to fit
@@ -177,7 +179,12 @@ function defaultFeedback() {
   if (!sys) return;
   const n = sys.n + (S.control === 'integral' ? 1 : 0);
   if (S.gainBy === 'poles' && !S.poles.trim())
-    S.poles = Array.from({ length: n }, (_, i) => String(-(i + 1))).join(', ');
+    S.poles = discreteDesign()
+      ? polesText(
+          Array.from({ length: n }, (_, i) => zOfS({ re: -(i + 1), im: 0 }, S.sample.T)),
+          4,
+        )
+      : Array.from({ length: n }, (_, i) => String(-(i + 1))).join(', ');
   if (S.gainBy === 'gain' && !S.K.trim())
     S.K = '[' + Array.from({ length: sys.m }, () => new Array(n).fill(0).join(' ')).join('; ') + ']';
   // the weights: Q = I and R = I, as the rows of their diagonals; a Q of the wrong size (the integrator turned on
@@ -198,6 +205,28 @@ function defaultFeedback() {
   input('gainK').value = S.K;
   input('lqrQ').value = S.Q;
   input('lqrR').value = S.R;
+}
+
+// the poles are written as z (digital control designed for the discrete-time model)
+const discreteDesign = () => S.sample.on && S.sample.design === 'discrete';
+// the poles written moved between s and z (z = e^{sT}) when the way of the design changes; a list that cannot be
+// read or moved is left as it is
+function convertPoles(toZ: boolean) {
+  const T = S.sample.T;
+  for (const [f, id] of [
+    ['poles', 'poles'],
+    ['obsPoles', 'obsPoles'],
+  ] as const) {
+    try {
+      const ps = parsePoles(S[f]),
+        moved = ps.map(p => (toZ ? zOfS(p, T) : sOfZ(p, T)));
+      if (moved.some(p => !p)) continue;
+      S[f] = polesText(moved as { re: number; im: number }[], 4);
+      input(id).value = S[f];
+    } catch {
+      // left as it is
+    }
+  }
 }
 
 /** Writes S into every input of the panel */
@@ -242,6 +271,11 @@ export function fillSettings() {
   input('obsPoles').value = S.obsPoles;
   input('xhat0').value = S.xhat0;
   input('noise').value = String(S.noise);
+  input('sampleOn').checked = S.sample.on;
+  input('sampleT').value = String(S.sample.T);
+  $<HTMLSelectElement>('sampleDesign').value = S.sample.design;
+  input('sampleDelay').checked = S.sample.delay;
+  input('sampleQuant').value = String(S.sample.quant);
   input('specOs').value = Number.isFinite(S.spec.overshoot) ? String(S.spec.overshoot) : '';
   input('specTs').value = Number.isFinite(S.spec.settling) ? String(S.spec.settling) : '';
   input('specU').value = Number.isFinite(S.spec.umax) ? String(S.spec.umax) : '';
@@ -424,6 +458,44 @@ export function initSettings() {
       S[k] = input(id).value;
       onChange();
     });
+  // digital control: a change between the continuous and the discrete-time design moves the poles written
+  input('sampleOn').addEventListener('change', () => {
+    const was = discreteDesign();
+    S.sample.on = input('sampleOn').checked;
+    if (was !== discreteDesign()) convertPoles(discreteDesign());
+    showInputFields();
+    onChange();
+  });
+  $<HTMLSelectElement>('sampleDesign').addEventListener('change', e => {
+    const was = discreteDesign();
+    S.sample.design = (e.target as HTMLSelectElement).value === 'discrete' ? 'discrete' : 'continuous';
+    if (was !== discreteDesign()) convertPoles(discreteDesign());
+    onChange();
+  });
+  input('sampleDelay').addEventListener('change', () => {
+    S.sample.delay = input('sampleDelay').checked;
+    onChange();
+  });
+  input('sampleT').addEventListener('input', () => {
+    const v = Number(input('sampleT').value);
+    if (v > 0 && v <= 1e3) {
+      S.sample.T = v;
+      onChange();
+    }
+  });
+  input('sampleQuant').addEventListener('input', () => {
+    const v = Number(input('sampleQuant').value);
+    S.sample.quant = input('sampleQuant').value.trim() !== '' && v >= 0 ? v : 0;
+    onChange();
+  });
+  $<HTMLSelectElement>('codeLang').addEventListener('change', () => onChange());
+  $('copyCode').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('code').textContent ?? '');
+    } catch {
+      // the page may not be allowed to write to the clipboard: the text can still be selected
+    }
+  });
   input('noise').addEventListener('input', () => {
     const v = Number(input('noise').value);
     S.noise = input('noise').value.trim() !== '' && v >= 0 ? v : 0;

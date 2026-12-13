@@ -169,3 +169,29 @@ test('settings: LQR as the way of the gain, for state feedback and the integral 
     g = feedbackOf(two, { ...(st as object), R: '[1 2]' } as never)!;
   assert.ok(g.K && g.K.length === 2);
 });
+
+test('discrete-time Riccati equation: scalar against the formula, and the residual for the pendulum', async () => {
+  const { dare, dlqrOf } = await import('../src/ts/093-lqr.ts');
+  // p = a²p − a²b²p²/(r + b²p) + q, solved as a quadratic: b²p² + (r − a²r − b²q)p − qr = 0
+  for (const [a, b, q, r] of [
+    [1.2, 0.5, 1, 1],
+    [0.5, 1, 2, 0.1],
+  ]) {
+    const B2 = b * b,
+      c1 = r - a * a * r - B2 * q,
+      p = (-c1 + Math.sqrt(c1 * c1 + 4 * B2 * q * r)) / (2 * B2);
+    assert.ok(close(dare([[a]], [[b]], [[q]], [[r]])[0][0], p, 1e-9));
+  }
+  const { expm } = await import('../src/ts/030-matrix.ts');
+  const sys = sysOf('pendulum'),
+    T = 0.05,
+    F = expm([...sys.A.map((r, i) => [...r, sys.B[i][0]]), [0, 0, 0, 0, 0]].map(r => r.map(x => x * T))),
+    Ad = F.slice(0, 4).map(r => r.slice(0, 4)),
+    Bd = F.slice(0, 4).map(r => [r[4]]),
+    Q = [1, 1, 1, 1].map((x, i) => [0, 0, 0, 0].map((_, j) => (i === j ? x : 0))),
+    { K, P } = dlqrOf({ A: Ad, B: Bd }, Q, [[1]]),
+    AK = sub(Ad, mul(Bd, K)),
+    Res = sub(add(mul(mul(transpose(AK), P), AK), add(Q, mul(transpose(K), K))), P);
+  assert.ok(Math.max(...Res.flat().map(Math.abs)) < 1e-8 * Math.max(...P.flat().map(Math.abs)));
+  assert.ok(Math.max(...eig(AK).map(z => Math.hypot(z.re, z.im))) < 1);
+});

@@ -283,3 +283,26 @@ table.eig th {
   border-top-style: dashed;
   border-top-width: 3px;
 }
+
+/* the update equations of the digital controller */
+#codeBox {
+  margin-top: 12px;
+}
+#codeBox h3 {
+  font-size: 14px;
+  margin: 0;
+}
+pre.code {
+  max-height: 320px;
+  overflow: auto;
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  background: #f6f5f1;
+  border: 1px solid #e3e0d8;
+  border-radius: 6px;
+  font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+}
+.legend i.faint {
+  opacity: 0.45;
+}
