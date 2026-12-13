@@ -724,5 +724,113 @@
   },
   "Λ: the relative gain array. A diagonal of 1 means little interaction; elements far from 0 and 1 off the diagonal mean strong interaction.": {
     "ja": "Λ：相対ゲイン行列。対角要素が 1 なら干渉が小さく、0 や 1 から遠い要素は干渉が強いことを表す。"
+  },
+  "Design task": {
+    "ja": "設計課題"
+  },
+  "Task": {
+    "ja": "課題"
+  },
+  "Number": {
+    "ja": "番号"
+  },
+  "Start the task": {
+    "ja": "課題を始める"
+  },
+  "Reference design": {
+    "ja": "参考の設計"
+  },
+  "Each number gives a plant and conditions of its own. “Start the task” sets them (and removes the control); then design the controller below. The panel of the task grades every change. “Reference design” replaces your design by one that meets the task.": {
+    "ja": "番号ごとに制御対象と条件が変わる．「課題を始める」でそれらを設定し（制御は外れる），その下で制御器を設計する．課題のパネルが変更のたびに採点する．「参考の設計」は，設計を課題を満たす一つの設計に置き換える．"
+  },
+  "Integral servo of a DC motor": {
+    "ja": "DC モーターの積分型サーボ系"
+  },
+  "State feedback with an observer": {
+    "ja": "オブザーバを使う状態フィードバック"
+  },
+  "Cart inverted pendulum (integral servo)": {
+    "ja": "台車型倒立振子（積分型サーボ系）"
+  },
+  "Digital control of a DC motor": {
+    "ja": "DC モーターのディジタル制御"
+  },
+  "Settling time (2 %) (s)": {
+    "ja": "整定時間（2 %）（s）"
+  },
+  "Largest |u|": {
+    "ja": "|u| の最大値"
+  },
+  "Error |r − y| at the end": {
+    "ja": "終端の偏差 |r − y|"
+  },
+  "Largest |θ| (rad)": {
+    "ja": "|θ| の最大値（rad）"
+  },
+  "Time until |x| stays within 5 % of x(0) (s)": {
+    "ja": "|x| が x(0) の 5 % 以内に収まるまでの時間（s）"
+  },
+  "An observer (of full or reduced order)": {
+    "ja": "オブザーバ（同一次元または最小次元）"
+  },
+  "Digital control (sampled)": {
+    "ja": "ディジタル制御（サンプリングする）"
+  },
+  "The output followed is the position x of the cart": {
+    "ja": "追従させる出力は台車の位置 x"
+  },
+  "Design task {n}: {name}": {
+    "ja": "設計課題 {n}：{name}"
+  },
+  "The plant or the conditions of the task have been changed. Press “Start the task” to set them again.": {
+    "ja": "制御対象または課題の条件が変わっている．「課題を始める」で設定し直す．"
+  },
+  "Requirements": {
+    "ja": "求める構成"
+  },
+  "Specifications": {
+    "ja": "仕様"
+  },
+  "Limit": {
+    "ja": "上限"
+  },
+  "Value": {
+    "ja": "値"
+  },
+  "All the requirements and specifications are met.": {
+    "ja": "構成と仕様をすべて満たしている．"
+  },
+  "Not all are met yet.": {
+    "ja": "まだ満たしていない項目がある．"
+  },
+  "Make the angular velocity ω of the DC motor follow the step reference r = {r} rad/s, and reject the step disturbance d = {d} V added to the voltage from t = {t0} s. Overshoot and settling time are measured before the disturbance starts.": {
+    "ja": "DC モーターの角速度 ω をステップ状の目標値 r = {r} rad/s に追従させ，t = {t0} s から電圧に加わるステップ状の外乱 d = {d} V を除去する．行き過ぎ量と整定時間は外乱が始まる前の応答で測る．"
+  },
+  "Make the angular velocity ω of the DC motor follow the step reference r = {r} rad/s by a digital controller with the sampling period T = {T} s and a delay of one sample, and reject the step disturbance d = {d} V added to the voltage from t = {t0} s. Overshoot and settling time are measured before the disturbance starts.": {
+    "ja": "サンプリング周期 T = {T} s，1 サンプルの遅れがあるディジタル制御器で，DC モーターの角速度 ω をステップ状の目標値 r = {r} rad/s に追従させ，t = {t0} s から電圧に加わるステップ状の外乱 d = {d} V を除去する．行き過ぎ量と整定時間は外乱が始まる前の応答で測る．"
+  },
+  "Bring the mass of the mass-spring-damper system from x(0) = {x0} m back to 0 by a state feedback. Only the position x is measured, with noise of standard deviation {sd} m: estimate the state by an observer starting from x̂(0) = 0.": {
+    "ja": "質量・ばね・ダンパ系の質点を，状態フィードバックで x(0) = {x0} m から 0 に戻す．測れるのは位置 x だけで，標準偏差 {sd} m の雑音が加わる．状態は x̂(0) = 0 から始めるオブザーバで推定する．"
+  },
+  "Move the cart of the inverted pendulum to the position x = {r} m by an integral servo system, keeping the pendulum upright. The specifications must also be met by the model before linearization.": {
+    "ja": "積分型サーボ系で，振子を倒さずに倒立振子の台車を位置 x = {r} m まで動かす．線形化する前のモデルでも仕様を満たすこと．"
+  },
+  "An integral servo system (Control: “Servo: integrator”)": {
+    "ja": "積分型サーボ系（制御：「サーボ系（積分器）」）"
+  },
+  "A state feedback (Control: “State feedback u = −Kx + v”)": {
+    "ja": "状態フィードバック（制御：「状態フィードバック u = −Kx + v」）"
+  },
+  "Plant: {name} ({params})": {
+    "ja": "制御対象：{name}（{params}）"
+  },
+  "Manual": {
+    "ja": "マニュアル"
+  },
+  "User manual": {
+    "ja": "利用者マニュアル"
+  },
+  "Close": {
+    "ja": "閉じる"
   }
 }

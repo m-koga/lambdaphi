@@ -8,7 +8,7 @@ LambdaPhi (λΦ: the eigenvalues λ and the transition matrix Φ) is a simulator
 browser, for a course of modern control and its textbook "Hands-On Modern Control". It is the sister app of
 [SigmaOmega](https://github.com/m-koga/sigmaomega) (classical control).
 
-## What it does (version 0.9)
+## What it does (version 1.0)
 
 - **System**: an example system with its physical parameters (DC motor, mass-spring-damper, cart inverted pendulum
   linearized about the upright position, four-tank system with two pumps linearized about its operating point), or the matrices A, B, C, D written as `[0 1; -2 -3]` (with expressions
@@ -46,6 +46,12 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
   continuous-time control beside it; the update equations of the controller as a C or Python program.
 - **Observers** of full and reduced order (the estimate drawn with the state, the poles draggable), control with
   the estimate (the poles of the whole loop, the controller as a transfer function), and measurement noise.
+- **Design tasks** with grading: an integral servo of a DC motor, a state feedback with an observer, the cart
+  inverted pendulum (also checked on the model before linearization) and digital control. Each number gives a plant
+  and conditions of its own; the panel of the task grades the requirements and specifications (✓/✗) at every
+  change, and "Reference design" puts a design that meets the task.
+- **User manual** in Japanese and English ([docs/manual](docs/manual/manual.en.md)), also opened by "Manual" in the
+  page.
 - **Links and files**: "Copy link" puts the settings in the address (`#lang=…&s=…`); "Save" and "Open" use a JSON
   file. Japanese and English.
 
@@ -54,13 +60,15 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 | Path | What it is |
 |---|---|
 | `src/index.html`, `src/css/`, `src/i18n.json` | The page template, its style sheet and the Japanese texts |
-| `src/ts/010–095` | The computing layers (no page): change log, languages, translation, matrices (solve, `expm`, `eig`), parser, models, polynomials and realizations, settings, response, scenarios, analysis (transfer functions, step measures, ranks, controllability and observability), state feedback (poles as text, pole placement, the closed loop), servo systems (precompensation, the augmented system, disturbances, the joined simulation, measures), observers (full and reduced order, placement for several outputs, the loop with the estimate, noise) |
+| `src/ts/010–105` | The computing layers (no page): change log, languages, translation, matrices (solve, `expm`, `eig`), parser, models, polynomials and realizations, settings, response, scenarios, analysis (transfer functions, step measures, ranks, controllability and observability), state feedback (poles as text, pole placement, the closed loop), servo systems (precompensation, the augmented system, disturbances, the joined simulation, measures), observers (full and reduced order, placement for several outputs, the loop with the estimate, noise), LQR, digital control, the run of the settings, design tasks and their grading |
 | `src/ts/400–990` | The page: elements, plots, settings panel, motion scenes, views, animation, `update()`, dragging the poles, links and files, language, the textbook's channel, start-up |
-| `scripts/build.ts` | Builds `index.html` (`npm run build`) |
+| `scripts/build.ts` | Builds `index.html` (`npm run build`), with the manual as HTML |
+| `docs/manual/` | The user manual (`manual.ja.md`, `manual.en.md`) and its screenshots `img/` |
+| `scripts/manual*.ts` | Fills the generated blocks of the manual (version, table of contents) and takes its screenshots (`npm run manual`, `-- --shots`), and turns it into HTML |
 | `scripts/build-core.ts` | Builds `core/lambdaphi-core.js`, the computing layers for the textbook (`npm run core`) |
 | `scripts/publish-edits.ts` | The edits that turn the published page into the new one, for publishing from an account that may edit the artifact but does not own it (`npm run edits -- <live version>`) |
 | `PLAN.md` | The plan of the app (in Japanese): functions by chapter, numerical methods, the order of the versions and the progress |
-| `tests/` | Unit tests (`node --test`): matrices, parser, response, settings and scenarios, analysis, state feedback, servo systems, observers, dictionary, layers, licenses, build, publishing edits |
+| `tests/` | Unit tests (`node --test`): matrices, parser, response, settings and scenarios, analysis, state feedback, servo systems, observers, LQR, digital control, four-tank system, design tasks, manual, dictionary, layers, licenses, build, publishing edits |
 | `ui/` | Browser tests (Playwright) |
 
 ## Development

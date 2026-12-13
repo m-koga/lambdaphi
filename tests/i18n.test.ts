@@ -23,7 +23,8 @@ export function texts(): Set<string> {
     for (const m of src.matchAll(/\b(?:T|new InputError)\(\s*'((?:[^'\\]|\\.)*)'/g)) out.add(unq(m[1]));
     for (const m of src.matchAll(/\b(?:T|new InputError)\(\s*"((?:[^"\\]|\\.)*)"/g)) out.add(unq(m[1]));
     // the texts of a table translated later: the values of an object literal marked "// T: …" on the line before
-    for (const m of src.matchAll(/\/\/ T:[^\n]*\n\s*[^{]*\{([^}]*)\}/g))
+    // (they may hold {names})
+    for (const m of src.matchAll(/\/\/ T:[^\n]*\n\s*[^{]*\{((?:[^{}]|\{\w+\})*)\}/g))
       for (const v of m[1].matchAll(/:\s*'((?:[^'\\]|\\.)*)'/g)) out.add(unq(v[1]));
   }
   for (const m of Object.values(MODELS)) {

@@ -3,40 +3,29 @@
 /* ================= update(): from the settings to the views =================
    The system of the settings, its eigenvalues and its response, computed again after every change. The last results
    are kept in lastResult (the tests and the console read them). */
-import { InputError } from './040-parser.ts';
-import { type Errors, initialState, S, type System, systemOf } from './060-state.ts';
-import { modelOf } from './050-models.ts';
-import { eigenvalues, type Response, simulate, simulateNonlinear, STEPS } from './070-response.ts';
+import { S, type System } from './060-state.ts';
+import { eigenvalues, type Response } from './070-response.ts';
 import { type Complex, eig, type Mat } from './030-matrix.ts';
 import { lqrCost, returnDifference } from './093-lqr.ts';
-import { closedLoop, maxInput, simulateLoop } from './095-feedback.ts';
-import { type Digital, type DigitalResponse, digitalOf, digitalPoles, simulateDigital } from './099-digital.ts';
+import { maxInput } from './095-feedback.ts';
+import { type Digital, type DigitalResponse, digitalPoles } from './099-digital.ts';
 import {
   augmented,
-  makeServo,
   type Servo,
   type ServoMeasures,
   servoMeasures,
-  servoOf,
   servoPoles,
   type ServoResponse,
-  simulateServo,
 } from './097-servo.ts';
-import {
-  initialEstimate,
-  loopMatrix,
-  type Observer,
-  observerOf,
-  observerPoles,
-  type ObserverResponse,
-  simulateObserver,
-} from './098-observer.ts';
+import { loopMatrix, type Observer, observerPoles, type ObserverResponse } from './098-observer.ts';
 import { T } from './020-i18n.ts';
 import { fmt } from './080-scenario.ts';
 import { $, esc } from './400-dom.ts';
 import { setOnChange, showErrors } from './420-settings.ts';
 import { clearViews, drawEigs, drawPhase, drawSystem, drawTime } from './430-views.ts';
 import { setMotion } from './435-animation.ts';
+import { drawTask } from './437-task-view.ts';
+import { runSettings } from './100-run.ts';
 import {
   drawCo,
   drawDigital,
@@ -75,120 +64,26 @@ export let lastResult: {
 
 /** Computes everything again from S and draws it */
 export function update() {
-  const { sys, errors } = systemOf();
-  let x0: number[] | null = null;
-  if (sys)
-    try {
-      x0 = initialState(sys.n);
-    } catch (e) {
-      (errors as Errors).x0 = e instanceof InputError ? e : new InputError(String(e));
-    }
-  const fb = sys ? servoOf(sys, S) : null;
-  if (fb) Object.assign(errors, fb.errors);
-  // digital control (Chapters 12, 13): its errors replace those of the continuous design when it designs itself
-  const dg = sys ? digitalOf(sys, S) : null;
-  if (dg && S.sample.design === 'discrete') {
-    for (const k of ['poles', 'K', 'Q', 'R'] as const) delete (errors as Errors)[k];
-  }
-  if (dg) Object.assign(errors, dg.errors);
-  // the observer, designed with the model, and its initial estimate
-  const ob = sys ? observerOf(sys, S) : null;
-  if (ob && !(dg && S.sample.design === 'discrete')) Object.assign(errors, ob.errors);
-  let xh0: number[] | null = null;
-  if (sys && ob?.obs)
-    try {
-      xh0 = initialEstimate(sys.n, S);
-    } catch (e) {
-      (errors as Errors).xhat0 = e instanceof InputError ? e : new InputError(String(e));
-    }
-  // the plant simulated: the model, or the same model with parameters of its own
-  let plant = sys;
-  if (sys && S.mismatch && modelOf(S.model)) {
-    const p = systemOf({ ...S, params: S.plantParams });
-    if (p.sys) plant = p.sys;
-    else if (p.errors.param) (errors as Errors).plant = p.errors.param;
-  }
+  const run = runSettings(S),
+    { errors, sys, x0, fb, dg, ob, plant } = run;
   showErrors(errors);
   $('fbPanel').hidden = !fb;
   $('obsPanel').hidden = !ob || !!dg;
   $('dtPanel').hidden = !dg;
-  if (!sys || !x0 || (dg && !dg.dig)) {
+  if (!sys || !x0 || !run.sim) {
     lastResult = null;
     clearViews();
     setMotion(S.model, {}, null);
     $('phasePanel').hidden = true;
     $('tfPanel').hidden = true;
     $('coPanel').hidden = true;
+    drawTask();
     return;
   }
-  const input = { kind: S.input, amp: S.amp, freq: S.freq, ch: S.ch },
-    eigs = eigenvalues(sys),
-    servo = fb?.servo ?? null,
-    K = servo?.K ?? null,
-    isServo = servo?.mode === 'precomp' || servo?.mode === 'integral',
-    closed = K && !isServo ? closedLoop(sys, K) : null,
+  const eigs = eigenvalues(sys),
+    { servo, K, closed, obs, joined, contResponse, dig, response, nonlinear, act, actServo, until, measures } = run.sim,
     closedEigs = servo ? servoPoles(sys, servo) : null,
-    withNl = S.compare && !!plant!.nonlinear,
-    obs = ob?.obs && xh0 ? ob.obs : null,
-    // with an observer or noise: the simulation with the estimate (Chapters 9, 10); for a servo, a disturbance or a
-    // plant of its own: the joined simulation (Chapter 8); else that of Chapters 1–7
-    withObs = !!obs || S.noise > 0,
-    joined = withObs || isServo || S.dist.kind !== 'none' || plant !== sys,
-    contResponse: Response = withObs
-      ? simulateObserver(plant!, servo, obs, x0, xh0 ?? x0, input, S.dist, S.noise, S.tEnd)
-      : joined
-        ? simulateServo(plant!, servo, x0, input, S.dist, S.tEnd)
-        : K
-          ? simulateLoop(sys, K, x0, input, S.tEnd)
-          : simulate(sys, x0, input, S.tEnd),
-    contNl: Response | null = !withNl
-      ? null
-      : withObs
-        ? simulateObserver(plant!, servo, obs, x0, xh0 ?? x0, input, S.dist, S.noise, S.tEnd, STEPS, true)
-        : joined
-          ? simulateServo(plant!, servo, x0, input, S.dist, S.tEnd, STEPS, true)
-          : K
-            ? simulateLoop(sys, K, x0, input, S.tEnd, true)
-            : simulateNonlinear(sys, sys.nonlinear!, x0, input, S.tEnd),
-    dig = dg?.dig ?? null,
-    // digital control: the sampled loop; the response of the continuous-time control drawn beside it
-    response: Response = dig
-      ? simulateDigital(plant!, dig, x0, xh0 ?? new Array<number>(sys.n).fill(0), input, S.dist, S.noise, S.tEnd)
-      : contResponse,
-    nonlinear: Response | null =
-      dig && withNl
-        ? simulateDigital(
-            plant!,
-            dig,
-            x0,
-            xh0 ?? new Array<number>(sys.n).fill(0),
-            input,
-            S.dist,
-            S.noise,
-            S.tEnd,
-            true,
-          )
-        : dig
-          ? null
-          : contNl,
-    maxU = maxInput(response),
-    // the controller acting: the digital one when sampled
-    act: Servo | null = dig
-      ? dig.K
-        ? makeServo(
-            dig.mode,
-            dig.K,
-            [dig.track],
-            0,
-            dig.N !== null ? [[dig.N]] : null,
-            dig.kz !== null ? [[dig.kz]] : null,
-          )
-        : null
-      : servo,
-    actServo = act?.mode === 'precomp' || act?.mode === 'integral',
-    // the measures of a servo: before a disturbance starts, if it does within the time shown
-    until = S.dist.kind !== 'none' ? S.dist.t0 : Infinity,
-    measures = actServo ? servoMeasures(response as ServoResponse, act!.track, until) : null;
+    maxU = maxInput(response);
   // the poles of the sampled loop, with the model and with a plant of its own
   const dPoles = dig && (dig.K || dig.L) ? digitalPoles(dig) : null,
     dPlant = dig && dPoles && plant !== sys ? digitalPoles(dig, plant!) : null;
@@ -280,6 +175,7 @@ export function update() {
     $('fbInfo').innerHTML = e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : '';
   }
   setMotion(S.model, S.params[S.model] ?? {}, response, nonlinear ?? undefined);
+  drawTask();
   $('tfPanel').hidden = false;
   $('coPanel').hidden = false;
   drawTf(sys, eigs, S);

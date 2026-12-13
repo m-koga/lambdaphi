@@ -1,0 +1,328 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright 2026 Masanobu Koga -->
+# LambdaPhi User Manual
+
+State-Space Control Simulator
+
+<!-- BEGIN:version -->
+**Version 1.0.0** (2026-12-13)
+<!-- END:version -->
+
+Masanobu Koga, Kyushu Institute of Technology
+
+<!-- BEGIN:langs -->
+[日本語](manual.ja.md) | English
+<!-- END:langs -->
+
+> This manual is the one the button **Manual** of the simulator opens. The names of the screen are those of the English page. The screenshots are only in the version shown on GitHub.
+
+## Contents
+
+<!-- BEGIN:toc -->
+- [1. Introduction](#1-introduction)
+  - [1.1 What LambdaPhi is](#11-what-lambdaphi-is)
+  - [1.2 What it runs on](#12-what-it-runs-on)
+  - [1.3 How names are written](#13-how-names-are-written)
+- [2. Quick start](#2-quick-start)
+- [3. The screen](#3-the-screen)
+  - [3.1 The header and the toolbar](#31-the-header-and-the-toolbar)
+  - [3.2 The settings](#32-the-settings)
+  - [3.3 The panels](#33-the-panels)
+- [4. Setting up the system](#4-setting-up-the-system)
+  - [4.1 The example systems](#41-the-example-systems)
+  - [4.2 Writing matrices](#42-writing-matrices)
+  - [4.3 Entering a transfer function](#43-entering-a-transfer-function)
+  - [4.4 Initial state, input and time](#44-initial-state-input-and-time)
+- [5. Reading the panels](#5-reading-the-panels)
+  - [5.1 Time response and motion](#51-time-response-and-motion)
+  - [5.2 Phase plane](#52-phase-plane)
+  - [5.3 Eigenvalues and stability](#53-eigenvalues-and-stability)
+  - [5.4 Transfer function](#54-transfer-function)
+  - [5.5 Controllability and observability](#55-controllability-and-observability)
+- [6. Designing control](#6-designing-control)
+  - [6.1 State feedback and pole placement](#61-state-feedback-and-pole-placement)
+  - [6.2 Optimal control (LQR)](#62-optimal-control-lqr)
+  - [6.3 Servo systems](#63-servo-systems)
+  - [6.4 Disturbances and model errors](#64-disturbances-and-model-errors)
+  - [6.5 Observers](#65-observers)
+  - [6.6 Digital control](#66-digital-control)
+  - [6.7 Several inputs and outputs](#67-several-inputs-and-outputs)
+- [7. Writing the inputs: a summary](#7-writing-the-inputs-a-summary)
+- [8. Design tasks](#8-design-tasks)
+  - [8.1 The kinds of task](#81-the-kinds-of-task)
+  - [8.2 Working on a task](#82-working-on-a-task)
+  - [8.3 The reference design](#83-the-reference-design)
+  - [8.4 In a class](#84-in-a-class)
+- [9. Saving and sharing](#9-saving-and-sharing)
+- [10. The textbook](#10-the-textbook)
+<!-- END:toc -->
+
+## 1. Introduction
+
+### 1.1 What LambdaPhi is
+
+LambdaPhi (λΦ: the eigenvalues λ and the transition matrix Φ) is a simulator of state equations that runs in the browser. You pick a system
+
+dx/dt = A x + B u,   y = C x + D u
+
+from the examples (a DC motor, a mass-spring-damper, a cart inverted pendulum, a four-tank system) or write its matrices A, B, C, D, and see its response, its eigenvalues, its transfer function, its controllability and observability. You can design a state feedback (pole placement and LQR), a servo system, an observer, digital control and the control of systems with several inputs and outputs, and see the response at once. The design tasks give a different task for each number and grade whether a design meets its specifications.
+
+It was made for a course of modern control and the textbook *Hands-On Modern Control*. It is the sister app of SigmaOmega, the simulator of classical control.
+
+### 1.2 What it runs on
+
+It is one HTML file and runs in a recent Chrome, Edge, Firefox or Safari, with nothing to install. Everything is computed in the browser; the settings are sent nowhere. A link of the Web edition of the textbook opens it with the settings of its example or problem.
+
+### 1.3 How names are written
+
+The names shown on the screen are written in **bold**. An item under a heading of the settings is written “heading › item” (for example **Control › Control**).
+
+## 2. Quick start
+
+1. Choose **Cart inverted pendulum** in **System › Model** and write `[0; 0.1; 0; 0]` in **Initial state › x(0)**, and choose **None (zero-input response)** in **Input › Kind**: the pendulum starts tilted by 0.1 rad.
+2. Look at **Time response** and **Motion**: the upright position is unstable and the pendulum falls. **Eigenvalues of A** has an eigenvalue with a positive real part.
+3. Choose **State feedback u = −Kx + v** in **Control › Control** and write `-2, -3, -2±1j` in **Poles**. The gain K that puts the poles of the closed loop there is found, and the pendulum comes back upright.
+4. Tick **System › Compare with the model before linearization** to draw the response of the equations of motion themselves, dotted. Tilt the pendulum more to see them part from the linearized model.
+5. **Copy link** gives a link that opens these settings.
+
+<!-- shot: overview -->
+![The zero-input response of the inverted pendulum](img/overview.en.png)
+
+## 3. The screen
+
+### 3.1 The header and the toolbar
+
+The header has the name, the choice of the language (日本語, English) and the version. The buttons of the toolbar:
+
+| Button | What it does |
+|---|---|
+| **Copy link** | copies a link holding the settings in its address |
+| **Save** | saves the settings in a JSON file |
+| **Open** | opens the settings of a saved file |
+| **Reset** | puts every setting back to its first value |
+| **Manual** | opens this manual |
+
+### 3.2 The settings
+
+The settings on the left are, from the top, **Design task**, **System**, **Initial state**, **Input**, **Control**, **Observer**, **Disturbance**, **Plant**, **Digital control** and **Time**. Everything is computed again at each change. When an expression or a matrix cannot be read, the reason is shown under it in red.
+
+### 3.3 The panels
+
+The panels on the right; some appear with the features that use them.
+
+| Panel | What it shows |
+|---|---|
+| **Design task n: …** | the statement of a design task, its requirements and specifications, graded (Chapter 8) |
+| **Time response** | the states, outputs and inputs against time; the boxes above choose which are drawn |
+| **Motion** | a picture of the example system moving; **Play** and the slider move the time |
+| **Phase plane** | the trajectory of two states (chosen in **Horizontal** and **Vertical**) |
+| **Eigenvalues of A** | the eigenvalues in the complex plane and in a table, and the stability; with a control, the poles of the closed loop |
+| **State feedback** | the gain K, the characteristic polynomial of the closed loop, the largest \|u\|, the measures of a servo system, P and the cost of LQR |
+| **Observer** | the gain L of the observer, its poles, the error of the estimate |
+| **Digital control** | A_d, B_d, the z-plane, the pulse transfer function, the controller as a program |
+| **Transfer function** | the transfer function from an input to an output, its poles and zeros, the measures of the step response; with several inputs and outputs, the transfer function matrix |
+| **Controllability and observability** | the ranks of the controllability and observability matrices, the test of each eigenvalue, the canonical forms |
+| **State equation** | the A, B, C, D in use |
+
+## 4. Setting up the system
+
+### 4.1 The example systems
+
+Choose one in **System › Model**. The parameters start at the values of the table and can be changed below it.
+
+| Model | States | Inputs | Outputs | Parameters |
+|---|---|---|---|---|
+| DC motor | ω, i | v | ω | J, b, K, R, L |
+| Mass-spring-damper | x, v | f | x | m, c, k |
+| Cart inverted pendulum | x, θ, ẋ, θ̇ | f | x, θ | M, m, l, g |
+| Four-tank system | h1 … h4 | v1, v2 | h1, h2 | S, a, k, γ1, γ2, v0, g |
+
+The cart inverted pendulum is linearized about the upright position, the four-tank system about its operating point. For these two, **Compare with the model before linearization** draws the response of the equations of motion before linearization (Runge–Kutta), dotted. With a state feedback or a servo system, the same controller acts on that model too. The states and outputs of the four-tank system are the deviations from the operating point, and its **End time** starts at 300 s.
+
+**Edit as matrices** switches to the system **Matrices (enter A, B, C, D)** with the matrices of the example copied, to be edited.
+
+### 4.2 Writing matrices
+
+With **Matrices (enter A, B, C, D)** you write A, B, C, D:
+
+- spaces or commas between the elements of a row, semicolons between rows: `[0 1; -2 -3]` (the outer `[ ]` may be left out);
+- elements may be expressions (`2*pi`, `sqrt(2)`, `1e-3`), but not the symbols of parameters;
+- an empty D is a zero matrix. Up to 20 states.
+
+### 4.3 Entering a transfer function
+
+With **Transfer function N(s)/D(s)** you write the coefficients of the numerator and the denominator in descending powers of s, as `[1 3 2]`. **Realization** chooses **Controllable canonical form** or **Observable canonical form** for A, B, C, D.
+
+### 4.4 Initial state, input and time
+
+- **Initial state › x(0)**: as `[1; 0]` (a row or a column). Empty: zero.
+- **Input › Kind**: **None (zero-input response)**, **Step**, **Impulse**, **Sine**, **Ramp**. With several inputs, **Applied to** chooses one. In a servo system the input is the reference r.
+- **Time › End time**: how long the response is computed.
+
+The response at the sampling times is exact: it is computed with the matrix exponential of the system joined with the system that makes the input.
+
+## 5. Reading the panels
+
+### 5.1 Time response and motion
+
+**Time response** draws the quantities chosen (**States**, **Outputs**, **Inputs**) against time. The response of the model before linearization and the estimate of an observer are drawn over them; the legend gives the kind of each line. **Motion** draws the example system in the state at the time of the slider.
+
+### 5.2 Phase plane
+
+The trajectory with two states as axes. For a system of two states, arrows show the direction of dx/dt and lines the directions of the eigenvectors: starting on the eigenvector of a real eigenvalue, the state moves towards the origin (or away from it) along that direction.
+
+### 5.3 Eigenvalues and stability
+
+**Eigenvalues of A** draws the eigenvalues as × in the complex plane and gives their real and imaginary parts in a table. The system is asymptotically stable when every real part is negative. With a control, the poles of the closed loop are the red ×, and the eigenvalues of A are kept in another colour. With an observer its poles are the blue ×, and the table gives the poles of the whole loop.
+
+### 5.4 Transfer function
+
+**Transfer function** gives the transfer function from the input to the output chosen, with its poles (×), zeros (○) and gain at s = 0. For a stable system with a nonzero final value it gives the measures of the step response: rise time (10–90 %), overshoot relative to the final value, peak time and settling time (2 %). When a pole and a zero are at the same place it says that a part of the system is not moved by this input or not seen in this output (Chapter 6 of the textbook).
+
+### 5.5 Controllability and observability
+
+The controllability and observability matrices, their ranks and the conclusions, and the test of each eigenvalue (the PBH test). For one input and one output it also gives the controllable and observable canonical forms; **Use these matrices** switches to that form.
+
+## 6. Designing control
+
+### 6.1 State feedback and pole placement
+
+Choose **State feedback u = −Kx + v** in **Control › Control**. **Gain K** is found in one of three ways:
+
+- **Pole placement**: write the poles of the closed loop in **Poles** as `-2, -3, -1±2j` (± gives a conjugate pair). For one input K is found by Ackermann's formula. The poles can also be dragged: the red × in the plot of the eigenvalues.
+- **Enter K**: write K as a matrix.
+- **LQR (weights Q, R)**: section 6.2.
+
+The input set above becomes v, added to −Kx. The panel **State feedback** gives K, the characteristic polynomial det(sI − A + BK) of the closed loop and the largest \|u\|.
+
+With several inputs, **Several inputs** chooses **The smallest gain found** (of the gains found by several methods, the one of the smallest Frobenius norm) or **Join the inputs by weights g** (u = g w joins the inputs into one, and K = g k: the method of the textbook).
+
+<!-- shot: feedback -->
+![A state feedback of the inverted pendulum](img/feedback.en.png)
+
+### 6.2 Optimal control (LQR)
+
+Choose **LQR (weights Q, R)** in **Gain K** and write the weights of the cost J = ∫(xᵀQx + uᵀRu)dt: Q of the states and R of the inputs, as matrices or as the rows of their diagonals (`[1 10 1 1]`). The panel gives the solution P of the Riccati equation, the least cost J = x(0)ᵀP x(0) from x(0) and, for one input, the smallest return difference |1 + K(jωI − A)⁻¹B| (at least 1: the circle condition). In a servo system with an integrator Q has n + 1 rows, the last for the integral of the error.
+
+### 6.3 Servo systems
+
+Choose **Servo: precompensation** or **Servo: integrator** in **Control › Control**. The **Input** becomes the reference r, followed by the output chosen in **Output followed**.
+
+- Precompensation: u = −Kx + N r, with N for a DC gain of 1. An error of the model or a disturbance leaves a steady-state error.
+- Integrator: u = −Kx + kI∫(r − y)dt, with K and kI from the n + 1 poles of the augmented system (or from LQR). A step disturbance or an error of the model leaves no steady-state error.
+
+The panel gives the final value, the error at the end, the overshoot (relative to the final value), the rise time, the settling time and the largest \|u\|, measured before a disturbance starts. Limits written in **Specifications (blank: not checked)** are marked ✓ when met and ✗ when not.
+
+With several outputs, **All outputs** in **Output followed** makes each output follow a reference of its own (precompensation by the inverse of the DC gain, or an integrator for each output).
+
+### 6.4 Disturbances and model errors
+
+- **Disturbance**: d is added to the input of the plant (the plant receives u + d): its **Kind** (step, sine), **Amplitude**, start time (**From the time**) and, for a sine, **Angular frequency**.
+- **Plant › The plant differs from the model used in the design**: the plant simulated gets parameters of its own, while the design keeps the model, to test how robust a design is.
+
+### 6.5 Observers
+
+Choose **Full-order observer** (n poles) or **Reduced-order observer** (n − p poles, p the number of outputs) in **Observer › Observer** and write its **Poles**. The observer estimates the state from the outputs y and the input u; with a control, the controller uses the estimate x̂ in place of x. **x̂(0)** is the initial estimate (empty: zero). **Measurement noise (standard deviation)** adds normal noise to the measured outputs (the same settings give the same noise).
+
+The time response draws the estimate too. The table of the poles gives those of the whole loop: the poles of the control and of the observer together (the separation theorem). The panel **Observer** gives the gain L, the poles, the error of the estimate at the end and the transfer function of the controller with the estimate. The poles of the observer can be dragged: the blue ×.
+
+<!-- shot: observer -->
+![The estimate of an observer](img/observer.en.png)
+
+### 6.6 Digital control
+
+Tick **Digital control › Sample with a zero-order hold**: the controller measures at the sampling times t = kT, computes the input and holds it until the next sample, while the plant moves in continuous time.
+
+- **Sampling period T**.
+- **Design**: **In continuous time, then sampled** (the poles or K of the continuous-time design as they are) or **For the discrete-time model (poles as z)** (the poles written as z, 0 for deadbeat control; LQR with the cost Σ(xᵀQx + uᵀRu); a full-order prediction observer). Changing the design rewrites the poles between s and z by z = e^{sT}.
+- **Delay of one sample**: the input computed is applied at the next sample.
+- **Resolution of the A/D conversion**: the measured outputs are rounded to its steps.
+
+The panel **Digital control** gives A_d, B_d, the z-plane with the unit circle (the eigenvalues of A_d and the poles of the sampled loop) and the pulse transfer function; the loop is stable when every pole is inside the unit circle. With the continuous-time design the time response also draws the response of the continuous-time control. **Update equations of the controller** writes the controller as a program in C or Python (**Copy**).
+
+<!-- shot: digital -->
+![The panel of digital control](img/digital.en.png)
+
+### 6.7 Several inputs and outputs
+
+For a system with several inputs or outputs (the four-tank system, or matrices), the panel **Transfer function** gives the transfer function matrix G(s), its DC gain G(0) and the relative gain array Λ: a diagonal close to 1 means little interaction, elements off the diagonal far from 0 and 1 mean strong interaction. Pole placement is as in section 6.1, servo systems as in section 6.3.
+
+<!-- shot: mimo -->
+![The transfer function matrix of the four-tank system](img/mimo.en.png)
+
+## 7. Writing the inputs: a summary
+
+| Field | How | Example |
+|---|---|---|
+| Matrices A, B, C, D, K | spaces or commas in a row, semicolons between rows | `[0 1; -2 -3]` |
+| Vectors x(0), x̂(0) | a row or a column | `[1; 0]`, `[1 0]` |
+| Poles | separated by commas; ± for a conjugate pair; z with the discrete-time design | `-2, -3, -1±2j`, `0.5, 0` |
+| Weights Q, R | a matrix, or the row of its diagonal | `[1 10 1 1]`, `[0.1]` |
+| Weights g | one element for each input | `[1 2]` |
+| Numbers | expressions too | `2*pi`, `sqrt(2)`, `1e-3` |
+
+## 8. Design tasks
+
+### 8.1 The kinds of task
+
+Choose the kind in **Design task › Task** and enter a **Number**. Each number draws the parameters of the plant and the conditions (reference, disturbance, initial state, noise, sampling period) at random, and the same number always gives the same task: with a number for each student, each gets a task of their own.
+
+| Task | Goal | Requirements | Textbook |
+|---|---|---|---|
+| Integral servo of a DC motor | the angular velocity follows a step reference; a step disturbance is rejected | an integral servo system | Chapter 8 |
+| State feedback with an observer | a mass-spring-damper, only its position measured with noise, brought back to 0 | a state feedback and an observer | Chapters 9, 10 |
+| Cart inverted pendulum (integral servo) | the cart moved to a position, the pendulum kept upright; the specifications also met by the model before linearization | an integral servo system following x | Chapters 8, 11 |
+| Digital control of a DC motor | the first task by a digital controller with a delay of one sample | an integral servo system, digital control | Chapter 13 |
+
+### 8.2 Working on a task
+
+1. Choose the **Task** and the **Number**, then press **Start the task**: the plant and the conditions are set, and the control is removed.
+2. The panel **Design task n: …** gives the statement, the parameters of the plant, and the table of the requirements and specifications.
+3. Design the controller with the features of Chapter 6. Each change is graded again: ✓ for what is met, ✗ for what is not. When everything is met the panel says “All the requirements and specifications are met.”
+
+Every specification is an upper limit:
+
+| Specification | How it is measured |
+|---|---|
+| Overshoot (%) | the overshoot of the output followed, relative to its final value (before the disturbance starts) |
+| Settling time (2 %) (s) | the time after which it stays within ±2 % of the final value (before the disturbance starts) |
+| Largest \|u\| | the largest absolute value of the input over the whole response |
+| Error \|r − y\| at the end | the difference of the reference and the output at the end time |
+| Largest \|θ\| (rad) | the largest absolute value of the angle of the pendulum |
+| Time until \|x\| stays within 5 % of x(0) (s) | the time after which \|x\| ≤ 0.05 \|x(0)\| holds |
+
+If the parameters of the plant or the conditions of the task (input, disturbance, initial state, noise, end time, sampling) are changed, the panel says so and the task is not met; **Start the task** sets them again.
+
+### 8.3 The reference design
+
+**Reference design** replaces your design by one that meets the task (pole placement or LQR, with an observer or sampling when the task needs one). The specifications are the performance of this reference design with some slack, so every task can be met. It is only one answer: change the poles or the weights to find designs that meet the specifications with more margin, or with a smaller \|u\|.
+
+<!-- shot: task -->
+![The panel of a design task](img/task.en.png)
+
+### 8.4 In a class
+
+- Give the kind and the number of a task. Students hand in their design by **Copy link** or **Save**: the link or the file holds the task (kind and number) and the whole design, and opening it shows the same grading.
+- The grading is done in the browser; no marks are recorded or sent anywhere.
+
+## 9. Saving and sharing
+
+- **Copy link**: a link with the settings in its address, as `#lang=…&s=…`; opening it starts with the same settings. The links of the Web edition of the textbook have the same form.
+- **Save**, **Open**: the settings in a JSON file.
+- The language is chosen in the header; the settings stay as they are.
+
+## 10. The textbook
+
+Each chapter of *Hands-On Modern Control* has boxes “Try it in LambdaPhi”; in the Web edition they have links that open LambdaPhi with their settings.
+
+| Textbook | Features of LambdaPhi |
+|---|---|
+| Chapters 1–3 | example systems, matrices, time response, phase plane, eigenvalues |
+| Chapter 4 | transfer functions, realizations in canonical forms |
+| Chapters 5, 6 | controllability and observability, canonical forms |
+| Chapter 7 | state feedback, pole placement |
+| Chapter 8 | servo systems, disturbances, model errors, design tasks |
+| Chapters 9, 10 | observers, the joined system, measurement noise |
+| Chapter 11 | LQR |
+| Chapters 12, 13 | sampling, digital control |
+| Chapter 14 | several inputs and outputs |

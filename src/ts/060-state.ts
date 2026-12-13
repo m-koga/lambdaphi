@@ -27,6 +27,9 @@ export type GainBy = (typeof GAIN_BY)[number];
  *  model (the poles written as z) */
 export const DESIGNS = ['continuous', 'discrete'] as const;
 export type Design = (typeof DESIGNS)[number];
+/** the design tasks (100-task.ts): none, or the kind of the task; each kind has numbered tasks */
+export const TASK_KINDS = ['none', 'servo', 'observer', 'pendulum', 'digital'] as const;
+export type TaskKind = (typeof TASK_KINDS)[number];
 export interface Sampling {
   /** the plant driven through a zero-order hold, the controller computed at the sampling times */
   on: boolean;
@@ -98,6 +101,8 @@ export interface Settings {
   xhat0: string;
   noise: number;
   sample: Sampling;
+  /** the design task worked on (graded on every change), and its number */
+  task: { kind: TaskKind; n: number };
 }
 /** The largest number of states */
 export const MAX_STATES = 20;
@@ -140,6 +145,7 @@ export const defaultSettings = (): Settings => ({
   xhat0: '',
   noise: 0,
   sample: { on: false, T: 0.1, design: 'continuous', delay: false, quant: 0 },
+  task: { kind: 'none', n: 1 },
 });
 /** The current settings (changed in place by the page and by applySettings) */
 export const S: Settings = defaultSettings();
@@ -337,6 +343,11 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
       const v = (o.spec as Record<string, unknown>)[k];
       if (typeof v === 'number' && v > 0) next.spec[k] = v;
     }
+  if (o.task && typeof o.task === 'object') {
+    const t = o.task as Record<string, unknown>;
+    if ((TASK_KINDS as readonly unknown[]).includes(t.kind)) next.task.kind = t.kind as TaskKind;
+    if (typeof t.n === 'number' && Number.isInteger(t.n) && t.n >= 1 && t.n <= 9999) next.task.n = t.n;
+  }
   if (o.sample && typeof o.sample === 'object') {
     const v = o.sample as Record<string, unknown>;
     if (typeof v.on === 'boolean') next.sample.on = v.on;

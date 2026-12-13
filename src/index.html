@@ -27,9 +27,20 @@
   <button type="button" id="openFile" data-i18n>Open</button>
   <input type="file" id="fileInput" accept=".json,application/json" hidden>
   <button type="button" id="reset" data-i18n>Reset</button>
+  <button type="button" id="openManual" data-i18n>Manual</button>
 </nav>
 <main>
   <section class="card settings" id="settings" aria-label="Settings">
+    <h2 data-i18n>Design task</h2>
+    <label class="row"><span data-i18n>Task</span><select id="taskKind"></select></label>
+    <div id="taskBox">
+      <label class="row"><span data-i18n>Number</span><input id="taskN" type="number" min="1" max="9999" step="1"></label>
+      <div class="buttons">
+        <button type="button" id="taskStart" data-i18n>Start the task</button>
+        <button type="button" id="taskRef" data-i18n>Reference design</button>
+      </div>
+      <p class="note" data-i18n>Each number gives a plant and conditions of its own. “Start the task” sets them (and removes the control); then design the controller below. The panel of the task grades every change. “Reference design” replaces your design by one that meets the task.</p>
+    </div>
     <h2 data-i18n>System</h2>
     <label class="row"><span data-i18n>Model</span><select id="model"></select></label>
     <div id="paramBox"></div>
@@ -168,6 +179,10 @@
     <label class="row"><span data-i18n>End time (s)</span><input id="tEnd" type="number" step="any" min="0"></label>
   </section>
   <div class="views">
+    <section class="card" id="taskPanel" hidden>
+      <h2 id="taskTitle"></h2>
+      <div id="taskInfo"></div>
+    </section>
     <section class="card" id="timePanel">
       <div class="h2row"><h2 data-i18n>Time response</h2>
         <span class="shows">
@@ -251,6 +266,10 @@
     </section>
   </div>
 </main>
+<dialog id="manualDlg" class="manual" aria-labelledby="manualHead">
+  <div class="manual-bar"><span id="manualHead" data-i18n>User manual</span><button type="button" id="closeManual" data-i18n>Close</button></div>
+  <div id="manualBody" class="manual-body"></div>
+</dialog>
 <footer><span>@@COPYRIGHT@@</span> · <a href="https://github.com/m-koga/lambdaphi">GitHub</a></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>

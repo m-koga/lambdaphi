@@ -4,6 +4,22 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.0.0',
+    d: '2026-12-13',
+    en: [
+      'Design tasks with grading, in a new section of the settings: an integral servo of a DC motor, a state feedback with an observer (only the position measured, with noise), the cart inverted pendulum moved by an integral servo (also checked on the model before linearization), and digital control of a DC motor with a delay of one sample. Each number gives a plant and conditions of its own, so that each student can have a task of their own.',
+      'The panel of a task gives its statement, the requirements (the structure of the control) and the specifications (overshoot, settling time, largest |u|, error at the end, largest |θ|, time to come back within 5 %), each met (✓) or not (✗), graded again at every change. A changed plant or condition is reported. "Reference design" puts a design that meets the task; the specifications are its performance with some slack. The task is kept in links and files.',
+      'The user manual (Japanese and English): the button "Manual" opens it in the page; on GitHub it is docs/manual/manual.<lang>.md, with screenshots.',
+      'Development: the run of the settings (system, controller, observer, digital control and response) is one function of the computing layers, shared by the page and the grading.',
+    ],
+    ja: [
+      '採点つきの設計課題（設定パネルの新しい区画）：DC モーターの積分型サーボ系、オブザーバを使う状態フィードバック（位置だけを雑音つきで測る）、積分型サーボ系で台車型倒立振子の台車を動かす課題（線形化する前のモデルでも調べる）、1 サンプルの遅れがある DC モーターのディジタル制御。番号ごとに制御対象と条件が変わるので、学生ごとに違う課題を出せる。',
+      '課題のパネルに、課題の文、求める構成、仕様（行き過ぎ量、整定時間、|u| の最大値、終端の偏差、|θ| の最大値、5 % 以内に戻るまでの時間）を示し、満たせば ✓、満たさなければ ✗ を付けて、変更のたびに採点し直す。制御対象や条件を変えると知らせる。「参考の設計」は課題を満たす設計を入れる。仕様はその応答に余裕を持たせて決める。課題はリンクとファイルにも入る。',
+      '利用者マニュアル（日本語と英語）：ボタン「マニュアル」でページの中に開く。GitHub では docs/manual/manual.<lang>.md（スクリーンショットつき）。',
+      '開発：設定から系、制御器、オブザーバ、ディジタル制御と応答を求める処理を計算の層の 1 つの関数にまとめ、ページと採点で共有する。',
+    ],
+  },
+  {
     v: '0.9.0',
     d: '2026-12-13',
     en: [

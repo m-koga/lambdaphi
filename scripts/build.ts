@@ -4,6 +4,7 @@
 //   src/index.html   page template (placeholders: @@VERSION@@, @@COPYRIGHT@@, /*@@CSS@@*/, //@@JS@@)
 //   src/css/*.css    style sheet, one file for each part of the page, joined in the order of their numbers
 //   src/i18n.json    translation dictionary (keys are the English strings), put at '@@I18N@@' of 020-i18n.ts
+//   docs/manual/manual.<lang>.md  the user manual, as HTML (scripts/manual-html.ts) at '@@MANUAL@@' of 480-manual.ts
 //   src/ts/*.ts      script in TypeScript, one ES module per topic, bundled by esbuild into one script of the page.
 //                    The entry imports every file in file-name order, which is the order in which their top-level
 //                    code runs (each file imports only files with a lower number; tests/modules.test.ts checks).
@@ -17,12 +18,25 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as esbuild from 'esbuild';
+import { mdToHtml } from './manual-html.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const OUT = path.join(ROOT, 'index.html');
 export const INIT_FILE = '990-init.ts';
 export const I18N_MARK = '"@@I18N@@"';
+export const MANUAL_MARK = '"@@MANUAL@@"';
+/** The user manual (docs/manual/manual.<lang>.md) as HTML for the page, by language */
+export function manualHtml(): Record<string, string> {
+  const dir = path.join(ROOT, 'docs', 'manual');
+  return Object.fromEntries(
+    fs
+      .readdirSync(dir)
+      .map(f => f.match(/^manual\.([\w-]+)\.md$/))
+      .filter(m => m !== null)
+      .map(m => [m[1], mdToHtml(fs.readFileSync(path.join(dir, m[0]), 'utf8'))]),
+  );
+}
 /** The first file of the page layers: the files below it are the computing layers */
 export const PAGE_LAYER = 400;
 
@@ -101,8 +115,11 @@ export function copyright(): string {
 /** The page */
 export function build(): { html: string; version: string; files: number } {
   const files = scriptFiles(),
-    js = bundle(entry(files)),
     v = version();
+  let js = bundle(entry(files));
+  // the user manual, put at the placeholder of 480-manual.ts
+  if (js.split(MANUAL_MARK).length !== 2) throw new Error('the placeholder of the manual must appear exactly once');
+  js = js.replace(MANUAL_MARK, () => JSON.stringify(manualHtml()));
   let html = read('index.html');
   for (const ph of ['@@VERSION@@', '/*@@CSS@@*/\n', '//@@JS@@\n'])
     if (html.split(ph).length !== 2) throw new Error(`the placeholder ${ph.trim()} must appear exactly once`);
