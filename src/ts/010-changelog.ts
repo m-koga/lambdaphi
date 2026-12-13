@@ -4,6 +4,12 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '0.8.1',
+    d: '2026-12-13',
+    en: ['The names A_d and B_d of the panel of digital control keep their subscripts next to their letters.'],
+    ja: ['ディジタル制御のパネルの A_d、B_d の添字を文字から離さない。'],
+  },
+  {
     v: '0.8.0',
     d: '2026-12-13',
     en: [

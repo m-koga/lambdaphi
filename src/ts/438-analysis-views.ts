@@ -329,7 +329,7 @@ export function drawDigital(
           row(T('Largest |z| with the plant'), radiusRow(withPlant))
         : '');
   $('dtInfo').innerHTML =
-    `<div class="mats">${matHtml('A<sub>d</sub>', dig.sysd.A)}${matHtml('B<sub>d</sub>', dig.sysd.B)}${
+    `<div class="mats">${matHtml('<span>A<sub>d</sub></span>', dig.sysd.A)}${matHtml('<span>B<sub>d</sub></span>', dig.sysd.B)}${
       dig.L ? matHtml('L', dig.L) : ''
     }</div>` + `<table class="facts">${rowsHtml}</table>`;
   $('codeBox').hidden = !control;

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.8.0">
+<meta name="version" content="0.8.1">
 <title>LambdaPhi — State-Space Control Simulator</title>
 <meta name="claude:search" content="A browser simulator of state equations for a course of modern control. Enter the matrices A, B, C, D or pick an example system such as a DC motor or a cart inverted pendulum, and see the time response of the states and the eigenvalues of A in the complex plane. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -739,6 +739,12 @@ pre.code {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.8.1",
+      d: "2026-12-13",
+      en: ["The names A_d and B_d of the panel of digital control keep their subscripts next to their letters."],
+      ja: ["ディジタル制御のパネルの A_d、B_d の添字を文字から離さない。"]
+    },
     {
       v: "0.8.0",
       d: "2026-12-13",
@@ -5065,7 +5071,7 @@ pre.code {
         )
       )
     ) + (dig.poles ? row(T("Poles of the design (z)"), list(dig.poles)) : "") : "") + (loop ? row(T("Poles of the digital control system"), list(loop)) + row(T("Largest |z| (stable below 1)"), radiusRow(loop)) : row(T("Largest |z| (stable below 1)"), radiusRow(open))) + (withPlant ? row(T("Poles with the plant simulated"), list(withPlant)) + row(T("Largest |z| with the plant"), radiusRow(withPlant)) : "");
-    $("dtInfo").innerHTML = `<div class="mats">${matHtml("A<sub>d</sub>", dig.sysd.A)}${matHtml("B<sub>d</sub>", dig.sysd.B)}${dig.L ? matHtml("L", dig.L) : ""}</div><table class="facts">${rowsHtml}</table>`;
+    $("dtInfo").innerHTML = `<div class="mats">${matHtml("<span>A<sub>d</sub></span>", dig.sysd.A)}${matHtml("<span>B<sub>d</sub></span>", dig.sysd.B)}${dig.L ? matHtml("L", dig.L) : ""}</div><table class="facts">${rowsHtml}</table>`;
     $("codeBox").hidden = !control;
     if (control)
       $("code").textContent = controllerCode(
