@@ -8,10 +8,10 @@ LambdaPhi (λΦ: the eigenvalues λ and the transition matrix Φ) is a simulator
 browser, for a course of modern control and its textbook "Hands-On Modern Control". It is the sister app of
 [SigmaOmega](https://github.com/m-koga/sigmaomega) (classical control).
 
-## What it does (version 0.8)
+## What it does (version 0.9)
 
 - **System**: an example system with its physical parameters (DC motor, mass-spring-damper, cart inverted pendulum
-  linearized about the upright position), or the matrices A, B, C, D written as `[0 1; -2 -3]` (with expressions
+  linearized about the upright position, four-tank system with two pumps linearized about its operating point), or the matrices A, B, C, D written as `[0 1; -2 -3]` (with expressions
   and `pi`). "Edit as matrices" copies the matrices of an example to edit them.
 - **Time response** of the states, outputs and inputs, from an initial state x(0), to no input, a step, an impulse or
   a sine applied to one input. The solution at the sample times is exact (the matrix exponential of the system joined
@@ -35,6 +35,10 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 - **Optimal control (LQR)**: K from the weights Q and R (the rows of their diagonals or matrices; several inputs
   too), with the solution P of the Riccati equation, the least cost x(0)ᵀP x(0) and, for one input, the smallest
   return difference |1 + K(jωI − A)⁻¹B|; also for the integrator, with a weight on the integral of the error.
+- **Several inputs and outputs**: the transfer function matrix with its DC gains G(0) and relative gain array;
+  pole placement for several inputs (the smallest gain found, or the inputs joined by weights g as in the
+  textbook); servo systems following several outputs (precompensation by the inverse of the DC gains, or an
+  integrator for each output), designed by pole placement, a gain written or LQR.
 - **Digital control**: the plant sampled with a zero-order hold (A_d, B_d, the eigenvalues e^{λT} in the z-plane
   with the unit circle, the pulse transfer function); the controller at the sampling times, designed in continuous
   time and sampled, or for the discrete-time model (poles as z, deadbeat, discrete LQR, a full-order observer);

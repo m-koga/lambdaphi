@@ -380,9 +380,6 @@
   "A complex pole needs its conjugate: write -1±2j for both": {
     "ja": "複素数の極には共役の極が要る：-1±2j と書けば両方になる"
   },
-  "Pole placement for several inputs comes in a later version: enter K": {
-    "ja": "多入力の極配置は後の版で入る：K を直接入れる"
-  },
   "Write {n} poles (the number of states)": {
     "ja": "極を {n} 個（状態の数）書く"
   },
@@ -448,9 +445,6 @@
   },
   "The plant differs from the model used in the design": {
     "ja": "制御対象を設計に使うモデルと別にする"
-  },
-  "Servo systems for several inputs come in a later version": {
-    "ja": "多入力のサーボ系は後の版で入る"
   },
   "K must be 1 × {n}: the gains of the states and of the integrator": {
     "ja": "K は 1 × {n}（状態と積分器のゲイン）にする"
@@ -658,5 +652,77 @@
   },
   "Update equations of the controller": {
     "ja": "制御器の更新式"
+  },
+  "All outputs": {
+    "ja": "すべての出力"
+  },
+  "An integral servo follows no more outputs than it has inputs": {
+    "ja": "積分器を加えたサーボ系が追従させる出力は、入力の数までにする"
+  },
+  "Cross-section of a tank": {
+    "ja": "タンクの断面積"
+  },
+  "Cross-section of an outlet": {
+    "ja": "排出口の断面積"
+  },
+  "Final value of {name}": {
+    "ja": "{name} の最終値"
+  },
+  "Four-tank system": {
+    "ja": "4 タンク系"
+  },
+  "Join the inputs by weights g": {
+    "ja": "入力を重み g でまとめる"
+  },
+  "K must be {m} × {n}: the gains of the states and of the integrators": {
+    "ja": "K は {m} × {n}（状態と積分器のゲイン）にする"
+  },
+  "No gain places these poles": {
+    "ja": "この極に置くゲインが見つからない"
+  },
+  "Precompensation follows no more outputs than it has inputs": {
+    "ja": "前置補償で追従させる出力は、入力の数までにする"
+  },
+  "Pump constant": {
+    "ja": "ポンプの定数"
+  },
+  "Several inputs": {
+    "ja": "入力が複数のとき"
+  },
+  "Share of pump 1 to tank 1": {
+    "ja": "ポンプ 1 からタンク 1 への分配比"
+  },
+  "Share of pump 2 to tank 2": {
+    "ja": "ポンプ 2 からタンク 2 への分配比"
+  },
+  "The smallest gain found": {
+    "ja": "見つかった最小のゲイン"
+  },
+  "Transfer function matrix G(s)": {
+    "ja": "伝達関数行列 G(s)"
+  },
+  "Voltage at the operating point": {
+    "ja": "動作点の電圧"
+  },
+  "Weights of the inputs": {
+    "ja": "入力の重み"
+  },
+  "With an observer or digital control, a servo system has one input and follows one output": {
+    "ja": "オブザーバやディジタル制御を使うサーボ系は、入力 1 つで出力 1 つを追従させる"
+  },
+  "With these weights the joined input cannot move every mode: choose other weights": {
+    "ja": "この重みでまとめた入力では動かせないモードがある：別の重みを選ぶ"
+  },
+  "Write {m} weights of the inputs": {
+    "ja": "入力の重みを {m} 個書く"
+  },
+  "the reference to {name}": {
+    "ja": "目標値は {name}"
+  },
+  "u = g w joins the inputs into one; its gain k is placed for (A, Bg) and K = g k.": {
+    "ja": "u = g w で入力を 1 つにまとめ、(A, Bg) の極配置で k を求めて K = g k とする。"
+  },
+  "Λ: the relative gain array. A diagonal of 1 means little interaction; elements far from 0 and 1 off the diagonal mean strong interaction.": {
+    "ja": "Λ：相対ゲイン行列。対角要素が 1 なら干渉が小さく、0 や 1 から遠い要素は干渉が強いことを表す。"
   }
 }

@@ -22,7 +22,7 @@ import type { Control, Design, Settings, System } from './060-state.ts';
 import { type Input, STEPS, SUBSTEPS, generatorOf } from './070-response.ts';
 import { type Lqr, dlqrOf, parseWeight } from './093-lqr.ts';
 import { type GainErrors, parsePoles, placePoles } from './095-feedback.ts';
-import { type Disturbance, type ServoResponse, servoOf } from './097-servo.ts';
+import { type Disturbance, type ServoResponse, servoOf, tracksOf } from './097-servo.ts';
 import { noiseSequence, placeDual } from './098-observer.ts';
 
 /** The zero-order-hold discretization of (A, B) with the period T */
@@ -131,7 +131,7 @@ export function digitalOf(sys: System, st: Settings): { dig: Digital | null; err
   if (!st.sample.on) return null;
   const T = st.sample.T,
     sysd = discreteOf(sys, T),
-    track = Math.min(st.track, sys.p - 1),
+    track = tracksOf(sys, st)[0],
     base: Digital = {
       T,
       design: st.sample.design,
@@ -172,8 +172,8 @@ export function digitalOf(sys: System, st: Settings): { dig: Digital | null; err
     return { dig: errors.obsPoles ? null : base, errors };
   }
   try {
-    if (st.control !== 'statefb' && sys.m !== 1)
-      throw new InputError('Servo systems for several inputs come in a later version');
+    if (st.control !== 'statefb' && (sys.m !== 1 || tracksOf(sys, st).length > 1))
+      throw new InputError('With an observer or digital control, a servo system has one input and follows one output');
     if (st.control === 'integral') {
       const g = gainD(augmentedD(sysd, track, T), st);
       Object.assign(base, { K: [g.K[0].slice(0, sys.n)], kz: g.K[0][sys.n], poles: g.poles, lqr: g.lqr });

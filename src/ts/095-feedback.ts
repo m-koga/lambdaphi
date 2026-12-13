@@ -19,9 +19,11 @@ import {
   mulVec,
   rows,
   scale,
+  inv,
   solve,
   sub,
   transpose,
+  zeros,
 } from './030-matrix.ts';
 import { evalExpr, InputError, parseMatrix } from './040-parser.ts';
 import { fromRoots } from './055-poly.ts';
@@ -98,11 +100,19 @@ function polyMat(p: number[], A: Mat): Mat {
   return M;
 }
 
-/** The gain K (1 × n) that puts the eigenvalues of A − B K at the poles, for a system of one input (Ackermann's
- *  formula), or an InputError (several inputs, a wrong number of poles, a system that is not controllable) */
-export function placePoles(sys: System, poles: Complex[]): Mat {
-  const { A, B, n } = sys;
-  if (cols(B) !== 1) throw new InputError('Pole placement for several inputs comes in a later version: enter K');
+/** The gain K that puts the eigenvalues of A − B K at the poles, with the weights g of the inputs that give it (null
+ *  for one input, or when found with every input at once), or an InputError (a wrong number of poles, a system that
+ *  is not controllable, weights that leave a mode the joined input cannot move).
+ *  - One input: Ackermann's formula, K = [0 … 0 1] U_c⁻¹ φ(A).
+ *  - Several inputs with weights g (the method of the textbook): u = g w joins the inputs into one, k is placed for
+ *    (A, B g) by Ackermann's formula, and K = g k.
+ *  - Several inputs without weights: the smallest gain found by placeMany. */
+export function placeGain(
+  sys: System,
+  poles: Complex[],
+  weights: number[] | null = null,
+): { K: Mat; g: number[] | null } {
+  const { A, B, n, m } = sys;
   if (poles.length !== n) throw new InputError('Write {n} poles (the number of states)', { n });
   const U = ctrbMatrix(A, B);
   if (rank(U) < n) {
@@ -113,8 +123,27 @@ export function placePoles(sys: System, poles: Complex[]): Mat {
       list: fixed.join(', '),
     });
   }
-  // the last row of U_c⁻¹, from U_cᵀ w = e_n
-  const e = new Array<number>(n).fill(0);
+  if (m === 1) return { K: ackermann(A, B, poles), g: null };
+  if (weights) {
+    if (weights.length !== m) throw new InputError('Write {m} weights of the inputs', { m });
+    const b = B.map(r => [r.reduce((acc, c, j) => acc + c * weights[j], 0)]);
+    if (rank(ctrbMatrix(A, b)) < n)
+      throw new InputError('With these weights the joined input cannot move every mode: choose other weights');
+    const k = ackermann(A, b, poles)[0];
+    return { K: weights.map(gi => k.map(kj => gi * kj)), g: weights };
+  }
+  const r = placeMany(A, B, poles, () => new InputError('No gain places these poles'));
+  return { K: r.K, g: r.g.length ? r.g : null };
+}
+/** placeGain without the weights it used */
+export const placePoles = (sys: System, poles: Complex[], weights: number[] | null = null): Mat =>
+  placeGain(sys, poles, weights).K;
+// Ackermann's formula for one input (U_c invertible)
+function ackermann(A: Mat, b: Mat, poles: Complex[]): Mat {
+  const n = rows(A),
+    U = ctrbMatrix(A, b),
+    // the last row of U_c⁻¹, from U_cᵀ w = e_n
+    e = new Array<number>(n).fill(0);
   e[n - 1] = 1;
   const w = solve(
       transpose(U),
@@ -131,6 +160,8 @@ export interface Feedback {
   poles: Complex[] | null;
   /** the optimal regulator, when K comes from the weights */
   lqr: Lqr | null;
+  /** the weights of the inputs of a placement for several inputs (null: one input, or found otherwise) */
+  g: number[] | null;
   errors: GainErrors;
 }
 export type GainErrors = { poles?: InputError; K?: InputError; Q?: InputError; R?: InputError };
@@ -161,7 +192,7 @@ export function lqrOfSettings(
 }
 export function feedbackOf(sys: System, st: Settings): Feedback | null {
   if (st.control !== 'statefb') return null;
-  const fb: Feedback = { K: null, poles: null, lqr: null, errors: {} };
+  const fb: Feedback = { K: null, poles: null, lqr: null, g: null, errors: {} };
   if (st.gainBy === 'lqr') {
     const l = lqrOfSettings(sys, st);
     return { ...fb, K: l.lqr?.K ?? null, lqr: l.lqr, errors: l.errors };
@@ -169,7 +200,9 @@ export function feedbackOf(sys: System, st: Settings): Feedback | null {
   if (st.gainBy === 'poles') {
     try {
       fb.poles = parsePoles(st.poles);
-      fb.K = placePoles(sys, fb.poles);
+      const r = placeGain(sys, fb.poles, weightsOf(sys, st));
+      fb.K = r.K;
+      fb.g = r.g;
     } catch (e) {
       fb.errors.poles = e instanceof InputError ? e : new InputError(String(e));
     }
@@ -184,6 +217,21 @@ export function feedbackOf(sys: System, st: Settings): Feedback | null {
     fb.errors.K = e instanceof InputError ? e : new InputError(String(e));
   }
   return fb;
+}
+
+/** The weights of the inputs written in the settings, for pole placement with several inputs (null: not used) */
+export function weightsOf(sys: Pick<System, 'm'>, st: Settings): number[] | null {
+  if (sys.m < 2 || st.placeBy !== 'weights') return null;
+  let M: Mat;
+  try {
+    M = parseMatrix(st.weights);
+  } catch {
+    throw new InputError('Write {m} weights of the inputs', { m: sys.m });
+  }
+  const g = M.length === 1 ? M[0] : M.map(r => r[0]);
+  if (g.length !== sys.m || !g.every(Number.isFinite))
+    throw new InputError('Write {m} weights of the inputs', { m: sys.m });
+  return g;
 }
 
 /** The closed loop of a system with the feedback u = −K x + v (input v, the same outputs) */
@@ -205,3 +253,126 @@ export function simulateLoop(sys: System, K: Mat, x0: number[], v: Input, tEnd: 
 /** The largest |u| of each input over a response */
 export const maxInput = (r: Response): number[] =>
   r.u.length ? r.u[0].map((_, i) => Math.max(...r.u.map(u => Math.abs(u[i])))) : [];
+
+/** K with eig(A − B K) at the poles by the Sylvester equation A X − X Λ = B G, K = G X⁻¹ (Λ real, block diagonal
+ *  with the poles: a, or [a b; −b a] for a ± bj); null when X is singular or a pole is an eigenvalue of A */
+export function placeSylvester(A: Mat, B: Mat, poles: Complex[], G: Mat): Mat | null {
+  const n = rows(A),
+    Lam = zeros(n, n);
+  let k = 0;
+  for (const z of poles) {
+    if (z.im < 0) continue;
+    if (z.im === 0) Lam[k][k++] = z.re;
+    else {
+      Lam[k][k] = z.re;
+      Lam[k][k + 1] = z.im;
+      Lam[k + 1][k] = -z.im;
+      Lam[k + 1][k + 1] = z.re;
+      k += 2;
+    }
+  }
+  if (k !== n) return null;
+  // (I ⊗ A − Λᵀ ⊗ I) vec X = vec(B G), vec by columns
+  const M = zeros(n * n, n * n),
+    BG = mul(B, G),
+    rhs = zeros(n * n, 1);
+  for (let c = 0; c < n; c++)
+    for (let i = 0; i < n; i++) {
+      const r = c * n + i;
+      rhs[r][0] = BG[i][c];
+      for (let j = 0; j < n; j++) M[r][c * n + j] += A[i][j];
+      for (let cc = 0; cc < n; cc++) M[r][cc * n + i] -= Lam[cc][c];
+    }
+  try {
+    const v = solve(M, rhs),
+      X = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, c) => v[c * n + i][0])),
+      K = mul(G, inv(X));
+    // a check: the eigenvalues of A − B K are the poles (X close to singular gives a wrong K)
+    const got = eig(sub(A, mul(B, K))),
+      ok = poles.every(z => got.some(w => Math.hypot(w.re - z.re, w.im - z.im) <= 1e-6 * (1 + Math.hypot(z.re, z.im))));
+    return ok && K.flat().every(Number.isFinite) ? K : null;
+  } catch {
+    return null;
+  }
+}
+
+const fro = (M: Mat) => Math.hypot(...M.flat());
+const sysAB = (A: Mat, B: Mat): System => ({
+  A,
+  B,
+  C: zeros(1, rows(A)),
+  D: zeros(1, B[0].length),
+  n: rows(A),
+  m: B[0].length,
+  p: 1,
+  states: [],
+  inputs: [],
+  outputs: [],
+});
+
+/** K (m × n) with eig(A − B K) at the poles for several inputs, the smallest (Frobenius) found among: the inputs
+ *  joined by weights g into one (u = g w, K = g k by Ackermann's formula for (A, B g)), the Sylvester equation with
+ *  every input at once, and, when none of these works, a feedback F that makes one joined input controllable
+ *  (Heymann's lemma). g is the weights of the gain found (empty for the Sylvester equation). (A, B) is taken to be
+ *  controllable. */
+export function placeMany(A: Mat, B: Mat, poles: Complex[], none: () => InputError): { K: Mat; g: number[] } {
+  const n = rows(A),
+    m = cols(B);
+  // the weights g tried: for two inputs, directions around a half circle; otherwise each input alone, all
+  // together and a few fixed mixtures
+  const candidates: number[][] =
+    m === 1
+      ? [[1]]
+      : m === 2
+        ? Array.from({ length: 90 }, (_, k) => [Math.cos((k * Math.PI) / 90), Math.sin((k * Math.PI) / 90)])
+        : [
+            ...Array.from({ length: m }, (_, i) => Array.from({ length: m }, (_, j) => (i === j ? 1 : 0))),
+            new Array<number>(m).fill(1),
+            ...Array.from({ length: 30 }, (_, k) => Array.from({ length: m }, (_, j) => Math.cos((k + 1) * (j + 1)))),
+          ];
+  const try1 = (A0: Mat, g: number[]) => {
+    const b = B.map(r => [r.reduce((acc, c, j) => acc + c * g[j], 0)]);
+    if (rank(ctrbMatrix(A0, b)) < n) return null;
+    return placePoles(sysAB(A0, b), poles)[0];
+  };
+  let best: { K: Mat; g: number[] } | null = null;
+  const keep = (K: Mat, g: number[]) => {
+    if (!best || fro(K) < fro(best.K)) best = { K, g };
+  };
+  // the Sylvester equation with every input at once: K = G X⁻¹ for A X − X Λ = B G
+  if (m > 1)
+    for (let t = 1; t <= 40; t++) {
+      const G = Array.from({ length: m }, (_, i) =>
+        Array.from({ length: n }, (_, j) => Math.sin(11 * t + 5 * i + 2 * j + 1)),
+      );
+      const Kt = placeSylvester(A, B, poles, G);
+      if (Kt) keep(Kt, []);
+    }
+  for (const g of candidates) {
+    const k = try1(A, g);
+    if (k)
+      keep(
+        g.map(gi => k.map(kj => gi * kj)),
+        g,
+      );
+  }
+  // none: first a feedback F makes (A − B F, B g) controllable for one g (Heymann's lemma), and then K = F + g k
+  // (fixed pseudo-random F, a few sizes, for the same result every time)
+  for (let t = 1; !best && t <= 20; t++) {
+    const size = (1 + rows(A)) * t,
+      F = Array.from({ length: m }, (_, i) =>
+        Array.from({ length: n }, (_, j) => size * Math.sin(7 * t + 3 * i + j + 1)),
+      ),
+      A0 = sub(A, mul(B, F));
+    for (const g of candidates) {
+      const k = try1(A0, g);
+      if (k)
+        keep(
+          F.map((row, i) => row.map((f, j) => f + g[i] * k[j])),
+          g,
+        );
+    }
+  }
+  if (!best) throw none();
+  return best;
+}

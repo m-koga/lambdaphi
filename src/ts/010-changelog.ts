@@ -4,6 +4,22 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '0.9.0',
+    d: '2026-12-13',
+    en: [
+      'The four-tank system: two pumps fill four tanks (each pump its lower tank and the upper tank on the other side), linearized about its operating point, with the model before linearization and its picture. Choosing it sets the end time to 300 s.',
+      'The panel of the transfer function shows, for several inputs or outputs, the transfer function matrix (common factors cancelled), its DC gains G(0) and the relative gain array.',
+      'Pole placement for several inputs: the smallest gain found (also by the Sylvester equation), or the inputs joined by weights g into one (u = g w, K = g k), the method of the textbook.',
+      'Servo systems following several outputs ("All outputs"): precompensation by the inverse of the DC gains of the closed loop, or an integrator for each output, by pole placement, K written or LQR. The reference goes to the output chosen, and the panel shows the final values of the others. With an observer or digital control a servo still has one input and follows one output.',
+    ],
+    ja: [
+      '4 タンク系：2 台のポンプが 4 つのタンクに水を送る（それぞれ自分の側の下のタンクと、反対側の上のタンク）。動作点で線形化したモデルと、線形化する前のモデル、その図。選ぶと終了時刻を 300 s にする。',
+      '伝達関数のパネルに、入力や出力が複数のときは伝達関数行列（共通の因子を約分）、直流ゲイン G(0)、相対ゲイン行列を示す。',
+      '多入力の極配置：見つかった最小のゲイン（シルベスタ方程式による方法も含む）、または教科書の方法で入力を重み g で 1 つにまとめる（u = g w、K = g k）。',
+      '複数の出力を追従させるサーボ系（「すべての出力」）：閉ループの直流ゲインの逆行列による前置補償、または出力ごとの積分器を、極配置、K の直接入力、LQR で設計する。目標値は選んだ出力に加え、パネルには他の出力の最終値も示す。オブザーバやディジタル制御を使うサーボ系は、これまでどおり入力 1 つで出力 1 つを追従させる。',
+    ],
+  },
+  {
     v: '0.8.1',
     d: '2026-12-13',
     en: ['The names A_d and B_d of the panel of digital control keep their subscripts next to their letters.'],

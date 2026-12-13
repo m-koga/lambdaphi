@@ -13,6 +13,7 @@ import { closedLoop, maxInput, simulateLoop } from './095-feedback.ts';
 import { type Digital, type DigitalResponse, digitalOf, digitalPoles, simulateDigital } from './099-digital.ts';
 import {
   augmented,
+  makeServo,
   type Servo,
   type ServoMeasures,
   servoMeasures,
@@ -31,6 +32,7 @@ import {
   simulateObserver,
 } from './098-observer.ts';
 import { T } from './020-i18n.ts';
+import { fmt } from './080-scenario.ts';
 import { $, esc } from './400-dom.ts';
 import { setOnChange, showErrors } from './420-settings.ts';
 import { clearViews, drawEigs, drawPhase, drawSystem, drawTime } from './430-views.ts';
@@ -173,7 +175,14 @@ export function update() {
     // the controller acting: the digital one when sampled
     act: Servo | null = dig
       ? dig.K
-        ? { mode: dig.mode, K: dig.K, N: dig.N, kz: dig.kz, track: dig.track }
+        ? makeServo(
+            dig.mode,
+            dig.K,
+            [dig.track],
+            0,
+            dig.N !== null ? [[dig.N]] : null,
+            dig.kz !== null ? [[dig.kz]] : null,
+          )
         : null
       : servo,
     actServo = act?.mode === 'precomp' || act?.mode === 'integral',
@@ -190,8 +199,8 @@ export function update() {
   let lqrInfo: LqrInfo | null = null;
   if (dig?.lqr) lqrInfo = { P: dig.lqr.P, J: lqrCost(dig.lqr.P, dig.mode === 'integral' ? [...x0, 0] : x0), rd: null };
   else if (!dig && fb?.lqr && servo) {
-    const design = servo.mode === 'integral' ? augmented(sys, servo.track) : sys,
-      xs = servo.mode === 'integral' ? [...x0, 0] : x0;
+    const design = servo.mode === 'integral' ? augmented(sys, servo.tracks) : sys,
+      xs = servo.mode === 'integral' ? [...x0, ...servo.tracks.map(() => 0)] : x0;
     lqrInfo = {
       P: fb.lqr.P,
       J: lqrCost(fb.lqr.P, xs),
@@ -243,7 +252,29 @@ export function update() {
   if (act?.K && (dig || closedEigs)) {
     drawFeedback(sys, act.K, closedEigs ?? [], maxU, nonlinear ? maxInput(nonlinear) : null, actServo, lqrInfo, !!dig);
     if (actServo)
-      drawServo(sys, act, measures!, S, nonlinear ? servoMeasures(nonlinear as ServoResponse, act.track, until) : null);
+      drawServo(
+        sys,
+        act,
+        measures!,
+        S,
+        nonlinear ? servoMeasures(nonlinear as ServoResponse, act.track, until) : null,
+        act.tracks.length > 1
+          ? act.tracks
+              .filter(i => i !== act.track)
+              .map(i => ({
+                name: sys.outputs[i],
+                v: response.y.at(-1)![i],
+                nl: nonlinear && nonlinear.y.length ? nonlinear.y.at(-1)![i] : null,
+              }))
+          : null,
+      );
+    // the weights of the inputs of a placement for several inputs
+    const g = !dig ? fb?.g : null;
+    if (g)
+      $('fbInfo').insertAdjacentHTML(
+        'beforeend',
+        `<p class="note">${esc(T('Weights of the inputs'))}: g = [${g.map(v => fmt(v, 4)).join(' ')}]</p>`,
+      );
   } else {
     const e = fb?.errors.poles ?? fb?.errors.K;
     $('fbInfo').innerHTML = e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : '';

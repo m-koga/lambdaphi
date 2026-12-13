@@ -13,12 +13,25 @@
      input, z(t + h) = e^{Fh} z(t) (as in 070-response.ts); d starts by setting its generator at t0. The model
      before linearization is integrated by the Runge–Kutta method. The input recorded is the output of the
      controller u (the plant receives u + d). */
-import { type Complex, eig, expm, type Mat, mul, mulVec, scale, solve, sub, zeros } from './030-matrix.ts';
+import {
+  type Complex,
+  eig,
+  expm,
+  eye,
+  type Mat,
+  mul,
+  mulVec,
+  scale,
+  solve,
+  sub,
+  transpose,
+  zeros,
+} from './030-matrix.ts';
 import { InputError, parseMatrix } from './040-parser.ts';
 import type { Control, DistKind, Settings, System } from './060-state.ts';
 import { generatorOf, type Input, type Response, STEPS, SUBSTEPS } from './070-response.ts';
 import type { Lqr } from './093-lqr.ts';
-import { feedbackOf, type GainErrors, lqrOfSettings, parsePoles, placePoles } from './095-feedback.ts';
+import { feedbackOf, type GainErrors, lqrOfSettings, parsePoles, placeGain, weightsOf } from './095-feedback.ts';
 
 export interface Disturbance {
   kind: DistKind;
@@ -27,13 +40,21 @@ export interface Disturbance {
   freq: number;
   ch: number;
 }
-/** A controller around the plant: none (the input set is the input), a state feedback u = −K x + v, or a servo */
+/** A controller around the plant: none (the input set is the input), a state feedback u = −K x + v, or a servo
+ *  that makes the outputs `tracks` follow their references. The reference set in the settings goes to the output
+ *  tracks[ref] (the others are 0). */
 export interface Servo {
   mode: Control;
   K: Mat | null;
-  /** precompensation: u = −K x + N r */
+  /** the outputs followed, and which of them gets the reference */
+  tracks: number[];
+  ref: number;
+  /** precompensation: u = −K x + Nm r (Nm: m × q) */
+  Nm: Mat | null;
+  /** integrator: u = −K x − Kz z, dz/dt = r − y_tracks (Kz: m × q) */
+  Kz: Mat | null;
+  /** with one input and one output followed: Nm and Kz as numbers, and the output that gets the reference */
   N: number | null;
-  /** integrator: u = −K x − kz z, z = ∫ (r − y_track) dt */
   kz: number | null;
   track: number;
 }
@@ -42,27 +63,50 @@ export interface ServoResponse extends Response {
   r: number[];
   d: number[];
 }
+/** A servo from its parts (the numbers N, kz and track filled in) */
+export function makeServo(
+  mode: Control,
+  K: Mat | null,
+  tracks: number[],
+  ref: number,
+  Nm: Mat | null = null,
+  Kz: Mat | null = null,
+): Servo {
+  return {
+    mode,
+    K,
+    tracks,
+    ref,
+    Nm,
+    Kz,
+    N: Nm ? Nm[0][ref] : null,
+    kz: Kz ? Kz[0][ref] : null,
+    track: tracks[ref],
+  };
+}
 
-/** The augmented system of the integral servo: states [x; z], dz/dt = r − y_track (the input r left out) */
-export function augmented(sys: System, track: number): System {
-  const { A, B, C, D, n, m } = sys,
-    c = C[track],
-    d = D[track],
-    Ae = zeros(n + 1, n + 1),
-    Be = zeros(n + 1, m);
+/** The augmented system of the integral servo: states [x; z], dz/dt = r − y_tracks (the input r left out) */
+export function augmented(sys: System, track: number | number[]): System {
+  const tracks = typeof track === 'number' ? [track] : track,
+    { A, B, C, D, n, m } = sys,
+    q = tracks.length,
+    Ae = zeros(n + q, n + q),
+    Be = zeros(n + q, m);
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) Ae[i][j] = A[i][j];
     for (let j = 0; j < m; j++) Be[i][j] = B[i][j];
   }
-  for (let j = 0; j < n; j++) Ae[n][j] = -c[j];
-  for (let j = 0; j < m; j++) Be[n][j] = -d[j];
+  tracks.forEach((t, l) => {
+    for (let j = 0; j < n; j++) Ae[n + l][j] = -C[t][j];
+    for (let j = 0; j < m; j++) Be[n + l][j] = -D[t][j];
+  });
   return {
     ...sys,
     A: Ae,
     B: Be,
-    C: [...C.map(r => [...r, 0])],
-    n: n + 1,
-    states: [...sys.states, 'z'],
+    C: [...C.map(r => [...r, ...new Array<number>(q).fill(0)])],
+    n: n + q,
+    states: [...sys.states, ...tracks.map((_, l) => (q > 1 ? `z${l + 1}` : 'z'))],
     nonlinear: undefined,
   };
 }
@@ -82,14 +126,20 @@ export function closedDcGain(sys: System, K: Mat, i: number, j = 0): number {
   }
 }
 
+/** The outputs a servo follows: the one chosen, or all (track −1) */
+export const tracksOf = (sys: Pick<System, 'p'>, st: Pick<Settings, 'track'>): number[] =>
+  st.track < 0 && sys.p > 1 ? Array.from({ length: sys.p }, (_, i) => i) : [Math.min(Math.max(0, st.track), sys.p - 1)];
+
 /** The controller of the settings for the model sys: its gains, the poles asked for, and the errors of the texts
  *  (poles or K). null with no control. */
 export function servoOf(
   sys: System,
   st: Settings,
-): { servo: Servo | null; poles: Complex[] | null; lqr: Lqr | null; errors: GainErrors } | null {
+): { servo: Servo | null; poles: Complex[] | null; lqr: Lqr | null; g?: number[] | null; errors: GainErrors } | null {
   if (st.control === 'none') return null;
-  const track = Math.min(st.track, sys.p - 1),
+  const tracks = tracksOf(sys, st),
+    q = tracks.length,
+    ref = q > 1 ? Math.min(Math.max(0, st.ch), q - 1) : 0,
     field = st.gainBy === 'poles' ? 'poles' : st.gainBy === 'lqr' ? 'Q' : 'K',
     fail = (e: unknown) => ({
       servo: null,
@@ -97,39 +147,46 @@ export function servoOf(
       lqr: null,
       errors: { [field]: e instanceof InputError ? e : new InputError(String(e)) },
     });
-  if (st.control !== 'statefb' && sys.m !== 1)
-    return fail(new InputError('Servo systems for several inputs come in a later version'));
+  if (st.control !== 'statefb' && (sys.m > 1 || q > 1) && (st.observer !== 'none' || st.sample.on))
+    return fail(
+      new InputError('With an observer or digital control, a servo system has one input and follows one output'),
+    );
   if (st.control === 'integral') {
-    const aug = augmented(sys, track);
+    if (q > sys.m) return fail(new InputError('An integral servo follows no more outputs than it has inputs'));
+    const aug = augmented(sys, tracks),
+      split = (Ke: Mat) =>
+        makeServo(
+          'integral',
+          Ke.map(r => r.slice(0, sys.n)),
+          tracks,
+          ref,
+          null,
+          Ke.map(r => r.slice(sys.n)),
+        );
     if (st.gainBy === 'lqr') {
-      // the weights of the augmented system: Q is (n + 1) × (n + 1), the last for the integral of the error
+      // the weights of the augmented system: Q is (n + q) × (n + q), the last for the integrals of the errors
       const l = lqrOfSettings(aug, st);
       if (!l.lqr) return { servo: null, poles: null, lqr: null, errors: l.errors };
-      const Ke = l.lqr.K;
-      return {
-        servo: { mode: 'integral', K: [Ke[0].slice(0, sys.n)], N: null, kz: Ke[0][sys.n], track },
-        poles: null,
-        lqr: l.lqr,
-        errors: {},
-      };
+      return { servo: split(l.lqr.K), poles: null, lqr: l.lqr, errors: {} };
     }
     try {
       let Ke: Mat,
+        g: number[] | null = null,
         poles: Complex[] | null = null;
       if (st.gainBy === 'poles') {
         poles = parsePoles(st.poles);
-        Ke = placePoles(aug, poles);
+        ({ K: Ke, g } = placeGain(aug, poles, weightsOf(aug, st)));
       } else {
         Ke = parseMatrix(st.K);
-        if (Ke.length !== 1 || Ke[0].length !== sys.n + 1)
-          throw new InputError('K must be 1 × {n}: the gains of the states and of the integrator', { n: sys.n + 1 });
+        if (Ke.length !== sys.m || Ke[0].length !== sys.n + q)
+          throw q === 1 && sys.m === 1
+            ? new InputError('K must be 1 × {n}: the gains of the states and of the integrator', { n: sys.n + 1 })
+            : new InputError('K must be {m} × {n}: the gains of the states and of the integrators', {
+                m: sys.m,
+                n: sys.n + q,
+              });
       }
-      return {
-        servo: { mode: 'integral', K: [Ke[0].slice(0, sys.n)], N: null, kz: Ke[0][sys.n], track },
-        poles,
-        lqr: null,
-        errors: {},
-      };
+      return { servo: split(Ke), poles, lqr: null, g, errors: {} };
     } catch (e) {
       return fail(e);
     }
@@ -138,29 +195,37 @@ export function servoOf(
   const fb = feedbackOf(sys, { ...st, control: 'statefb' })!;
   if (!fb.K) return { servo: null, poles: fb.poles, lqr: null, errors: fb.errors };
   if (st.control === 'statefb')
-    return {
-      servo: { mode: 'statefb', K: fb.K, N: null, kz: null, track },
-      poles: fb.poles,
-      lqr: fb.lqr,
-      errors: {},
-    };
-  const g = closedDcGain(sys, fb.K, track);
-  if (!(Math.abs(g) > 1e-12))
+    return { servo: makeServo('statefb', fb.K, tracks, ref), poles: fb.poles, lqr: fb.lqr, g: fb.g, errors: {} };
+  // N: the inverse (q = m) or the least-norm right inverse (q < m) of the DC gains to the outputs followed
+  if (q > sys.m) return fail(new InputError('Precompensation follows no more outputs than it has inputs'));
+  const G = tracks.map(i => Array.from({ length: sys.m }, (_, j) => closedDcGain(sys, fb.K!, i, j)));
+  let Nm: Mat;
+  try {
+    if (!G.flat().every(Number.isFinite)) throw new Error('singular');
+    const Gt = transpose(G),
+      W = mul(G, Gt);
+    Nm = mul(Gt, solve(W, eye(q)));
+    if (!Nm.flat().every(Number.isFinite) || Math.max(...Nm.flat().map(Math.abs)) > 1e12) throw new Error('singular');
+  } catch {
     return fail(new InputError('The closed loop has no DC gain to the output followed: no N makes it follow'));
-  return {
-    servo: { mode: 'precomp', K: fb.K, N: 1 / g, kz: null, track },
-    poles: fb.poles,
-    lqr: fb.lqr,
-    errors: {},
-  };
+  }
+  return { servo: makeServo('precomp', fb.K, tracks, ref, Nm), poles: fb.poles, lqr: fb.lqr, g: fb.g, errors: {} };
 }
 
 /** The poles of the closed loop of a controller with the model: eig(A − BK), or of the augmented system */
 export function servoPoles(sys: System, s: Servo): Complex[] {
   if (!s.K) return eig(sys.A);
   if (s.mode !== 'integral') return eig(sub(sys.A, mul(sys.B, s.K)));
-  const aug = augmented(sys, s.track);
-  return eig(sub(aug.A, mul(aug.B, [[...s.K[0], s.kz!]])));
+  const aug = augmented(sys, s.tracks);
+  return eig(
+    sub(
+      aug.A,
+      mul(
+        aug.B,
+        s.K.map((r, i) => [...r, ...s.Kz![i]]),
+      ),
+    ),
+  );
 }
 
 // the value of the reference (or of the input v) and of the disturbance at the time t (t0 already rounded)
@@ -185,21 +250,28 @@ export function simulateServo(
   const { A, B, C, D, n, m } = plant,
     h = tEnd / N,
     mode = s?.mode ?? 'none',
-    q = mode === 'integral' ? 1 : 0,
+    tracks = s ? s.tracks.map(t => Math.min(t, plant.p - 1)) : [0],
+    q = mode === 'integral' ? tracks.length : 0,
+    ref = s?.ref ?? 0,
     ch = Math.min(Math.max(0, r.ch), m - 1),
     dch = Math.min(Math.max(0, d.ch), m - 1),
-    track = s ? Math.min(s.track, plant.p - 1) : 0,
     K = s?.K ?? zeros(m, n),
+    Kz = s?.Kz ?? zeros(m, q),
     k0 = d.kind === 'none' ? Infinity : Math.round(d.t0 / h),
     dist: Disturbance = { ...d, t0: k0 * h };
-  // how the reference enters: on the input ch (v) or through N; and the controller u = −K x − kz z + (that) r
+  // how the reference enters: on the input ch (v) or through Nm; and the controller u = −K x − Kz z + (that) r
   const rIn = new Array<number>(m).fill(0);
   if (mode === 'none' || mode === 'statefb') rIn[ch] = 1;
-  if (mode === 'precomp') rIn[0] = s!.N!;
-  const ctrl = (x: number[], z: number, rv: number) =>
-    K.map((row, i) => -row.reduce((acc, k, j) => acc + k * x[j], 0) - (q ? s!.kz! * z : 0) + rIn[i] * rv);
+  if (mode === 'precomp') for (let i = 0; i < m; i++) rIn[i] = s!.Nm![i][ref];
+  const ctrl = (x: number[], z: number[], rv: number) =>
+    K.map(
+      (row, i) =>
+        -row.reduce((acc, k, j) => acc + k * x[j], 0) -
+        Kz[i].reduce((acc, k, l) => acc + k * (z[l] ?? 0), 0) +
+        rIn[i] * rv,
+    );
   const out: ServoResponse = { t: [], x: [], y: [], u: [], r: [], d: [] };
-  const record = (t: number, x: number[], z: number, rv: number, dv: number) => {
+  const record = (t: number, x: number[], z: number[], rv: number, dv: number) => {
     const u = ctrl(x, z, rv),
       w = u.map((v, i) => v + (i === dch ? dv : 0));
     out.t.push(t);
@@ -209,10 +281,10 @@ export function simulateServo(
     out.r.push(rv);
     out.d.push(dv);
   };
-  // an impulse on r: the jump of the state it causes (on x through B, or on the integrator)
-  const jump = (x: number[], z: number): [number[], number] => {
+  // an impulse on r: the jump of the state it causes (on x through B, or on the integrator of the reference)
+  const jump = (x: number[], z: number[]): [number[], number[]] => {
     if (r.kind !== 'impulse') return [x, z];
-    if (q) return [x, z + r.amp];
+    if (q) return [x, z.map((v, l) => (l === ref ? v + r.amp : v))];
     const b = rIn.map(v => v * r.amp);
     if (nonlinear && plant.nonlinear) {
       const f1 = plant.nonlinear(x, b),
@@ -224,38 +296,28 @@ export function simulateServo(
   if (nonlinear && plant.nonlinear) {
     const f = plant.nonlinear,
       hs = h / SUBSTEPS,
-      deriv = (x: number[], z: number, t: number): [number[], number] => {
+      deriv = (x: number[], z: number[], t: number): [number[], number[]] => {
         const rv = refAt(r, t),
           dv = distAt(dist, t),
           w = ctrl(x, z, rv).map((v, i) => v + (i === dch ? dv : 0)),
-          y = C[track].reduce((acc, c, j) => acc + c * x[j], 0) + D[track].reduce((acc, dd, j) => acc + dd * w[j], 0);
-        return [f(x, w), rv - y];
+          y = (i: number) =>
+            C[i].reduce((acc, c, j) => acc + c * x[j], 0) + D[i].reduce((acc, dd, j) => acc + dd * w[j], 0);
+        return [f(x, w), Array.from({ length: q }, (_, l) => (l === ref ? rv : 0) - y(tracks[l]))];
       };
-    let [x, z] = jump(x0.slice(), 0);
+    let [x, z] = jump(x0.slice(), new Array<number>(q).fill(0));
+    const step = (v: number[], dv: number[], c: number) => v.map((a, i) => a + c * dv[i]);
     for (let k = 0; k <= N; k++) {
       const t = k * h;
-      if (!x.every(Number.isFinite) || !Number.isFinite(z)) break;
+      if (!x.every(Number.isFinite) || !z.every(Number.isFinite)) break;
       record(t, x, z, refAt(r, t), distAt(dist, t));
       for (let j = 0; j < SUBSTEPS && k < N; j++) {
         const ts = t + j * hs,
           [a1, b1] = deriv(x, z, ts),
-          [a2, b2] = deriv(
-            x.map((v, i) => v + (hs / 2) * a1[i]),
-            z + (hs / 2) * b1,
-            ts + hs / 2,
-          ),
-          [a3, b3] = deriv(
-            x.map((v, i) => v + (hs / 2) * a2[i]),
-            z + (hs / 2) * b2,
-            ts + hs / 2,
-          ),
-          [a4, b4] = deriv(
-            x.map((v, i) => v + hs * a3[i]),
-            z + hs * b3,
-            ts + hs,
-          );
+          [a2, b2] = deriv(step(x, a1, hs / 2), step(z, b1, hs / 2), ts + hs / 2),
+          [a3, b3] = deriv(step(x, a2, hs / 2), step(z, b2, hs / 2), ts + hs / 2),
+          [a4, b4] = deriv(step(x, a3, hs), step(z, b3, hs), ts + hs);
         x = x.map((v, i) => v + (hs / 6) * (a1[i] + 2 * a2[i] + 2 * a3[i] + a4[i]));
-        z += (hs / 6) * (b1 + 2 * b2 + 2 * b3 + b4);
+        z = z.map((v, i) => v + (hs / 6) * (b1[i] + 2 * b2[i] + 2 * b3[i] + b4[i]));
       }
     }
     return out;
@@ -273,7 +335,7 @@ export function simulateServo(
     Wu = zeros(m, NX);
   for (let i = 0; i < m; i++) {
     for (let j = 0; j < n; j++) Wu[i][j] = -K[i][j];
-    if (q) Wu[i][iz] = -s!.kz!;
+    for (let l = 0; l < q; l++) Wu[i][iz + l] = -Kz[i][l];
     if (nr) Wu[i][ir] = rIn[i] * r.amp;
     if (nd && i === dch) Wu[i][id] = d.amp;
   }
@@ -282,23 +344,23 @@ export function simulateServo(
     for (let j = 0; j < n; j++) F[i][j] = A[i][j];
     for (let k = 0; k < m; k++) for (let j = 0; j < NX; j++) F[i][j] += B[i][k] * Wu[k][j];
   }
-  if (q) {
-    // dz/dt = r − (c x + d_row w)
-    if (nr) F[iz][ir] += r.amp;
-    for (let j = 0; j < n; j++) F[iz][j] -= C[track][j];
-    for (let k = 0; k < m; k++) for (let j = 0; j < NX; j++) F[iz][j] -= D[track][k] * Wu[k][j];
-  }
+  tracks.slice(0, q).forEach((t, l) => {
+    // dz_l/dt = r_l − (c_t x + d_t w)
+    if (nr && l === ref) F[iz + l][ir] += r.amp;
+    for (let j = 0; j < n; j++) F[iz + l][j] -= C[t][j];
+    for (let k = 0; k < m; k++) for (let j = 0; j < NX; j++) F[iz + l][j] -= D[t][k] * Wu[k][j];
+  });
   for (let i = 0; i < nr; i++) for (let j = 0; j < nr; j++) F[ir + i][ir + j] = gr.G[i][j];
   for (let i = 0; i < nd; i++) for (let j = 0; j < nd; j++) F[id + i][id + j] = gd.G[i][j];
   const E = expm(scale(F, h)),
-    [xj, zj] = jump(x0.slice(), 0);
-  let X = [...xj, ...(q ? [zj] : []), ...gr.g0, ...new Array<number>(nd).fill(0)];
+    [xj, zj] = jump(x0.slice(), new Array<number>(q).fill(0));
+  let X = [...xj, ...zj, ...gr.g0, ...new Array<number>(nd).fill(0)];
   for (let k = 0; k <= N; k++) {
     if (k === k0) for (let i = 0; i < nd; i++) X[id + i] = gd.g0[i];
     const x = X.slice(0, n),
       rv = nr ? r.amp * X[ir] : 0,
       dv = nd ? d.amp * X[id] : 0;
-    record(k * h, x, q ? X[iz] : 0, rv, dv);
+    record(k * h, x, X.slice(iz, iz + q), rv, dv);
     X = mulVec(E, X);
   }
   return out;

@@ -13,6 +13,7 @@ import {
   feedbackOf,
   maxInput,
   parsePoles,
+  placeGain,
   placePoles,
   polesText,
   simulateLoop,
@@ -101,7 +102,18 @@ test('pole placement refuses a wrong number of poles, several inputs and a syste
     m: 2,
     inputs: ['u1', 'u2'],
   };
-  assert.throws(() => placePoles(two, parsePoles('-3, -4')), /several inputs/);
+  // several inputs: the poles placed (the smallest gain found), or by the weights g of the inputs (K = g k)
+  const sorted = (M: number[][]) =>
+    eig(sub(two.A, mul(two.B, M)))
+      .map(z => Math.round(z.re * 1e8) / 1e8)
+      .sort((x, y) => x - y);
+  assert.deepEqual(sorted(placePoles(two, parsePoles('-3, -4'))), [-4, -3]);
+  const w = placeGain(two, parsePoles('-3, -4'), [1, 1]);
+  assert.deepEqual(sorted(w.K), [-4, -3]);
+  assert.ok(Math.abs(w.K[0][0] - w.K[1][0]) < 1e-12 && Math.abs(w.K[0][1] - w.K[1][1]) < 1e-12);
+  // the weights [1 0] use the first input only, which cannot move the mode −2
+  assert.throws(() => placeGain(two, parsePoles('-3, -4'), [1, 0]), /joined input cannot move/);
+  assert.throws(() => placeGain(two, parsePoles('-3, -4'), [1]), /weights of the inputs/);
 });
 
 test('feedbackOf reads the poles or the gain of the settings, with their errors', () => {

@@ -306,3 +306,12 @@ pre.code {
 .legend i.faint {
   opacity: 0.45;
 }
+/* the transfer function matrix */
+h3.sub {
+  font-size: 13px;
+  margin: 12px 0 4px;
+}
+table.tfm td {
+  padding: 2px 10px;
+  text-align: center;
+}

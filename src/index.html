@@ -86,6 +86,14 @@
         <option value="lqr" data-i18n>LQR (weights Q, R)</option>
       </select></label>
       <div id="polesRow">
+        <div id="placeRow"><label class="row"><span data-i18n>Several inputs</span><select id="placeBy">
+          <option value="auto" data-i18n>The smallest gain found</option>
+          <option value="weights" data-i18n>Join the inputs by weights g</option>
+        </select></label>
+          <div id="weightsRow"><label class="mat"><span>g</span><input id="weights" spellcheck="false"></label>
+            <div class="err" id="errWeights"></div>
+            <p class="note" data-i18n>u = g w joins the inputs into one; its gain k is placed for (A, Bg) and K = g k.</p></div>
+        </div>
         <label class="mat"><span data-i18n>Poles</span><input id="poles" spellcheck="false"></label>
         <div class="err" id="errPoles"></div>
         <p class="note" data-i18n>Separate the poles with commas: -2, -3, -1±2j (± gives a pair). You can also drag the red × in the plot of the poles.</p>

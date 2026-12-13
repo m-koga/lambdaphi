@@ -124,6 +124,42 @@ test('servos refuse what they cannot do yet, and a closed loop with no DC gain',
     sys = model(st);
   // the output (the velocity) of a double integrator under feedback has DC gain 0: no N
   assert.ok(servoOf(sys, st)!.errors.poles);
+  // an integrator for each of two outputs needs two inputs; an observer or digital control: one input, one output
+  const one = model(settings({ model: 'custom', A: '[-1 0; 0 -2]', B: '[1; 1]', C: '[1 0; 0 1]' }));
+  assert.ok(servoOf(one, settings({ control: 'integral', track: -1, poles: '-1, -2, -3, -4' }))!.errors.poles);
   const two = model(settings({ model: 'custom', A: '[-1 0; 0 -2]', B: '[1 0; 0 1]', C: '[1 0]' }));
-  assert.ok(servoOf(two, settings({ control: 'precomp', poles: '-3, -4' }))!.errors.poles);
+  assert.ok(servoOf(two, settings({ control: 'precomp', poles: '-3, -4', observer: 'full' }))!.errors.poles);
+});
+
+test('a servo with two inputs following two outputs: no steady-state error and no interaction at the end', () => {
+  const st = settings({
+      model: 'custom',
+      A: '[-1 0.5; 0.3 -2]',
+      B: '[1 0.2; 0.1 1]',
+      C: '[1 0; 0 1]',
+      control: 'integral',
+      track: -1,
+      ch: 1,
+      gainBy: 'poles',
+      poles: '-2, -3, -4, -5',
+      input: 'step',
+      amp: 1,
+      tEnd: 10,
+    }),
+    sys = model(st),
+    s = servoOf(sys, st)!.servo!;
+  assert.deepEqual(s.tracks, [0, 1]);
+  assert.equal(s.ref, 1);
+  assert.equal(s.Kz!.length, 2);
+  for (const nl of [false]) {
+    const r = simulateServo(sys, s, [0, 0], { kind: 'step', amp: 1, freq: 1, ch: 1 }, NONE, 10, 500, nl);
+    assert.ok(Math.abs(r.y.at(-1)![1] - 1) < 1e-4 && Math.abs(r.y.at(-1)![0]) < 1e-4);
+  }
+  // precompensation with Nm = G_cl(0)⁻¹: the same final values with the model right
+  const p = servoOf(sys, { ...st, control: 'precomp', poles: '-2, -3' })!.servo!,
+    rp = simulateServo(sys, p, [0, 0], { kind: 'step', amp: 1, freq: 1, ch: 1 }, NONE, 10);
+  assert.ok(Math.abs(rp.y.at(-1)![1] - 1) < 1e-6 && Math.abs(rp.y.at(-1)![0]) < 1e-6);
+  // LQR for the augmented system with q integrators
+  const l = servoOf(sys, { ...st, gainBy: 'lqr', Q: '[1 1 10 10]', R: '[1 1]' })!.servo!;
+  assert.ok(Math.max(...servoPoles(sys, l).map(z => z.re)) < 0);
 });

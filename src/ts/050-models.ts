@@ -36,7 +36,20 @@ export interface Model {
   /** the model before linearization, dx/dt = f(x, u) (its outputs are C x + D u of the linearized model), for the
    *  models that are linearized */
   nonlinear?: (p: Record<string, number>) => (x: number[], u: number[]) => number[];
+  /** an end time that suits the model (s), set when the model is chosen */
+  tEnd?: number;
+  /** the operating point about which the model is linearized (the states are deviations from it) */
+  operating?: (p: Record<string, number>) => number[];
 }
+
+// the four-tank system: the levels at the operating point, with the voltage v0 on both pumps. A tank of cross-section
+// S empties through an outlet of cross-section a at the flow a √(2 g h) (Torricelli); pump i delivers k v_i, a share
+// γ_i to its lower tank and 1 − γ_i to the upper tank on the other side.
+const fourTankLevels = ({ a, k, γ1, γ2, v0, g }: Record<string, number>) => {
+  const c = a * Math.sqrt(2 * g),
+    q = k * v0;
+  return [((γ1 + 1 - γ2) * q) / c, ((γ2 + 1 - γ1) * q) / c, ((1 - γ2) * q) / c, ((1 - γ1) * q) / c].map(r => r * r);
+};
 
 export const MODELS = {
   dcmotor: {
@@ -122,6 +135,71 @@ export const MODELS = {
           a = (f - m * g * s * c + m * l * w * w * s) / (M + m * s * s);
         return [v, w, a, (g * s - a * c) / l];
       },
+  },
+  fourtank: {
+    name: 'Four-tank system',
+    params: [
+      { sym: 'S', name: 'Cross-section of a tank', unit: 'cm²', def: 30, positive: true },
+      { sym: 'a', name: 'Cross-section of an outlet', unit: 'cm²', def: 0.1, positive: true },
+      { sym: 'k', name: 'Pump constant', unit: 'cm³/(V·s)', def: 3, positive: true },
+      { sym: 'γ1', name: 'Share of pump 1 to tank 1', unit: '', def: 0.7, positive: true },
+      { sym: 'γ2', name: 'Share of pump 2 to tank 2', unit: '', def: 0.6, positive: true },
+      { sym: 'v0', name: 'Voltage at the operating point', unit: 'V', def: 5, positive: true },
+      { sym: 'g', name: 'Gravitational acceleration', unit: 'cm/s²', def: 981, positive: true },
+    ],
+    // states: the levels of the four tanks (deviations from the operating point; tanks 3 and 4 above tanks 1 and 2);
+    // inputs: the voltages of the two pumps (deviations); outputs: the levels of the lower tanks. Linearized:
+    //   dh1/dt = −h1/T1 + h3/T3 + γ1 k v1 / S,  dh3/dt = −h3/T3 + (1 − γ2) k v2 / S,  T_i = (2 S / c) √h_i0
+    states: ['h1', 'h2', 'h3', 'h4'],
+    inputs: ['v1', 'v2'],
+    outputs: ['h1', 'h2'],
+    tEnd: 300,
+    operating: p => fourTankLevels(p),
+    matrices: p => {
+      const { S, a, k, γ1, γ2, g } = p,
+        c = a * Math.sqrt(2 * g),
+        [t1, t2, t3, t4] = fourTankLevels(p).map(h => c / (2 * S * Math.sqrt(h)));
+      return {
+        A: [
+          [-t1, 0, t3, 0],
+          [0, -t2, 0, t4],
+          [0, 0, -t3, 0],
+          [0, 0, 0, -t4],
+        ],
+        B: [
+          [(γ1 * k) / S, 0],
+          [0, (γ2 * k) / S],
+          [0, ((1 - γ2) * k) / S],
+          [((1 - γ1) * k) / S, 0],
+        ],
+        C: [
+          [1, 0, 0, 0],
+          [0, 1, 0, 0],
+        ],
+        D: [
+          [0, 0],
+          [0, 0],
+        ],
+      };
+    },
+    // the equations before linearization, in the deviations (an empty tank stays empty)
+    nonlinear: p => {
+      const { S, a, k, γ1, γ2, v0, g } = p,
+        c = a * Math.sqrt(2 * g),
+        h0 = fourTankLevels(p),
+        out = (h: number) => c * Math.sqrt(Math.max(h, 0));
+      return (x, [v1, v2]) => {
+        const h = x.map((xi, i) => h0[i] + xi),
+          u1 = k * (v0 + v1),
+          u2 = k * (v0 + v2);
+        return [
+          (-out(h[0]) + out(h[2]) + γ1 * u1) / S,
+          (-out(h[1]) + out(h[3]) + γ2 * u2) / S,
+          (-out(h[2]) + (1 - γ2) * u2) / S,
+          (-out(h[3]) + (1 - γ1) * u1) / S,
+        ];
+      };
+    },
   },
 } as const satisfies Record<string, Model>;
 /** The example models, and the systems the user writes: as matrices ('custom') or as a transfer function ('tf') */

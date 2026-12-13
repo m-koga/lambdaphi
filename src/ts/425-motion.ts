@@ -6,7 +6,7 @@
    response, so that it does not change while the motion plays. */
 import { LANGUAGES } from './015-languages.ts';
 import { LANG } from './020-i18n.ts';
-import type { ModelKey } from './050-models.ts';
+import { type ModelKey, MODELS } from './050-models.ts';
 import type { Response } from './070-response.ts';
 import { fmt } from './080-scenario.ts';
 import { COLORS } from './410-plot.ts';
@@ -173,8 +173,91 @@ const dcmotor: Scene = {
   },
 };
 
+// the four-tank system: tanks 3 and 4 above tanks 1 and 2, the levels (operating point + deviation) to a common
+// scale, the pipes of the two pumps (pump 1 feeds tanks 1 and 4, pump 2 feeds tanks 2 and 3)
+const fourtank: Scene = {
+  draw(g, W, H, p, r, k, ghost) {
+    const h0 = MODELS.fourtank.operating(p),
+      level = (x: number[], i: number) => Math.max(0, h0[i] + x[i]),
+      top = Math.max(
+        ...h0.map(h => h * 1.3),
+        ...[r, ghost].flatMap(q => (q ? q.x.flatMap(x => x.map((_, i) => level(x, i))) : [])).filter(Number.isFinite),
+      ),
+      tw = Math.min(W * 0.16, 90),
+      th = (H - 46) / 2 - 10,
+      cols = [W * 0.32, W * 0.62],
+      // tank i: its column and row (0: upper, 1: lower)
+      place = [
+        [0, 1],
+        [1, 1],
+        [0, 0],
+        [1, 0],
+      ],
+      box = (i: number) => {
+        const [c, row] = place[i];
+        return { x: cols[c] - tw / 2, y: 22 + row * (th + 16), w: tw, h: th };
+      };
+    for (let i = 0; i < 4; i++) {
+      const b = box(i),
+        fill = (x: number[], color: string) => {
+          const hh = (Math.min(level(x, i), top) / top) * b.h;
+          g.fillStyle = color;
+          g.fillRect(b.x + 2, b.y + b.h - hh, b.w - 4, hh);
+        };
+      fill(r.x[k], 'rgba(31,95,191,0.35)');
+      if (ghost?.x[k]) {
+        const hh = (Math.min(level(ghost.x[k], i), top) / top) * b.h;
+        g.strokeStyle = 'rgba(120,124,132,0.9)';
+        g.setLineDash([3, 3]);
+        g.beginPath();
+        g.moveTo(b.x, b.y + b.h - hh);
+        g.lineTo(b.x + b.w, b.y + b.h - hh);
+        g.stroke();
+        g.setLineDash([]);
+      }
+      g.strokeStyle = INK;
+      g.lineWidth = 2;
+      g.strokeRect(b.x, b.y, b.w, b.h);
+      // the outlet: an upper tank flows into the tank below it
+      g.beginPath();
+      g.moveTo(b.x + b.w / 2, b.y + b.h);
+      g.lineTo(b.x + b.w / 2, b.y + b.h + 8);
+      g.stroke();
+      label(g, `h${i + 1} = ${fmt(h0[i] + r.x[k][i], 3)} cm`, b.x + b.w + 6, b.y + b.h - 14);
+    }
+    // the pumps and their pipes
+    const pump = (j: number, color: string) => {
+      const own = box(j),
+        other = box(j === 0 ? 3 : 2),
+        px = j === 0 ? cols[0] - tw : cols[1] + tw,
+        py = H - 14;
+      g.strokeStyle = color;
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.moveTo(px, py);
+      g.lineTo(px, own.y + 6);
+      g.lineTo(own.x + (j === 0 ? 8 : own.w - 8), own.y + 6);
+      // the pipes of the two pumps to the upper tanks at different heights, so that they do not overlap
+      const yo = other.y - (j === 0 ? 12 : 5);
+      g.moveTo(px, yo);
+      g.lineTo(other.x + other.w / 2 + (j === 0 ? -6 : 6), yo);
+      g.lineTo(other.x + other.w / 2 + (j === 0 ? -6 : 6), other.y + 4);
+      g.moveTo(px, own.y + 6);
+      g.lineTo(px, yo);
+      g.stroke();
+      g.fillStyle = color;
+      g.beginPath();
+      g.arc(px, py, 6, 0, 2 * Math.PI);
+      g.fill();
+      label(g, `v${j + 1} = ${fmt(p.v0 + r.u[k][j], 3)} V`, j === 0 ? 8 : W - 8, py - 14, j === 0 ? 'left' : 'right');
+    };
+    pump(0, COLORS[0]);
+    pump(1, COLORS[1]);
+  },
+};
+
 /** The scenes, by the key of the model */
-export const SCENES: Partial<Record<ModelKey, Scene>> = { pendulum, msd, dcmotor };
+export const SCENES: Partial<Record<ModelKey, Scene>> = { pendulum, msd, dcmotor, fourtank };
 
 /** Draws the scene of a model at the sample k of a response (sized to the canvas on the page) */
 export function drawScene(

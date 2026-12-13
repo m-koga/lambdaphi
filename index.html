@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.8.1">
+<meta name="version" content="0.9.0">
 <title>LambdaPhi — State-Space Control Simulator</title>
 <meta name="claude:search" content="A browser simulator of state equations for a course of modern control. Enter the matrices A, B, C, D or pick an example system such as a DC motor or a cart inverted pendulum, and see the time response of the states and the eigenvalues of A in the complex plane. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -492,6 +492,15 @@ pre.code {
 .legend i.faint {
   opacity: 0.45;
 }
+/* the transfer function matrix */
+h3.sub {
+  font-size: 13px;
+  margin: 12px 0 4px;
+}
+table.tfm td {
+  padding: 2px 10px;
+  text-align: center;
+}
 </style>
 </head>
 <body>
@@ -566,6 +575,14 @@ pre.code {
         <option value="lqr" data-i18n>LQR (weights Q, R)</option>
       </select></label>
       <div id="polesRow">
+        <div id="placeRow"><label class="row"><span data-i18n>Several inputs</span><select id="placeBy">
+          <option value="auto" data-i18n>The smallest gain found</option>
+          <option value="weights" data-i18n>Join the inputs by weights g</option>
+        </select></label>
+          <div id="weightsRow"><label class="mat"><span>g</span><input id="weights" spellcheck="false"></label>
+            <div class="err" id="errWeights"></div>
+            <p class="note" data-i18n>u = g w joins the inputs into one; its gain k is placed for (A, Bg) and K = g k.</p></div>
+        </div>
         <label class="mat"><span data-i18n>Poles</span><input id="poles" spellcheck="false"></label>
         <div class="err" id="errPoles"></div>
         <p class="note" data-i18n>Separate the poles with commas: -2, -3, -1±2j (± gives a pair). You can also drag the red × in the plot of the poles.</p>
@@ -739,6 +756,22 @@ pre.code {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.9.0",
+      d: "2026-12-13",
+      en: [
+        "The four-tank system: two pumps fill four tanks (each pump its lower tank and the upper tank on the other side), linearized about its operating point, with the model before linearization and its picture. Choosing it sets the end time to 300 s.",
+        "The panel of the transfer function shows, for several inputs or outputs, the transfer function matrix (common factors cancelled), its DC gains G(0) and the relative gain array.",
+        "Pole placement for several inputs: the smallest gain found (also by the Sylvester equation), or the inputs joined by weights g into one (u = g w, K = g k), the method of the textbook.",
+        'Servo systems following several outputs ("All outputs"): precompensation by the inverse of the DC gains of the closed loop, or an integrator for each output, by pole placement, K written or LQR. The reference goes to the output chosen, and the panel shows the final values of the others. With an observer or digital control a servo still has one input and follows one output.'
+      ],
+      ja: [
+        "4 タンク系：2 台のポンプが 4 つのタンクに水を送る（それぞれ自分の側の下のタンクと、反対側の上のタンク）。動作点で線形化したモデルと、線形化する前のモデル、その図。選ぶと終了時刻を 300 s にする。",
+        "伝達関数のパネルに、入力や出力が複数のときは伝達関数行列（共通の因子を約分）、直流ゲイン G(0)、相対ゲイン行列を示す。",
+        "多入力の極配置：見つかった最小のゲイン（シルベスタ方程式による方法も含む）、または教科書の方法で入力を重み g で 1 つにまとめる（u = g w、K = g k）。",
+        "複数の出力を追従させるサーボ系（「すべての出力」）：閉ループの直流ゲインの逆行列による前置補償、または出力ごとの積分器を、極配置、K の直接入力、LQR で設計する。目標値は選んだ出力に加え、パネルには他の出力の最終値も示す。オブザーバやディジタル制御を使うサーボ系は、これまでどおり入力 1 つで出力 1 つを追従させる。"
+      ]
+    },
     {
       v: "0.8.1",
       d: "2026-12-13",
@@ -1295,9 +1328,6 @@ pre.code {
   "A complex pole needs its conjugate: write -1±2j for both": {
     "ja": "複素数の極には共役の極が要る：-1±2j と書けば両方になる"
   },
-  "Pole placement for several inputs comes in a later version: enter K": {
-    "ja": "多入力の極配置は後の版で入る：K を直接入れる"
-  },
   "Write {n} poles (the number of states)": {
     "ja": "極を {n} 個（状態の数）書く"
   },
@@ -1363,9 +1393,6 @@ pre.code {
   },
   "The plant differs from the model used in the design": {
     "ja": "制御対象を設計に使うモデルと別にする"
-  },
-  "Servo systems for several inputs come in a later version": {
-    "ja": "多入力のサーボ系は後の版で入る"
   },
   "K must be 1 × {n}: the gains of the states and of the integrator": {
     "ja": "K は 1 × {n}（状態と積分器のゲイン）にする"
@@ -1573,6 +1600,78 @@ pre.code {
   },
   "Update equations of the controller": {
     "ja": "制御器の更新式"
+  },
+  "All outputs": {
+    "ja": "すべての出力"
+  },
+  "An integral servo follows no more outputs than it has inputs": {
+    "ja": "積分器を加えたサーボ系が追従させる出力は、入力の数までにする"
+  },
+  "Cross-section of a tank": {
+    "ja": "タンクの断面積"
+  },
+  "Cross-section of an outlet": {
+    "ja": "排出口の断面積"
+  },
+  "Final value of {name}": {
+    "ja": "{name} の最終値"
+  },
+  "Four-tank system": {
+    "ja": "4 タンク系"
+  },
+  "Join the inputs by weights g": {
+    "ja": "入力を重み g でまとめる"
+  },
+  "K must be {m} × {n}: the gains of the states and of the integrators": {
+    "ja": "K は {m} × {n}（状態と積分器のゲイン）にする"
+  },
+  "No gain places these poles": {
+    "ja": "この極に置くゲインが見つからない"
+  },
+  "Precompensation follows no more outputs than it has inputs": {
+    "ja": "前置補償で追従させる出力は、入力の数までにする"
+  },
+  "Pump constant": {
+    "ja": "ポンプの定数"
+  },
+  "Several inputs": {
+    "ja": "入力が複数のとき"
+  },
+  "Share of pump 1 to tank 1": {
+    "ja": "ポンプ 1 からタンク 1 への分配比"
+  },
+  "Share of pump 2 to tank 2": {
+    "ja": "ポンプ 2 からタンク 2 への分配比"
+  },
+  "The smallest gain found": {
+    "ja": "見つかった最小のゲイン"
+  },
+  "Transfer function matrix G(s)": {
+    "ja": "伝達関数行列 G(s)"
+  },
+  "Voltage at the operating point": {
+    "ja": "動作点の電圧"
+  },
+  "Weights of the inputs": {
+    "ja": "入力の重み"
+  },
+  "With an observer or digital control, a servo system has one input and follows one output": {
+    "ja": "オブザーバやディジタル制御を使うサーボ系は、入力 1 つで出力 1 つを追従させる"
+  },
+  "With these weights the joined input cannot move every mode: choose other weights": {
+    "ja": "この重みでまとめた入力では動かせないモードがある：別の重みを選ぶ"
+  },
+  "Write {m} weights of the inputs": {
+    "ja": "入力の重みを {m} 個書く"
+  },
+  "the reference to {name}": {
+    "ja": "目標値は {name}"
+  },
+  "u = g w joins the inputs into one; its gain k is placed for (A, Bg) and K = g k.": {
+    "ja": "u = g w で入力を 1 つにまとめ、(A, Bg) の極配置で k を求めて K = g k とする。"
+  },
+  "Λ: the relative gain array. A diagonal of 1 means little interaction; elements far from 0 and 1 off the diagonal mean strong interaction.": {
+    "ja": "Λ：相対ゲイン行列。対角要素が 1 なら干渉が小さく、0 や 1 から遠い要素は干渉が強いことを表す。"
   }
 };
   var isLang = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(LANGUAGES, x);
@@ -2052,6 +2151,10 @@ pre.code {
     isModelKey: () => isModelKey,
     modelOf: () => modelOf
   });
+  var fourTankLevels = ({ a, k, γ1, γ2, v0, g }) => {
+    const c = a * Math.sqrt(2 * g), q = k * v0;
+    return [(γ1 + 1 - γ2) * q / c, (γ2 + 1 - γ1) * q / c, (1 - γ2) * q / c, (1 - γ1) * q / c].map((r) => r * r);
+  };
   var MODELS = {
     dcmotor: {
       name: "DC motor",
@@ -2131,6 +2234,64 @@ pre.code {
       nonlinear: ({ M, m: m2, l: l2, g }) => ([, th, v, w], [f]) => {
         const s = Math.sin(th), c = Math.cos(th), a = (f - m2 * g * s * c + m2 * l2 * w * w * s) / (M + m2 * s * s);
         return [v, w, a, (g * s - a * c) / l2];
+      }
+    },
+    fourtank: {
+      name: "Four-tank system",
+      params: [
+        { sym: "S", name: "Cross-section of a tank", unit: "cm²", def: 30, positive: true },
+        { sym: "a", name: "Cross-section of an outlet", unit: "cm²", def: 0.1, positive: true },
+        { sym: "k", name: "Pump constant", unit: "cm³/(V·s)", def: 3, positive: true },
+        { sym: "γ1", name: "Share of pump 1 to tank 1", unit: "", def: 0.7, positive: true },
+        { sym: "γ2", name: "Share of pump 2 to tank 2", unit: "", def: 0.6, positive: true },
+        { sym: "v0", name: "Voltage at the operating point", unit: "V", def: 5, positive: true },
+        { sym: "g", name: "Gravitational acceleration", unit: "cm/s²", def: 981, positive: true }
+      ],
+      // states: the levels of the four tanks (deviations from the operating point; tanks 3 and 4 above tanks 1 and 2);
+      // inputs: the voltages of the two pumps (deviations); outputs: the levels of the lower tanks. Linearized:
+      //   dh1/dt = −h1/T1 + h3/T3 + γ1 k v1 / S,  dh3/dt = −h3/T3 + (1 − γ2) k v2 / S,  T_i = (2 S / c) √h_i0
+      states: ["h1", "h2", "h3", "h4"],
+      inputs: ["v1", "v2"],
+      outputs: ["h1", "h2"],
+      tEnd: 300,
+      operating: (p) => fourTankLevels(p),
+      matrices: (p) => {
+        const { S: S2, a, k, γ1, γ2, g } = p, c = a * Math.sqrt(2 * g), [t1, t2, t3, t4] = fourTankLevels(p).map((h) => c / (2 * S2 * Math.sqrt(h)));
+        return {
+          A: [
+            [-t1, 0, t3, 0],
+            [0, -t2, 0, t4],
+            [0, 0, -t3, 0],
+            [0, 0, 0, -t4]
+          ],
+          B: [
+            [γ1 * k / S2, 0],
+            [0, γ2 * k / S2],
+            [0, (1 - γ2) * k / S2],
+            [(1 - γ1) * k / S2, 0]
+          ],
+          C: [
+            [1, 0, 0, 0],
+            [0, 1, 0, 0]
+          ],
+          D: [
+            [0, 0],
+            [0, 0]
+          ]
+        };
+      },
+      // the equations before linearization, in the deviations (an empty tank stays empty)
+      nonlinear: (p) => {
+        const { S: S2, a, k, γ1, γ2, v0, g } = p, c = a * Math.sqrt(2 * g), h0 = fourTankLevels(p), out = (h) => c * Math.sqrt(Math.max(h, 0));
+        return (x, [v1, v2]) => {
+          const h = x.map((xi, i) => h0[i] + xi), u1 = k * (v0 + v1), u2 = k * (v0 + v2);
+          return [
+            (-out(h[0]) + out(h[2]) + γ1 * u1) / S2,
+            (-out(h[1]) + out(h[3]) + γ2 * u2) / S2,
+            (-out(h[2]) + (1 - γ2) * u2) / S2,
+            (-out(h[3]) + (1 - γ1) * u1) / S2
+          ];
+        };
       }
     }
   };
@@ -2261,6 +2422,8 @@ pre.code {
     gainBy: "poles",
     poles: "",
     K: "",
+    placeBy: "auto",
+    weights: "",
     Q: "",
     R: "",
     track: 0,
@@ -2364,12 +2527,28 @@ pre.code {
               if (sym2 in next[f][k] && typeof x === "number" && Number.isFinite(x)) next[f][k][sym2] = x;
           }
       }
-    for (const f of ["A", "B", "C", "D", "num", "den", "x0", "poles", "K", "Q", "R", "obsPoles", "xhat0"])
+    for (const f of [
+      "A",
+      "B",
+      "C",
+      "D",
+      "num",
+      "den",
+      "x0",
+      "poles",
+      "K",
+      "weights",
+      "Q",
+      "R",
+      "obsPoles",
+      "xhat0"
+    ])
       if (typeof o[f] === "string") next[f] = o[f];
     if (o.realization === "controllable" || o.realization === "observable") next.realization = o.realization;
     if (INPUT_KINDS.includes(o.input)) next.input = o.input;
     if (CONTROLS.includes(o.control)) next.control = o.control;
     if (GAIN_BY.includes(o.gainBy)) next.gainBy = o.gainBy;
+    if (o.placeBy === "auto" || o.placeBy === "weights") next.placeBy = o.placeBy;
     const num = (f, ok) => {
       if (typeof o[f] === "number" && ok(o[f])) next[f] = o[f];
     };
@@ -2386,7 +2565,7 @@ pre.code {
     if (typeof o.mismatch === "boolean") next.mismatch = o.mismatch;
     if (OBSERVERS.includes(o.observer)) next.observer = o.observer;
     if (typeof o.noise === "number" && Number.isFinite(o.noise) && o.noise >= 0) next.noise = o.noise;
-    if (typeof o.track === "number" && Number.isInteger(o.track) && o.track >= 0) next.track = o.track;
+    if (typeof o.track === "number" && Number.isInteger(o.track) && o.track >= -1) next.track = o.track;
     if (o.dist && typeof o.dist === "object") {
       const d2 = o.dist;
       if (DIST_KINDS.includes(d2.kind)) next.dist.kind = d2.kind;
@@ -2850,9 +3029,13 @@ pre.code {
     lqrOfSettings: () => lqrOfSettings,
     maxInput: () => maxInput,
     parsePoles: () => parsePoles,
+    placeGain: () => placeGain,
+    placeMany: () => placeMany,
     placePoles: () => placePoles,
+    placeSylvester: () => placeSylvester,
     polesText: () => polesText,
-    simulateLoop: () => simulateLoop
+    simulateLoop: () => simulateLoop,
+    weightsOf: () => weightsOf
   });
   var near = (a, b, tol) => Math.abs(a - b) <= tol * (1 + Math.abs(a) + Math.abs(b));
   function parsePoles(text) {
@@ -2910,9 +3093,8 @@ pre.code {
     for (const c of p.slice(1)) M = add(mul(M, A), scale(eye(rows(A)), c));
     return M;
   }
-  function placePoles(sys, poles) {
-    const { A, B, n } = sys;
-    if (cols(B) !== 1) throw new InputError("Pole placement for several inputs comes in a later version: enter K");
+  function placeGain(sys, poles, weights = null) {
+    const { A, B, n, m: m2 } = sys;
     if (poles.length !== n) throw new InputError("Write {n} poles (the number of states)", { n });
     const U = ctrbMatrix(A, B);
     if (rank(U) < n) {
@@ -2921,7 +3103,21 @@ pre.code {
         list: fixed.join(", ")
       });
     }
-    const e = new Array(n).fill(0);
+    if (m2 === 1) return { K: ackermann(A, B, poles), g: null };
+    if (weights) {
+      if (weights.length !== m2) throw new InputError("Write {m} weights of the inputs", { m: m2 });
+      const b = B.map((r2) => [r2.reduce((acc, c, j) => acc + c * weights[j], 0)]);
+      if (rank(ctrbMatrix(A, b)) < n)
+        throw new InputError("With these weights the joined input cannot move every mode: choose other weights");
+      const k = ackermann(A, b, poles)[0];
+      return { K: weights.map((gi) => k.map((kj) => gi * kj)), g: weights };
+    }
+    const r = placeMany(A, B, poles, () => new InputError("No gain places these poles"));
+    return { K: r.K, g: r.g.length ? r.g : null };
+  }
+  var placePoles = (sys, poles, weights = null) => placeGain(sys, poles, weights).K;
+  function ackermann(A, b, poles) {
+    const n = rows(A), U = ctrbMatrix(A, b), e = new Array(n).fill(0);
     e[n - 1] = 1;
     const w = solve(
       transpose(U),
@@ -2950,7 +3146,7 @@ pre.code {
   }
   function feedbackOf(sys, st) {
     if (st.control !== "statefb") return null;
-    const fb = { K: null, poles: null, lqr: null, errors: {} };
+    const fb = { K: null, poles: null, lqr: null, g: null, errors: {} };
     if (st.gainBy === "lqr") {
       const l2 = lqrOfSettings(sys, st);
       return { ...fb, K: l2.lqr?.K ?? null, lqr: l2.lqr, errors: l2.errors };
@@ -2958,7 +3154,9 @@ pre.code {
     if (st.gainBy === "poles") {
       try {
         fb.poles = parsePoles(st.poles);
-        fb.K = placePoles(sys, fb.poles);
+        const r = placeGain(sys, fb.poles, weightsOf(sys, st));
+        fb.K = r.K;
+        fb.g = r.g;
       } catch (e) {
         fb.errors.poles = e instanceof InputError ? e : new InputError(String(e));
       }
@@ -2974,6 +3172,19 @@ pre.code {
     }
     return fb;
   }
+  function weightsOf(sys, st) {
+    if (sys.m < 2 || st.placeBy !== "weights") return null;
+    let M;
+    try {
+      M = parseMatrix(st.weights);
+    } catch {
+      throw new InputError("Write {m} weights of the inputs", { m: sys.m });
+    }
+    const g = M.length === 1 ? M[0] : M.map((r) => r[0]);
+    if (g.length !== sys.m || !g.every(Number.isFinite))
+      throw new InputError("Write {m} weights of the inputs", { m: sys.m });
+    return g;
+  }
   function closedLoop(sys, K) {
     const { nonlinear: f, ...rest } = sys, cl = { ...rest, A: sub(sys.A, mul(sys.B, K)), C: sub(sys.C, mul(sys.D, K)) };
     if (f) cl.nonlinear = (x, v) => f(x, sub([v], [mulVec(K, x)])[0]);
@@ -2985,32 +3196,143 @@ pre.code {
     return r;
   }
   var maxInput = (r) => r.u.length ? r.u[0].map((_, i) => Math.max(...r.u.map((u) => Math.abs(u[i])))) : [];
+  function placeSylvester(A, B, poles, G) {
+    const n = rows(A), Lam = zeros(n, n);
+    let k = 0;
+    for (const z of poles) {
+      if (z.im < 0) continue;
+      if (z.im === 0) Lam[k][k++] = z.re;
+      else {
+        Lam[k][k] = z.re;
+        Lam[k][k + 1] = z.im;
+        Lam[k + 1][k] = -z.im;
+        Lam[k + 1][k + 1] = z.re;
+        k += 2;
+      }
+    }
+    if (k !== n) return null;
+    const M = zeros(n * n, n * n), BG = mul(B, G), rhs = zeros(n * n, 1);
+    for (let c = 0; c < n; c++)
+      for (let i = 0; i < n; i++) {
+        const r = c * n + i;
+        rhs[r][0] = BG[i][c];
+        for (let j = 0; j < n; j++) M[r][c * n + j] += A[i][j];
+        for (let cc = 0; cc < n; cc++) M[r][cc * n + i] -= Lam[cc][c];
+      }
+    try {
+      const v = solve(M, rhs), X = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_2, c) => v[c * n + i][0])), K = mul(G, inv(X));
+      const got = eig(sub(A, mul(B, K))), ok = poles.every((z) => got.some((w) => Math.hypot(w.re - z.re, w.im - z.im) <= 1e-6 * (1 + Math.hypot(z.re, z.im))));
+      return ok && K.flat().every(Number.isFinite) ? K : null;
+    } catch {
+      return null;
+    }
+  }
+  var fro = (M) => Math.hypot(...M.flat());
+  var sysAB = (A, B) => ({
+    A,
+    B,
+    C: zeros(1, rows(A)),
+    D: zeros(1, B[0].length),
+    n: rows(A),
+    m: B[0].length,
+    p: 1,
+    states: [],
+    inputs: [],
+    outputs: []
+  });
+  function placeMany(A, B, poles, none) {
+    const n = rows(A), m2 = cols(B);
+    const candidates = m2 === 1 ? [[1]] : m2 === 2 ? Array.from({ length: 90 }, (_, k) => [Math.cos(k * Math.PI / 90), Math.sin(k * Math.PI / 90)]) : [
+      ...Array.from({ length: m2 }, (_, i) => Array.from({ length: m2 }, (_2, j) => i === j ? 1 : 0)),
+      new Array(m2).fill(1),
+      ...Array.from({ length: 30 }, (_, k) => Array.from({ length: m2 }, (_2, j) => Math.cos((k + 1) * (j + 1))))
+    ];
+    const try1 = (A0, g) => {
+      const b = B.map((r) => [r.reduce((acc, c, j) => acc + c * g[j], 0)]);
+      if (rank(ctrbMatrix(A0, b)) < n) return null;
+      return placePoles(sysAB(A0, b), poles)[0];
+    };
+    let best = null;
+    const keep = (K, g) => {
+      if (!best || fro(K) < fro(best.K)) best = { K, g };
+    };
+    if (m2 > 1)
+      for (let t = 1; t <= 40; t++) {
+        const G = Array.from(
+          { length: m2 },
+          (_, i) => Array.from({ length: n }, (_2, j) => Math.sin(11 * t + 5 * i + 2 * j + 1))
+        );
+        const Kt = placeSylvester(A, B, poles, G);
+        if (Kt) keep(Kt, []);
+      }
+    for (const g of candidates) {
+      const k = try1(A, g);
+      if (k)
+        keep(
+          g.map((gi) => k.map((kj) => gi * kj)),
+          g
+        );
+    }
+    for (let t = 1; !best && t <= 20; t++) {
+      const size = (1 + rows(A)) * t, F = Array.from(
+        { length: m2 },
+        (_, i) => Array.from({ length: n }, (_2, j) => size * Math.sin(7 * t + 3 * i + j + 1))
+      ), A0 = sub(A, mul(B, F));
+      for (const g of candidates) {
+        const k = try1(A0, g);
+        if (k)
+          keep(
+            F.map((row2, i) => row2.map((f, j) => f + g[i] * k[j])),
+            g
+          );
+      }
+    }
+    if (!best) throw none();
+    return best;
+  }
 
   // src/ts/097-servo.ts
   var servo_exports = {};
   __export(servo_exports, {
     augmented: () => augmented,
     closedDcGain: () => closedDcGain,
+    makeServo: () => makeServo,
     servoMeasures: () => servoMeasures,
     servoOf: () => servoOf,
     servoPoles: () => servoPoles,
-    simulateServo: () => simulateServo
+    simulateServo: () => simulateServo,
+    tracksOf: () => tracksOf
   });
+  function makeServo(mode, K, tracks, ref, Nm = null, Kz = null) {
+    return {
+      mode,
+      K,
+      tracks,
+      ref,
+      Nm,
+      Kz,
+      N: Nm ? Nm[0][ref] : null,
+      kz: Kz ? Kz[0][ref] : null,
+      track: tracks[ref]
+    };
+  }
   function augmented(sys, track) {
-    const { A, B, C, D, n, m: m2 } = sys, c = C[track], d = D[track], Ae = zeros(n + 1, n + 1), Be = zeros(n + 1, m2);
+    const tracks = typeof track === "number" ? [track] : track, { A, B, C, D, n, m: m2 } = sys, q = tracks.length, Ae = zeros(n + q, n + q), Be = zeros(n + q, m2);
     for (let i = 0; i < n; i++) {
       for (let j = 0; j < n; j++) Ae[i][j] = A[i][j];
       for (let j = 0; j < m2; j++) Be[i][j] = B[i][j];
     }
-    for (let j = 0; j < n; j++) Ae[n][j] = -c[j];
-    for (let j = 0; j < m2; j++) Be[n][j] = -d[j];
+    tracks.forEach((t, l2) => {
+      for (let j = 0; j < n; j++) Ae[n + l2][j] = -C[t][j];
+      for (let j = 0; j < m2; j++) Be[n + l2][j] = -D[t][j];
+    });
     return {
       ...sys,
       A: Ae,
       B: Be,
-      C: [...C.map((r) => [...r, 0])],
-      n: n + 1,
-      states: [...sys.states, "z"],
+      C: [...C.map((r) => [...r, ...new Array(q).fill(0)])],
+      n: n + q,
+      states: [...sys.states, ...tracks.map((_, l2) => q > 1 ? `z${l2 + 1}` : "z")],
       nonlinear: void 0
     };
   }
@@ -3026,45 +3348,48 @@ pre.code {
       return NaN;
     }
   }
+  var tracksOf = (sys, st) => st.track < 0 && sys.p > 1 ? Array.from({ length: sys.p }, (_, i) => i) : [Math.min(Math.max(0, st.track), sys.p - 1)];
   function servoOf(sys, st) {
     if (st.control === "none") return null;
-    const track = Math.min(st.track, sys.p - 1), field = st.gainBy === "poles" ? "poles" : st.gainBy === "lqr" ? "Q" : "K", fail = (e) => ({
+    const tracks = tracksOf(sys, st), q = tracks.length, ref = q > 1 ? Math.min(Math.max(0, st.ch), q - 1) : 0, field = st.gainBy === "poles" ? "poles" : st.gainBy === "lqr" ? "Q" : "K", fail = (e) => ({
       servo: null,
       poles: null,
       lqr: null,
       errors: { [field]: e instanceof InputError ? e : new InputError(String(e)) }
     });
-    if (st.control !== "statefb" && sys.m !== 1)
-      return fail(new InputError("Servo systems for several inputs come in a later version"));
+    if (st.control !== "statefb" && (sys.m > 1 || q > 1) && (st.observer !== "none" || st.sample.on))
+      return fail(
+        new InputError("With an observer or digital control, a servo system has one input and follows one output")
+      );
     if (st.control === "integral") {
-      const aug = augmented(sys, track);
+      if (q > sys.m) return fail(new InputError("An integral servo follows no more outputs than it has inputs"));
+      const aug = augmented(sys, tracks), split = (Ke) => makeServo(
+        "integral",
+        Ke.map((r) => r.slice(0, sys.n)),
+        tracks,
+        ref,
+        null,
+        Ke.map((r) => r.slice(sys.n))
+      );
       if (st.gainBy === "lqr") {
         const l2 = lqrOfSettings(aug, st);
         if (!l2.lqr) return { servo: null, poles: null, lqr: null, errors: l2.errors };
-        const Ke = l2.lqr.K;
-        return {
-          servo: { mode: "integral", K: [Ke[0].slice(0, sys.n)], N: null, kz: Ke[0][sys.n], track },
-          poles: null,
-          lqr: l2.lqr,
-          errors: {}
-        };
+        return { servo: split(l2.lqr.K), poles: null, lqr: l2.lqr, errors: {} };
       }
       try {
-        let Ke, poles = null;
+        let Ke, g = null, poles = null;
         if (st.gainBy === "poles") {
           poles = parsePoles(st.poles);
-          Ke = placePoles(aug, poles);
+          ({ K: Ke, g } = placeGain(aug, poles, weightsOf(aug, st)));
         } else {
           Ke = parseMatrix(st.K);
-          if (Ke.length !== 1 || Ke[0].length !== sys.n + 1)
-            throw new InputError("K must be 1 × {n}: the gains of the states and of the integrator", { n: sys.n + 1 });
+          if (Ke.length !== sys.m || Ke[0].length !== sys.n + q)
+            throw q === 1 && sys.m === 1 ? new InputError("K must be 1 × {n}: the gains of the states and of the integrator", { n: sys.n + 1 }) : new InputError("K must be {m} × {n}: the gains of the states and of the integrators", {
+              m: sys.m,
+              n: sys.n + q
+            });
         }
-        return {
-          servo: { mode: "integral", K: [Ke[0].slice(0, sys.n)], N: null, kz: Ke[0][sys.n], track },
-          poles,
-          lqr: null,
-          errors: {}
-        };
+        return { servo: split(Ke), poles, lqr: null, g, errors: {} };
       } catch (e) {
         return fail(e);
       }
@@ -3072,36 +3397,44 @@ pre.code {
     const fb = feedbackOf(sys, { ...st, control: "statefb" });
     if (!fb.K) return { servo: null, poles: fb.poles, lqr: null, errors: fb.errors };
     if (st.control === "statefb")
-      return {
-        servo: { mode: "statefb", K: fb.K, N: null, kz: null, track },
-        poles: fb.poles,
-        lqr: fb.lqr,
-        errors: {}
-      };
-    const g = closedDcGain(sys, fb.K, track);
-    if (!(Math.abs(g) > 1e-12))
+      return { servo: makeServo("statefb", fb.K, tracks, ref), poles: fb.poles, lqr: fb.lqr, g: fb.g, errors: {} };
+    if (q > sys.m) return fail(new InputError("Precompensation follows no more outputs than it has inputs"));
+    const G = tracks.map((i) => Array.from({ length: sys.m }, (_, j) => closedDcGain(sys, fb.K, i, j)));
+    let Nm;
+    try {
+      if (!G.flat().every(Number.isFinite)) throw new Error("singular");
+      const Gt = transpose(G), W = mul(G, Gt);
+      Nm = mul(Gt, solve(W, eye(q)));
+      if (!Nm.flat().every(Number.isFinite) || Math.max(...Nm.flat().map(Math.abs)) > 1e12) throw new Error("singular");
+    } catch {
       return fail(new InputError("The closed loop has no DC gain to the output followed: no N makes it follow"));
-    return {
-      servo: { mode: "precomp", K: fb.K, N: 1 / g, kz: null, track },
-      poles: fb.poles,
-      lqr: fb.lqr,
-      errors: {}
-    };
+    }
+    return { servo: makeServo("precomp", fb.K, tracks, ref, Nm), poles: fb.poles, lqr: fb.lqr, g: fb.g, errors: {} };
   }
   function servoPoles(sys, s) {
     if (!s.K) return eig(sys.A);
     if (s.mode !== "integral") return eig(sub(sys.A, mul(sys.B, s.K)));
-    const aug = augmented(sys, s.track);
-    return eig(sub(aug.A, mul(aug.B, [[...s.K[0], s.kz]])));
+    const aug = augmented(sys, s.tracks);
+    return eig(
+      sub(
+        aug.A,
+        mul(
+          aug.B,
+          s.K.map((r, i) => [...r, ...s.Kz[i]])
+        )
+      )
+    );
   }
   var refAt = (r, t) => r.kind === "step" ? r.amp : r.kind === "ramp" ? r.amp * t : r.kind === "sine" ? r.amp * Math.sin(r.freq * t) : 0;
   var distAt = (d, t) => t < d.t0 - 1e-12 ? 0 : d.kind === "step" ? d.amp : d.kind === "sine" ? d.amp * Math.sin(d.freq * (t - d.t0)) : 0;
   function simulateServo(plant, s, x0, r, d, tEnd, N = STEPS, nonlinear = false) {
-    const { A, B, C, D, n, m: m2 } = plant, h = tEnd / N, mode = s?.mode ?? "none", q = mode === "integral" ? 1 : 0, ch = Math.min(Math.max(0, r.ch), m2 - 1), dch = Math.min(Math.max(0, d.ch), m2 - 1), track = s ? Math.min(s.track, plant.p - 1) : 0, K = s?.K ?? zeros(m2, n), k0 = d.kind === "none" ? Infinity : Math.round(d.t0 / h), dist = { ...d, t0: k0 * h };
+    const { A, B, C, D, n, m: m2 } = plant, h = tEnd / N, mode = s?.mode ?? "none", tracks = s ? s.tracks.map((t) => Math.min(t, plant.p - 1)) : [0], q = mode === "integral" ? tracks.length : 0, ref = s?.ref ?? 0, ch = Math.min(Math.max(0, r.ch), m2 - 1), dch = Math.min(Math.max(0, d.ch), m2 - 1), K = s?.K ?? zeros(m2, n), Kz = s?.Kz ?? zeros(m2, q), k0 = d.kind === "none" ? Infinity : Math.round(d.t0 / h), dist = { ...d, t0: k0 * h };
     const rIn = new Array(m2).fill(0);
     if (mode === "none" || mode === "statefb") rIn[ch] = 1;
-    if (mode === "precomp") rIn[0] = s.N;
-    const ctrl = (x, z, rv) => K.map((row2, i) => -row2.reduce((acc, k, j) => acc + k * x[j], 0) - (q ? s.kz * z : 0) + rIn[i] * rv);
+    if (mode === "precomp") for (let i = 0; i < m2; i++) rIn[i] = s.Nm[i][ref];
+    const ctrl = (x, z, rv) => K.map(
+      (row2, i) => -row2.reduce((acc, k, j) => acc + k * x[j], 0) - Kz[i].reduce((acc, k, l2) => acc + k * (z[l2] ?? 0), 0) + rIn[i] * rv
+    );
     const out = { t: [], x: [], y: [], u: [], r: [], d: [] };
     const record = (t, x, z, rv, dv) => {
       const u = ctrl(x, z, rv), w = u.map((v, i) => v + (i === dch ? dv : 0));
@@ -3114,7 +3447,7 @@ pre.code {
     };
     const jump = (x, z) => {
       if (r.kind !== "impulse") return [x, z];
-      if (q) return [x, z + r.amp];
+      if (q) return [x, z.map((v, l2) => l2 === ref ? v + r.amp : v)];
       const b = rIn.map((v) => v * r.amp);
       if (nonlinear && plant.nonlinear) {
         const f1 = plant.nonlinear(x, b), f0 = plant.nonlinear(x, new Array(m2).fill(0));
@@ -3124,30 +3457,19 @@ pre.code {
     };
     if (nonlinear && plant.nonlinear) {
       const f = plant.nonlinear, hs = h / SUBSTEPS, deriv = (x2, z2, t) => {
-        const rv = refAt(r, t), dv = distAt(dist, t), w = ctrl(x2, z2, rv).map((v, i) => v + (i === dch ? dv : 0)), y = C[track].reduce((acc, c, j) => acc + c * x2[j], 0) + D[track].reduce((acc, dd, j) => acc + dd * w[j], 0);
-        return [f(x2, w), rv - y];
+        const rv = refAt(r, t), dv = distAt(dist, t), w = ctrl(x2, z2, rv).map((v, i) => v + (i === dch ? dv : 0)), y = (i) => C[i].reduce((acc, c, j) => acc + c * x2[j], 0) + D[i].reduce((acc, dd, j) => acc + dd * w[j], 0);
+        return [f(x2, w), Array.from({ length: q }, (_, l2) => (l2 === ref ? rv : 0) - y(tracks[l2]))];
       };
-      let [x, z] = jump(x0.slice(), 0);
+      let [x, z] = jump(x0.slice(), new Array(q).fill(0));
+      const step = (v, dv, c) => v.map((a, i) => a + c * dv[i]);
       for (let k = 0; k <= N; k++) {
         const t = k * h;
-        if (!x.every(Number.isFinite) || !Number.isFinite(z)) break;
+        if (!x.every(Number.isFinite) || !z.every(Number.isFinite)) break;
         record(t, x, z, refAt(r, t), distAt(dist, t));
         for (let j = 0; j < SUBSTEPS && k < N; j++) {
-          const ts = t + j * hs, [a1, b1] = deriv(x, z, ts), [a2, b2] = deriv(
-            x.map((v, i) => v + hs / 2 * a1[i]),
-            z + hs / 2 * b1,
-            ts + hs / 2
-          ), [a3, b3] = deriv(
-            x.map((v, i) => v + hs / 2 * a2[i]),
-            z + hs / 2 * b2,
-            ts + hs / 2
-          ), [a4, b4] = deriv(
-            x.map((v, i) => v + hs * a3[i]),
-            z + hs * b3,
-            ts + hs
-          );
+          const ts = t + j * hs, [a1, b1] = deriv(x, z, ts), [a2, b2] = deriv(step(x, a1, hs / 2), step(z, b1, hs / 2), ts + hs / 2), [a3, b3] = deriv(step(x, a2, hs / 2), step(z, b2, hs / 2), ts + hs / 2), [a4, b4] = deriv(step(x, a3, hs), step(z, b3, hs), ts + hs);
           x = x.map((v, i) => v + hs / 6 * (a1[i] + 2 * a2[i] + 2 * a3[i] + a4[i]));
-          z += hs / 6 * (b1 + 2 * b2 + 2 * b3 + b4);
+          z = z.map((v, i) => v + hs / 6 * (b1[i] + 2 * b2[i] + 2 * b3[i] + b4[i]));
         }
       }
       return out;
@@ -3155,7 +3477,7 @@ pre.code {
     const gr = r.kind === "impulse" ? { G: [], g0: [] } : generatorOf(r), gd = d.kind === "none" ? { G: [], g0: [] } : generatorOf({ kind: d.kind, freq: d.freq }), nr = gr.g0.length, nd = gd.g0.length, iz = n, ir = n + q, id = n + q + nr, NX = id + nd, Wu = zeros(m2, NX);
     for (let i = 0; i < m2; i++) {
       for (let j = 0; j < n; j++) Wu[i][j] = -K[i][j];
-      if (q) Wu[i][iz] = -s.kz;
+      for (let l2 = 0; l2 < q; l2++) Wu[i][iz + l2] = -Kz[i][l2];
       if (nr) Wu[i][ir] = rIn[i] * r.amp;
       if (nd && i === dch) Wu[i][id] = d.amp;
     }
@@ -3164,19 +3486,19 @@ pre.code {
       for (let j = 0; j < n; j++) F[i][j] = A[i][j];
       for (let k = 0; k < m2; k++) for (let j = 0; j < NX; j++) F[i][j] += B[i][k] * Wu[k][j];
     }
-    if (q) {
-      if (nr) F[iz][ir] += r.amp;
-      for (let j = 0; j < n; j++) F[iz][j] -= C[track][j];
-      for (let k = 0; k < m2; k++) for (let j = 0; j < NX; j++) F[iz][j] -= D[track][k] * Wu[k][j];
-    }
+    tracks.slice(0, q).forEach((t, l2) => {
+      if (nr && l2 === ref) F[iz + l2][ir] += r.amp;
+      for (let j = 0; j < n; j++) F[iz + l2][j] -= C[t][j];
+      for (let k = 0; k < m2; k++) for (let j = 0; j < NX; j++) F[iz + l2][j] -= D[t][k] * Wu[k][j];
+    });
     for (let i = 0; i < nr; i++) for (let j = 0; j < nr; j++) F[ir + i][ir + j] = gr.G[i][j];
     for (let i = 0; i < nd; i++) for (let j = 0; j < nd; j++) F[id + i][id + j] = gd.G[i][j];
-    const E = expm(scale(F, h)), [xj, zj] = jump(x0.slice(), 0);
-    let X = [...xj, ...q ? [zj] : [], ...gr.g0, ...new Array(nd).fill(0)];
+    const E = expm(scale(F, h)), [xj, zj] = jump(x0.slice(), new Array(q).fill(0));
+    let X = [...xj, ...zj, ...gr.g0, ...new Array(nd).fill(0)];
     for (let k = 0; k <= N; k++) {
       if (k === k0) for (let i = 0; i < nd; i++) X[id + i] = gd.g0[i];
       const x = X.slice(0, n), rv = nr ? r.amp * X[ir] : 0, dv = nd ? d.amp * X[id] : 0;
-      record(k * h, x, q ? X[iz] : 0, rv, dv);
+      record(k * h, x, X.slice(iz, iz + q), rv, dv);
       X = mulVec(E, X);
     }
     return out;
@@ -3209,7 +3531,6 @@ pre.code {
     observerOf: () => observerOf,
     observerPoles: () => observerPoles,
     placeDual: () => placeDual,
-    placeSylvester: () => placeSylvester,
     simulateObserver: () => simulateObserver
   });
   var sysOf = (A, B) => ({
@@ -3224,38 +3545,6 @@ pre.code {
     inputs: [],
     outputs: []
   });
-  var fro = (M) => Math.hypot(...M.flat());
-  function placeSylvester(A, B, poles, G) {
-    const n = rows(A), Lam = zeros(n, n);
-    let k = 0;
-    for (const z of poles) {
-      if (z.im < 0) continue;
-      if (z.im === 0) Lam[k][k++] = z.re;
-      else {
-        Lam[k][k] = z.re;
-        Lam[k][k + 1] = z.im;
-        Lam[k + 1][k] = -z.im;
-        Lam[k + 1][k + 1] = z.re;
-        k += 2;
-      }
-    }
-    if (k !== n) return null;
-    const M = zeros(n * n, n * n), BG = mul(B, G), rhs = zeros(n * n, 1);
-    for (let c = 0; c < n; c++)
-      for (let i = 0; i < n; i++) {
-        const r = c * n + i;
-        rhs[r][0] = BG[i][c];
-        for (let j = 0; j < n; j++) M[r][c * n + j] += A[i][j];
-        for (let cc = 0; cc < n; cc++) M[r][cc * n + i] -= Lam[cc][c];
-      }
-    try {
-      const v = solve(M, rhs), X = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_2, c) => v[c * n + i][0])), K = mul(G, inv(X));
-      const got = eig(sub(A, mul(B, K))), ok = poles.every((z) => got.some((w) => Math.hypot(w.re - z.re, w.im - z.im) <= 1e-6 * (1 + Math.hypot(z.re, z.im))));
-      return ok && K.flat().every(Number.isFinite) ? K : null;
-    } catch {
-      return null;
-    }
-  }
   function placeDual(A, C, poles) {
     const n = rows(A), p = rows(C), At = transpose(A);
     if (poles.length !== n) throw new InputError("Write {n} poles of the observer", { n });
@@ -3265,49 +3554,13 @@ pre.code {
       );
       throw new InputError("The system is not observable: no L moves the eigenvalues {list}", { list: list2.join(", ") });
     }
-    const candidates = p === 1 ? [[1]] : p === 2 ? Array.from({ length: 90 }, (_, k) => [Math.cos(k * Math.PI / 90), Math.sin(k * Math.PI / 90)]) : [
-      ...Array.from({ length: p }, (_, i) => Array.from({ length: p }, (_2, j) => i === j ? 1 : 0)),
-      new Array(p).fill(1),
-      ...Array.from({ length: 30 }, (_, k) => Array.from({ length: p }, (_2, j) => Math.cos((k + 1) * (j + 1))))
-    ];
-    const Ct = transpose(C), try1 = (A0, g) => {
-      const b = Ct.map((r) => [r.reduce((acc, c, j) => acc + c * g[j], 0)]);
-      if (rank(ctrbMatrix(A0, b)) < n) return null;
-      return placePoles(sysOf(A0, b), poles)[0];
-    };
-    let best = null;
-    const keep = (L, g) => {
-      if (!best || fro(L) < fro(best.L)) best = { L, g };
-    };
-    if (p > 1)
-      for (let t = 1; t <= 40; t++) {
-        const G = Array.from(
-          { length: p },
-          (_, i) => Array.from({ length: n }, (_2, j) => Math.sin(11 * t + 5 * i + 2 * j + 1))
-        );
-        const Kt = placeSylvester(At, Ct, poles, G);
-        if (Kt) keep(transpose(Kt), []);
-      }
-    for (const g of candidates) {
-      const k = try1(At, g);
-      if (k)
-        keep(
-          k.map((ki) => g.map((gj) => ki * gj)),
-          g
-        );
-    }
-    for (let t = 1; !best && t <= 20; t++) {
-      const size = (1 + rows(A)) * t, F = Array.from(
-        { length: p },
-        (_, i) => Array.from({ length: n }, (_2, j) => size * Math.sin(7 * t + 3 * i + j + 1))
-      ), A0 = sub(At, mul(Ct, F));
-      for (const g of candidates) {
-        const k = try1(A0, g);
-        if (k) keep(transpose(F.map((row2, i) => row2.map((f, j) => f + g[i] * k[j]))), g);
-      }
-    }
-    if (!best) throw new InputError("No weights of the outputs make the observer placeable");
-    return best;
+    const { K, g } = placeMany(
+      At,
+      transpose(C),
+      poles,
+      () => new InputError("No weights of the outputs make the observer placeable")
+    );
+    return { L: transpose(K), g };
   }
   var fmtNum = (x) => String(Math.round(x * 1e4) / 1e4);
   function observerOf(sys, st) {
@@ -3632,7 +3885,7 @@ pre.code {
   }
   function digitalOf(sys, st) {
     if (!st.sample.on) return null;
-    const T2 = st.sample.T, sysd = discreteOf(sys, T2), track = Math.min(st.track, sys.p - 1), base = {
+    const T2 = st.sample.T, sysd = discreteOf(sys, T2), track = tracksOf(sys, st)[0], base = {
       T: T2,
       design: st.sample.design,
       delay: st.sample.delay,
@@ -3669,8 +3922,8 @@ pre.code {
       return { dig: errors.obsPoles ? null : base, errors };
     }
     try {
-      if (st.control !== "statefb" && sys.m !== 1)
-        throw new InputError("Servo systems for several inputs come in a later version");
+      if (st.control !== "statefb" && (sys.m !== 1 || tracksOf(sys, st).length > 1))
+        throw new InputError("With an observer or digital control, a servo system has one input and follows one output");
       if (st.control === "integral") {
         const g = gainD(augmentedD(sysd, track, T2), st);
         Object.assign(base, { K: [g.K[0].slice(0, sys.n)], kz: g.K[0][sys.n], poles: g.poles, lqr: g.lqr });
@@ -4213,7 +4466,7 @@ pre.code {
     }
   }
   function renderChannels() {
-    const { sys } = systemOf(), sel = $("inputCh"), names = sys ? sys.inputs : [];
+    const { sys } = systemOf(), sel = $("inputCh"), multi = !!sys && sys.p > 1 && S.track < 0 && (S.control === "precomp" || S.control === "integral"), names = sys ? multi ? sys.outputs.map((o) => `r → ${o}`) : sys.inputs : [];
     sel.innerHTML = names.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("");
     sel.value = String(Math.min(S.ch, Math.max(0, names.length - 1)));
     $("chRow").hidden = names.length < 2;
@@ -4224,8 +4477,12 @@ pre.code {
       ax.value = String(Math.min(S.phase[k], Math.max(0, states.length - 1)));
     }
     const track = $("track"), outs = sys ? sys.outputs : [], dch = $("distCh"), ins = sys ? sys.inputs : [];
-    track.innerHTML = outs.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("");
-    track.value = String(Math.min(S.track, Math.max(0, outs.length - 1)));
+    track.innerHTML = outs.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("") + (outs.length > 1 ? `<option value="-1">${esc(T("All outputs"))}</option>` : "");
+    track.value = String(
+      S.track < 0 && outs.length > 1 ? -1 : Math.min(Math.max(0, S.track), Math.max(0, outs.length - 1))
+    );
+    $("placeRow").hidden = !sys || sys.m < 2 || S.gainBy !== "poles";
+    $("weightsRow").hidden = $("placeRow").hidden || S.placeBy !== "weights";
     dch.innerHTML = ins.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("");
     dch.value = String(Math.min(S.dist.ch, Math.max(0, ins.length - 1)));
     $("distChRow").hidden = ins.length < 2;
@@ -4281,7 +4538,7 @@ pre.code {
   function fitPoles() {
     const { sys } = systemOf();
     if (!sys || S.control === "none") return;
-    const want = sys.n + (S.control === "integral" ? 1 : 0);
+    const want = sys.n + (S.control === "integral" ? tracksOf(sys, S).length : 0);
     let poles;
     try {
       poles = parsePoles(S.poles);
@@ -4299,7 +4556,7 @@ pre.code {
   function defaultFeedback() {
     const { sys } = systemOf();
     if (!sys) return;
-    const n = sys.n + (S.control === "integral" ? 1 : 0);
+    const n = sys.n + (S.control === "integral" ? tracksOf(sys, S).length : 0);
     if (S.gainBy === "poles" && !S.poles.trim())
       S.poles = discreteDesign() ? polesText(
         Array.from({ length: n }, (_, i) => zOfS({ re: -(i + 1), im: 0 }, S.sample.T)),
@@ -4367,6 +4624,8 @@ pre.code {
     input("gainK").value = S.K;
     input("lqrQ").value = S.Q;
     input("lqrR").value = S.R;
+    $("placeBy").value = S.placeBy;
+    input("weights").value = S.weights;
     $("distKind").value = S.dist.kind;
     input("distAmp").value = String(S.dist.amp);
     input("distT0").value = String(S.dist.t0);
@@ -4400,6 +4659,7 @@ pre.code {
       ["param", "errParam", ""],
       ["poles", "errPoles", "poles"],
       ["K", "errK", "gainK"],
+      ["weights", "errWeights", "weights"],
       ["Q", "errQ", "lqrQ"],
       ["R", "errR", "lqrR"],
       ["plant", "errPlant", ""],
@@ -4425,6 +4685,11 @@ pre.code {
   function initSettings() {
     $("model").addEventListener("change", (e) => {
       S.model = e.target.value;
+      const end = modelOf(S.model)?.tEnd;
+      if (end) {
+        S.tEnd = end;
+        input("tEnd").value = String(end);
+      }
       renderParams();
       renderChannels();
       onChange();
@@ -4504,10 +4769,27 @@ pre.code {
         defaultFeedback();
         fitPoles();
         showInputFields();
+        renderChannels();
         onChange();
       });
+    $("placeBy").addEventListener("change", (e) => {
+      S.placeBy = e.target.value === "weights" ? "weights" : "auto";
+      const { sys } = systemOf();
+      if (S.placeBy === "weights" && !S.weights.trim() && sys)
+        S.weights = "[" + Array.from({ length: sys.m }, (_, i) => i + 1).join(" ") + "]";
+      input("weights").value = S.weights;
+      renderChannels();
+      onChange();
+    });
+    input("weights").addEventListener("input", () => {
+      S.weights = input("weights").value;
+      onChange();
+    });
     $("track").addEventListener("change", (e) => {
       S.track = Number(e.target.value);
+      defaultFeedback();
+      fitPoles();
+      renderChannels();
       onChange();
     });
     $("distCh").addEventListener("change", (e) => {
@@ -4751,7 +5033,72 @@ pre.code {
       label2(g, `ω = ${fmt(r.x[k][0], 3)} rad/s   i = ${fmt(r.x[k][1], 3)} A   φ = ${fmt(phi, 3)} rad`, 8, 6);
     }
   };
-  var SCENES = { pendulum, msd, dcmotor };
+  var fourtank = {
+    draw(g, W, H, p, r, k, ghost) {
+      const h0 = MODELS.fourtank.operating(p), level = (x, i) => Math.max(0, h0[i] + x[i]), top = Math.max(
+        ...h0.map((h) => h * 1.3),
+        ...[r, ghost].flatMap((q) => q ? q.x.flatMap((x) => x.map((_, i) => level(x, i))) : []).filter(Number.isFinite)
+      ), tw = Math.min(W * 0.16, 90), th = (H - 46) / 2 - 10, cols2 = [W * 0.32, W * 0.62], place = [
+        [0, 1],
+        [1, 1],
+        [0, 0],
+        [1, 0]
+      ], box = (i) => {
+        const [c, row2] = place[i];
+        return { x: cols2[c] - tw / 2, y: 22 + row2 * (th + 16), w: tw, h: th };
+      };
+      for (let i = 0; i < 4; i++) {
+        const b = box(i), fill = (x, color) => {
+          const hh = Math.min(level(x, i), top) / top * b.h;
+          g.fillStyle = color;
+          g.fillRect(b.x + 2, b.y + b.h - hh, b.w - 4, hh);
+        };
+        fill(r.x[k], "rgba(31,95,191,0.35)");
+        if (ghost?.x[k]) {
+          const hh = Math.min(level(ghost.x[k], i), top) / top * b.h;
+          g.strokeStyle = "rgba(120,124,132,0.9)";
+          g.setLineDash([3, 3]);
+          g.beginPath();
+          g.moveTo(b.x, b.y + b.h - hh);
+          g.lineTo(b.x + b.w, b.y + b.h - hh);
+          g.stroke();
+          g.setLineDash([]);
+        }
+        g.strokeStyle = INK;
+        g.lineWidth = 2;
+        g.strokeRect(b.x, b.y, b.w, b.h);
+        g.beginPath();
+        g.moveTo(b.x + b.w / 2, b.y + b.h);
+        g.lineTo(b.x + b.w / 2, b.y + b.h + 8);
+        g.stroke();
+        label2(g, `h${i + 1} = ${fmt(h0[i] + r.x[k][i], 3)} cm`, b.x + b.w + 6, b.y + b.h - 14);
+      }
+      const pump = (j, color) => {
+        const own = box(j), other = box(j === 0 ? 3 : 2), px = j === 0 ? cols2[0] - tw : cols2[1] + tw, py = H - 14;
+        g.strokeStyle = color;
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.moveTo(px, py);
+        g.lineTo(px, own.y + 6);
+        g.lineTo(own.x + (j === 0 ? 8 : own.w - 8), own.y + 6);
+        const yo = other.y - (j === 0 ? 12 : 5);
+        g.moveTo(px, yo);
+        g.lineTo(other.x + other.w / 2 + (j === 0 ? -6 : 6), yo);
+        g.lineTo(other.x + other.w / 2 + (j === 0 ? -6 : 6), other.y + 4);
+        g.moveTo(px, own.y + 6);
+        g.lineTo(px, yo);
+        g.stroke();
+        g.fillStyle = color;
+        g.beginPath();
+        g.arc(px, py, 6, 0, 2 * Math.PI);
+        g.fill();
+        label2(g, `v${j + 1} = ${fmt(p.v0 + r.u[k][j], 3)} V`, j === 0 ? 8 : W - 8, py - 14, j === 0 ? "left" : "right");
+      };
+      pump(0, COLORS[0]);
+      pump(1, COLORS[1]);
+    }
+  };
+  var SCENES = { pendulum, msd, dcmotor, fourtank };
   function drawScene(canvas, model, p, r, k, ghost) {
     const scene = SCENES[model];
     if (!scene) return;
@@ -4951,7 +5298,8 @@ pre.code {
     drawObserver: () => drawObserver,
     drawServo: () => drawServo,
     drawTf: () => drawTf,
-    polyHtml: () => polyHtml
+    polyHtml: () => polyHtml,
+    tfMatrixHtml: () => tfMatrixHtml
   });
   function polyHtml(p, v = "s") {
     const n = p.length - 1, terms = p.map((c, k) => ({ c, e: n - k })).filter((t) => t.c !== 0).map((t, i) => {
@@ -4974,7 +5322,36 @@ pre.code {
       plane: true
     });
     const gain = Number.isFinite(g.dcGain) ? fmt(g.dcGain) : Number.isNaN(g.dcGain) ? "—" : "∞";
-    $("tfInfo").innerHTML = `<div class="tf">${name} = <span class="frac"><span>${polyHtml(g.num)}</span><span>${polyHtml(g.den)}</span></span></div><table class="facts">${row(T("Poles (×)"), list(g.poles))}${row(T("Zeros (○)"), list(g.zeros))}${row(T("Gain at s = 0"), gain)}` + (m2 ? row(T("Final value of the step response"), fmt(m2.final)) + row(T("Rise time (10–90 %)"), `${fmt(m2.rise, 3)} s`) + row(T("Overshoot (relative to the final value)"), `${fmt(m2.overshoot, 3)} %`) + row(T("Peak time"), m2.overshoot > 0 ? `${fmt(m2.peakTime, 3)} s` : "—") + row(T("Settling time (2 %)"), `${fmt(m2.settling, 3)} s`) : "") + `</table>` + (m2 ? "" : `<p class="note">${esc(T("The measures of the step response are shown for a stable system with a nonzero final value."))}</p>`) + (cancel ? `<p class="note">${esc(T("A pole and a zero are at the same place: a part of the system is not moved by this input or not seen in this output (Chapter 6)."))}</p>` : "");
+    $("tfInfo").innerHTML = `<div class="tf">${name} = <span class="frac"><span>${polyHtml(g.num)}</span><span>${polyHtml(g.den)}</span></span></div><table class="facts">${row(T("Poles (×)"), list(g.poles))}${row(T("Zeros (○)"), list(g.zeros))}${row(T("Gain at s = 0"), gain)}` + (m2 ? row(T("Final value of the step response"), fmt(m2.final)) + row(T("Rise time (10–90 %)"), `${fmt(m2.rise, 3)} s`) + row(T("Overshoot (relative to the final value)"), `${fmt(m2.overshoot, 3)} %`) + row(T("Peak time"), m2.overshoot > 0 ? `${fmt(m2.peakTime, 3)} s` : "—") + row(T("Settling time (2 %)"), `${fmt(m2.settling, 3)} s`) : "") + `</table>` + (m2 ? "" : `<p class="note">${esc(T("The measures of the step response are shown for a stable system with a nonzero final value."))}</p>`) + (cancel ? `<p class="note">${esc(T("A pole and a zero are at the same place: a part of the system is not moved by this input or not seen in this output (Chapter 6)."))}</p>` : "") + (sys.m * sys.p > 1 ? tfMatrixHtml(sys) : "");
+  }
+  function tfMatrixHtml(sys) {
+    const gs = sys.outputs.map((_, i) => sys.inputs.map((_2, j) => transferFunction(sys, i, j))), clean = (p) => {
+      const big = Math.max(...p.map(Math.abs));
+      return p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c);
+    }, near2 = (a, b) => Math.hypot(a.re - b.re, a.im - b.im) < 1e-6 * (1 + Math.hypot(b.re, b.im)), frac = (g) => {
+      const k = g.num.findIndex((c) => Math.abs(c) > 1e-12 * Math.max(1, ...g.num.map(Math.abs)));
+      if (k < 0) return "0";
+      const zs = [...g.zeros], ps = g.poles.filter((p) => {
+        const i = zs.findIndex((z) => near2(z, p));
+        if (i < 0) return true;
+        zs.splice(i, 1);
+        return false;
+      }), lead = g.num[k] / g.den[0], num = fromRoots(zs).map((c) => c * lead), den = fromRoots(ps);
+      return `<span class="frac"><span>${polyHtml(clean(num))}</span><span>${polyHtml(clean(den))}</span></span>`;
+    }, G0 = gs.map((r) => r.map((g) => g.dcGain)), head = `<tr><th></th>${sys.inputs.map((u) => `<th>${esc(u)}</th>`).join("")}</tr>`, table = `<table class="facts tfm">${head}${gs.map((r, i) => `<tr><th>${esc(sys.outputs[i])}</th>${r.map((g) => `<td>${frac(g)}</td>`).join("")}</tr>`).join("")}</table>`;
+    let rga = "";
+    if (sys.m === sys.p && G0.flat().every(Number.isFinite))
+      try {
+        const Gi = inv(G0);
+        if (Gi.flat().every(Number.isFinite))
+          rga = matHtml(
+            "Λ",
+            G0.map((r, i) => r.map((x, j) => x * Gi[j][i]))
+          );
+      } catch {
+        rga = "";
+      }
+    return `<h3 class="sub">${esc(T("Transfer function matrix G(s)"))}</h3>${table}<div class="mats">${matHtml("G(0)", G0)}${rga}</div>` + (rga ? `<p class="note">${esc(T("Λ: the relative gain array. A diagonal of 1 means little interaction; elements far from 0 and 1 off the diagonal mean strong interaction."))}</p>` : "");
   }
   function drawCo(sys, eigs) {
     const Co = ctrbMatrix(sys.A, sys.B), Ob = obsvMatrix(sys.A, sys.C), rc = rank(Co), ro = rank(Ob), n = sys.n, yes = (ok) => `<span class="${ok ? "yes" : "no"}">${ok ? "○" : "×"}</span>`, verdict = (ok, good, bad, r) => `<span class="${ok ? "yes" : "no"}">${esc(ok ? good : bad)}</span> (${esc(T("rank {r} of {n}", { r, n }))})`;
@@ -5014,11 +5391,16 @@ pre.code {
     const lqrRows = lqr ? `<tr><th>${esc(T("Least cost J = x(0)ᵀP x(0)"))}</th><td colspan="2">${fmt(lqr.J)}</td></tr>` + (lqr.rd ? `<tr><th>${esc(T("Smallest |1 + K(jωI − A)⁻¹B|"))}</th><td colspan="2">${fmt(lqr.rd.min)}${Number.isFinite(lqr.rd.w) ? ` (ω = ${fmt(lqr.rd.w)})` : " (ω → ∞)"}</td></tr>` : "") : "";
     $("fbInfo").innerHTML = `<div class="mats">${lqr ? matHtml("P", lqr.P) : ""}${matHtml("K", K)}</div><table class="facts">` + lqrRows + (sampled ? `<tr><th></th><td colspan="2">${esc(T("The poles are in the panel of the digital control."))}</td></tr>` : `<tr><th>${esc(T("Poles of the closed loop"))}</th><td colspan="2">${list(closedEigs)}</td></tr><tr><th>${servo ? esc(T("Characteristic polynomial")) : "det(sI − A + BK)"}</th><td colspan="2">${polyHtml(clean)}</td></tr>`) + (maxUnl ? `<tr><th></th><td>${esc(T("linear model"))}</td><td>${esc(T("before linearization"))}</td></tr>` : "") + rowsU + `</table>`;
   }
-  function drawServo(sys, s, m2, st, nl) {
-    const out = sys.outputs[s.track], gain = s.mode === "precomp" ? `<tr><th>N</th><td colspan="2">${fmt(s.N)}</td></tr>` : `<tr><th>k<sub>I</sub> = −k<sub>z</sub></th><td colspan="2">${fmt(-s.kz)}</td></tr>`, cell = (v, unit = "") => Number.isFinite(v) ? `${fmt(v)}${unit}` : "—", check = (v, lim) => Number.isFinite(lim) ? Number.isFinite(v) && v <= lim ? ' <b class="ok">✓</b>' : ' <b class="ng">✗</b>' : "", row2 = (name, f, lim = NaN, unit = "") => `<tr><th>${name}</th><td>${cell(f(m2), unit)}${check(f(m2), lim)}</td>${nl ? `<td>${cell(f(nl), unit)}${check(f(nl), lim)}</td>` : ""}</tr>`;
+  function drawServo(sys, s, m2, st, nl, others = null) {
+    const many = sys.m > 1 || s.tracks.length > 1, out = s.tracks.length > 1 ? s.tracks.map((i) => sys.outputs[i]).join(", ") : sys.outputs[s.track], gain = many ? `<tr><th></th><td colspan="2"><div class="mats">${s.mode === "precomp" ? matHtml("N", s.Nm) : matHtml(
+      "K<sub>I</sub> = −K<sub>z</sub>",
+      s.Kz.map((r) => r.map((x) => -x))
+    )}</div></td></tr>` : s.mode === "precomp" ? `<tr><th>N</th><td colspan="2">${fmt(s.N)}</td></tr>` : `<tr><th>k<sub>I</sub> = −k<sub>z</sub></th><td colspan="2">${fmt(-s.kz)}</td></tr>`, cell = (v, unit = "") => Number.isFinite(v) ? `${fmt(v)}${unit}` : "—", check = (v, lim) => Number.isFinite(lim) ? Number.isFinite(v) && v <= lim ? ' <b class="ok">✓</b>' : ' <b class="ng">✗</b>' : "", row2 = (name, f, lim = NaN, unit = "") => `<tr><th>${name}</th><td>${cell(f(m2), unit)}${check(f(m2), lim)}</td>${nl ? `<td>${cell(f(nl), unit)}${check(f(nl), lim)}</td>` : ""}</tr>`;
     $("fbInfo").insertAdjacentHTML(
       "beforeend",
-      `<table class="facts servo">` + gain + `<tr><th>${esc(T("Output followed"))}</th><td colspan="2">${esc(out)}</td></tr>` + (nl ? `<tr><th></th><td>${esc(T("linear model"))}</td><td>${esc(T("before linearization"))}</td></tr>` : "") + row2(esc(T("Final value")), (x) => x.final) + // an error below the accuracy of the response is shown as 0
+      `<table class="facts servo">` + gain + `<tr><th>${esc(T("Output followed"))}</th><td colspan="2">${esc(out)}${s.tracks.length > 1 ? ` (${esc(T("the reference to {name}", { name: sys.outputs[s.track] }))})` : ""}</td></tr>` + (nl ? `<tr><th></th><td>${esc(T("linear model"))}</td><td>${esc(T("before linearization"))}</td></tr>` : "") + row2(esc(T("Final value")), (x) => x.final) + (others ?? []).map(
+        (o) => `<tr><th>${esc(T("Final value of {name}", { name: o.name }))}</th><td>${fmt(o.v)}</td>${o.nl !== null ? `<td>${fmt(o.nl)}</td>` : ""}</tr>`
+      ).join("") + // an error below the accuracy of the response is shown as 0
       row2(
         esc(T("Error r − y at the end")),
         (x) => Math.abs(x.error) < 1e-6 * Math.max(1, Math.abs(x.final)) ? 0 : x.error
@@ -5142,13 +5524,20 @@ pre.code {
       S.noise,
       S.tEnd,
       true
-    ) : dig ? null : contNl, maxU = maxInput(response), act = dig ? dig.K ? { mode: dig.mode, K: dig.K, N: dig.N, kz: dig.kz, track: dig.track } : null : servo, actServo = act?.mode === "precomp" || act?.mode === "integral", until = S.dist.kind !== "none" ? S.dist.t0 : Infinity, measures = actServo ? servoMeasures(response, act.track, until) : null;
+    ) : dig ? null : contNl, maxU = maxInput(response), act = dig ? dig.K ? makeServo(
+      dig.mode,
+      dig.K,
+      [dig.track],
+      0,
+      dig.N !== null ? [[dig.N]] : null,
+      dig.kz !== null ? [[dig.kz]] : null
+    ) : null : servo, actServo = act?.mode === "precomp" || act?.mode === "integral", until = S.dist.kind !== "none" ? S.dist.t0 : Infinity, measures = actServo ? servoMeasures(response, act.track, until) : null;
     const dPoles = dig && (dig.K || dig.L) ? digitalPoles(dig) : null, dPlant = dig && dPoles && plant !== sys ? digitalPoles(dig, plant) : null;
     const obsEigs = obs ? observerPoles(obs) : null, loopEigs = obs && servo && K ? eig(loopMatrix(sys, servo, obs)) : null;
     let lqrInfo = null;
     if (dig?.lqr) lqrInfo = { P: dig.lqr.P, J: lqrCost(dig.lqr.P, dig.mode === "integral" ? [...x0, 0] : x0), rd: null };
     else if (!dig && fb?.lqr && servo) {
-      const design = servo.mode === "integral" ? augmented(sys, servo.track) : sys, xs = servo.mode === "integral" ? [...x0, 0] : x0;
+      const design = servo.mode === "integral" ? augmented(sys, servo.tracks) : sys, xs = servo.mode === "integral" ? [...x0, ...servo.tracks.map(() => 0)] : x0;
       lqrInfo = {
         P: fb.lqr.P,
         J: lqrCost(fb.lqr.P, xs),
@@ -5200,7 +5589,24 @@ pre.code {
     if (act?.K && (dig || closedEigs)) {
       drawFeedback(sys, act.K, closedEigs ?? [], maxU, nonlinear ? maxInput(nonlinear) : null, actServo, lqrInfo, !!dig);
       if (actServo)
-        drawServo(sys, act, measures, S, nonlinear ? servoMeasures(nonlinear, act.track, until) : null);
+        drawServo(
+          sys,
+          act,
+          measures,
+          S,
+          nonlinear ? servoMeasures(nonlinear, act.track, until) : null,
+          act.tracks.length > 1 ? act.tracks.filter((i) => i !== act.track).map((i) => ({
+            name: sys.outputs[i],
+            v: response.y.at(-1)[i],
+            nl: nonlinear && nonlinear.y.length ? nonlinear.y.at(-1)[i] : null
+          })) : null
+        );
+      const g = !dig ? fb?.g : null;
+      if (g)
+        $("fbInfo").insertAdjacentHTML(
+          "beforeend",
+          `<p class="note">${esc(T("Weights of the inputs"))}: g = [${g.map((v) => fmt(v, 4)).join(" ")}]</p>`
+        );
     } else {
       const e = fb?.errors.poles ?? fb?.errors.K;
       $("fbInfo").innerHTML = e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : "";

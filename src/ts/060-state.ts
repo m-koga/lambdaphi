@@ -75,6 +75,10 @@ export interface Settings {
   gainBy: GainBy;
   poles: string;
   K: string;
+  /** pole placement for several inputs (Chapter 14): the smallest gain found ('auto'), or the inputs joined by the
+   *  weights written ('weights', the method of the textbook) */
+  placeBy: 'auto' | 'weights';
+  weights: string;
   /** the weights of LQR (Chapter 11): Q of the states (n × n, or the row of its diagonal), R of the inputs */
   Q: string;
   R: string;
@@ -122,6 +126,8 @@ export const defaultSettings = (): Settings => ({
   gainBy: 'poles',
   poles: '',
   K: '',
+  placeBy: 'auto',
+  weights: '',
   Q: '',
   R: '',
   track: 0,
@@ -156,7 +162,22 @@ export interface System {
 }
 /** The fields of the settings whose text can be wrong */
 export type Field =
-  'A' | 'B' | 'C' | 'D' | 'num' | 'den' | 'x0' | 'param' | 'poles' | 'K' | 'Q' | 'R' | 'plant' | 'obsPoles' | 'xhat0';
+  | 'A'
+  | 'B'
+  | 'C'
+  | 'D'
+  | 'num'
+  | 'den'
+  | 'x0'
+  | 'param'
+  | 'poles'
+  | 'K'
+  | 'weights'
+  | 'Q'
+  | 'R'
+  | 'plant'
+  | 'obsPoles'
+  | 'xhat0';
 export type Errors = Partial<Record<Field, InputError>>;
 
 /** The system of the settings, or the errors of its texts */
@@ -265,12 +286,28 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
         if (next[f][k] && v && typeof v === 'object')
           for (const [sym, x] of Object.entries(v as Record<string, unknown>))
             if (sym in next[f][k] && typeof x === 'number' && Number.isFinite(x)) next[f][k][sym] = x;
-  for (const f of ['A', 'B', 'C', 'D', 'num', 'den', 'x0', 'poles', 'K', 'Q', 'R', 'obsPoles', 'xhat0'] as const)
+  for (const f of [
+    'A',
+    'B',
+    'C',
+    'D',
+    'num',
+    'den',
+    'x0',
+    'poles',
+    'K',
+    'weights',
+    'Q',
+    'R',
+    'obsPoles',
+    'xhat0',
+  ] as const)
     if (typeof o[f] === 'string') next[f] = o[f] as string;
   if (o.realization === 'controllable' || o.realization === 'observable') next.realization = o.realization;
   if ((INPUT_KINDS as readonly unknown[]).includes(o.input)) next.input = o.input as InputKind;
   if ((CONTROLS as readonly unknown[]).includes(o.control)) next.control = o.control as Control;
   if ((GAIN_BY as readonly unknown[]).includes(o.gainBy)) next.gainBy = o.gainBy as GainBy;
+  if (o.placeBy === 'auto' || o.placeBy === 'weights') next.placeBy = o.placeBy;
   const num = (f: 'amp' | 'freq' | 'ch' | 'tEnd', ok: (x: number) => boolean) => {
     if (typeof o[f] === 'number' && ok(o[f] as number)) next[f] = o[f] as number;
   };
@@ -287,7 +324,7 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
   if (typeof o.mismatch === 'boolean') next.mismatch = o.mismatch;
   if ((OBSERVERS as readonly unknown[]).includes(o.observer)) next.observer = o.observer as ObserverKind;
   if (typeof o.noise === 'number' && Number.isFinite(o.noise) && o.noise >= 0) next.noise = o.noise;
-  if (typeof o.track === 'number' && Number.isInteger(o.track) && o.track >= 0) next.track = o.track;
+  if (typeof o.track === 'number' && Number.isInteger(o.track) && o.track >= -1) next.track = o.track;
   if (o.dist && typeof o.dist === 'object') {
     const d = o.dist as Record<string, unknown>;
     if ((DIST_KINDS as readonly unknown[]).includes(d.kind)) next.dist.kind = d.kind as DistKind;

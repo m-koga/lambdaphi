@@ -19,6 +19,7 @@ import {
   systemOf,
 } from './060-state.ts';
 import { parsePoles, polesText } from './095-feedback.ts';
+import { tracksOf } from './097-servo.ts';
 import { sOfZ, zOfS } from './099-digital.ts';
 import { $, esc } from './400-dom.ts';
 
@@ -79,7 +80,9 @@ function renderPlantParams() {
 function renderChannels() {
   const { sys } = systemOf(),
     sel = $<HTMLSelectElement>('inputCh'),
-    names = sys ? sys.inputs : [];
+    // a servo following several outputs: the reference goes to one of them
+    multi = !!sys && sys.p > 1 && S.track < 0 && (S.control === 'precomp' || S.control === 'integral'),
+    names = sys ? (multi ? sys.outputs.map(o => `r → ${o}`) : sys.inputs) : [];
   sel.innerHTML = names.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
   sel.value = String(Math.min(S.ch, Math.max(0, names.length - 1)));
   $('chRow').hidden = names.length < 2;
@@ -96,8 +99,15 @@ function renderChannels() {
     outs = sys ? sys.outputs : [],
     dch = $<HTMLSelectElement>('distCh'),
     ins = sys ? sys.inputs : [];
-  track.innerHTML = outs.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
-  track.value = String(Math.min(S.track, Math.max(0, outs.length - 1)));
+  track.innerHTML =
+    outs.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('') +
+    (outs.length > 1 ? `<option value="-1">${esc(T('All outputs'))}</option>` : '');
+  track.value = String(
+    S.track < 0 && outs.length > 1 ? -1 : Math.min(Math.max(0, S.track), Math.max(0, outs.length - 1)),
+  );
+  // pole placement for several inputs
+  $('placeRow').hidden = !sys || sys.m < 2 || S.gainBy !== 'poles';
+  $('weightsRow').hidden = $('placeRow').hidden || S.placeBy !== 'weights';
   dch.innerHTML = ins.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
   dch.value = String(Math.min(S.dist.ch, Math.max(0, ins.length - 1)));
   $('distChRow').hidden = ins.length < 2;
@@ -158,7 +168,7 @@ function defaultObserver() {
 function fitPoles() {
   const { sys } = systemOf();
   if (!sys || S.control === 'none') return;
-  const want = sys.n + (S.control === 'integral' ? 1 : 0);
+  const want = sys.n + (S.control === 'integral' ? tracksOf(sys, S).length : 0);
   let poles: { re: number; im: number }[];
   try {
     poles = parsePoles(S.poles);
@@ -177,7 +187,7 @@ function fitPoles() {
 function defaultFeedback() {
   const { sys } = systemOf();
   if (!sys) return;
-  const n = sys.n + (S.control === 'integral' ? 1 : 0);
+  const n = sys.n + (S.control === 'integral' ? tracksOf(sys, S).length : 0);
   if (S.gainBy === 'poles' && !S.poles.trim())
     S.poles = discreteDesign()
       ? polesText(
@@ -262,6 +272,8 @@ export function fillSettings() {
   input('gainK').value = S.K;
   input('lqrQ').value = S.Q;
   input('lqrR').value = S.R;
+  $<HTMLSelectElement>('placeBy').value = S.placeBy;
+  input('weights').value = S.weights;
   $<HTMLSelectElement>('distKind').value = S.dist.kind;
   input('distAmp').value = String(S.dist.amp);
   input('distT0').value = String(S.dist.t0);
@@ -297,6 +309,7 @@ export function showErrors(errors: Errors) {
     ['param', 'errParam', ''],
     ['poles', 'errPoles', 'poles'],
     ['K', 'errK', 'gainK'],
+    ['weights', 'errWeights', 'weights'],
     ['Q', 'errQ', 'lqrQ'],
     ['R', 'errR', 'lqrR'],
     ['plant', 'errPlant', ''],
@@ -326,6 +339,12 @@ export function useMatrices(m: { A: Mat; B: Mat; C: Mat; D: Mat }) {
 export function initSettings() {
   $<HTMLSelectElement>('model').addEventListener('change', e => {
     S.model = (e.target as HTMLSelectElement).value as ModelKey;
+    // a model with an end time of its own (the slow four-tank system)
+    const end = modelOf(S.model)?.tEnd;
+    if (end) {
+      S.tEnd = end;
+      input('tEnd').value = String(end);
+    }
     renderParams();
     renderChannels();
     onChange();
@@ -407,10 +426,28 @@ export function initSettings() {
       defaultFeedback();
       fitPoles();
       showInputFields();
+      renderChannels();
       onChange();
     });
+  $<HTMLSelectElement>('placeBy').addEventListener('change', e => {
+    S.placeBy = (e.target as HTMLSelectElement).value === 'weights' ? 'weights' : 'auto';
+    const { sys } = systemOf();
+    if (S.placeBy === 'weights' && !S.weights.trim() && sys)
+      // 1, 2, …: equal weights can leave a symmetric system (the four-tank system) uncontrollable
+      S.weights = '[' + Array.from({ length: sys.m }, (_, i) => i + 1).join(' ') + ']';
+    input('weights').value = S.weights;
+    renderChannels();
+    onChange();
+  });
+  input('weights').addEventListener('input', () => {
+    S.weights = input('weights').value;
+    onChange();
+  });
   $<HTMLSelectElement>('track').addEventListener('change', e => {
     S.track = Number((e.target as HTMLSelectElement).value);
+    defaultFeedback();
+    fitPoles();
+    renderChannels();
     onChange();
   });
   $<HTMLSelectElement>('distCh').addEventListener('change', e => {

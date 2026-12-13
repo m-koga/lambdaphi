@@ -24,7 +24,6 @@ import {
   eye,
   inv,
   type Mat,
-  solve,
   mul,
   mulVec,
   part,
@@ -38,7 +37,7 @@ import { InputError, parseMatrix } from './040-parser.ts';
 import type { Settings, System } from './060-state.ts';
 import { generatorOf, type Input, STEPS, SUBSTEPS } from './070-response.ts';
 import { ctrbMatrix, modes, rank } from './090-analysis.ts';
-import { parsePoles, placePoles } from './095-feedback.ts';
+import { parsePoles, placeMany } from './095-feedback.ts';
 import type { Disturbance, Servo, ServoResponse } from './097-servo.ts';
 
 export interface Observer {
@@ -77,49 +76,6 @@ const sysOf = (A: Mat, B: Mat): System => ({
   inputs: [],
   outputs: [],
 });
-const fro = (M: Mat) => Math.hypot(...M.flat());
-
-/** K with eig(A − B K) at the poles by the Sylvester equation A X − X Λ = B G, K = G X⁻¹ (Λ real, block diagonal
- *  with the poles: a, or [a b; −b a] for a ± bj); null when X is singular or a pole is an eigenvalue of A */
-export function placeSylvester(A: Mat, B: Mat, poles: Complex[], G: Mat): Mat | null {
-  const n = rows(A),
-    Lam = zeros(n, n);
-  let k = 0;
-  for (const z of poles) {
-    if (z.im < 0) continue;
-    if (z.im === 0) Lam[k][k++] = z.re;
-    else {
-      Lam[k][k] = z.re;
-      Lam[k][k + 1] = z.im;
-      Lam[k + 1][k] = -z.im;
-      Lam[k + 1][k + 1] = z.re;
-      k += 2;
-    }
-  }
-  if (k !== n) return null;
-  // (I ⊗ A − Λᵀ ⊗ I) vec X = vec(B G), vec by columns
-  const M = zeros(n * n, n * n),
-    BG = mul(B, G),
-    rhs = zeros(n * n, 1);
-  for (let c = 0; c < n; c++)
-    for (let i = 0; i < n; i++) {
-      const r = c * n + i;
-      rhs[r][0] = BG[i][c];
-      for (let j = 0; j < n; j++) M[r][c * n + j] += A[i][j];
-      for (let cc = 0; cc < n; cc++) M[r][cc * n + i] -= Lam[cc][c];
-    }
-  try {
-    const v = solve(M, rhs),
-      X = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, c) => v[c * n + i][0])),
-      K = mul(G, inv(X));
-    // a check: the eigenvalues of A − B K are the poles (X close to singular gives a wrong K)
-    const got = eig(sub(A, mul(B, K))),
-      ok = poles.every(z => got.some(w => Math.hypot(w.re - z.re, w.im - z.im) <= 1e-6 * (1 + Math.hypot(z.re, z.im))));
-    return ok && K.flat().every(Number.isFinite) ? K : null;
-  } catch {
-    return null;
-  }
-}
 
 /** L with eig(A − L C) at the poles (C: p × n), and the weights g of the outputs used; an InputError when (A, C) is
  *  not observable (naming the eigenvalues no L moves) or the number of poles is wrong */
@@ -138,60 +94,13 @@ export function placeDual(A: Mat, C: Mat, poles: Complex[]): { L: Mat; g: number
         );
     throw new InputError('The system is not observable: no L moves the eigenvalues {list}', { list: list.join(', ') });
   }
-  // the weights g tried: for two outputs, directions around a half circle; otherwise each output alone, all
-  // together and a few fixed mixtures
-  const candidates: number[][] =
-    p === 1
-      ? [[1]]
-      : p === 2
-        ? Array.from({ length: 90 }, (_, k) => [Math.cos((k * Math.PI) / 90), Math.sin((k * Math.PI) / 90)])
-        : [
-            ...Array.from({ length: p }, (_, i) => Array.from({ length: p }, (_, j) => (i === j ? 1 : 0))),
-            new Array<number>(p).fill(1),
-            ...Array.from({ length: 30 }, (_, k) => Array.from({ length: p }, (_, j) => Math.cos((k + 1) * (j + 1)))),
-          ];
-  const Ct = transpose(C),
-    try1 = (A0: Mat, g: number[]) => {
-      const b = Ct.map(r => [r.reduce((acc, c, j) => acc + c * g[j], 0)]);
-      if (rank(ctrbMatrix(A0, b)) < n) return null;
-      return placePoles(sysOf(A0, b), poles)[0];
-    };
-  let best: { L: Mat; g: number[] } | null = null;
-  const keep = (L: Mat, g: number[]) => {
-    if (!best || fro(L) < fro(best.L)) best = { L, g };
-  };
-  // the Sylvester equation with several outputs at once (full rank L): Lᵀ = G X⁻¹ for Aᵀ X − X Λ = Cᵀ G
-  if (p > 1)
-    for (let t = 1; t <= 40; t++) {
-      const G = Array.from({ length: p }, (_, i) =>
-        Array.from({ length: n }, (_, j) => Math.sin(11 * t + 5 * i + 2 * j + 1)),
-      );
-      const Kt = placeSylvester(At, Ct, poles, G);
-      if (Kt) keep(transpose(Kt), []);
-    }
-  for (const g of candidates) {
-    const k = try1(At, g);
-    if (k)
-      keep(
-        k.map(ki => g.map(gj => ki * gj)),
-        g,
-      );
-  }
-  // none: first a feedback F of the outputs makes (Aᵀ − Cᵀ F, Cᵀ g) controllable for one g (Heymann's lemma), and
-  // then Lᵀ = F + g k (fixed pseudo-random F, a few sizes, for the same result every time)
-  for (let t = 1; !best && t <= 20; t++) {
-    const size = (1 + rows(A)) * t,
-      F = Array.from({ length: p }, (_, i) =>
-        Array.from({ length: n }, (_, j) => size * Math.sin(7 * t + 3 * i + j + 1)),
-      ),
-      A0 = sub(At, mul(Ct, F));
-    for (const g of candidates) {
-      const k = try1(A0, g);
-      if (k) keep(transpose(F.map((row, i) => row.map((f, j) => f + g[i] * k[j]))), g);
-    }
-  }
-  if (!best) throw new InputError('No weights of the outputs make the observer placeable');
-  return best;
+  const { K, g } = placeMany(
+    At,
+    transpose(C),
+    poles,
+    () => new InputError('No weights of the outputs make the observer placeable'),
+  );
+  return { L: transpose(K), g };
 }
 const fmtNum = (x: number) => String(Math.round(x * 1e4) / 1e4);
 
