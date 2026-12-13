@@ -158,7 +158,7 @@ export function drawFeedback(
     ? `<tr><th>${esc(T('Least cost J = x(0)ᵀP x(0)'))}</th><td colspan="2">${fmt(lqr.J)}</td></tr>` +
       (lqr.rd
         ? `<tr><th>${esc(T('Smallest |1 + K(jωI − A)⁻¹B|'))}</th><td colspan="2">${fmt(lqr.rd.min)}${
-            Number.isFinite(lqr.rd.w) ? ` (ω = ${fmt(lqr.rd.w)})` : ''
+            Number.isFinite(lqr.rd.w) ? ` (ω = ${fmt(lqr.rd.w)})` : ' (ω → ∞)'
           }</td></tr>`
         : '')
     : '';

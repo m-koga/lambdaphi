@@ -4,6 +4,12 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '0.7.1',
+    d: '2026-12-13',
+    en: ['The smallest return difference reached only as ω grows without bound is marked (ω → ∞).'],
+    ja: ['還送差の最小値が ω を限りなく大きくしたときにだけ近づく値のときは、(ω → ∞) と示す。'],
+  },
+  {
     v: '0.7.0',
     d: '2026-12-13',
     en: [
