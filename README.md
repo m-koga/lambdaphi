@@ -8,7 +8,7 @@ LambdaPhi (λΦ: the eigenvalues λ and the transition matrix Φ) is a simulator
 browser, for a course of modern control and its textbook "Hands-On Modern Control". It is the sister app of
 [SigmaOmega](https://github.com/m-koga/sigmaomega) (classical control).
 
-## What it does (version 0.6)
+## What it does (version 0.7)
 
 - **System**: an example system with its physical parameters (DC motor, mass-spring-damper, cart inverted pendulum
   linearized about the upright position), or the matrices A, B, C, D written as `[0 1; -2 -3]` (with expressions
@@ -32,6 +32,9 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 - **Servo systems**: precompensation u = −Kx + Nr, or an integrator u = −Kx + kI∫(r − y)dt designed for the
   augmented system; a step, ramp or sine reference; a step or sine **disturbance** on the input of the plant; a
   **plant** whose parameters differ from the model; specifications (overshoot, settling time, largest |u|) checked.
+- **Optimal control (LQR)**: K from the weights Q and R (the rows of their diagonals or matrices; several inputs
+  too), with the solution P of the Riccati equation, the least cost x(0)ᵀP x(0) and, for one input, the smallest
+  return difference |1 + K(jωI − A)⁻¹B|; also for the integrator, with a weight on the integral of the error.
 - **Observers** of full and reduced order (the estimate drawn with the state, the poles draggable), control with
   the estimate (the poles of the whole loop, the controller as a transfer function), and measurement noise.
 - **Links and files**: "Copy link" puts the settings in the address (`#lang=…&s=…`); "Save" and "Open" use a JSON

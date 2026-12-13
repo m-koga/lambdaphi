@@ -29,6 +29,7 @@ import type { Settings, System } from './060-state.ts';
 import { type Input, type Response, simulate, simulateNonlinear } from './070-response.ts';
 import { fmt } from './080-scenario.ts';
 import { ctrbMatrix, modes, rank } from './090-analysis.ts';
+import { type Lqr, lqrOf, parseWeight } from './093-lqr.ts';
 
 const near = (a: number, b: number, tol: number) => Math.abs(a - b) <= tol * (1 + Math.abs(a) + Math.abs(b));
 
@@ -128,11 +129,43 @@ export function placePoles(sys: System, poles: Complex[]): Mat {
 export interface Feedback {
   K: Mat | null;
   poles: Complex[] | null;
-  errors: { poles?: InputError; K?: InputError };
+  /** the optimal regulator, when K comes from the weights */
+  lqr: Lqr | null;
+  errors: GainErrors;
+}
+export type GainErrors = { poles?: InputError; K?: InputError; Q?: InputError; R?: InputError };
+const asError = (e: unknown) => (e instanceof InputError ? e : new InputError(String(e)));
+
+/** The optimal regulator of a system (the model, or the augmented system of a servo) for the weights of the
+ *  settings, with the errors of the texts Q and R */
+export function lqrOfSettings(
+  sys: Pick<System, 'A' | 'B' | 'n' | 'm'>,
+  st: Settings,
+): { lqr: Lqr | null; errors: GainErrors } {
+  let Q: Mat, R: Mat;
+  try {
+    Q = parseWeight(st.Q, sys.n, 'Q', false);
+  } catch (e) {
+    return { lqr: null, errors: { Q: asError(e) } };
+  }
+  try {
+    R = parseWeight(st.R, sys.m, 'R', true);
+  } catch (e) {
+    return { lqr: null, errors: { R: asError(e) } };
+  }
+  try {
+    return { lqr: lqrOf(sys, Q, R), errors: {} };
+  } catch (e) {
+    return { lqr: null, errors: { Q: asError(e) } };
+  }
 }
 export function feedbackOf(sys: System, st: Settings): Feedback | null {
   if (st.control !== 'statefb') return null;
-  const fb: Feedback = { K: null, poles: null, errors: {} };
+  const fb: Feedback = { K: null, poles: null, lqr: null, errors: {} };
+  if (st.gainBy === 'lqr') {
+    const l = lqrOfSettings(sys, st);
+    return { ...fb, K: l.lqr?.K ?? null, lqr: l.lqr, errors: l.errors };
+  }
   if (st.gainBy === 'poles') {
     try {
       fb.poles = parsePoles(st.poles);

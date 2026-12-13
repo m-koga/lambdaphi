@@ -559,5 +559,35 @@
   },
   "Poles of the whole loop": {
     "ja": "閉ループ全体の極"
+  },
+  "LQR (weights Q, R)": {
+    "ja": "LQR（重み Q，R）"
+  },
+  "K minimizes J = ∫(xᵀQx + uᵀRu)dt. Write Q (states) and R (inputs) as matrices, or as the rows of their diagonals: [1 10 1 1]. With the integrator, Q has n + 1 rows (the last for the integral of the error).": {
+    "ja": "K は J = ∫(xᵀQx + uᵀRu)dt を最小にする。Q（状態）と R（入力）は行列か、対角要素を並べた行 [1 10 1 1] で書く。積分器があるときの Q は n + 1 行（最後は偏差の積分）。"
+  },
+  "Enter the weight {name}": {
+    "ja": "重み {name} を書く"
+  },
+  "{name} must be {k} × {k}, or the row of its diagonal": {
+    "ja": "{name} は {k} × {k} の行列か、その対角要素を並べた行にする"
+  },
+  "{name} must be symmetric": {
+    "ja": "{name} は対称行列にする"
+  },
+  "{name} must be positive definite": {
+    "ja": "{name} は正定値にする"
+  },
+  "{name} must be positive semidefinite (no negative eigenvalue)": {
+    "ja": "{name} は半正定値（負の固有値がない）にする"
+  },
+  "The Riccati equation has no stabilizing solution: (A, B) must be stabilizable and every unstable mode seen in Q": {
+    "ja": "リカッチ方程式に安定にする解がない：(A, B) が可安定で、不安定なモードがすべて Q に現れることが要る"
+  },
+  "Least cost J = x(0)ᵀP x(0)": {
+    "ja": "最小の評価関数 J = x(0)ᵀP x(0)"
+  },
+  "Smallest |1 + K(jωI − A)⁻¹B|": {
+    "ja": "|1 + K(jωI − A)⁻¹B| の最小値"
   }
 }

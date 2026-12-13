@@ -21,7 +21,7 @@ export const DIST_KINDS = ['none', 'step', 'sine'] as const;
 export type DistKind = (typeof DIST_KINDS)[number];
 export type Control = (typeof CONTROLS)[number];
 /** how K is given: by the poles of the closed loop, or written */
-export const GAIN_BY = ['poles', 'gain'] as const;
+export const GAIN_BY = ['poles', 'gain', 'lqr'] as const;
 export type GainBy = (typeof GAIN_BY)[number];
 export type InputKind = (typeof INPUT_KINDS)[number];
 export interface Settings {
@@ -60,6 +60,9 @@ export interface Settings {
   gainBy: GainBy;
   poles: string;
   K: string;
+  /** the weights of LQR (Chapter 11): Q of the states (n × n, or the row of its diagonal), R of the inputs */
+  Q: string;
+  R: string;
   /** a servo system (control 'precomp' or 'integral'): the output that follows the reference (the input set above) */
   track: number;
   /** the disturbance added to the input ch of the plant: its kind, amplitude, start time and angular frequency */
@@ -103,6 +106,8 @@ export const defaultSettings = (): Settings => ({
   gainBy: 'poles',
   poles: '',
   K: '',
+  Q: '',
+  R: '',
   track: 0,
   dist: { kind: 'none', amp: 1, t0: 1, freq: 1, ch: 0 },
   mismatch: false,
@@ -134,7 +139,7 @@ export interface System {
 }
 /** The fields of the settings whose text can be wrong */
 export type Field =
-  'A' | 'B' | 'C' | 'D' | 'num' | 'den' | 'x0' | 'param' | 'poles' | 'K' | 'plant' | 'obsPoles' | 'xhat0';
+  'A' | 'B' | 'C' | 'D' | 'num' | 'den' | 'x0' | 'param' | 'poles' | 'K' | 'Q' | 'R' | 'plant' | 'obsPoles' | 'xhat0';
 export type Errors = Partial<Record<Field, InputError>>;
 
 /** The system of the settings, or the errors of its texts */
@@ -243,7 +248,7 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
         if (next[f][k] && v && typeof v === 'object')
           for (const [sym, x] of Object.entries(v as Record<string, unknown>))
             if (sym in next[f][k] && typeof x === 'number' && Number.isFinite(x)) next[f][k][sym] = x;
-  for (const f of ['A', 'B', 'C', 'D', 'num', 'den', 'x0', 'poles', 'K', 'obsPoles', 'xhat0'] as const)
+  for (const f of ['A', 'B', 'C', 'D', 'num', 'den', 'x0', 'poles', 'K', 'Q', 'R', 'obsPoles', 'xhat0'] as const)
     if (typeof o[f] === 'string') next[f] = o[f] as string;
   if (o.realization === 'controllable' || o.realization === 'observable') next.realization = o.realization;
   if ((INPUT_KINDS as readonly unknown[]).includes(o.input)) next.input = o.input as InputKind;

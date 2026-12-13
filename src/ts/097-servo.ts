@@ -17,7 +17,8 @@ import { type Complex, eig, expm, type Mat, mul, mulVec, scale, solve, sub, zero
 import { InputError, parseMatrix } from './040-parser.ts';
 import type { Control, DistKind, Settings, System } from './060-state.ts';
 import { generatorOf, type Input, type Response, STEPS, SUBSTEPS } from './070-response.ts';
-import { feedbackOf, parsePoles, placePoles } from './095-feedback.ts';
+import type { Lqr } from './093-lqr.ts';
+import { feedbackOf, type GainErrors, lqrOfSettings, parsePoles, placePoles } from './095-feedback.ts';
 
 export interface Disturbance {
   kind: DistKind;
@@ -86,19 +87,32 @@ export function closedDcGain(sys: System, K: Mat, i: number, j = 0): number {
 export function servoOf(
   sys: System,
   st: Settings,
-): { servo: Servo | null; poles: Complex[] | null; errors: { poles?: InputError; K?: InputError } } | null {
+): { servo: Servo | null; poles: Complex[] | null; lqr: Lqr | null; errors: GainErrors } | null {
   if (st.control === 'none') return null;
   const track = Math.min(st.track, sys.p - 1),
-    field = st.gainBy === 'poles' ? 'poles' : 'K',
+    field = st.gainBy === 'poles' ? 'poles' : st.gainBy === 'lqr' ? 'Q' : 'K',
     fail = (e: unknown) => ({
       servo: null,
       poles: null,
+      lqr: null,
       errors: { [field]: e instanceof InputError ? e : new InputError(String(e)) },
     });
   if (st.control !== 'statefb' && sys.m !== 1)
     return fail(new InputError('Servo systems for several inputs come in a later version'));
   if (st.control === 'integral') {
     const aug = augmented(sys, track);
+    if (st.gainBy === 'lqr') {
+      // the weights of the augmented system: Q is (n + 1) × (n + 1), the last for the integral of the error
+      const l = lqrOfSettings(aug, st);
+      if (!l.lqr) return { servo: null, poles: null, lqr: null, errors: l.errors };
+      const Ke = l.lqr.K;
+      return {
+        servo: { mode: 'integral', K: [Ke[0].slice(0, sys.n)], N: null, kz: Ke[0][sys.n], track },
+        poles: null,
+        lqr: l.lqr,
+        errors: {},
+      };
+    }
     try {
       let Ke: Mat,
         poles: Complex[] | null = null;
@@ -113,6 +127,7 @@ export function servoOf(
       return {
         servo: { mode: 'integral', K: [Ke[0].slice(0, sys.n)], N: null, kz: Ke[0][sys.n], track },
         poles,
+        lqr: null,
         errors: {},
       };
     } catch (e) {
@@ -121,13 +136,23 @@ export function servoOf(
   }
   // K of the state feedback, from the poles or written
   const fb = feedbackOf(sys, { ...st, control: 'statefb' })!;
-  if (!fb.K) return { servo: null, poles: fb.poles, errors: fb.errors };
+  if (!fb.K) return { servo: null, poles: fb.poles, lqr: null, errors: fb.errors };
   if (st.control === 'statefb')
-    return { servo: { mode: 'statefb', K: fb.K, N: null, kz: null, track }, poles: fb.poles, errors: {} };
+    return {
+      servo: { mode: 'statefb', K: fb.K, N: null, kz: null, track },
+      poles: fb.poles,
+      lqr: fb.lqr,
+      errors: {},
+    };
   const g = closedDcGain(sys, fb.K, track);
   if (!(Math.abs(g) > 1e-12))
     return fail(new InputError('The closed loop has no DC gain to the output followed: no N makes it follow'));
-  return { servo: { mode: 'precomp', K: fb.K, N: 1 / g, kz: null, track }, poles: fb.poles, errors: {} };
+  return {
+    servo: { mode: 'precomp', K: fb.K, N: 1 / g, kz: null, track },
+    poles: fb.poles,
+    lqr: fb.lqr,
+    errors: {},
+  };
 }
 
 /** The poles of the closed loop of a controller with the model: eig(A − BK), or of the augmented system */

@@ -142,6 +142,7 @@ export function drawFeedback(
   maxU: number[],
   maxUnl: number[] | null,
   servo = false,
+  lqr: LqrInfo | null = null,
 ) {
   // with the integrator the poles are those of the augmented system, and so is the polynomial
   const p = servo ? fromRoots(closedEigs) : charPoly(sub(sys.A, mul(sys.B, K))),
@@ -153,14 +154,31 @@ export function drawFeedback(
           `<tr><th>max |${esc(u)}|</th><td>${fmt(maxU[i])}</td>${maxUnl ? `<td>${fmt(maxUnl[i])}</td>` : ''}</tr>`,
       )
       .join('');
+  const lqrRows = lqr
+    ? `<tr><th>${esc(T('Least cost J = x(0)ᵀP x(0)'))}</th><td colspan="2">${fmt(lqr.J)}</td></tr>` +
+      (lqr.rd
+        ? `<tr><th>${esc(T('Smallest |1 + K(jωI − A)⁻¹B|'))}</th><td colspan="2">${fmt(lqr.rd.min)}${
+            Number.isFinite(lqr.rd.w) ? ` (ω = ${fmt(lqr.rd.w)})` : ''
+          }</td></tr>`
+        : '')
+    : '';
   $('fbInfo').innerHTML =
-    `<div class="mats">${matHtml('K', K)}</div>` +
+    `<div class="mats">${lqr ? matHtml('P', lqr.P) : ''}${matHtml('K', K)}</div>` +
     `<table class="facts">` +
+    lqrRows +
     `<tr><th>${esc(T('Poles of the closed loop'))}</th><td colspan="2">${list(closedEigs)}</td></tr>` +
     `<tr><th>${servo ? esc(T('Characteristic polynomial')) : 'det(sI − A + BK)'}</th><td colspan="2">${polyHtml(clean)}</td></tr>` +
     (maxUnl ? `<tr><th></th><td>${esc(T('linear model'))}</td><td>${esc(T('before linearization'))}</td></tr>` : '') +
     rowsU +
     `</table>`;
+}
+
+/** What the panel shows of an optimal regulator: the solution P of the Riccati equation, the least cost for the
+ *  initial state, and for one input the smallest return difference with the ω where it is least */
+export interface LqrInfo {
+  P: Mat;
+  J: number;
+  rd: { min: number; w: number } | null;
 }
 
 /** Adds the servo to the panel of the state feedback: N or the gain of the integrator, the output followed, and the

@@ -5,7 +5,7 @@
    writes S back into the inputs (after a scenario is opened, a reset or a change of the language). */
 import { T } from './020-i18n.ts';
 import type { Mat } from './030-matrix.ts';
-import { matrixText } from './040-parser.ts';
+import { matrixText, parseMatrix } from './040-parser.ts';
 import { MODEL_KEYS, MODELS, modelOf, type ModelKey } from './050-models.ts';
 import type { Realization } from './055-poly.ts';
 import {
@@ -117,6 +117,7 @@ function showInputFields() {
   $('fbBox').hidden = S.control === 'none';
   $('polesRow').hidden = S.gainBy !== 'poles';
   $('gainRow').hidden = S.gainBy !== 'gain';
+  $('lqrRow').hidden = S.gainBy !== 'lqr';
   $('vNote').hidden = S.control !== 'statefb';
   $('servoBox').hidden = S.control !== 'precomp' && S.control !== 'integral';
   $('distBox').hidden = S.dist.kind === 'none';
@@ -179,8 +180,24 @@ function defaultFeedback() {
     S.poles = Array.from({ length: n }, (_, i) => String(-(i + 1))).join(', ');
   if (S.gainBy === 'gain' && !S.K.trim())
     S.K = '[' + Array.from({ length: sys.m }, () => new Array(n).fill(0).join(' ')).join('; ') + ']';
+  // the weights: Q = I and R = I, as the rows of their diagonals; a Q of the wrong size (the integrator turned on
+  // or off) is made to fit
+  if (S.gainBy === 'lqr') {
+    const ones = (k: number) => (k === 1 ? '1' : '[' + new Array(k).fill(1).join(' ') + ']');
+    let rowsQ = -1;
+    try {
+      const q = parseMatrix(S.Q);
+      rowsQ = q.length === 1 ? q[0].length : q.length;
+    } catch {
+      rowsQ = -1;
+    }
+    if (!S.Q.trim() || (rowsQ !== n && Math.abs(rowsQ - n) === 1)) S.Q = ones(n);
+    if (!S.R.trim()) S.R = ones(sys.m);
+  }
   input('poles').value = S.poles;
   input('gainK').value = S.K;
+  input('lqrQ').value = S.Q;
+  input('lqrR').value = S.R;
 }
 
 /** Writes S into every input of the panel */
@@ -214,6 +231,8 @@ export function fillSettings() {
   $<HTMLSelectElement>('gainBy').value = S.gainBy;
   input('poles').value = S.poles;
   input('gainK').value = S.K;
+  input('lqrQ').value = S.Q;
+  input('lqrR').value = S.R;
   $<HTMLSelectElement>('distKind').value = S.dist.kind;
   input('distAmp').value = String(S.dist.amp);
   input('distT0').value = String(S.dist.t0);
@@ -244,6 +263,8 @@ export function showErrors(errors: Errors) {
     ['param', 'errParam', ''],
     ['poles', 'errPoles', 'poles'],
     ['K', 'errK', 'gainK'],
+    ['Q', 'errQ', 'lqrQ'],
+    ['R', 'errR', 'lqrR'],
     ['plant', 'errPlant', ''],
     ['obsPoles', 'errObsPoles', 'obsPoles'],
     ['xhat0', 'errXhat0', 'xhat0'],
@@ -419,6 +440,8 @@ export function initSettings() {
   for (const [id, k] of [
     ['poles', 'poles'],
     ['gainK', 'K'],
+    ['lqrQ', 'Q'],
+    ['lqrR', 'R'],
   ] as const)
     input(id).addEventListener('input', () => {
       S[k] = input(id).value;

@@ -8,8 +8,10 @@ import { type Errors, initialState, S, type System, systemOf } from './060-state
 import { modelOf } from './050-models.ts';
 import { eigenvalues, type Response, simulate, simulateNonlinear, STEPS } from './070-response.ts';
 import { type Complex, eig, type Mat } from './030-matrix.ts';
+import { lqrCost, returnDifference } from './093-lqr.ts';
 import { closedLoop, maxInput, simulateLoop } from './095-feedback.ts';
 import {
+  augmented,
   type Servo,
   type ServoMeasures,
   servoMeasures,
@@ -32,7 +34,7 @@ import { $, esc } from './400-dom.ts';
 import { setOnChange, showErrors } from './420-settings.ts';
 import { clearViews, drawEigs, drawPhase, drawSystem, drawTime } from './430-views.ts';
 import { setMotion } from './435-animation.ts';
-import { drawCo, drawFeedback, drawObserver, drawServo, drawTf } from './438-analysis-views.ts';
+import { drawCo, drawFeedback, drawObserver, drawServo, drawTf, type LqrInfo } from './438-analysis-views.ts';
 
 /** The results of the last update (null when the settings have an error): the system (the model of the design) and
  *  the plant simulated, the eigenvalues of A; with a control, its gain K, the controller (servo), the closed loop of
@@ -54,6 +56,7 @@ export let lastResult: {
   obs: Observer | null;
   obsEigs: Complex[] | null;
   loopEigs: Complex[] | null;
+  lqr: LqrInfo | null;
 } | null = null;
 
 /** Computes everything again from S and draws it */
@@ -133,8 +136,20 @@ export function update() {
   // the poles of the observer, and those of the whole loop (control and observer, the separation theorem)
   const obsEigs = obs ? observerPoles(obs) : null,
     loopEigs = obs && servo && K ? eig(loopMatrix(sys, servo, obs)) : null;
+  // the optimal regulator: its P, the least cost from x(0) (with z(0) = 0 for the integrator), the return difference
+  let lqrInfo: LqrInfo | null = null;
+  if (fb?.lqr && servo) {
+    const design = servo.mode === 'integral' ? augmented(sys, servo.track) : sys,
+      xs = servo.mode === 'integral' ? [...x0, 0] : x0;
+    lqrInfo = {
+      P: fb.lqr.P,
+      J: lqrCost(fb.lqr.P, xs),
+      rd: sys.m === 1 ? returnDifference(design.A, design.B, fb.lqr.K) : null,
+    };
+  }
   lastResult = {
     sys,
+    lqr: lqrInfo,
     plant: plant!,
     eigs,
     K,
@@ -160,7 +175,7 @@ export function update() {
   $('phasePanel').hidden = sys.n < 2;
   if (sys.n >= 2) drawPhase(closed ?? sys, closedEigs ?? eigs, response, S, nonlinear, joined);
   if (K && closedEigs) {
-    drawFeedback(sys, K, closedEigs, maxU, nonlinear ? maxInput(nonlinear) : null, isServo);
+    drawFeedback(sys, K, closedEigs, maxU, nonlinear ? maxInput(nonlinear) : null, isServo, lqrInfo);
     if (isServo)
       drawServo(
         sys,

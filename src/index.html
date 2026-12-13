@@ -83,6 +83,7 @@
       <label class="row"><span data-i18n>Gain K</span><select id="gainBy">
         <option value="poles" data-i18n>Pole placement</option>
         <option value="gain" data-i18n>Enter K</option>
+        <option value="lqr" data-i18n>LQR (weights Q, R)</option>
       </select></label>
       <div id="polesRow">
         <label class="mat"><span data-i18n>Poles</span><input id="poles" spellcheck="false"></label>
@@ -92,6 +93,13 @@
       <div id="gainRow">
         <label class="mat"><span>K</span><input id="gainK" spellcheck="false"></label>
         <div class="err" id="errK"></div>
+      </div>
+      <div id="lqrRow">
+        <label class="mat"><span>Q</span><input id="lqrQ" spellcheck="false"></label>
+        <div class="err" id="errQ"></div>
+        <label class="mat"><span>R</span><input id="lqrR" spellcheck="false"></label>
+        <div class="err" id="errR"></div>
+        <p class="note" data-i18n>K minimizes J = ∫(xᵀQx + uᵀRu)dt. Write Q (states) and R (inputs) as matrices, or as the rows of their diagonals: [1 10 1 1]. With the integrator, Q has n + 1 rows (the last for the integral of the error).</p>
       </div>
       <p class="note" id="vNote" data-i18n>The input set above becomes v, added to −Kx.</p>
       <div id="servoBox">

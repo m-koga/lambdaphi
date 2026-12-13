@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.6.1">
+<meta name="version" content="0.7.0">
 <title>LambdaPhi — State-Space Control Simulator</title>
 <meta name="claude:search" content="A browser simulator of state equations for a course of modern control. Enter the matrices A, B, C, D or pick an example system such as a DC motor or a cart inverted pendulum, and see the time response of the states and the eigenvalues of A in the complex plane. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -540,6 +540,7 @@ table.eig th {
       <label class="row"><span data-i18n>Gain K</span><select id="gainBy">
         <option value="poles" data-i18n>Pole placement</option>
         <option value="gain" data-i18n>Enter K</option>
+        <option value="lqr" data-i18n>LQR (weights Q, R)</option>
       </select></label>
       <div id="polesRow">
         <label class="mat"><span data-i18n>Poles</span><input id="poles" spellcheck="false"></label>
@@ -549,6 +550,13 @@ table.eig th {
       <div id="gainRow">
         <label class="mat"><span>K</span><input id="gainK" spellcheck="false"></label>
         <div class="err" id="errK"></div>
+      </div>
+      <div id="lqrRow">
+        <label class="mat"><span>Q</span><input id="lqrQ" spellcheck="false"></label>
+        <div class="err" id="errQ"></div>
+        <label class="mat"><span>R</span><input id="lqrR" spellcheck="false"></label>
+        <div class="err" id="errR"></div>
+        <p class="note" data-i18n>K minimizes J = ∫(xᵀQx + uᵀRu)dt. Write Q (states) and R (inputs) as matrices, or as the rows of their diagonals: [1 10 1 1]. With the integrator, Q has n + 1 rows (the last for the integral of the error).</p>
       </div>
       <p class="note" id="vNote" data-i18n>The input set above becomes v, added to −Kx.</p>
       <div id="servoBox">
@@ -679,6 +687,20 @@ table.eig th {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.7.0",
+      d: "2026-12-13",
+      en: [
+        `Optimal control (LQR): "LQR (weights Q, R)" as the way of the gain K. K minimizes J = ∫(xᵀQx + uᵀRu)dt; Q and R are written as matrices or as the rows of their diagonals, for one input or several. The Riccati equation is solved by the sign function of the Hamiltonian matrix, refined by two steps of Kleinman's iteration.`,
+        "The panel of the feedback shows the solution P, the least cost J = x(0)ᵀP x(0) and, for one input, the smallest return difference |1 + K(jωI − A)⁻¹B| (at least 1 for every LQR).",
+        "With the integrator, Q weights the states and the integral of the error (n + 1 rows); a Q of n rows is made to fit when the integrator is turned on."
+      ],
+      ja: [
+        "最適制御（LQR）：ゲイン K の決め方に「LQR（重み Q，R）」を加えた。K は J = ∫(xᵀQx + uᵀRu)dt を最小にする。Q と R は行列か対角要素の行で書き、多入力でもよい。リカッチ方程式はハミルトン行列の符号関数で解き、クラインマンの反復 2 回で精度を上げる。",
+        "フィードバックのパネルに、解 P、最小の評価関数 J = x(0)ᵀP x(0)、1 入力では還送差 |1 + K(jωI − A)⁻¹B| の最小値（LQR では必ず 1 以上）を示す。",
+        "積分器のサーボ系では、Q は状態と偏差の積分の重み（n + 1 行）。積分器を選ぶと n 行の Q を合わせる。"
+      ]
+    },
     {
       v: "0.6.1",
       d: "2026-12-13",
@@ -1372,6 +1394,36 @@ table.eig th {
   },
   "Poles of the whole loop": {
     "ja": "閉ループ全体の極"
+  },
+  "LQR (weights Q, R)": {
+    "ja": "LQR（重み Q，R）"
+  },
+  "K minimizes J = ∫(xᵀQx + uᵀRu)dt. Write Q (states) and R (inputs) as matrices, or as the rows of their diagonals: [1 10 1 1]. With the integrator, Q has n + 1 rows (the last for the integral of the error).": {
+    "ja": "K は J = ∫(xᵀQx + uᵀRu)dt を最小にする。Q（状態）と R（入力）は行列か、対角要素を並べた行 [1 10 1 1] で書く。積分器があるときの Q は n + 1 行（最後は偏差の積分）。"
+  },
+  "Enter the weight {name}": {
+    "ja": "重み {name} を書く"
+  },
+  "{name} must be {k} × {k}, or the row of its diagonal": {
+    "ja": "{name} は {k} × {k} の行列か、その対角要素を並べた行にする"
+  },
+  "{name} must be symmetric": {
+    "ja": "{name} は対称行列にする"
+  },
+  "{name} must be positive definite": {
+    "ja": "{name} は正定値にする"
+  },
+  "{name} must be positive semidefinite (no negative eigenvalue)": {
+    "ja": "{name} は半正定値（負の固有値がない）にする"
+  },
+  "The Riccati equation has no stabilizing solution: (A, B) must be stabilizable and every unstable mode seen in Q": {
+    "ja": "リカッチ方程式に安定にする解がない：(A, B) が可安定で、不安定なモードがすべて Q に現れることが要る"
+  },
+  "Least cost J = x(0)ᵀP x(0)": {
+    "ja": "最小の評価関数 J = x(0)ᵀP x(0)"
+  },
+  "Smallest |1 + K(jωI − A)⁻¹B|": {
+    "ja": "|1 + K(jωI − A)⁻¹B| の最小値"
   }
 };
   var isLang = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(LANGUAGES, x);
@@ -2032,7 +2084,7 @@ table.eig th {
   var CONTROLS = ["none", "statefb", "precomp", "integral"];
   var OBSERVERS = ["none", "full", "reduced"];
   var DIST_KINDS = ["none", "step", "sine"];
-  var GAIN_BY = ["poles", "gain"];
+  var GAIN_BY = ["poles", "gain", "lqr"];
   var MAX_STATES = 20;
   var defaultSettings = () => ({
     model: "dcmotor",
@@ -2058,6 +2110,8 @@ table.eig th {
     gainBy: "poles",
     poles: "",
     K: "",
+    Q: "",
+    R: "",
     track: 0,
     dist: { kind: "none", amp: 1, t0: 1, freq: 1, ch: 0 },
     mismatch: false,
@@ -2154,11 +2208,11 @@ table.eig th {
       if (o[f] && typeof o[f] === "object") {
         for (const [k, v] of Object.entries(o[f]))
           if (next[f][k] && v && typeof v === "object") {
-            for (const [sym, x] of Object.entries(v))
-              if (sym in next[f][k] && typeof x === "number" && Number.isFinite(x)) next[f][k][sym] = x;
+            for (const [sym2, x] of Object.entries(v))
+              if (sym2 in next[f][k] && typeof x === "number" && Number.isFinite(x)) next[f][k][sym2] = x;
           }
       }
-    for (const f of ["A", "B", "C", "D", "num", "den", "x0", "poles", "K", "obsPoles", "xhat0"])
+    for (const f of ["A", "B", "C", "D", "num", "den", "x0", "poles", "K", "Q", "R", "obsPoles", "xhat0"])
       if (typeof o[f] === "string") next[f] = o[f];
     if (o.realization === "controllable" || o.realization === "observable") next.realization = o.realization;
     if (INPUT_KINDS.includes(o.input)) next.input = o.input;
@@ -2279,7 +2333,7 @@ table.eig th {
       const f1 = f(x, e), f0 = f(x, new Array(m2).fill(0));
       x = x.map((v, i) => v + f1[i] - f0[i]);
     }
-    const add2 = (a, b, k) => a.map((v, i) => v + k * b[i]);
+    const add3 = (a, b, k) => a.map((v, i) => v + k * b[i]);
     for (let k = 0; k <= N; k++) {
       const t = k * tEnd / N, u = inputAt(input2, m2, t);
       if (!x.every(Number.isFinite)) break;
@@ -2288,7 +2342,7 @@ table.eig th {
       out.u.push(u);
       out.y.push(mulVec(C, x).map((v, i) => v + D[i].reduce((s, d, j) => s + d * u[j], 0)));
       for (let j = 0; j < SUBSTEPS && k < N; j++) {
-        const ts = t + j * h, k1 = f(x, inputAt(input2, m2, ts)), k2 = f(add2(x, k1, h / 2), inputAt(input2, m2, ts + h / 2)), k3 = f(add2(x, k2, h / 2), inputAt(input2, m2, ts + h / 2)), k4 = f(add2(x, k3, h), inputAt(input2, m2, ts + h));
+        const ts = t + j * h, k1 = f(x, inputAt(input2, m2, ts)), k2 = f(add3(x, k1, h / 2), inputAt(input2, m2, ts + h / 2)), k3 = f(add3(x, k2, h / 2), inputAt(input2, m2, ts + h / 2)), k4 = f(add3(x, k3, h), inputAt(input2, m2, ts + h));
         x = x.map((v, i) => v + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
       }
     }
@@ -2464,11 +2518,143 @@ table.eig th {
     };
   }
 
+  // src/ts/093-lqr.ts
+  var lqr_exports = {};
+  __export(lqr_exports, {
+    care: () => care,
+    lqrCost: () => lqrCost,
+    lqrOf: () => lqrOf,
+    lyap: () => lyap,
+    parseWeight: () => parseWeight,
+    returnDifference: () => returnDifference
+  });
+  var diag = (d) => d.map((x, i) => d.map((_, j) => i === j ? x : 0));
+  var sym = (M) => M.map((r, i) => r.map((x, j) => (x + M[j][i]) / 2));
+  var normF = (M) => Math.sqrt(M.reduce((s, r) => s + r.reduce((t, x) => t + x * x, 0), 0));
+  function parseWeight(text, k, name, strict) {
+    if (!text.trim()) throw new InputError("Enter the weight {name}", { name });
+    let M = parseMatrix(text);
+    if (rows(M) === 1 && cols(M) === k && k > 1) M = diag(M[0]);
+    if (rows(M) !== k || cols(M) !== k)
+      throw new InputError("{name} must be {k} × {k}, or the row of its diagonal", { name, k });
+    const big = Math.max(1, ...M.flat().map(Math.abs));
+    for (let i = 0; i < k; i++)
+      for (let j = 0; j < i; j++)
+        if (Math.abs(M[i][j] - M[j][i]) > 1e-12 * big) throw new InputError("{name} must be symmetric", { name });
+    const low = Math.min(...eig(M).map((z) => z.re));
+    if (strict && !(low > 1e-12 * big)) throw new InputError("{name} must be positive definite", { name });
+    if (!strict && low < -1e-12 * big)
+      throw new InputError("{name} must be positive semidefinite (no negative eigenvalue)", { name });
+    return M;
+  }
+  function logAbsDet(M) {
+    const a = M.map((r) => r.slice()), n = rows(a);
+    let s = 0;
+    for (let k = 0; k < n; k++) {
+      let p = k;
+      for (let i = k + 1; i < n; i++) if (Math.abs(a[i][k]) > Math.abs(a[p][k])) p = i;
+      if (a[p][k] === 0) return -Infinity;
+      [a[k], a[p]] = [a[p], a[k]];
+      s += Math.log(Math.abs(a[k][k]));
+      for (let i = k + 1; i < n; i++) {
+        const f = a[i][k] / a[k][k];
+        for (let j = k; j < n; j++) a[i][j] -= f * a[k][j];
+      }
+    }
+    return s;
+  }
+  function lyap(F, M) {
+    const n = rows(F), N = n * n, big = Array.from({ length: N }, () => new Array(N).fill(0));
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++) {
+        const r = i * n + j;
+        for (let k = 0; k < n; k++) {
+          big[r][k * n + j] += F[k][i];
+          big[r][i * n + k] += F[k][j];
+        }
+      }
+    const x = solve(
+      big,
+      M.flat().map((v) => [-v])
+    );
+    return sym(Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_2, j) => x[i * n + j][0])));
+  }
+  function care(A, B, Q, R) {
+    const n = rows(A), G = mul(mul(B, solve(R, eye(rows(R)))), transpose(B)), none = () => new InputError(
+      "The Riccati equation has no stabilizing solution: (A, B) must be stabilizable and every unstable mode seen in Q"
+    );
+    let Z = [
+      ...A.map((r, i) => [...r, ...G[i].map((x) => -x)]),
+      ...Q.map((r, i) => [...r.map((x) => -x), ...A.map((row2) => -row2[i])])
+    ];
+    for (let it = 0; it < 100; it++) {
+      let Zi;
+      try {
+        Zi = solve(Z, eye(2 * n));
+      } catch {
+        throw none();
+      }
+      const ld = logAbsDet(Z), c = Number.isFinite(ld) ? Math.exp(-ld / (2 * n)) : 1, next = scale(sub(scale(Z, c), scale(Zi, -1 / c)), 0.5);
+      const d = normF(sub(next, Z)) / Math.max(1, normF(next));
+      Z = next;
+      if (!next.flat().every(Number.isFinite)) throw none();
+      if (d < 1e-13) break;
+    }
+    const W = (i0, j0) => Z.slice(i0, i0 + n).map((r) => r.slice(j0, j0 + n)), I = eye(n), M = [...W(0, n), ...W(n, n).map((r, i) => r.map((x, j) => x + I[i][j]))], Nn = [...W(0, 0).map((r, i) => r.map((x, j) => -(x + I[i][j]))), ...W(n, 0).map((r) => r.map((x) => -x))], Mt = transpose(M);
+    let P;
+    try {
+      P = sym(solve(mul(Mt, M), mul(Mt, Nn)));
+    } catch {
+      throw none();
+    }
+    if (!P.flat().every(Number.isFinite)) throw none();
+    const Rinv = solve(R, eye(rows(R)));
+    for (let it = 0; it < 2; it++) {
+      const K2 = mul(mul(Rinv, transpose(B)), P), F = sub(A, mul(B, K2));
+      if (Math.max(...eig(F).map((z) => z.re)) >= 0) throw none();
+      P = lyap(F, add2(Q, mul(mul(transpose(K2), R), K2)));
+    }
+    const K = mul(mul(Rinv, transpose(B)), P);
+    if (Math.max(...eig(sub(A, mul(B, K))).map((z) => z.re)) >= 0) throw none();
+    return P;
+  }
+  var add2 = (X, Y) => X.map((r, i) => r.map((x, j) => x + Y[i][j]));
+  function lqrOf(sys, Q, R) {
+    const P = care(sys.A, sys.B, Q, R);
+    return { K: mul(mul(solve(R, eye(rows(R))), transpose(sys.B)), P), P, Q, R };
+  }
+  var lqrCost = (P, x0) => x0.reduce((s, xi, i) => s + xi * P[i].reduce((t, p, j) => t + p * x0[j], 0), 0);
+  function returnDifference(A, B, K) {
+    const open = eig(A), closed = eig(sub(A, mul(B, K))), at = (w) => {
+      let r = 0;
+      for (const p of closed) r += Math.log(Math.hypot(p.re, w - p.im));
+      for (const p of open) r -= Math.log(Math.hypot(p.re, w - p.im));
+      return Math.exp(r);
+    };
+    let best = { min: 1, w: Infinity };
+    for (let k = 0; k <= 1200; k++) {
+      const w = 10 ** (-4 + 8 * k / 1200), v = at(w);
+      if (Number.isFinite(v) && v < best.min) best = { min: v, w };
+    }
+    if (best.w !== Infinity) {
+      let a = best.w / 10 ** (8 / 1200), b = best.w * 10 ** (8 / 1200);
+      for (let it = 0; it < 60; it++) {
+        const c = b - (b - a) / 1.618033988749895, d = a + (b - a) / 1.618033988749895;
+        if (at(c) < at(d)) b = d;
+        else a = c;
+      }
+      const w = (a + b) / 2;
+      if (at(w) < best.min) best = { min: at(w), w };
+    }
+    return best;
+  }
+
   // src/ts/095-feedback.ts
   var feedback_exports = {};
   __export(feedback_exports, {
     closedLoop: () => closedLoop,
     feedbackOf: () => feedbackOf,
+    lqrOfSettings: () => lqrOfSettings,
     maxInput: () => maxInput,
     parsePoles: () => parsePoles,
     placePoles: () => placePoles,
@@ -2550,9 +2736,32 @@ table.eig th {
     ).map((r) => r[0]), P = polyMat(fromRoots(poles), A);
     return [w.map((_, j) => w.reduce((s, wi, i) => s + wi * P[i][j], 0))];
   }
+  var asError = (e) => e instanceof InputError ? e : new InputError(String(e));
+  function lqrOfSettings(sys, st) {
+    let Q, R;
+    try {
+      Q = parseWeight(st.Q, sys.n, "Q", false);
+    } catch (e) {
+      return { lqr: null, errors: { Q: asError(e) } };
+    }
+    try {
+      R = parseWeight(st.R, sys.m, "R", true);
+    } catch (e) {
+      return { lqr: null, errors: { R: asError(e) } };
+    }
+    try {
+      return { lqr: lqrOf(sys, Q, R), errors: {} };
+    } catch (e) {
+      return { lqr: null, errors: { Q: asError(e) } };
+    }
+  }
   function feedbackOf(sys, st) {
     if (st.control !== "statefb") return null;
-    const fb = { K: null, poles: null, errors: {} };
+    const fb = { K: null, poles: null, lqr: null, errors: {} };
+    if (st.gainBy === "lqr") {
+      const l2 = lqrOfSettings(sys, st);
+      return { ...fb, K: l2.lqr?.K ?? null, lqr: l2.lqr, errors: l2.errors };
+    }
     if (st.gainBy === "poles") {
       try {
         fb.poles = parsePoles(st.poles);
@@ -2626,15 +2835,27 @@ table.eig th {
   }
   function servoOf(sys, st) {
     if (st.control === "none") return null;
-    const track = Math.min(st.track, sys.p - 1), field = st.gainBy === "poles" ? "poles" : "K", fail = (e) => ({
+    const track = Math.min(st.track, sys.p - 1), field = st.gainBy === "poles" ? "poles" : st.gainBy === "lqr" ? "Q" : "K", fail = (e) => ({
       servo: null,
       poles: null,
+      lqr: null,
       errors: { [field]: e instanceof InputError ? e : new InputError(String(e)) }
     });
     if (st.control !== "statefb" && sys.m !== 1)
       return fail(new InputError("Servo systems for several inputs come in a later version"));
     if (st.control === "integral") {
       const aug = augmented(sys, track);
+      if (st.gainBy === "lqr") {
+        const l2 = lqrOfSettings(aug, st);
+        if (!l2.lqr) return { servo: null, poles: null, lqr: null, errors: l2.errors };
+        const Ke = l2.lqr.K;
+        return {
+          servo: { mode: "integral", K: [Ke[0].slice(0, sys.n)], N: null, kz: Ke[0][sys.n], track },
+          poles: null,
+          lqr: l2.lqr,
+          errors: {}
+        };
+      }
       try {
         let Ke, poles = null;
         if (st.gainBy === "poles") {
@@ -2648,6 +2869,7 @@ table.eig th {
         return {
           servo: { mode: "integral", K: [Ke[0].slice(0, sys.n)], N: null, kz: Ke[0][sys.n], track },
           poles,
+          lqr: null,
           errors: {}
         };
       } catch (e) {
@@ -2655,13 +2877,23 @@ table.eig th {
       }
     }
     const fb = feedbackOf(sys, { ...st, control: "statefb" });
-    if (!fb.K) return { servo: null, poles: fb.poles, errors: fb.errors };
+    if (!fb.K) return { servo: null, poles: fb.poles, lqr: null, errors: fb.errors };
     if (st.control === "statefb")
-      return { servo: { mode: "statefb", K: fb.K, N: null, kz: null, track }, poles: fb.poles, errors: {} };
+      return {
+        servo: { mode: "statefb", K: fb.K, N: null, kz: null, track },
+        poles: fb.poles,
+        lqr: fb.lqr,
+        errors: {}
+      };
     const g = closedDcGain(sys, fb.K, track);
     if (!(Math.abs(g) > 1e-12))
       return fail(new InputError("The closed loop has no DC gain to the output followed: no N makes it follow"));
-    return { servo: { mode: "precomp", K: fb.K, N: 1 / g, kz: null, track }, poles: fb.poles, errors: {} };
+    return {
+      servo: { mode: "precomp", K: fb.K, N: 1 / g, kz: null, track },
+      poles: fb.poles,
+      lqr: fb.lqr,
+      errors: {}
+    };
   }
   function servoPoles(sys, s) {
     if (!s.K) return eig(sys.A);
@@ -3426,6 +3658,7 @@ table.eig th {
     $("fbBox").hidden = S.control === "none";
     $("polesRow").hidden = S.gainBy !== "poles";
     $("gainRow").hidden = S.gainBy !== "gain";
+    $("lqrRow").hidden = S.gainBy !== "lqr";
     $("vNote").hidden = S.control !== "statefb";
     $("servoBox").hidden = S.control !== "precomp" && S.control !== "integral";
     $("distBox").hidden = S.dist.kind === "none";
@@ -3483,8 +3716,22 @@ table.eig th {
       S.poles = Array.from({ length: n }, (_, i) => String(-(i + 1))).join(", ");
     if (S.gainBy === "gain" && !S.K.trim())
       S.K = "[" + Array.from({ length: sys.m }, () => new Array(n).fill(0).join(" ")).join("; ") + "]";
+    if (S.gainBy === "lqr") {
+      const ones = (k) => k === 1 ? "1" : "[" + new Array(k).fill(1).join(" ") + "]";
+      let rowsQ = -1;
+      try {
+        const q = parseMatrix(S.Q);
+        rowsQ = q.length === 1 ? q[0].length : q.length;
+      } catch {
+        rowsQ = -1;
+      }
+      if (!S.Q.trim() || rowsQ !== n && Math.abs(rowsQ - n) === 1) S.Q = ones(n);
+      if (!S.R.trim()) S.R = ones(sys.m);
+    }
     input("poles").value = S.poles;
     input("gainK").value = S.K;
+    input("lqrQ").value = S.Q;
+    input("lqrR").value = S.R;
   }
   function fillSettings() {
     const sel = $("model");
@@ -3511,6 +3758,8 @@ table.eig th {
     $("gainBy").value = S.gainBy;
     input("poles").value = S.poles;
     input("gainK").value = S.K;
+    input("lqrQ").value = S.Q;
+    input("lqrR").value = S.R;
     $("distKind").value = S.dist.kind;
     input("distAmp").value = String(S.dist.amp);
     input("distT0").value = String(S.dist.t0);
@@ -3539,6 +3788,8 @@ table.eig th {
       ["param", "errParam", ""],
       ["poles", "errPoles", "poles"],
       ["K", "errK", "gainK"],
+      ["Q", "errQ", "lqrQ"],
+      ["R", "errR", "lqrR"],
       ["plant", "errPlant", ""],
       ["obsPoles", "errObsPoles", "obsPoles"],
       ["xhat0", "errXhat0", "xhat0"]
@@ -3706,7 +3957,9 @@ table.eig th {
     });
     for (const [id, k] of [
       ["poles", "poles"],
-      ["gainK", "K"]
+      ["gainK", "K"],
+      ["lqrQ", "Q"],
+      ["lqrR", "R"]
     ])
       input(id).addEventListener("input", () => {
         S[k] = input(id).value;
@@ -3878,7 +4131,7 @@ table.eig th {
   function drawTime(sys, r, st, nl, joined = null, servo = false) {
     const curves = [], legend = [];
     let c = 0;
-    const add2 = (vals, other, names, dash) => names.forEach((name, i) => {
+    const add3 = (vals, other, names, dash) => names.forEach((name, i) => {
       const color = COLORS[c++ % COLORS.length];
       curves.push({ x: r.t, y: vals.map((v) => v[i]), color, dash });
       legend.push(`<span><i class="${dash ? "dash" : ""}" style="border-color:${color}"></i>${esc(name)}</span>`);
@@ -3889,7 +4142,7 @@ table.eig th {
         );
       }
     });
-    if (st.plot.x) add2(r.x, nl && nl.x, sys.states, false);
+    if (st.plot.x) add3(r.x, nl && nl.x, sys.states, false);
     const xhat = r.xhat;
     if (st.plot.x && xhat && st.observer !== "none")
       sys.states.forEach((name, i) => {
@@ -3899,8 +4152,8 @@ table.eig th {
           `<span><i class="dashdot" style="border-color:${color}"></i>${esc(T("{name} (estimate)", { name }))}</span>`
         );
       });
-    if (st.plot.y) add2(r.y, nl && nl.y, sys.outputs, true);
-    if (st.plot.u) add2(r.u, null, sys.inputs, true);
+    if (st.plot.y) add3(r.y, nl && nl.y, sys.outputs, true);
+    if (st.plot.u) add3(r.u, null, sys.inputs, true);
     const grey = (vals, name, dot) => {
       curves.push({ x: r.t, y: vals, color: OPEN_COLOR, dash: !dot, dot });
       legend.push(`<span><i class="${dot ? "dot" : "dash"}" style="border-color:${OPEN_COLOR}"></i>${esc(name)}</span>`);
@@ -4096,11 +4349,12 @@ table.eig th {
     } else
       $("coInfo").innerHTML = html + `<p class="note">${esc(T("The canonical forms are shown for a system of one input and one output."))}</p>`;
   }
-  function drawFeedback(sys, K, closedEigs, maxU, maxUnl, servo = false) {
+  function drawFeedback(sys, K, closedEigs, maxU, maxUnl, servo = false, lqr = null) {
     const p = servo ? fromRoots(closedEigs) : charPoly(sub(sys.A, mul(sys.B, K))), big = Math.max(...p.map(Math.abs)), clean = p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c), rowsU = sys.inputs.map(
       (u, i) => `<tr><th>max |${esc(u)}|</th><td>${fmt(maxU[i])}</td>${maxUnl ? `<td>${fmt(maxUnl[i])}</td>` : ""}</tr>`
     ).join("");
-    $("fbInfo").innerHTML = `<div class="mats">${matHtml("K", K)}</div><table class="facts"><tr><th>${esc(T("Poles of the closed loop"))}</th><td colspan="2">${list(closedEigs)}</td></tr><tr><th>${servo ? esc(T("Characteristic polynomial")) : "det(sI − A + BK)"}</th><td colspan="2">${polyHtml(clean)}</td></tr>` + (maxUnl ? `<tr><th></th><td>${esc(T("linear model"))}</td><td>${esc(T("before linearization"))}</td></tr>` : "") + rowsU + `</table>`;
+    const lqrRows = lqr ? `<tr><th>${esc(T("Least cost J = x(0)ᵀP x(0)"))}</th><td colspan="2">${fmt(lqr.J)}</td></tr>` + (lqr.rd ? `<tr><th>${esc(T("Smallest |1 + K(jωI − A)⁻¹B|"))}</th><td colspan="2">${fmt(lqr.rd.min)}${Number.isFinite(lqr.rd.w) ? ` (ω = ${fmt(lqr.rd.w)})` : ""}</td></tr>` : "") : "";
+    $("fbInfo").innerHTML = `<div class="mats">${lqr ? matHtml("P", lqr.P) : ""}${matHtml("K", K)}</div><table class="facts">` + lqrRows + `<tr><th>${esc(T("Poles of the closed loop"))}</th><td colspan="2">${list(closedEigs)}</td></tr><tr><th>${servo ? esc(T("Characteristic polynomial")) : "det(sI − A + BK)"}</th><td colspan="2">${polyHtml(clean)}</td></tr>` + (maxUnl ? `<tr><th></th><td>${esc(T("linear model"))}</td><td>${esc(T("before linearization"))}</td></tr>` : "") + rowsU + `</table>`;
   }
   function drawServo(sys, s, m2, st, nl) {
     const out = sys.outputs[s.track], gain = s.mode === "precomp" ? `<tr><th>N</th><td colspan="2">${fmt(s.N)}</td></tr>` : `<tr><th>k<sub>I</sub> = −k<sub>z</sub></th><td colspan="2">${fmt(-s.kz)}</td></tr>`, cell = (v, unit = "") => Number.isFinite(v) ? `${fmt(v)}${unit}` : "—", check = (v, lim) => Number.isFinite(lim) ? Number.isFinite(v) && v <= lim ? ' <b class="ok">✓</b>' : ' <b class="ng">✗</b>' : "", row2 = (name, f, lim = NaN, unit = "") => `<tr><th>${name}</th><td>${cell(f(m2), unit)}${check(f(m2), lim)}</td>${nl ? `<td>${cell(f(nl), unit)}${check(f(nl), lim)}</td>` : ""}</tr>`;
@@ -4174,8 +4428,18 @@ table.eig th {
     }
     const input2 = { kind: S.input, amp: S.amp, freq: S.freq, ch: S.ch }, eigs = eigenvalues(sys), servo = fb?.servo ?? null, K = servo?.K ?? null, isServo = servo?.mode === "precomp" || servo?.mode === "integral", closed = K && !isServo ? closedLoop(sys, K) : null, closedEigs = servo ? servoPoles(sys, servo) : null, withNl = S.compare && !!plant.nonlinear, obs = ob?.obs && xh0 ? ob.obs : null, withObs = !!obs || S.noise > 0, joined = withObs || isServo || S.dist.kind !== "none" || plant !== sys, response = withObs ? simulateObserver(plant, servo, obs, x0, xh0 ?? x0, input2, S.dist, S.noise, S.tEnd) : joined ? simulateServo(plant, servo, x0, input2, S.dist, S.tEnd) : K ? simulateLoop(sys, K, x0, input2, S.tEnd) : simulate(sys, x0, input2, S.tEnd), nonlinear = !withNl ? null : withObs ? simulateObserver(plant, servo, obs, x0, xh0 ?? x0, input2, S.dist, S.noise, S.tEnd, STEPS, true) : joined ? simulateServo(plant, servo, x0, input2, S.dist, S.tEnd, STEPS, true) : K ? simulateLoop(sys, K, x0, input2, S.tEnd, true) : simulateNonlinear(sys, sys.nonlinear, x0, input2, S.tEnd), maxU = maxInput(response), until = S.dist.kind !== "none" ? S.dist.t0 : Infinity, measures = isServo ? servoMeasures(response, servo.track, until) : null;
     const obsEigs = obs ? observerPoles(obs) : null, loopEigs = obs && servo && K ? eig(loopMatrix(sys, servo, obs)) : null;
+    let lqrInfo = null;
+    if (fb?.lqr && servo) {
+      const design = servo.mode === "integral" ? augmented(sys, servo.track) : sys, xs = servo.mode === "integral" ? [...x0, 0] : x0;
+      lqrInfo = {
+        P: fb.lqr.P,
+        J: lqrCost(fb.lqr.P, xs),
+        rd: sys.m === 1 ? returnDifference(design.A, design.B, fb.lqr.K) : null
+      };
+    }
     lastResult = {
       sys,
+      lqr: lqrInfo,
       plant,
       eigs,
       K,
@@ -4201,7 +4465,7 @@ table.eig th {
     $("phasePanel").hidden = sys.n < 2;
     if (sys.n >= 2) drawPhase(closed ?? sys, closedEigs ?? eigs, response, S, nonlinear, joined);
     if (K && closedEigs) {
-      drawFeedback(sys, K, closedEigs, maxU, nonlinear ? maxInput(nonlinear) : null, isServo);
+      drawFeedback(sys, K, closedEigs, maxU, nonlinear ? maxInput(nonlinear) : null, isServo, lqrInfo);
       if (isServo)
         drawServo(
           sys,
@@ -4452,7 +4716,7 @@ table.eig th {
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["055-poly.ts", poly_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["095-feedback.ts", feedback_exports], ["097-servo.ts", servo_exports], ["098-observer.ts", observer_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["425-motion.ts", motion_exports], ["430-views.ts", views_exports], ["435-animation.ts", animation_exports], ["438-analysis-views.ts", analysis_views_exports], ["440-update.ts", update_exports], ["445-pole-drag.ts", pole_drag_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["990-init.ts", init_exports]])
+  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["055-poly.ts", poly_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["093-lqr.ts", lqr_exports], ["095-feedback.ts", feedback_exports], ["097-servo.ts", servo_exports], ["098-observer.ts", observer_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["425-motion.ts", motion_exports], ["430-views.ts", views_exports], ["435-animation.ts", animation_exports], ["438-analysis-views.ts", analysis_views_exports], ["440-update.ts", update_exports], ["445-pole-drag.ts", pole_drag_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m2)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

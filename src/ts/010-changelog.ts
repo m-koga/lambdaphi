@@ -4,6 +4,20 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '0.7.0',
+    d: '2026-12-13',
+    en: [
+      'Optimal control (LQR): "LQR (weights Q, R)" as the way of the gain K. K minimizes J = ∫(xᵀQx + uᵀRu)dt; Q and R are written as matrices or as the rows of their diagonals, for one input or several. The Riccati equation is solved by the sign function of the Hamiltonian matrix, refined by two steps of Kleinman\'s iteration.',
+      'The panel of the feedback shows the solution P, the least cost J = x(0)ᵀP x(0) and, for one input, the smallest return difference |1 + K(jωI − A)⁻¹B| (at least 1 for every LQR).',
+      'With the integrator, Q weights the states and the integral of the error (n + 1 rows); a Q of n rows is made to fit when the integrator is turned on.',
+    ],
+    ja: [
+      '最適制御（LQR）：ゲイン K の決め方に「LQR（重み Q，R）」を加えた。K は J = ∫(xᵀQx + uᵀRu)dt を最小にする。Q と R は行列か対角要素の行で書き、多入力でもよい。リカッチ方程式はハミルトン行列の符号関数で解き、クラインマンの反復 2 回で精度を上げる。',
+      'フィードバックのパネルに、解 P、最小の評価関数 J = x(0)ᵀP x(0)、1 入力では還送差 |1 + K(jωI − A)⁻¹B| の最小値（LQR では必ず 1 以上）を示す。',
+      '積分器のサーボ系では、Q は状態と偏差の積分の重み（n + 1 行）。積分器を選ぶと n 行の Q を合わせる。',
+    ],
+  },
+  {
     v: '0.6.1',
     d: '2026-12-13',
     en: ['An estimation error below the accuracy of the response is shown as 0.'],
