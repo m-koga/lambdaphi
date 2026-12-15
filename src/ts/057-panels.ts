@@ -47,5 +47,21 @@ export const ANALYSIS_NAMES: Partial<Record<PanelId, string>> = {
 };
 /** The panels chosen in the menu Analysis and design (the others in Plots to show) */
 export const ANALYSIS_PANELS = Object.keys(ANALYSIS_NAMES) as PanelId[];
+/** The smallest width of each panel (px): its drawing, its table or its controls still readable. A panel is never
+ *  narrower than its content either (a word, a matrix, a row of controls), whichever is wider */
+export const PANEL_MIN_WIDTH: Record<PanelId, number> = {
+  taskPanel: 200,
+  timePanel: 220,
+  motionPanel: 180,
+  blockPanel: 260,
+  phasePanel: 180,
+  eigPanel: 160,
+  fbPanel: 140,
+  obsPanel: 140,
+  dtPanel: 160,
+  tfPanel: 140,
+  coPanel: 140,
+  sysPanel: 140,
+};
 /** The panels shown at first */
 export const FIRST_PANELS: PanelId[] = ['timePanel', 'blockPanel', 'sysPanel'];

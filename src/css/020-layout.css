@@ -140,8 +140,16 @@ main {
   display: flex;
   gap: 14px;
 }
+/* a panel is never narrower than its smallest width (--minw, PANEL_MIN_WIDTH of 057-panels.ts) or its content */
 .prow > section {
-  min-width: 0;
+  min-width: auto;
+}
+.prow > section::after {
+  content: '';
+  display: block;
+  /* the panel's width less its paddings and borders (.card of 010-base.css) */
+  width: max(0px, calc(var(--minw, 0px) - 34px));
+  height: 0;
 }
 .card.off {
   display: none !important;

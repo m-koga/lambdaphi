@@ -47,7 +47,7 @@ flowchart TD
 |---|---|---|---|---|
 | `050-models.ts` | The example systems: their parameters and state equations | 030 | 6 | 060 100 110 420 422 425 435 437 |
 | `055-poly.ts` | Polynomials, and the realizations of a transfer function | 030 | 12 | 059 060 090 095 430 432 433 438 |
-| `057-panels.ts` | The panels of the views and their names |  | 6 | 060 110 115 426 490 |
+| `057-panels.ts` | The panels of the views and their names |  | 7 | 060 110 115 426 490 |
 | `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 9 | 060 070 097 098 099 110 |
 | `059-kinds.ts` | The kinds of the settings and their names | 055 | 15 | 060 097 099 103 110 120 424 436 |
 | `060-state.ts` | The settings S, and the system they define | 030 040 050 055 057 058 059 | 10 | 32 files |

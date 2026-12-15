@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.1.16** (2026-12-15)
+**Version 1.1.17** (2026-12-16)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -76,14 +76,14 @@ It is one HTML file and runs in a recent Chrome, Edge, Firefox or Safari, with n
 
 ### 1.3 How names are written
 
-The names shown on the screen are written in **bold**. An item of the settings is written “subheading › item” (for example **Control › Control**), or “group › item” in a group with no subheadings (for example **Disturbance › Kind**).
+The names shown on the screen are written in **bold**. An item of the settings is written “subheading › item” (for example **Control › Kind**), or “group › item” in a group with no subheadings (for example **Disturbance › Kind**).
 
 ## 2. Quick start
 
-1. Choose **Cart inverted pendulum** in **System › Model** and write `[0; 0.1; 0; 0]` in **Initial state › x(0)**. With **System setup**, show **Reference (input)** and choose **None (zero-input response)** in **Kind**: the pendulum starts tilted by 0.1 rad.
+1. Choose **Cart inverted pendulum** in **Kind › Model** and write `[0; 0.1; 0; 0]` in **Initial state › x(0)**. With **System setup**, show **Reference (input)** and choose **None (zero-input response)** in **Kind**: the pendulum starts tilted by 0.1 rad.
 2. Look at **Time response** and **Motion**: the upright position is unstable and the pendulum falls. **Eigenvalues of A** has an eigenvalue with a positive real part.
-3. With **System setup**, show **Controller**; choose **State feedback u = −Kx + v** in **Control › Control** and write `-2, -3, -2±1j` in **Poles**. The gain K that puts the poles of the closed loop there is found, and the pendulum comes back upright.
-4. Back in **Plant** (**System setup**), tick **System › Compare with the model before linearization** to draw the response of the equations of motion themselves, dotted. Tilt the pendulum more to see them part from the linearized model.
+3. With **System setup**, show **Controller**; choose **State feedback u = −Kx + v** in **Control › Kind** and write `-2, -3, -2±1j` in **Poles**. The gain K that puts the poles of the closed loop there is found, and the pendulum comes back upright.
+4. Back in **Plant** (**System setup**), tick **Kind › Compare with the model before linearization** to draw the response of the equations of motion themselves, dotted. Tilt the pendulum more to see them part from the linearized model.
 5. **File › Copy link** gives a link that opens these settings.
 
 <!-- shot: overview -->
@@ -130,11 +130,11 @@ The panels on the right; some appear with the features that use them.
 
 ### 3.4 Moving the panels and changing their sizes
 
-As in SigmaOmega, the panels can be moved and their sizes changed. They are in rows, of up to three panels side by side.
+As in SigmaOmega, the panels can be moved and their sizes changed. They are in rows, of up to three panels side by side. In the first layout the block diagram is at the top.
 
 - **Moving**: drag the ⠿ at the top left of a panel. Dropped beside another panel, it joins that row; dropped between two rows (near the top or bottom edge of a panel), it gets a row of its own. A blue line shows where it goes. With ⠿ chosen, the arrow keys move it too (← → within its row, ↑ ↓ to the row above or below).
 - **Height**: in a panel with a drawing, drag its bottom edge to change the height of the drawing.
-- **Width**: drag the border between two panels side by side to share their width; the right edge of the settings, or **⇔** above them, sets their width.
+- **Width**: drag the border between two panels side by side to share their width; each panel has a smallest width of its own (its drawing or table still readable, or its content's width if wider), below which it does not go. The right edge of the settings, or **⇔** above them, sets their width.
 
 The edges and borders move with the arrow keys too, and a double-click puts them back to their first size. Esc during a drag puts everything back. The layout is kept in the browser for the next visit; **View settings › Reset the layout** brings back the first one. On a narrow screen the panels are in one column.
 
@@ -142,7 +142,7 @@ The edges and borders move with the arrow keys too, and a double-click puts them
 
 ### 4.1 The example systems
 
-Choose one in **System › Model**. The parameters start at the values of the table and can be changed below it.
+Choose one in **Kind › Model**. The parameters start at the values of the table and can be changed below it.
 
 | Model | States | Inputs | Outputs | Parameters |
 |---|---|---|---|---|
@@ -201,7 +201,7 @@ The controllability and observability matrices, their ranks and the conclusions,
 
 ### 6.1 State feedback and pole placement
 
-Choose **State feedback u = −Kx + v** in **Control › Control**. **Gain K** is found in one of three ways:
+Choose **State feedback u = −Kx + v** in **Control › Kind**. **Gain K** is found in one of three ways:
 
 - **Pole placement**: write the poles of the closed loop in **Poles** as `-2, -3, -1±2j` (± gives a conjugate pair). For one input K is found by Ackermann's formula. The poles can also be dragged: the red × in the plot of the eigenvalues.
 - **Enter K**: write K as a matrix.
@@ -220,7 +220,7 @@ Choose **LQR (weights Q, R)** in **Gain K** and write the weights of the cost J 
 
 ### 6.3 Servo systems
 
-Choose **Servo: precompensation** or **Servo: integrator** in **Control › Control**. The input set in **Reference (input)** becomes the reference r, followed by the output chosen in **Output followed**.
+Choose **Servo: precompensation** or **Servo: integrator** in **Control › Kind**. The input set in **Reference (input)** becomes the reference r, followed by the output chosen in **Output followed**.
 
 - Precompensation: u = −Kx + N r, with N for a DC gain of 1. An error of the model or a disturbance leaves a steady-state error.
 - Integrator: u = −Kx + kI∫(r − y)dt, with K and kI from the n + 1 poles of the augmented system (or from LQR). A step disturbance or an error of the model leaves no steady-state error.
@@ -237,7 +237,7 @@ With several outputs, **All outputs** in **Output followed** makes each output f
 
 ### 6.5 Observers
 
-Choose **Full-order observer** (n poles) or **Reduced-order observer** (n − p poles, p the number of outputs) in **Observer › Observer** and write its **Poles**. The observer estimates the state from the outputs y and the input u; with a control, the controller uses the estimate x̂ in place of x. **x̂(0)** is the initial estimate (empty: zero). **Measurement noise › Measurement noise (standard deviation)** adds normal noise to the measured outputs (the same settings give the same noise).
+Choose **Full-order observer** (n poles) or **Reduced-order observer** (n − p poles, p the number of outputs) in **Observer › Kind** and write its **Poles**. The observer estimates the state from the outputs y and the input u; with a control, the controller uses the estimate x̂ in place of x. **x̂(0)** is the initial estimate (empty: zero). **Measurement noise › Standard deviation of the measurement noise** adds normal noise to the measured outputs (the same settings give the same noise).
 
 The time response draws the estimate too. The table of the poles gives those of the whole loop: the poles of the control and of the observer together (the separation theorem). The panel **Observer** gives the gain L, the poles, the error of the estimate at the end and the transfer function of the controller with the estimate. The poles of the observer can be dragged: the blue ×.
 

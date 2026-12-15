@@ -63,7 +63,7 @@
   <section class="card settings" id="settings" aria-label="Settings">
     <div class="scard" data-card="plant">
       <h2 data-i18n>Plant</h2>
-      <h3 data-i18n>System</h3>
+      <h3 data-i18n>Kind</h3>
       <label class="row"><span data-i18n>Model</span><select id="model"></select></label>
       <div id="paramBox"></div>
       <div id="matrixBox">
@@ -101,7 +101,7 @@
     <div class="scard" data-card="controller" hidden>
       <h2 data-i18n>Controller</h2>
       <h3 data-i18n>Control</h3>
-      <label class="row"><span data-i18n>Control</span><select id="control"></select></label>
+      <label class="row"><span data-i18n>Kind</span><select id="control"></select></label>
       <div id="fbBox">
         <label class="row"><span data-i18n>Gain K</span><select id="gainBy"></select></label>
         <div id="polesRow">
@@ -136,7 +136,7 @@
         </div>
       </div>
       <h3 data-i18n>Observer</h3>
-      <label class="row"><span data-i18n>Observer</span><select id="observer"></select></label>
+      <label class="row"><span data-i18n>Kind</span><select id="observer"></select></label>
       <div id="obsBox">
         <label class="mat"><span data-i18n>Poles</span><input id="obsPoles" spellcheck="false"></label>
         <div class="err" id="errObsPoles"></div>
@@ -174,7 +174,7 @@
     </div>
     <div class="scard" data-card="noise" hidden>
       <h2 data-i18n>Measurement noise</h2>
-      <label class="row"><span data-i18n>Measurement noise (standard deviation)</span><input id="noise" type="number" step="any" min="0"></label>
+      <label class="row"><span data-i18n>Standard deviation of the measurement noise</span><input id="noise" type="number" step="any" min="0"></label>
       <p class="note" data-i18n>Normal noise is added to every measured output (the same settings give the same noise).</p>
     </div>
     <div class="scard" data-card="saturation" hidden>

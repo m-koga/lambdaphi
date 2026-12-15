@@ -14,7 +14,7 @@ export const MAX_IN_ROW = 3;
 /** The limits of the height of a drawing, of the width of the settings (px), and of the width of a panel in its row */
 export const HEIGHT = { min: 120, max: 1200 },
   SIDE = { min: 260, max: 900, first: 340 };
-const WEIGHT = { min: 0.15, max: 6 };
+const WEIGHT = { min: 0.01, max: 6 };
 
 /** A layout: the rows of panels, the share of each panel in the width of its row (relative), the heights of the
  *  drawings set by hand (px), and the width of the settings set by hand (0: the first width) */
@@ -30,9 +30,13 @@ export interface Layout {
 /** The first layout: one panel in a row, but the phase plane and the eigenvalues side by side */
 export function defaultLayout(): Layout {
   return {
-    rows: PANEL_IDS.flatMap(id =>
-      id === 'eigPanel' ? [] : [id === 'phasePanel' ? [id, 'eigPanel' as PanelId] : [id]],
-    ),
+    // the block diagram at the top, then the panels in their order (the eigenvalues beside the phase plane)
+    rows: [
+      ['blockPanel'],
+      ...PANEL_IDS.flatMap(id =>
+        id === 'eigPanel' || id === 'blockPanel' ? [] : [id === 'phasePanel' ? [id, 'eigPanel' as PanelId] : [id]],
+      ),
+    ],
     weights: { phasePanel: 1, eigPanel: 1.4 },
     heights: {},
     side: 0,
@@ -130,11 +134,13 @@ export function stepPanel(l: Layout, id: PanelId, dir: 'left' | 'right' | 'up' |
     return movePanel(l, id, { row: dir === 'up' ? other : other + 1, newRow: true });
   return movePanel(l, id, { row: other });
 }
-/** Shares the width of two panels side by side between them: the first gets the fraction f (0–1) of their width
- *  (within the limits of a share) */
-export function resizeBorder(l: Layout, a: PanelId, b: PanelId, f: number): Layout {
+/** Shares the width of two panels side by side between them: the first gets the fraction f (0–1) of their width,
+ *  within lo–hi (the smallest widths of the two panels as fractions of their width; when they do not fit, the
+ *  fraction their smallest widths share) */
+export function resizeBorder(l: Layout, a: PanelId, b: PanelId, f: number, lo = 0, hi = 1): Layout {
   const sum = weightOf(l, a) + weightOf(l, b),
-    wa = Math.min(Math.max(f * sum, WEIGHT.min), sum - WEIGHT.min),
+    g = lo <= hi ? Math.min(Math.max(f, lo), hi) : lo / (lo + 1 - hi),
+    wa = Math.min(Math.max(g * sum, WEIGHT.min), sum - WEIGHT.min),
     n = copy(l);
   n.weights[a] = wa;
   n.weights[b] = sum - wa;

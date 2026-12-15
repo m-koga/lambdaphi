@@ -4,6 +4,20 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.17',
+    d: '2026-12-16',
+    en: [
+      'The block diagram is at the top of the first layout (a layout saved by an earlier version starts again from it).',
+      'Each panel has a smallest width of its own, as small as its drawing, table or controls allow (or its content, if wider), instead of one share for all: a border between two panels stops there.',
+      'Names in the settings: Kind for the heading System of the plant and for the choices of the control and the observer; Standard deviation of the measurement noise.',
+    ],
+    ja: [
+      '初めの配置で，ブロック線図をいちばん上にした（前の版が保存した配置は，この配置から始め直す）。',
+      '区画の最小の幅を一律の割合でなく区画ごとにし，図・表・入力欄が読める範囲でできるだけ小さくした（中身のほうが広ければ中身の幅）。2 つの区画の境はそこで止まる。',
+      '設定の名前：制御対象の「系」，制御器の「制御」と「オブザーバ」の選択を「種類」に，「観測ノイズ（標準偏差）」を「観測ノイズの標準偏差」にした。',
+    ],
+  },
+  {
     v: '1.1.16',
     d: '2026-12-15',
     en: [

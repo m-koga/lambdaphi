@@ -8,9 +8,6 @@
   "Copy link": {
     "ja": "リンクをコピー"
   },
-  "System": {
-    "ja": "系"
-  },
   "Model": {
     "ja": "モデル"
   },
@@ -491,9 +488,6 @@
   "The observer estimates the state from the outputs y and the input u. With a control, the controller uses the estimate x̂ in place of x. Full order: n poles; reduced order: n − p poles (p outputs). You can also drag the blue × in the plot of the poles.": {
     "ja": "オブザーバは出力 y と入力 u から状態を推定する。制御をかけると、制御器は x の代わりに推定値 x̂ を使う。同一次元：極は n 個、最小次元：極は n − p 個（p は出力の数）。極の図の青い × をドラッグしても動かせる。"
   },
-  "Measurement noise (standard deviation)": {
-    "ja": "観測ノイズ（標準偏差）"
-  },
   "Write {n} poles of the observer": {
     "ja": "オブザーバの極を {n} 個書く"
   },
@@ -928,5 +922,8 @@
   },
   "Widen the settings panel (press again for the first width; its right edge can also be dragged)": {
     "ja": "設定パネルを広げる（もう一度押すと初めの幅に戻る。右の縁をドラッグしても変えられる）"
+  },
+  "Standard deviation of the measurement noise": {
+    "ja": "観測ノイズの標準偏差"
   }
 }

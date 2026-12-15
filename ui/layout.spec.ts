@@ -29,14 +29,14 @@ test('a panel moves by ⠿: beside another, into a row of its own, with the arro
   await page.setViewportSize({ width: 1400, height: 2600 });
   await open(page);
   expect(await rows(page)).toMatch(
-    /^taskPanel \| timePanel \| motionPanel \| blockPanel \| phasePanel eigPanel \| fbPanel/,
+    /^blockPanel \| taskPanel \| timePanel \| motionPanel \| phasePanel eigPanel \| fbPanel/,
   );
   await expect(page.locator('#eigPanel .grip')).toHaveAttribute('title', '区画を動かす（ドラッグ、または矢印キー）');
   // the eigenvalues to the right half of the time response: beside it
   const t = await box(page, '#timePanel');
   await drag(page, '#eigPanel .grip', t.x + t.width - 40, t.y + t.height / 2);
   expect(await rows(page)).toMatch(
-    /^taskPanel \| timePanel eigPanel \| motionPanel \| blockPanel \| phasePanel \| fbPanel/,
+    /^blockPanel \| taskPanel \| timePanel eigPanel \| motionPanel \| phasePanel \| fbPanel/,
   );
   const [wt, we] = [(await box(page, '#timePanel')).width, (await box(page, '#eigPanel')).width];
   expect(Math.abs(we / wt - 1)).toBeLessThan(0.05);
@@ -44,7 +44,7 @@ test('a panel moves by ⠿: beside another, into a row of its own, with the arro
   const m = await box(page, '#motionPanel');
   await drag(page, '#phasePanel .grip', m.x + 200, m.y + 5);
   expect(await rows(page)).toMatch(
-    /^taskPanel \| timePanel eigPanel \| phasePanel \| motionPanel \| blockPanel \| fbPanel/,
+    /^blockPanel \| taskPanel \| timePanel eigPanel \| phasePanel \| motionPanel \| fbPanel/,
   );
   // the arrow keys: the eigenvalues to the left of the time response, then down into the row of the phase plane
   await page.locator('#eigPanel .grip').focus();
@@ -113,7 +113,7 @@ test('the height of a drawing, the widths side by side and the width of the sett
   await page.click('#resetLayout');
   await expect(page.locator('#viewMenuList')).toBeHidden();
   expect(await rows(page)).toMatch(
-    /^taskPanel \| timePanel \| motionPanel \| blockPanel \| phasePanel eigPanel \| fbPanel/,
+    /^blockPanel \| taskPanel \| timePanel \| motionPanel \| phasePanel eigPanel \| fbPanel/,
   );
   expect(Math.abs((await box(page, '#settings')).width - s0)).toBeLessThan(2);
   expect(Math.abs((await box(page, '#timePlot')).height - h0)).toBeLessThan(2);
@@ -131,7 +131,7 @@ test('the menus Plots to show and Analysis and design: the time response, the bl
         .filter(c => c.offsetParent !== null)
         .map(c => c.id),
     );
-  expect(await shown()).toEqual(['timePanel', 'blockPanel', 'sysPanel']);
+  expect(await shown()).toEqual(['blockPanel', 'timePanel', 'sysPanel']);
   await page.click('#plotMenuBtn');
   const items = page.locator('#plotMenuList [role="menuitemcheckbox"]');
   await expect(items).toHaveText(['設計課題', '時間応答', '動き', 'ブロック線図', '位相面', '伝達関数', '状態方程式']);
@@ -152,7 +152,7 @@ test('the menus Plots to show and Analysis and design: the time response, the bl
   await page.click('#analysisMenuList [data-panel="eigPanel"]');
   await expect(page.locator('#analysisMenuList [data-panel="eigPanel"]')).toHaveAttribute('aria-checked', 'true');
   await page.keyboard.press('Escape');
-  expect(await shown()).toEqual(['timePanel', 'motionPanel', 'blockPanel', 'eigPanel', 'sysPanel']);
+  expect(await shown()).toEqual(['blockPanel', 'timePanel', 'motionPanel', 'eigPanel', 'sysPanel']);
   expect((await box(page, '#eigPlot')).width).toBeGreaterThan(100);
   // the time response unchecked: hidden; the eigenvalues alone in their row (no border beside them)
   await page.click('#plotMenuBtn');
@@ -164,11 +164,11 @@ test('the menus Plots to show and Analysis and design: the time response, the bl
   // in a link: the same panels
   const hash = await page.evaluate(() => (globalThis as unknown as { linkHash: (l: string) => string }).linkHash('ja'));
   await open(page, hash.startsWith('#') ? hash : '#' + hash, 'one');
-  expect(await shown()).toEqual(['motionPanel', 'blockPanel', 'eigPanel', 'sysPanel']);
+  expect(await shown()).toEqual(['blockPanel', 'motionPanel', 'eigPanel', 'sysPanel']);
   // reset to defaults: the first panels
   await page.click('#fileMenuBtn');
   await page.click('#reset');
-  expect(await shown()).toEqual(['timePanel', 'blockPanel', 'sysPanel']);
+  expect(await shown()).toEqual(['blockPanel', 'timePanel', 'sysPanel']);
 });
 
 test('the settings panel as in SigmaOmega: folded by ≪, shown by ≫ or a section chosen, widened by ⇔; kept', async ({
@@ -207,4 +207,29 @@ test('the settings panel as in SigmaOmega: folded by ≪, shown by ≫ or a sect
   await page.click('#viewMenuBtn');
   await page.click('#resetLayout');
   await expect(page.locator('#settings')).toBeVisible();
+});
+
+test('the smallest width of each panel: a border stops there, and a narrow window keeps it', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 1600 });
+  await open(page);
+  // the time response beside the block diagram, its border dragged far to the left
+  await page.locator('#timePanel .grip').focus();
+  // (up past the row of the design task, hidden)
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  expect(await rows(page)).toMatch(/^blockPanel timePanel \|/);
+  const b = await box(page, '#blockPanel .wgrip');
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(0, b.y + b.height / 2, { steps: 8 });
+  await page.mouse.up();
+  // the block diagram at its own smallest width (260 px), not narrower
+  expect(Math.abs((await box(page, '#blockPanel')).width - 260)).toBeLessThan(3);
+  // and dragged far to the right: the time response at its smallest (220 px)
+  const c = await box(page, '#blockPanel .wgrip');
+  await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(1399, c.y + c.height / 2, { steps: 8 });
+  await page.mouse.up();
+  expect(Math.abs((await box(page, '#timePanel')).width - 220)).toBeLessThan(3);
 });

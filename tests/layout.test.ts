@@ -23,10 +23,18 @@ import {
 } from '../src/ts/115-layout.ts';
 
 const rowsOf = (l: { rows: string[][] }) => l.rows.map(r => r.join(' ')).join(' | ');
-
-test('the first layout is the page as it was: one panel a row, the phase plane and the eigenvalues side by side', () => {
+// the first layout with the panels in the order of the page (the block diagram in its place), to move them from
+const inPageOrder = () => {
   const l = defaultLayout();
-  assert.deepEqual(l.rows.flat(), [...PANEL_IDS]);
+  l.rows.splice(0, 1);
+  l.rows.splice(3, 0, ['blockPanel']);
+  return l;
+};
+
+test('the first layout: the block diagram at the top, then one panel a row, the phase plane and the eigenvalues side by side', () => {
+  const l = defaultLayout();
+  assert.deepEqual(l.rows[0], ['blockPanel']);
+  assert.deepEqual(inPageOrder().rows.flat(), [...PANEL_IDS]);
   assert.deepEqual(l.rows[4], ['phasePanel', 'eigPanel']);
   assert.equal(l.rows.length, PANEL_IDS.length - 1);
   assert.equal(weightOf(l, 'eigPanel'), 1.4);
@@ -60,7 +68,7 @@ test('a saved layout keeps what is valid', () => {
 });
 
 test('a panel moves into a row, into a new row, and a full row refuses it', () => {
-  let l = defaultLayout();
+  let l = inPageOrder();
   // the eigenvalues beside the time response, before it
   l = movePanel(l, 'eigPanel', { row: 1, at: 0 });
   assert.match(rowsOf(l), /^taskPanel \| eigPanel timePanel \| motionPanel \| blockPanel \| phasePanel \| fbPanel/);
@@ -81,7 +89,7 @@ test('a panel moves into a row, into a new row, and a full row refuses it', () =
 });
 
 test('one step with the arrow keys', () => {
-  let l = defaultLayout();
+  let l = inPageOrder();
   assert.deepEqual(stepPanel(l, 'eigPanel', 'left').rows[4], ['eigPanel', 'phasePanel']);
   assert.equal(stepPanel(l, 'eigPanel', 'right'), l, 'already at the right end');
   assert.deepEqual(stepPanel(l, 'phasePanel', 'right').rows[4], ['eigPanel', 'phasePanel']);
@@ -109,6 +117,16 @@ test('the widths in a row, the heights and the width of the settings, within the
   let w = resizeBorder(l, 'phasePanel', 'eigPanel', 0.5);
   assert.ok(Math.abs(weightOf(w, 'phasePanel') - 1.2) < 1e-12);
   assert.ok(Math.abs(weightOf(w, 'eigPanel') - 1.2) < 1e-12);
+  // within the smallest widths of the two panels (as fractions of their width); when they do not fit, in proportion
+  const lim = resizeBorder(l, 'phasePanel', 'eigPanel', 0.1, 0.3, 0.8);
+  assert.ok(Math.abs(weightOf(lim, 'phasePanel') - 0.3 * 2.4) < 1e-12);
+  assert.ok(
+    Math.abs(weightOf(resizeBorder(l, 'phasePanel', 'eigPanel', 0.95, 0.3, 0.8), 'phasePanel') - 0.8 * 2.4) < 1e-12,
+  );
+  assert.ok(
+    Math.abs(weightOf(resizeBorder(l, 'phasePanel', 'eigPanel', 0.5, 0.6, 0.2), 'phasePanel') - (0.6 / 1.4) * 2.4) <
+      1e-12,
+  );
   w = resizeBorder(w, 'phasePanel', 'eigPanel', -3);
   assert.ok(
     weightOf(w, 'phasePanel') > 0 && Math.abs(weightOf(w, 'phasePanel') + weightOf(w, 'eigPanel') - 2.4) < 1e-12,

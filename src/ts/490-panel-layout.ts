@@ -22,13 +22,21 @@ import {
   wideSide,
   weightOf,
 } from './115-layout.ts';
-import { ANALYSIS_NAMES, ANALYSIS_PANELS, PANEL_IDS, PANEL_NAMES, type PanelId } from './057-panels.ts';
+import {
+  ANALYSIS_NAMES,
+  ANALYSIS_PANELS,
+  PANEL_IDS,
+  PANEL_MIN_WIDTH,
+  PANEL_NAMES,
+  type PanelId,
+} from './057-panels.ts';
 import { S } from './060-state.ts';
 import { setPanel } from './110-settings-changes.ts';
 import { $, applyI18n } from './400-dom.ts';
 import { dropdown } from './405-menu.ts';
 
-const KEY = 'lambdaphi-layout-v1';
+// v2: the block diagram at the top of the first layout (1.1.17)
+const KEY = 'lambdaphi-layout-v2';
 // T: the names of the handles (the title and the label of each)
 const HANDLES = {
   move: 'Move the panel (drag, or the arrow keys)',
@@ -72,6 +80,8 @@ function applySizes() {
     // a basis in proportion to the share makes the widths those shares of the row, paddings included (as the
     // columns of a grid), whether the row grows or shrinks
     el.style.flex = `${weightOf(layout, id)} 1 ${300 * weightOf(layout, id)}px`;
+    // its smallest width (or its content's, if wider: 020-layout.css)
+    el.style.setProperty('--minw', `${PANEL_MIN_WIDTH[id]}px`);
     if (h) el.style.setProperty('--ph', `${h}px`);
     else el.style.removeProperty('--ph');
   }
@@ -268,6 +278,16 @@ function addHeight(id: PanelId) {
     if (dir === 'up' || dir === 'down') set(drawingOf(id)!.getBoundingClientRect().height + (dir === 'up' ? -10 : 10));
   });
 }
+// the smallest width of a panel on the page: its own, or its content's if wider (measured at that width)
+function smallest(el: HTMLElement) {
+  const { flex, width } = el.style;
+  el.style.flex = 'none';
+  el.style.width = 'min-content';
+  const w = el.getBoundingClientRect().width;
+  el.style.flex = flex;
+  el.style.width = width;
+  return w;
+}
 // the next panel shown in the row of a panel
 const nextShown = (el: HTMLElement) => {
   let n = el.nextElementSibling as HTMLElement | null;
@@ -284,7 +304,14 @@ function addBorder(id: PanelId) {
     if (!b) return null;
     const wa = panelEl(id).getBoundingClientRect().width,
       wb = b.getBoundingClientRect().width;
-    return { b: b.id as PanelId, f: (wa + dx) / (wa + wb), wa, wb };
+    return {
+      b: b.id as PanelId,
+      f: (wa + dx) / (wa + wb),
+      lo: smallest(panelEl(id)) / (wa + wb),
+      hi: 1 - smallest(b) / (wa + wb),
+      wa,
+      wb,
+    };
   };
   dragFrom(border, () => {
     const start = layout,
@@ -292,7 +319,7 @@ function addBorder(id: PanelId) {
     return {
       move(dx) {
         if (!s0) return;
-        layout = resizeBorder(start, id, s0.b, (s0.wa + dx) / (s0.wa + s0.wb));
+        layout = resizeBorder(start, id, s0.b, (s0.wa + dx) / (s0.wa + s0.wb), s0.lo, s0.hi);
         applySizes();
       },
       end: () => {
@@ -307,7 +334,7 @@ function addBorder(id: PanelId) {
   });
   onArrows(border, dir => {
     const s = share(dir === 'left' ? -20 : dir === 'right' ? 20 : 0);
-    if (s && (dir === 'left' || dir === 'right')) commit(resizeBorder(layout, id, s.b, s.f));
+    if (s && (dir === 'left' || dir === 'right')) commit(resizeBorder(layout, id, s.b, s.f, s.lo, s.hi));
   });
 }
 // the right edge of the settings: their width, leaving room for the views
