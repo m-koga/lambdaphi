@@ -52,6 +52,7 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
   change, and "Reference design" puts a design that meets the task.
 - **User manual** in Japanese and English ([docs/manual](docs/manual/manual.en.md)), also opened by "Manual" in the
   page.
+- **Layout**: as in SigmaOmega, the panels are moved by ⠿ (up to three side by side in a row), the bottom edge of a panel sets the height of its drawing, the border between two panels their widths, and the right edge of the settings their width; the layout is kept in the browser, and "Reset the layout" brings back the first one.
 - **Links and files**: "Copy link" puts the settings in the address (`#lang=…&s=…`); "Save" and "Open" use a JSON
   file. Japanese and English.
 
@@ -71,7 +72,7 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 | `scripts/publish-edits.ts` | The edits that turn the published page into the new one, for publishing from an account that may edit the artifact but does not own it (`npm run edits -- <live version>`) |
 | `PLAN.md` | The plan of the app (in Japanese): functions by chapter, numerical methods, the order of the versions and the progress |
 | `tests/` | Unit tests (`node --test`): matrices, parser, response, settings and scenarios, analysis, state feedback, servo systems, observers, LQR, digital control, the run of the settings, four-tank system, design tasks, manual, dictionary, tables of kinds, layers (and the length of files and functions), licenses, build, publishing edits |
-| `ui/` | Browser tests (Playwright): the page, toolbar, settings panel, state feedback, servo systems, observers, LQR, digital control, several inputs and outputs, design tasks, manual |
+| `ui/` | Browser tests (Playwright): the page, toolbar, settings panel, the layout of the panels, state feedback, servo systems, observers, LQR, digital control, several inputs and outputs, design tasks, manual |
 
 ## Development
 

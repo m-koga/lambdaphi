@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+// The layout of the panels (490-panel-layout.ts): a panel dragged by ⠿ beside another or into a row of its own, moved
+// with the arrow keys; the height of a drawing, the widths of panels side by side and the width of the settings
+// changed (drag, keys, double-click back), Esc stopping a drag; the layout kept after a reload and reset
+import { test, expect, open } from './fixtures.ts';
+import type { Page } from '@playwright/test';
+
+// the rows of panels on the page, as 'a b | c'
+const rows = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('main > .views > .prow')]
+      .map(r => [...r.children].map(c => c.id).join(' '))
+      .join(' | '),
+  );
+const box = async (page: Page, sel: string) => (await page.locator(sel).boundingBox())!;
+// a drag from the middle of an element to a point
+async function drag(page: Page, sel: string, x: number, y: number, finish = true) {
+  const b = await box(page, sel);
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x, y, { steps: 6 });
+  if (finish) await page.mouse.up();
+}
+
+test('a panel moves by ⠿: beside another, into a row of its own, with the arrow keys; Esc stops a drag', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1400, height: 2600 });
+  await open(page);
+  expect(await rows(page)).toMatch(/^taskPanel \| timePanel \| motionPanel \| phasePanel eigPanel \| fbPanel/);
+  await expect(page.locator('#eigPanel .grip')).toHaveAttribute('title', '区画を動かす（ドラッグ、または矢印キー）');
+  // the eigenvalues to the right half of the time response: beside it
+  const t = await box(page, '#timePanel');
+  await drag(page, '#eigPanel .grip', t.x + t.width - 40, t.y + t.height / 2);
+  expect(await rows(page)).toMatch(/^taskPanel \| timePanel eigPanel \| motionPanel \| phasePanel \| fbPanel/);
+  const [wt, we] = [(await box(page, '#timePanel')).width, (await box(page, '#eigPanel')).width];
+  expect(Math.abs(we / wt - 1)).toBeLessThan(0.05);
+  // the phase plane to the top edge of the motion: a row of its own above it
+  const m = await box(page, '#motionPanel');
+  await drag(page, '#phasePanel .grip', m.x + 200, m.y + 5);
+  expect(await rows(page)).toMatch(/^taskPanel \| timePanel eigPanel \| phasePanel \| motionPanel \| fbPanel/);
+  // the arrow keys: the eigenvalues to the left of the time response, then down into the row of the phase plane
+  await page.locator('#eigPanel .grip').focus();
+  await page.keyboard.press('ArrowLeft');
+  expect(await rows(page)).toMatch(/\| eigPanel timePanel \|/);
+  await page.keyboard.press('ArrowDown');
+  expect(await rows(page)).toMatch(/\| timePanel \| phasePanel eigPanel \| motionPanel/);
+  await expect(page.locator('#eigPanel .grip')).toBeFocused();
+  // Esc: the panel stays where it was
+  const before = await rows(page);
+  await drag(page, '#motionPanel .grip', t.x + 50, t.y + 50, false);
+  await expect(page.locator('.dropmark')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  expect(await rows(page)).toBe(before);
+  await expect(page.locator('.dropmark')).toHaveCount(0);
+});
+
+test('the height of a drawing, the widths side by side and the width of the settings; kept, and reset', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1400, height: 2600 });
+  await open(page);
+  // the bottom edge of the time response: 100 px taller, the plot drawn again at its new size
+  const h0 = (await box(page, '#timePlot')).height,
+    w0 = await page.evaluate(() => (document.getElementById('timePlot') as HTMLCanvasElement).height);
+  const e = await box(page, '#timePanel .hgrip');
+  await drag(page, '#timePanel .hgrip', e.x + 300, e.y + e.height / 2 + 100);
+  expect(Math.abs((await box(page, '#timePlot')).height - h0 - 100)).toBeLessThan(2);
+  expect(await page.evaluate(() => (document.getElementById('timePlot') as HTMLCanvasElement).height)).toBeGreaterThan(
+    w0,
+  );
+  await page.locator('#timePanel .hgrip').focus();
+  await page.keyboard.press('ArrowUp');
+  expect(Math.abs((await box(page, '#timePlot')).height - h0 - 90)).toBeLessThan(2);
+  // the border between the phase plane and the eigenvalues: shown only between panels side by side
+  await expect(page.locator('#timePanel .wgrip')).toBeHidden();
+  await expect(page.locator('#phasePanel .wgrip')).toBeVisible();
+  await expect(page.locator('#eigPanel .wgrip')).toBeHidden();
+  const p0 = (await box(page, '#phasePanel')).width;
+  const b = await box(page, '#phasePanel .wgrip');
+  await drag(page, '#phasePanel .wgrip', b.x + b.width / 2 + 120, b.y + 100);
+  expect(Math.abs((await box(page, '#phasePanel')).width - p0 - 120)).toBeLessThan(3);
+  await page.dblclick('#phasePanel .wgrip');
+  expect(Math.abs((await box(page, '#phasePanel')).width - p0)).toBeLessThan(2);
+  // the right edge of the settings: wider, by the keys too
+  const s0 = (await box(page, '#settings')).width;
+  const s = await box(page, '#settings .sgrip');
+  await drag(page, '#settings .sgrip', s.x + s.width / 2 + 60, s.y + 300);
+  expect(Math.abs((await box(page, '#settings')).width - s0 - 60)).toBeLessThan(2);
+  await page.locator('#settings .sgrip').focus();
+  await page.keyboard.press('ArrowLeft');
+  expect(Math.abs((await box(page, '#settings')).width - s0 - 50)).toBeLessThan(2);
+  // kept in the browser: the same after a reload
+  const t = await box(page, '#timePanel');
+  await drag(page, '#motionPanel .grip', t.x + t.width - 30, t.y + t.height / 2);
+  const kept = await rows(page);
+  await page.reload();
+  await page.waitForFunction(() => (globalThis as unknown as { lastResult: unknown }).lastResult !== null);
+  expect(await rows(page)).toBe(kept);
+  expect(Math.abs((await box(page, '#settings')).width - s0 - 50)).toBeLessThan(2);
+  expect(Math.abs((await box(page, '#timePlot')).height - h0 - 90)).toBeLessThan(2);
+  // reset: the first layout and sizes
+  await page.click('#resetLayout');
+  expect(await rows(page)).toMatch(/^taskPanel \| timePanel \| motionPanel \| phasePanel eigPanel \| fbPanel/);
+  expect(Math.abs((await box(page, '#settings')).width - s0)).toBeLessThan(2);
+  expect(Math.abs((await box(page, '#timePlot')).height - h0)).toBeLessThan(2);
+  await page.dblclick('#timePanel .hgrip');
+});

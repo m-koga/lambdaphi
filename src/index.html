@@ -27,6 +27,7 @@
   <button type="button" id="openFile" data-i18n>Open</button>
   <input type="file" id="fileInput" accept=".json,application/json" hidden>
   <button type="button" id="reset" data-i18n>Reset</button>
+  <button type="button" id="resetLayout" data-i18n>Reset the layout</button>
   <button type="button" id="openManual" data-i18n>Manual</button>
 </nav>
 <main>
@@ -121,7 +122,6 @@
       <div class="err" id="errXhat0"></div>
       <p class="note" data-i18n>The observer estimates the state from the outputs y and the input u. With a control, the controller uses the estimate x̂ in place of x. Full order: n poles; reduced order: n − p poles (p outputs). You can also drag the blue × in the plot of the poles.</p>
     </div>
-    <label class="row"><span data-i18n>Measurement noise (standard deviation)</span><input id="noise" type="number" step="any" min="0"></label>
     <h3 data-i18n>Digital control</h3>
     <label class="check"><input type="checkbox" id="sampleOn"> <span data-i18n>Sample with a zero-order hold (the controller acts at the sampling times)</span></label>
     <div id="sampleBox">
@@ -145,6 +145,9 @@
       <label class="row" id="distFreqRow"><span data-i18n>Angular frequency (rad/s)</span><input id="distFreq" type="number" step="any" min="0"></label>
       <p class="note" data-i18n>The disturbance d is added to the input of the plant: the plant receives u + d.</p>
     </div>
+    <h2 data-i18n>Noise</h2>
+    <label class="row"><span data-i18n>Measurement noise (standard deviation)</span><input id="noise" type="number" step="any" min="0"></label>
+    <p class="note" data-i18n>Normal noise is added to every measured output (the same settings give the same noise).</p>
   </section>
   <div class="views">
     <section class="card" id="taskPanel" hidden>
@@ -172,7 +175,6 @@
         <span id="tNow"></span>
       </div>
     </section>
-    <div class="pair">
     <section class="card" id="phasePanel">
       <div class="h2row"><h2 data-i18n>Phase plane</h2>
         <span class="axes"><label><span data-i18n>Horizontal</span> <select id="phaseX"></select></label>
@@ -189,7 +191,6 @@
       </div>
       <p class="note" id="eigNote"></p>
     </section>
-    </div>
     <section class="card" id="fbPanel">
       <h2 data-i18n>State feedback</h2>
       <div id="fbInfo"></div>

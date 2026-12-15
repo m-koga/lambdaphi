@@ -841,5 +841,26 @@
   },
   "Plant simulated": {
     "ja": "シミュレーションする制御対象"
+  },
+  "Noise": {
+    "ja": "雑音"
+  },
+  "Normal noise is added to every measured output (the same settings give the same noise).": {
+    "ja": "測るすべての出力に正規分布の雑音を加える（同じ設定なら同じ雑音）。"
+  },
+  "Reset the layout": {
+    "ja": "配置を元に戻す"
+  },
+  "Move the panel (drag, or the arrow keys)": {
+    "ja": "区画を動かす（ドラッグ、または矢印キー）"
+  },
+  "Height of the drawing (drag, or the arrow keys; double-click: back)": {
+    "ja": "図の高さ（ドラッグ、または矢印キー。ダブルクリックで元に戻す）"
+  },
+  "Widths of the panels side by side (drag, or the arrow keys; double-click: back)": {
+    "ja": "並んだ区画の幅（ドラッグ、または矢印キー。ダブルクリックで元に戻す）"
+  },
+  "Width of the settings (drag, or the arrow keys; double-click: back)": {
+    "ja": "設定の幅（ドラッグ、または矢印キー。ダブルクリックで元に戻す）"
   }
 }

@@ -3,7 +3,7 @@
 /* The layout: the settings on the left, the views on the right (one column on narrow screens) */
 main {
   display: grid;
-  grid-template-columns: 340px 1fr;
+  grid-template-columns: var(--side, 340px) 1fr;
   gap: 14px;
   padding: 14px 22px;
   align-items: start;
@@ -57,28 +57,38 @@ main {
 }
 .shows {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   font-size: 13px;
+}
+.shows label {
+  white-space: nowrap;
 }
 .plot {
   width: 100%;
-  height: 300px;
+  height: var(--ph, 300px);
   display: block;
 }
-.pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+/* the rows of panels (490-panel-layout.ts): the panels of a row side by side, at their shares of its width */
+.prow {
+  display: flex;
   gap: 14px;
+}
+.prow > section {
+  min-width: 0;
+}
+.prow:not(:has(> section:not([hidden]))) {
+  display: none;
 }
 .eig-wrap {
   display: grid;
-  grid-template-columns: minmax(0, 320px) 1fr;
+  grid-template-columns: minmax(0, var(--ph, 320px)) 1fr;
   gap: 16px;
   align-items: start;
 }
 .scene {
   width: 100%;
-  height: 280px;
+  height: var(--ph, 280px);
   display: block;
 }
 .playbar {
@@ -136,7 +146,85 @@ main {
 }
 .plot.square {
   height: auto;
+  width: min(100%, var(--ph, 100%));
+  margin-inline: auto;
   aspect-ratio: 1;
+}
+/* the handles: ⠿ moves a panel, its bottom edge sets the height of its drawing, the border at its right the widths
+   of the panels side by side, the right edge of the settings their width */
+.card {
+  position: relative;
+}
+.grip {
+  position: absolute;
+  left: 1px;
+  top: 12px;
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: grab;
+  opacity: 0.55;
+}
+.grip:hover,
+.grip:focus-visible,
+.grip.dragging {
+  opacity: 1;
+  color: var(--accent);
+}
+.grip.dragging {
+  cursor: grabbing;
+}
+.card.moving {
+  outline: 2px dashed var(--accent);
+}
+.hgrip,
+.wgrip,
+.sgrip {
+  position: absolute;
+  z-index: 2;
+}
+.hgrip {
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 10px;
+  cursor: ns-resize;
+}
+.wgrip,
+.sgrip {
+  top: 0;
+  bottom: 0;
+  right: -12px;
+  width: 10px;
+  cursor: ew-resize;
+}
+.wgrip {
+  display: none;
+}
+.prow > section:not([hidden]):has(~ section:not([hidden])) > .wgrip {
+  display: block;
+}
+.hgrip:hover,
+.wgrip:hover,
+.sgrip:hover,
+.hgrip:focus-visible,
+.wgrip:focus-visible,
+.sgrip:focus-visible,
+.hgrip.dragging,
+.wgrip.dragging,
+.sgrip.dragging {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  outline: none;
+}
+.dropmark {
+  position: absolute;
+  z-index: 50;
+  background: var(--accent);
+  border-radius: 2px;
+  pointer-events: none;
 }
 .legend {
   display: flex;
@@ -219,13 +307,22 @@ table.eig th {
   margin-top: 8px;
 }
 @media (max-width: 1100px) {
-  .pair {
-    grid-template-columns: 1fr;
+  .prow {
+    flex-direction: column;
+  }
+  .prow > section {
+    flex: none !important;
+  }
+  .wgrip {
+    display: none !important;
   }
 }
 @media (max-width: 900px) {
   main {
     grid-template-columns: 1fr;
+  }
+  .sgrip {
+    display: none;
   }
   .eig-wrap {
     grid-template-columns: 1fr;
@@ -321,7 +418,12 @@ pre.code {
   background: #f6f5f1;
   border: 1px solid #e3e0d8;
   border-radius: 6px;
-  font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font:
+    12px/1.45 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
   white-space: pre;
 }
 .legend i.faint {

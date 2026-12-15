@@ -15,6 +15,11 @@ export function applyI18n(root: ParentNode = document) {
     el.dataset.en ??= el.textContent ?? '';
     el.textContent = T(el.dataset.en);
   });
+  // the names of the elements with no text of their own (the handles of the panels): their title and label
+  root.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach(el => {
+    el.title = T(el.dataset.i18nTitle!);
+    el.setAttribute('aria-label', el.title);
+  });
 }
 let toastTimer = 0;
 /** A short message at the bottom of the page */

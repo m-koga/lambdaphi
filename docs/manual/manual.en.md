@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.1.5** (2026-12-15)
+**Version 1.1.6** (2026-12-15)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -28,6 +28,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [3.1 The header and the toolbar](#31-the-header-and-the-toolbar)
   - [3.2 The settings](#32-the-settings)
   - [3.3 The panels](#33-the-panels)
+  - [3.4 Moving the panels and changing their sizes](#34-moving-the-panels-and-changing-their-sizes)
 - [4. Setting up the system](#4-setting-up-the-system)
   - [4.1 The example systems](#41-the-example-systems)
   - [4.2 Writing matrices](#42-writing-matrices)
@@ -100,11 +101,12 @@ The header has the name, the choice of the language (日本語, English) and the
 | **Save** | saves the settings in a JSON file |
 | **Open** | opens the settings of a saved file |
 | **Reset** | puts every setting back to its first value |
+| **Reset the layout** | puts the arrangement and the sizes of the panels and the width of the settings back as they were at first (3.4) |
 | **Manual** | opens this manual |
 
 ### 3.2 The settings
 
-The settings on the left are, under **Design task**, the groups of the four parts of a control system: **Plant** (with the subheadings **System**, **Initial state** and **Plant simulated**), **Controller** (**Control**, **Observer**, **Digital control**), **Reference (input)** and **Disturbance**. How long the response is computed (the end time) is set in the panel **Time response**. Everything is computed again at each change. When an expression or a matrix cannot be read, the reason is shown under it in red.
+The settings on the left are, under **Design task**, the groups of the parts of a control system: **Plant** (with the subheadings **System**, **Initial state** and **Plant simulated**), **Controller** (**Control**, **Observer**, **Digital control**), **Reference (input)**, **Disturbance** and **Noise**. How long the response is computed (the end time) is set in the panel **Time response**. Everything is computed again at each change. When an expression or a matrix cannot be read, the reason is shown under it in red.
 
 ### 3.3 The panels
 
@@ -123,6 +125,16 @@ The panels on the right; some appear with the features that use them.
 | **Transfer function** | the transfer function from an input to an output, its poles and zeros, the measures of the step response; with several inputs and outputs, the transfer function matrix |
 | **Controllability and observability** | the ranks of the controllability and observability matrices, the test of each eigenvalue, the canonical forms |
 | **State equation** | the A, B, C, D in use |
+
+### 3.4 Moving the panels and changing their sizes
+
+As in SigmaOmega, the panels can be moved and their sizes changed. They are in rows, of up to three panels side by side.
+
+- **Moving**: drag the ⠿ at the top left of a panel. Dropped beside another panel, it joins that row; dropped between two rows (near the top or bottom edge of a panel), it gets a row of its own. A blue line shows where it goes. With ⠿ chosen, the arrow keys move it too (← → within its row, ↑ ↓ to the row above or below).
+- **Height**: in a panel with a drawing, drag its bottom edge to change the height of the drawing.
+- **Width**: drag the border between two panels side by side to share their width; the right edge of the settings sets their width.
+
+The edges and borders move with the arrow keys too, and a double-click puts them back to their first size. Esc during a drag puts everything back. The layout is kept in the browser for the next visit; **Reset the layout** brings back the first one. On a narrow screen the panels are in one column.
 
 ## 4. Setting up the system
 
@@ -222,7 +234,7 @@ With several outputs, **All outputs** in **Output followed** makes each output f
 
 ### 6.5 Observers
 
-Choose **Full-order observer** (n poles) or **Reduced-order observer** (n − p poles, p the number of outputs) in **Observer › Observer** and write its **Poles**. The observer estimates the state from the outputs y and the input u; with a control, the controller uses the estimate x̂ in place of x. **x̂(0)** is the initial estimate (empty: zero). **Measurement noise (standard deviation)** adds normal noise to the measured outputs (the same settings give the same noise).
+Choose **Full-order observer** (n poles) or **Reduced-order observer** (n − p poles, p the number of outputs) in **Observer › Observer** and write its **Poles**. The observer estimates the state from the outputs y and the input u; with a control, the controller uses the estimate x̂ in place of x. **x̂(0)** is the initial estimate (empty: zero). **Noise › Measurement noise (standard deviation)** adds normal noise to the measured outputs (the same settings give the same noise).
 
 The time response draws the estimate too. The table of the poles gives those of the whole loop: the poles of the control and of the observer together (the separation theorem). The panel **Observer** gives the gain L, the poles, the error of the estimate at the end and the transfer function of the controller with the estimate. The poles of the observer can be dragged: the blue ×.
 

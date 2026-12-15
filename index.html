@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.1.5">
+<meta name="version" content="1.1.6">
 <title>LambdaPhi — State-Space Control Simulator</title>
 <meta name="claude:search" content="A browser simulator of state equations for a course of modern control. Enter the matrices A, B, C, D or pick an example system such as a DC motor or a cart inverted pendulum, and see the time response of the states and the eigenvalues of A in the complex plane. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -189,7 +189,7 @@ footer a {
 /* The layout: the settings on the left, the views on the right (one column on narrow screens) */
 main {
   display: grid;
-  grid-template-columns: 340px 1fr;
+  grid-template-columns: var(--side, 340px) 1fr;
   gap: 14px;
   padding: 14px 22px;
   align-items: start;
@@ -243,28 +243,38 @@ main {
 }
 .shows {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   font-size: 13px;
+}
+.shows label {
+  white-space: nowrap;
 }
 .plot {
   width: 100%;
-  height: 300px;
+  height: var(--ph, 300px);
   display: block;
 }
-.pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+/* the rows of panels (490-panel-layout.ts): the panels of a row side by side, at their shares of its width */
+.prow {
+  display: flex;
   gap: 14px;
+}
+.prow > section {
+  min-width: 0;
+}
+.prow:not(:has(> section:not([hidden]))) {
+  display: none;
 }
 .eig-wrap {
   display: grid;
-  grid-template-columns: minmax(0, 320px) 1fr;
+  grid-template-columns: minmax(0, var(--ph, 320px)) 1fr;
   gap: 16px;
   align-items: start;
 }
 .scene {
   width: 100%;
-  height: 280px;
+  height: var(--ph, 280px);
   display: block;
 }
 .playbar {
@@ -322,7 +332,85 @@ main {
 }
 .plot.square {
   height: auto;
+  width: min(100%, var(--ph, 100%));
+  margin-inline: auto;
   aspect-ratio: 1;
+}
+/* the handles: ⠿ moves a panel, its bottom edge sets the height of its drawing, the border at its right the widths
+   of the panels side by side, the right edge of the settings their width */
+.card {
+  position: relative;
+}
+.grip {
+  position: absolute;
+  left: 1px;
+  top: 12px;
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: grab;
+  opacity: 0.55;
+}
+.grip:hover,
+.grip:focus-visible,
+.grip.dragging {
+  opacity: 1;
+  color: var(--accent);
+}
+.grip.dragging {
+  cursor: grabbing;
+}
+.card.moving {
+  outline: 2px dashed var(--accent);
+}
+.hgrip,
+.wgrip,
+.sgrip {
+  position: absolute;
+  z-index: 2;
+}
+.hgrip {
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 10px;
+  cursor: ns-resize;
+}
+.wgrip,
+.sgrip {
+  top: 0;
+  bottom: 0;
+  right: -12px;
+  width: 10px;
+  cursor: ew-resize;
+}
+.wgrip {
+  display: none;
+}
+.prow > section:not([hidden]):has(~ section:not([hidden])) > .wgrip {
+  display: block;
+}
+.hgrip:hover,
+.wgrip:hover,
+.sgrip:hover,
+.hgrip:focus-visible,
+.wgrip:focus-visible,
+.sgrip:focus-visible,
+.hgrip.dragging,
+.wgrip.dragging,
+.sgrip.dragging {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  outline: none;
+}
+.dropmark {
+  position: absolute;
+  z-index: 50;
+  background: var(--accent);
+  border-radius: 2px;
+  pointer-events: none;
 }
 .legend {
   display: flex;
@@ -405,13 +493,22 @@ table.eig th {
   margin-top: 8px;
 }
 @media (max-width: 1100px) {
-  .pair {
-    grid-template-columns: 1fr;
+  .prow {
+    flex-direction: column;
+  }
+  .prow > section {
+    flex: none !important;
+  }
+  .wgrip {
+    display: none !important;
   }
 }
 @media (max-width: 900px) {
   main {
     grid-template-columns: 1fr;
+  }
+  .sgrip {
+    display: none;
   }
   .eig-wrap {
     grid-template-columns: 1fr;
@@ -507,7 +604,12 @@ pre.code {
   background: #f6f5f1;
   border: 1px solid #e3e0d8;
   border-radius: 6px;
-  font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font:
+    12px/1.45 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
   white-space: pre;
 }
 .legend i.faint {
@@ -617,6 +719,7 @@ dialog.manual::backdrop {
   <button type="button" id="openFile" data-i18n>Open</button>
   <input type="file" id="fileInput" accept=".json,application/json" hidden>
   <button type="button" id="reset" data-i18n>Reset</button>
+  <button type="button" id="resetLayout" data-i18n>Reset the layout</button>
   <button type="button" id="openManual" data-i18n>Manual</button>
 </nav>
 <main>
@@ -711,7 +814,6 @@ dialog.manual::backdrop {
       <div class="err" id="errXhat0"></div>
       <p class="note" data-i18n>The observer estimates the state from the outputs y and the input u. With a control, the controller uses the estimate x̂ in place of x. Full order: n poles; reduced order: n − p poles (p outputs). You can also drag the blue × in the plot of the poles.</p>
     </div>
-    <label class="row"><span data-i18n>Measurement noise (standard deviation)</span><input id="noise" type="number" step="any" min="0"></label>
     <h3 data-i18n>Digital control</h3>
     <label class="check"><input type="checkbox" id="sampleOn"> <span data-i18n>Sample with a zero-order hold (the controller acts at the sampling times)</span></label>
     <div id="sampleBox">
@@ -735,6 +837,9 @@ dialog.manual::backdrop {
       <label class="row" id="distFreqRow"><span data-i18n>Angular frequency (rad/s)</span><input id="distFreq" type="number" step="any" min="0"></label>
       <p class="note" data-i18n>The disturbance d is added to the input of the plant: the plant receives u + d.</p>
     </div>
+    <h2 data-i18n>Noise</h2>
+    <label class="row"><span data-i18n>Measurement noise (standard deviation)</span><input id="noise" type="number" step="any" min="0"></label>
+    <p class="note" data-i18n>Normal noise is added to every measured output (the same settings give the same noise).</p>
   </section>
   <div class="views">
     <section class="card" id="taskPanel" hidden>
@@ -762,7 +867,6 @@ dialog.manual::backdrop {
         <span id="tNow"></span>
       </div>
     </section>
-    <div class="pair">
     <section class="card" id="phasePanel">
       <div class="h2row"><h2 data-i18n>Phase plane</h2>
         <span class="axes"><label><span data-i18n>Horizontal</span> <select id="phaseX"></select></label>
@@ -779,7 +883,6 @@ dialog.manual::backdrop {
       </div>
       <p class="note" id="eigNote"></p>
     </section>
-    </div>
     <section class="card" id="fbPanel">
       <h2 data-i18n>State feedback</h2>
       <div id="fbInfo"></div>
@@ -842,6 +945,18 @@ dialog.manual::backdrop {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "1.1.6",
+      d: "2026-12-15",
+      en: [
+        'The panels can be moved and resized as in SigmaOmega: drag ⠿ at the top left of a panel beside another panel (up to three in a row) or between two rows for a row of its own, or move it with the arrow keys; the bottom edge of a panel with a drawing sets its height, the border between two panels side by side their widths, and the right edge of the settings their width (also with the arrow keys; a double-click goes back; Esc stops a drag). The layout is kept in the browser, and "Reset the layout" in the toolbar brings back the first one.',
+        "The measurement noise has a section of its own in the settings: Noise."
+      ],
+      ja: [
+        "SigmaOmega と同じように、区画を動かしたり大きさを変えたりできるようにした：区画の左上の ⠿ をほかの区画の横（1 段に 3 つまで）か 2 つの段の間（その区画だけの段）へドラッグするか、矢印キーで動かす。図のある区画の下の縁で図の高さ、横に並んだ区画の境でその幅、設定パネルの右の縁でその幅を変える（矢印キーでも。ダブルクリックで元に戻る。ドラッグ中の Esc で取りやめ）。配置はブラウザに保存し、ツールバーの「配置を元に戻す」で初めの配置に戻る。",
+        "測定ノイズを設定の独立した区画「雑音」にした。"
+      ]
+    },
     {
       v: "1.1.5",
       d: "2026-12-15",
@@ -1961,6 +2076,27 @@ dialog.manual::backdrop {
   },
   "Plant simulated": {
     "ja": "シミュレーションする制御対象"
+  },
+  "Noise": {
+    "ja": "雑音"
+  },
+  "Normal noise is added to every measured output (the same settings give the same noise).": {
+    "ja": "測るすべての出力に正規分布の雑音を加える（同じ設定なら同じ雑音）。"
+  },
+  "Reset the layout": {
+    "ja": "配置を元に戻す"
+  },
+  "Move the panel (drag, or the arrow keys)": {
+    "ja": "区画を動かす（ドラッグ、または矢印キー）"
+  },
+  "Height of the drawing (drag, or the arrow keys; double-click: back)": {
+    "ja": "図の高さ（ドラッグ、または矢印キー。ダブルクリックで元に戻す）"
+  },
+  "Widths of the panels side by side (drag, or the arrow keys; double-click: back)": {
+    "ja": "並んだ区画の幅（ドラッグ、または矢印キー。ダブルクリックで元に戻す）"
+  },
+  "Width of the settings (drag, or the arrow keys; double-click: back)": {
+    "ja": "設定の幅（ドラッグ、または矢印キー。ダブルクリックで元に戻す）"
   }
 };
   var isLang = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(LANGUAGES, x);
@@ -5283,6 +5419,147 @@ dialog.manual::backdrop {
     Object.assign(st, defaultSettings());
   }
 
+  // src/ts/115-layout.ts
+  var layout_exports = {};
+  __export(layout_exports, {
+    HEIGHT: () => HEIGHT,
+    MAX_IN_ROW: () => MAX_IN_ROW,
+    PANEL_IDS: () => PANEL_IDS,
+    SIDE: () => SIDE,
+    defaultLayout: () => defaultLayout,
+    layoutOf: () => layoutOf,
+    movePanel: () => movePanel,
+    resetBorder: () => resetBorder,
+    resizeBorder: () => resizeBorder,
+    setHeight: () => setHeight,
+    setSide: () => setSide,
+    stepPanel: () => stepPanel,
+    weightOf: () => weightOf
+  });
+  var PANEL_IDS = [
+    "taskPanel",
+    "timePanel",
+    "motionPanel",
+    "phasePanel",
+    "eigPanel",
+    "fbPanel",
+    "obsPanel",
+    "dtPanel",
+    "tfPanel",
+    "coPanel",
+    "sysPanel"
+  ];
+  var MAX_IN_ROW = 3;
+  var HEIGHT = { min: 120, max: 1200 };
+  var SIDE = { min: 260, max: 900, first: 340 };
+  var WEIGHT = { min: 0.15, max: 6 };
+  function defaultLayout() {
+    return {
+      rows: PANEL_IDS.flatMap(
+        (id) => id === "eigPanel" ? [] : [id === "phasePanel" ? [id, "eigPanel"] : [id]]
+      ),
+      weights: { phasePanel: 1, eigPanel: 1.4 },
+      heights: {},
+      side: 0
+    };
+  }
+  var weightOf = (l2, id) => l2.weights[id] ?? 1;
+  var copy = (l2) => ({
+    rows: l2.rows.map((r) => [...r]),
+    weights: { ...l2.weights },
+    heights: { ...l2.heights },
+    side: l2.side
+  });
+  var isPanel = (x) => PANEL_IDS.includes(x);
+  var within = (x, lim) => typeof x === "number" && Number.isFinite(x) && x >= lim.min && x <= lim.max;
+  function layoutOf(saved) {
+    const o = saved && typeof saved === "object" ? saved : {}, l2 = defaultLayout();
+    if (!Array.isArray(o.rows)) return l2;
+    const seen2 = /* @__PURE__ */ new Set(), rows2 = [];
+    for (const r of o.rows) {
+      if (!Array.isArray(r)) continue;
+      const row = [];
+      for (const id of r)
+        if (isPanel(id) && !seen2.has(id) && row.length < MAX_IN_ROW) {
+          row.push(id);
+          seen2.add(id);
+        }
+      if (row.length) rows2.push(row);
+    }
+    for (const id of PANEL_IDS) if (!seen2.has(id)) rows2.push([id]);
+    l2.rows = rows2;
+    for (const [f, lim] of [
+      ["weights", WEIGHT],
+      ["heights", HEIGHT]
+    ]) {
+      const v = o[f];
+      if (v && typeof v === "object") {
+        for (const [id, x] of Object.entries(v)) if (isPanel(id) && within(x, lim)) l2[f][id] = x;
+      }
+    }
+    if (within(o.side, SIDE)) l2.side = o.side;
+    return l2;
+  }
+  var placeOf = (l2, id) => {
+    const row = l2.rows.findIndex((r) => r.includes(id));
+    return { row, at: row < 0 ? -1 : l2.rows[row].indexOf(id) };
+  };
+  function movePanel(l2, id, to) {
+    const from = placeOf(l2, id);
+    if (from.row < 0 || to.row < 0 || to.row > l2.rows.length) return l2;
+    const target = to.newRow ? null : l2.rows[to.row];
+    if (!to.newRow && (!target || to.row !== from.row && target.length >= MAX_IN_ROW)) return l2;
+    const n = copy(l2), marker = n.rows[to.row];
+    n.rows[from.row].splice(from.at, 1);
+    if (to.newRow || to.row !== from.row) delete n.weights[id];
+    if (to.newRow) n.rows.splice(to.row, 0, [id]);
+    else {
+      const at = to.at === void 0 ? marker.length : to.row === from.row && to.at > from.at ? to.at - 1 : to.at;
+      marker.splice(Math.min(at, marker.length), 0, id);
+    }
+    n.rows = n.rows.filter((r) => r.length);
+    return n;
+  }
+  function stepPanel(l2, id, dir) {
+    const { row, at } = placeOf(l2, id);
+    if (row < 0) return l2;
+    if (dir === "left" || dir === "right") {
+      const to = at + (dir === "left" ? -1 : 2);
+      return to < 0 || to > l2.rows[row].length ? l2 : movePanel(l2, id, { row, at: to });
+    }
+    const alone = l2.rows[row].length === 1, other = row + (dir === "up" ? -1 : 1);
+    if (other < 0 || other >= l2.rows.length)
+      return alone ? l2 : movePanel(l2, id, { row: dir === "up" ? row : row + 1, newRow: true });
+    if (l2.rows[other].length >= MAX_IN_ROW)
+      return movePanel(l2, id, { row: dir === "up" ? other : other + 1, newRow: true });
+    return movePanel(l2, id, { row: other });
+  }
+  function resizeBorder(l2, a, b, f) {
+    const sum = weightOf(l2, a) + weightOf(l2, b), wa = Math.min(Math.max(f * sum, WEIGHT.min), sum - WEIGHT.min), n = copy(l2);
+    n.weights[a] = wa;
+    n.weights[b] = sum - wa;
+    return n;
+  }
+  function resetBorder(l2, a, b) {
+    const first = defaultLayout().weights, n = copy(l2);
+    for (const id of [a, b]) {
+      if (first[id]) n.weights[id] = first[id];
+      else delete n.weights[id];
+    }
+    return n;
+  }
+  function setHeight(l2, id, h) {
+    const n = copy(l2);
+    if (h === null) delete n.heights[id];
+    else n.heights[id] = Math.round(Math.min(Math.max(h, HEIGHT.min), HEIGHT.max));
+    return n;
+  }
+  function setSide(l2, w, room = Infinity) {
+    const n = copy(l2);
+    n.side = w === 0 ? 0 : Math.round(Math.max(SIDE.min, Math.min(w, SIDE.max, room)));
+    return n;
+  }
+
   // src/ts/400-dom.ts
   var dom_exports = {};
   __export(dom_exports, {
@@ -5300,6 +5577,10 @@ dialog.manual::backdrop {
     root.querySelectorAll("[data-i18n]").forEach((el) => {
       el.dataset.en ??= el.textContent ?? "";
       el.textContent = T(el.dataset.en);
+    });
+    root.querySelectorAll("[data-i18n-title]").forEach((el) => {
+      el.title = T(el.dataset.i18nTitle);
+      el.setAttribute("aria-label", el.title);
     });
   }
   var toastTimer = 0;
@@ -6749,7 +7030,7 @@ dialog.manual::backdrop {
     initManual: () => initManual,
     openManual: () => openManual
   });
-  var MANUAL = {"en":"<h1 id=\"lambdaphi-user-manual\">LambdaPhi User Manual</h1>\n<p>State-Space Control Simulator</p>\n<p><b>Version 1.1.5</b> (2026-12-15)</p>\n<p>Masanobu Koga, Kyushu Institute of Technology</p>\n<p>日本語 | English</p>\n<blockquote><p>This manual is the one the button <b>Manual</b> of the simulator opens. The names of the screen are those of the English page. The screenshots are only in the version shown on GitHub.</p></blockquote>\n<h2 id=\"contents\">Contents</h2>\n<ul><li><a href=\"#1-introduction\">1. Introduction</a></li><li><a href=\"#11-what-lambdaphi-is\">1.1 What LambdaPhi is</a></li><li><a href=\"#12-what-it-runs-on\">1.2 What it runs on</a></li><li><a href=\"#13-how-names-are-written\">1.3 How names are written</a></li><li><a href=\"#2-quick-start\">2. Quick start</a></li><li><a href=\"#3-the-screen\">3. The screen</a></li><li><a href=\"#31-the-header-and-the-toolbar\">3.1 The header and the toolbar</a></li><li><a href=\"#32-the-settings\">3.2 The settings</a></li><li><a href=\"#33-the-panels\">3.3 The panels</a></li><li><a href=\"#4-setting-up-the-system\">4. Setting up the system</a></li><li><a href=\"#41-the-example-systems\">4.1 The example systems</a></li><li><a href=\"#42-writing-matrices\">4.2 Writing matrices</a></li><li><a href=\"#43-entering-a-transfer-function\">4.3 Entering a transfer function</a></li><li><a href=\"#44-initial-state-reference-input-and-end-time\">4.4 Initial state, reference (input) and end time</a></li><li><a href=\"#5-reading-the-panels\">5. Reading the panels</a></li><li><a href=\"#51-time-response-and-motion\">5.1 Time response and motion</a></li><li><a href=\"#52-phase-plane\">5.2 Phase plane</a></li><li><a href=\"#53-eigenvalues-and-stability\">5.3 Eigenvalues and stability</a></li><li><a href=\"#54-transfer-function\">5.4 Transfer function</a></li><li><a href=\"#55-controllability-and-observability\">5.5 Controllability and observability</a></li><li><a href=\"#6-designing-control\">6. Designing control</a></li><li><a href=\"#61-state-feedback-and-pole-placement\">6.1 State feedback and pole placement</a></li><li><a href=\"#62-optimal-control-lqr\">6.2 Optimal control (LQR)</a></li><li><a href=\"#63-servo-systems\">6.3 Servo systems</a></li><li><a href=\"#64-disturbances-and-model-errors\">6.4 Disturbances and model errors</a></li><li><a href=\"#65-observers\">6.5 Observers</a></li><li><a href=\"#66-digital-control\">6.6 Digital control</a></li><li><a href=\"#67-several-inputs-and-outputs\">6.7 Several inputs and outputs</a></li><li><a href=\"#7-writing-the-inputs-a-summary\">7. Writing the inputs: a summary</a></li><li><a href=\"#8-design-tasks\">8. Design tasks</a></li><li><a href=\"#81-the-kinds-of-task\">8.1 The kinds of task</a></li><li><a href=\"#82-working-on-a-task\">8.2 Working on a task</a></li><li><a href=\"#83-the-reference-design\">8.3 The reference design</a></li><li><a href=\"#84-in-a-class\">8.4 In a class</a></li><li><a href=\"#9-saving-and-sharing\">9. Saving and sharing</a></li><li><a href=\"#10-the-textbook\">10. The textbook</a></li></ul>\n<h2 id=\"1-introduction\">1. Introduction</h2>\n<h3 id=\"11-what-lambdaphi-is\">1.1 What LambdaPhi is</h3>\n<p>LambdaPhi (λΦ: the eigenvalues λ and the transition matrix Φ) is a simulator of state equations that runs in the browser. You pick a system</p>\n<p>dx/dt = A x + B u,   y = C x + D u</p>\n<p>from the examples (a DC motor, a mass-spring-damper, a cart inverted pendulum, a four-tank system) or write its matrices A, B, C, D, and see its response, its eigenvalues, its transfer function, its controllability and observability. You can design a state feedback (pole placement and LQR), a servo system, an observer, digital control and the control of systems with several inputs and outputs, and see the response at once. The design tasks give a different task for each number and grade whether a design meets its specifications.</p>\n<p>It was made for a course of modern control and the textbook <i>Hands-On Modern Control</i>. It is the sister app of SigmaOmega, the simulator of classical control.</p>\n<h3 id=\"12-what-it-runs-on\">1.2 What it runs on</h3>\n<p>It is one HTML file and runs in a recent Chrome, Edge, Firefox or Safari, with nothing to install. Everything is computed in the browser; the settings are sent nowhere. A link of the Web edition of the textbook opens it with the settings of its example or problem.</p>\n<h3 id=\"13-how-names-are-written\">1.3 How names are written</h3>\n<p>The names shown on the screen are written in <b>bold</b>. An item of the settings is written “subheading › item” (for example <b>Control › Control</b>), or “group › item” in a group with no subheadings (for example <b>Disturbance › Kind</b>).</p>\n<h2 id=\"2-quick-start\">2. Quick start</h2>\n<ol><li>Choose <b>Cart inverted pendulum</b> in <b>System › Model</b> and write <code>[0; 0.1; 0; 0]</code> in <b>Initial state › x(0)</b>, and choose <b>None (zero-input response)</b> in <b>Reference (input) › Kind</b>: the pendulum starts tilted by 0.1 rad.</li><li>Look at <b>Time response</b> and <b>Motion</b>: the upright position is unstable and the pendulum falls. <b>Eigenvalues of A</b> has an eigenvalue with a positive real part.</li><li>Choose <b>State feedback u = −Kx + v</b> in <b>Control › Control</b> and write <code>-2, -3, -2±1j</code> in <b>Poles</b>. The gain K that puts the poles of the closed loop there is found, and the pendulum comes back upright.</li><li>Tick <b>System › Compare with the model before linearization</b> to draw the response of the equations of motion themselves, dotted. Tilt the pendulum more to see them part from the linearized model.</li><li><b>Copy link</b> gives a link that opens these settings.</li></ol>\n<p></p>\n<h2 id=\"3-the-screen\">3. The screen</h2>\n<h3 id=\"31-the-header-and-the-toolbar\">3.1 The header and the toolbar</h3>\n<p>The header has the name, the choice of the language (日本語, English) and the version. The buttons of the toolbar:</p>\n<table><tr><th>Button</th><th>What it does</th></tr><tr><td><b>Copy link</b></td><td>copies a link holding the settings in its address</td></tr><tr><td><b>Save</b></td><td>saves the settings in a JSON file</td></tr><tr><td><b>Open</b></td><td>opens the settings of a saved file</td></tr><tr><td><b>Reset</b></td><td>puts every setting back to its first value</td></tr><tr><td><b>Manual</b></td><td>opens this manual</td></tr></table>\n<h3 id=\"32-the-settings\">3.2 The settings</h3>\n<p>The settings on the left are, under <b>Design task</b>, the groups of the four parts of a control system: <b>Plant</b> (with the subheadings <b>System</b>, <b>Initial state</b> and <b>Plant simulated</b>), <b>Controller</b> (<b>Control</b>, <b>Observer</b>, <b>Digital control</b>), <b>Reference (input)</b> and <b>Disturbance</b>. How long the response is computed (the end time) is set in the panel <b>Time response</b>. Everything is computed again at each change. When an expression or a matrix cannot be read, the reason is shown under it in red.</p>\n<h3 id=\"33-the-panels\">3.3 The panels</h3>\n<p>The panels on the right; some appear with the features that use them.</p>\n<table><tr><th>Panel</th><th>What it shows</th></tr><tr><td><b>Design task n: …</b></td><td>the statement of a design task, its requirements and specifications, graded (Chapter 8)</td></tr><tr><td><b>Time response</b></td><td>the states, outputs and inputs against time; the boxes above choose which are drawn</td></tr><tr><td><b>Motion</b></td><td>a picture of the example system moving; <b>Play</b> and the slider move the time</td></tr><tr><td><b>Phase plane</b></td><td>the trajectory of two states (chosen in <b>Horizontal</b> and <b>Vertical</b>)</td></tr><tr><td><b>Eigenvalues of A</b></td><td>the eigenvalues in the complex plane and in a table, and the stability; with a control, the poles of the closed loop</td></tr><tr><td><b>State feedback</b></td><td>the gain K, the characteristic polynomial of the closed loop, the largest |u|, the measures of a servo system, P and the cost of LQR</td></tr><tr><td><b>Observer</b></td><td>the gain L of the observer, its poles, the error of the estimate</td></tr><tr><td><b>Digital control</b></td><td>A_d, B_d, the z-plane, the pulse transfer function, the controller as a program</td></tr><tr><td><b>Transfer function</b></td><td>the transfer function from an input to an output, its poles and zeros, the measures of the step response; with several inputs and outputs, the transfer function matrix</td></tr><tr><td><b>Controllability and observability</b></td><td>the ranks of the controllability and observability matrices, the test of each eigenvalue, the canonical forms</td></tr><tr><td><b>State equation</b></td><td>the A, B, C, D in use</td></tr></table>\n<h2 id=\"4-setting-up-the-system\">4. Setting up the system</h2>\n<h3 id=\"41-the-example-systems\">4.1 The example systems</h3>\n<p>Choose one in <b>System › Model</b>. The parameters start at the values of the table and can be changed below it.</p>\n<table><tr><th>Model</th><th>States</th><th>Inputs</th><th>Outputs</th><th>Parameters</th></tr><tr><td>DC motor</td><td>ω, i</td><td>v</td><td>ω</td><td>J, b, K, R, L</td></tr><tr><td>Mass-spring-damper</td><td>x, v</td><td>f</td><td>x</td><td>m, c, k</td></tr><tr><td>Cart inverted pendulum</td><td>x, θ, ẋ, θ̇</td><td>f</td><td>x, θ</td><td>M, m, l, g</td></tr><tr><td>Four-tank system</td><td>h1 … h4</td><td>v1, v2</td><td>h1, h2</td><td>S, a, k, γ1, γ2, v0, g</td></tr></table>\n<p>The cart inverted pendulum is linearized about the upright position, the four-tank system about its operating point. For these two, <b>Compare with the model before linearization</b> draws the response of the equations of motion before linearization (Runge–Kutta), dotted. With a state feedback or a servo system, the same controller acts on that model too. The states and outputs of the four-tank system are the deviations from the operating point, and its <b>End time</b> starts at 300 s.</p>\n<p><b>Edit as matrices</b> switches to the system <b>Matrices (enter A, B, C, D)</b> with the matrices of the example copied, to be edited.</p>\n<h3 id=\"42-writing-matrices\">4.2 Writing matrices</h3>\n<p>With <b>Matrices (enter A, B, C, D)</b> you write A, B, C, D:</p>\n<ul><li>spaces or commas between the elements of a row, semicolons between rows: <code>[0 1; -2 -3]</code> (the outer <code>[ ]</code> may be left out);</li><li>elements may be expressions (<code>2*pi</code>, <code>sqrt(2)</code>, <code>1e-3</code>), but not the symbols of parameters;</li><li>an empty D is a zero matrix. Up to 20 states.</li></ul>\n<h3 id=\"43-entering-a-transfer-function\">4.3 Entering a transfer function</h3>\n<p>With <b>Transfer function N(s)/D(s)</b> you write the coefficients of the numerator and the denominator in descending powers of s, as <code>[1 3 2]</code>. <b>Realization</b> chooses <b>Controllable canonical form</b> or <b>Observable canonical form</b> for A, B, C, D.</p>\n<h3 id=\"44-initial-state-reference-input-and-end-time\">4.4 Initial state, reference (input) and end time</h3>\n<ul><li><b>Initial state › x(0)</b>: as <code>[1; 0]</code> (a row or a column). Empty: zero.</li><li><b>Reference (input) › Kind</b>: <b>None (zero-input response)</b>, <b>Step</b>, <b>Impulse</b>, <b>Sine</b>, <b>Ramp</b>. With several inputs, <b>Applied to</b> chooses one. In a servo system the input is the reference r.</li><li><b>End time (s)</b> in the panel <b>Time response</b>: how long the response is computed.</li></ul>\n<p>The response at the sampling times is exact: it is computed with the matrix exponential of the system joined with the system that makes the input.</p>\n<h2 id=\"5-reading-the-panels\">5. Reading the panels</h2>\n<h3 id=\"51-time-response-and-motion\">5.1 Time response and motion</h3>\n<p><b>Time response</b> draws the quantities chosen (<b>States</b>, <b>Outputs</b>, <b>Inputs</b>) against time. The response of the model before linearization and the estimate of an observer are drawn over them; the legend gives the kind of each line. <b>Motion</b> draws the example system in the state at the time of the slider.</p>\n<h3 id=\"52-phase-plane\">5.2 Phase plane</h3>\n<p>The trajectory with two states as axes. For a system of two states, arrows show the direction of dx/dt and lines the directions of the eigenvectors: starting on the eigenvector of a real eigenvalue, the state moves towards the origin (or away from it) along that direction.</p>\n<h3 id=\"53-eigenvalues-and-stability\">5.3 Eigenvalues and stability</h3>\n<p><b>Eigenvalues of A</b> draws the eigenvalues as × in the complex plane and gives their real and imaginary parts in a table. The system is asymptotically stable when every real part is negative. With a control, the poles of the closed loop are the red ×, and the eigenvalues of A are kept in another colour. With an observer its poles are the blue ×, and the table gives the poles of the whole loop.</p>\n<h3 id=\"54-transfer-function\">5.4 Transfer function</h3>\n<p><b>Transfer function</b> gives the transfer function from the input to the output chosen, with its poles (×), zeros (○) and gain at s = 0. For a stable system with a nonzero final value it gives the measures of the step response: rise time (10–90 %), overshoot relative to the final value, peak time and settling time (2 %). When a pole and a zero are at the same place it says that a part of the system is not moved by this input or not seen in this output (Chapter 6 of the textbook).</p>\n<h3 id=\"55-controllability-and-observability\">5.5 Controllability and observability</h3>\n<p>The controllability and observability matrices, their ranks and the conclusions, and the test of each eigenvalue (the PBH test). For one input and one output it also gives the controllable and observable canonical forms; <b>Use these matrices</b> switches to that form.</p>\n<h2 id=\"6-designing-control\">6. Designing control</h2>\n<h3 id=\"61-state-feedback-and-pole-placement\">6.1 State feedback and pole placement</h3>\n<p>Choose <b>State feedback u = −Kx + v</b> in <b>Control › Control</b>. <b>Gain K</b> is found in one of three ways:</p>\n<ul><li><b>Pole placement</b>: write the poles of the closed loop in <b>Poles</b> as <code>-2, -3, -1±2j</code> (± gives a conjugate pair). For one input K is found by Ackermann's formula. The poles can also be dragged: the red × in the plot of the eigenvalues.</li><li><b>Enter K</b>: write K as a matrix.</li><li><b>LQR (weights Q, R)</b>: section 6.2.</li></ul>\n<p>The input set in <b>Reference (input)</b> becomes v, added to −Kx. The panel <b>State feedback</b> gives K, the characteristic polynomial det(sI − A + BK) of the closed loop and the largest \\|u\\|.</p>\n<p>With several inputs, <b>Several inputs</b> chooses <b>The smallest gain found</b> (of the gains found by several methods, the one of the smallest Frobenius norm) or <b>Join the inputs by weights g</b> (u = g w joins the inputs into one, and K = g k: the method of the textbook).</p>\n<p></p>\n<h3 id=\"62-optimal-control-lqr\">6.2 Optimal control (LQR)</h3>\n<p>Choose <b>LQR (weights Q, R)</b> in <b>Gain K</b> and write the weights of the cost J = ∫(xᵀQx + uᵀRu)dt: Q of the states and R of the inputs, as matrices or as the rows of their diagonals (<code>[1 10 1 1]</code>). The panel gives the solution P of the Riccati equation, the least cost J = x(0)ᵀP x(0) from x(0) and, for one input, the smallest return difference |1 + K(jωI − A)⁻¹B| (at least 1: the circle condition). In a servo system with an integrator Q has n + 1 rows, the last for the integral of the error.</p>\n<h3 id=\"63-servo-systems\">6.3 Servo systems</h3>\n<p>Choose <b>Servo: precompensation</b> or <b>Servo: integrator</b> in <b>Control › Control</b>. The input set in <b>Reference (input)</b> becomes the reference r, followed by the output chosen in <b>Output followed</b>.</p>\n<ul><li>Precompensation: u = −Kx + N r, with N for a DC gain of 1. An error of the model or a disturbance leaves a steady-state error.</li><li>Integrator: u = −Kx + kI∫(r − y)dt, with K and kI from the n + 1 poles of the augmented system (or from LQR). A step disturbance or an error of the model leaves no steady-state error.</li></ul>\n<p>The panel gives the final value, the error at the end, the overshoot (relative to the final value), the rise time, the settling time and the largest \\|u\\|, measured before a disturbance starts. Limits written in <b>Specifications (blank: not checked)</b> are marked ✓ when met and ✗ when not.</p>\n<p>With several outputs, <b>All outputs</b> in <b>Output followed</b> makes each output follow a reference of its own (precompensation by the inverse of the DC gain, or an integrator for each output).</p>\n<h3 id=\"64-disturbances-and-model-errors\">6.4 Disturbances and model errors</h3>\n<ul><li><b>Disturbance</b>: d is added to the input of the plant (the plant receives u + d): its <b>Kind</b> (step, sine), <b>Amplitude</b>, start time (<b>From the time</b>) and, for a sine, <b>Angular frequency</b>.</li><li><b>Plant simulated › The plant differs from the model used in the design</b>: the plant simulated gets parameters of its own, while the design keeps the model, to test how robust a design is.</li></ul>\n<h3 id=\"65-observers\">6.5 Observers</h3>\n<p>Choose <b>Full-order observer</b> (n poles) or <b>Reduced-order observer</b> (n − p poles, p the number of outputs) in <b>Observer › Observer</b> and write its <b>Poles</b>. The observer estimates the state from the outputs y and the input u; with a control, the controller uses the estimate x̂ in place of x. <b>x̂(0)</b> is the initial estimate (empty: zero). <b>Measurement noise (standard deviation)</b> adds normal noise to the measured outputs (the same settings give the same noise).</p>\n<p>The time response draws the estimate too. The table of the poles gives those of the whole loop: the poles of the control and of the observer together (the separation theorem). The panel <b>Observer</b> gives the gain L, the poles, the error of the estimate at the end and the transfer function of the controller with the estimate. The poles of the observer can be dragged: the blue ×.</p>\n<p></p>\n<h3 id=\"66-digital-control\">6.6 Digital control</h3>\n<p>Tick <b>Digital control › Sample with a zero-order hold</b>: the controller measures at the sampling times t = kT, computes the input and holds it until the next sample, while the plant moves in continuous time.</p>\n<ul><li><b>Sampling period T</b>.</li><li><b>Design</b>: <b>In continuous time, then sampled</b> (the poles or K of the continuous-time design as they are) or <b>For the discrete-time model (poles as z)</b> (the poles written as z, 0 for deadbeat control; LQR with the cost Σ(xᵀQx + uᵀRu); a full-order prediction observer). Changing the design rewrites the poles between s and z by z = e^{sT}.</li><li><b>Delay of one sample</b>: the input computed is applied at the next sample.</li><li><b>Resolution of the A/D conversion</b>: the measured outputs are rounded to its steps.</li></ul>\n<p>The panel <b>Digital control</b> gives A_d, B_d, the z-plane with the unit circle (the eigenvalues of A_d and the poles of the sampled loop) and the pulse transfer function; the loop is stable when every pole is inside the unit circle. With the continuous-time design the time response also draws the response of the continuous-time control. <b>Update equations of the controller</b> writes the controller as a program in C or Python (<b>Copy</b>).</p>\n<p></p>\n<h3 id=\"67-several-inputs-and-outputs\">6.7 Several inputs and outputs</h3>\n<p>For a system with several inputs or outputs (the four-tank system, or matrices), the panel <b>Transfer function</b> gives the transfer function matrix G(s), its DC gain G(0) and the relative gain array Λ: a diagonal close to 1 means little interaction, elements off the diagonal far from 0 and 1 mean strong interaction. Pole placement is as in section 6.1, servo systems as in section 6.3.</p>\n<p></p>\n<h2 id=\"7-writing-the-inputs-a-summary\">7. Writing the inputs: a summary</h2>\n<table><tr><th>Field</th><th>How</th><th>Example</th></tr><tr><td>Matrices A, B, C, D, K</td><td>spaces or commas in a row, semicolons between rows</td><td><code>[0 1; -2 -3]</code></td></tr><tr><td>Vectors x(0), x̂(0)</td><td>a row or a column</td><td><code>[1; 0]</code>, <code>[1 0]</code></td></tr><tr><td>Poles</td><td>separated by commas; ± for a conjugate pair; z with the discrete-time design</td><td><code>-2, -3, -1±2j</code>, <code>0.5, 0</code></td></tr><tr><td>Weights Q, R</td><td>a matrix, or the row of its diagonal</td><td><code>[1 10 1 1]</code>, <code>[0.1]</code></td></tr><tr><td>Weights g</td><td>one element for each input</td><td><code>[1 2]</code></td></tr><tr><td>Numbers</td><td>expressions too</td><td><code>2*pi</code>, <code>sqrt(2)</code>, <code>1e-3</code></td></tr></table>\n<h2 id=\"8-design-tasks\">8. Design tasks</h2>\n<h3 id=\"81-the-kinds-of-task\">8.1 The kinds of task</h3>\n<p>Choose the kind in <b>Design task › Task</b> and enter a <b>Number</b>. Each number draws the parameters of the plant and the conditions (reference, disturbance, initial state, noise, sampling period) at random, and the same number always gives the same task: with a number for each student, each gets a task of their own.</p>\n<table><tr><th>Task</th><th>Goal</th><th>Requirements</th><th>Textbook</th></tr><tr><td>Integral servo of a DC motor</td><td>the angular velocity follows a step reference; a step disturbance is rejected</td><td>an integral servo system</td><td>Chapter 8</td></tr><tr><td>State feedback with an observer</td><td>a mass-spring-damper, only its position measured with noise, brought back to 0</td><td>a state feedback and an observer</td><td>Chapters 9, 10</td></tr><tr><td>Cart inverted pendulum (integral servo)</td><td>the cart moved to a position, the pendulum kept upright; the specifications also met by the model before linearization</td><td>an integral servo system following x</td><td>Chapters 8, 11</td></tr><tr><td>Digital control of a DC motor</td><td>the first task by a digital controller with a delay of one sample</td><td>an integral servo system, digital control</td><td>Chapter 13</td></tr></table>\n<h3 id=\"82-working-on-a-task\">8.2 Working on a task</h3>\n<ol><li>Choose the <b>Task</b> and the <b>Number</b>, then press <b>Start the task</b>: the plant and the conditions are set, and the control is removed.</li><li>The panel <b>Design task n: …</b> gives the statement, the parameters of the plant, and the table of the requirements and specifications.</li><li>Design the controller with the features of Chapter 6. Each change is graded again: ✓ for what is met, ✗ for what is not. When everything is met the panel says “All the requirements and specifications are met.”</li></ol>\n<p>Every specification is an upper limit:</p>\n<table><tr><th>Specification</th><th>How it is measured</th></tr><tr><td>Overshoot (%)</td><td>the overshoot of the output followed, relative to its final value (before the disturbance starts)</td></tr><tr><td>Settling time (2 %) (s)</td><td>the time after which it stays within ±2 % of the final value (before the disturbance starts)</td></tr><tr><td>Largest |u|</td><td>the largest absolute value of the input over the whole response</td></tr><tr><td>Error |r − y| at the end</td><td>the difference of the reference and the output at the end time</td></tr><tr><td>Largest |θ| (rad)</td><td>the largest absolute value of the angle of the pendulum</td></tr><tr><td>Time until |x| stays within 5 % of x(0) (s)</td><td>the time after which |x| ≤ 0.05 |x(0)| holds</td></tr></table>\n<p>If the parameters of the plant or the conditions of the task (input, disturbance, initial state, noise, end time, sampling) are changed, the panel says so and the task is not met; <b>Start the task</b> sets them again.</p>\n<h3 id=\"83-the-reference-design\">8.3 The reference design</h3>\n<p><b>Reference design</b> replaces your design by one that meets the task (pole placement or LQR, with an observer or sampling when the task needs one). The specifications are the performance of this reference design with some slack, so every task can be met. It is only one answer: change the poles or the weights to find designs that meet the specifications with more margin, or with a smaller \\|u\\|.</p>\n<p></p>\n<h3 id=\"84-in-a-class\">8.4 In a class</h3>\n<ul><li>Give the kind and the number of a task. Students hand in their design by <b>Copy link</b> or <b>Save</b>: the link or the file holds the task (kind and number) and the whole design, and opening it shows the same grading.</li><li>The grading is done in the browser; no marks are recorded or sent anywhere.</li></ul>\n<h2 id=\"9-saving-and-sharing\">9. Saving and sharing</h2>\n<ul><li><b>Copy link</b>: a link with the settings in its address, as <code>#lang=…&amp;s=…</code>; opening it starts with the same settings. The links of the Web edition of the textbook have the same form.</li><li><b>Save</b>, <b>Open</b>: the settings in a JSON file.</li><li>The language is chosen in the header; the settings stay as they are.</li></ul>\n<h2 id=\"10-the-textbook\">10. The textbook</h2>\n<p>Each chapter of <i>Hands-On Modern Control</i> has boxes “Try it in LambdaPhi”; in the Web edition they have links that open LambdaPhi with their settings.</p>\n<table><tr><th>Textbook</th><th>Features of LambdaPhi</th></tr><tr><td>Chapters 1–3</td><td>example systems, matrices, time response, phase plane, eigenvalues</td></tr><tr><td>Chapter 4</td><td>transfer functions, realizations in canonical forms</td></tr><tr><td>Chapters 5, 6</td><td>controllability and observability, canonical forms</td></tr><tr><td>Chapter 7</td><td>state feedback, pole placement</td></tr><tr><td>Chapter 8</td><td>servo systems, disturbances, model errors, design tasks</td></tr><tr><td>Chapters 9, 10</td><td>observers, the joined system, measurement noise</td></tr><tr><td>Chapter 11</td><td>LQR</td></tr><tr><td>Chapters 12, 13</td><td>sampling, digital control</td></tr><tr><td>Chapter 14</td><td>several inputs and outputs</td></tr></table>","ja":"<h1 id=\"lambdaphi-利用者マニュアル\">LambdaPhi 利用者マニュアル</h1>\n<p>状態空間 制御シミュレーター</p>\n<p><b>版 1.1.5</b>（2026-12-15）</p>\n<p>古賀 雅伸（Masanobu Koga）、九州工業大学（Kyushu Institute of Technology）</p>\n<p>日本語 | English</p>\n<blockquote><p>このマニュアルは、シミュレーターのボタン <b>マニュアル</b> で開くものと同じです。画面の名前は日本語表示のときのものです。スクリーンショットは GitHub で見る版にだけ入っています。</p></blockquote>\n<h2 id=\"目次\">目次</h2>\n<ul><li><a href=\"#1-はじめに\">1. はじめに</a></li><li><a href=\"#11-lambdaphi-とは\">1.1 LambdaPhi とは</a></li><li><a href=\"#12-動作環境と開き方\">1.2 動作環境と開き方</a></li><li><a href=\"#13-画面の名前の表記\">1.3 画面の名前の表記</a></li><li><a href=\"#2-クイックスタート\">2. クイックスタート</a></li><li><a href=\"#3-画面の構成\">3. 画面の構成</a></li><li><a href=\"#31-ヘッダーとツールバー\">3.1 ヘッダーとツールバー</a></li><li><a href=\"#32-設定パネル\">3.2 設定パネル</a></li><li><a href=\"#33-図とパネル\">3.3 図とパネル</a></li><li><a href=\"#4-系を設定する\">4. 系を設定する</a></li><li><a href=\"#41-例の系\">4.1 例の系</a></li><li><a href=\"#42-行列の書き方\">4.2 行列の書き方</a></li><li><a href=\"#43-伝達関数で入れる\">4.3 伝達関数で入れる</a></li><li><a href=\"#44-初期状態目標値入力終了時刻\">4.4 初期状態、目標値（入力）、終了時刻</a></li><li><a href=\"#5-図を読む\">5. 図を読む</a></li><li><a href=\"#51-時間応答と動き\">5.1 時間応答と動き</a></li><li><a href=\"#52-位相面\">5.2 位相面</a></li><li><a href=\"#53-固有値と安定性\">5.3 固有値と安定性</a></li><li><a href=\"#54-伝達関数\">5.4 伝達関数</a></li><li><a href=\"#55-可制御性と可観測性\">5.5 可制御性と可観測性</a></li><li><a href=\"#6-制御系を設計する\">6. 制御系を設計する</a></li><li><a href=\"#61-状態フィードバックと極配置\">6.1 状態フィードバックと極配置</a></li><li><a href=\"#62-最適制御lqr\">6.2 最適制御（LQR）</a></li><li><a href=\"#63-サーボ系\">6.3 サーボ系</a></li><li><a href=\"#64-外乱とモデルの誤差\">6.4 外乱とモデルの誤差</a></li><li><a href=\"#65-オブザーバ\">6.5 オブザーバ</a></li><li><a href=\"#66-ディジタル制御\">6.6 ディジタル制御</a></li><li><a href=\"#67-多入出力系\">6.7 多入出力系</a></li><li><a href=\"#7-入力の書き方のまとめ\">7. 入力の書き方のまとめ</a></li><li><a href=\"#8-設計課題\">8. 設計課題</a></li><li><a href=\"#81-課題の種類\">8.1 課題の種類</a></li><li><a href=\"#82-課題を解く\">8.2 課題を解く</a></li><li><a href=\"#83-参考の設計\">8.3 参考の設計</a></li><li><a href=\"#84-授業での使い方\">8.4 授業での使い方</a></li><li><a href=\"#9-保存と共有\">9. 保存と共有</a></li><li><a href=\"#10-教科書との関係\">10. 教科書との関係</a></li></ul>\n<h2 id=\"1-はじめに\">1. はじめに</h2>\n<h3 id=\"11-lambdaphi-とは\">1.1 LambdaPhi とは</h3>\n<p>LambdaPhi（λΦ：固有値 λ と遷移行列 Φ）は、ブラウザで動く状態方程式のシミュレーターです。</p>\n<p>dx/dt = A x + B u、　y = C x + D u</p>\n<p>の系を、例の系（DC モーター、ばね・質量・ダンパ、台車型倒立振子、4 タンク系）から選ぶか、行列 A、B、C、D を書いて入れ、その応答、固有値、伝達関数、可制御性と可観測性を見ます。状態フィードバック（極配置と LQR）、サーボ系、オブザーバ、ディジタル制御、多入出力系の制御を設計して、その応答をすぐに確かめられます。設計課題は、番号ごとに違う課題を出し、設計が仕様を満たすかを採点します。</p>\n<p>現代制御の講義と教科書『動かしてわかる現代制御』（Hands-On Modern Control）のために作りました。古典制御のシミュレーター SigmaOmega の姉妹のアプリです。</p>\n<h3 id=\"12-動作環境と開き方\">1.2 動作環境と開き方</h3>\n<p>1 つの HTML ファイルで、最近の Chrome、Edge、Firefox、Safari で動きます。インストールは要りません。計算はすべてブラウザの中で行い、設定をどこかへ送ることはありません。教科書の Web 版のリンクを押すと、その例や問題の設定で開きます。</p>\n<h3 id=\"13-画面の名前の表記\">1.3 画面の名前の表記</h3>\n<p>このマニュアルでは、画面に表示される名前を <b>太字</b> で書きます。設定パネルの項目は「小見出し › 項目」と書き（例：<b>制御 › 制御</b>）、小見出しのない区画では「区画 › 項目」と書きます（例：<b>外乱 › 種類</b>）。</p>\n<h2 id=\"2-クイックスタート\">2. クイックスタート</h2>\n<ol><li><b>系 › モデル</b> で <b>台車型倒立振子</b> を選び、<b>初期状態 › x(0)</b> に <code>[0; 0.1; 0; 0]</code> と書き、<b>目標値（入力） › 種類</b> を <b>なし（零入力応答）</b> にします。振子が 0.1 rad 傾いた状態から始まります。</li><li><b>時間応答</b> と <b>動き</b> を見ます。直立の位置は不安定なので、振子は倒れます。<b>A の固有値</b> に正の実部の固有値があります。</li><li><b>制御 › 制御</b> で <b>状態フィードバック u = −Kx + v</b> を選び、<b>極</b> に <code>-2, -3, -2±1j</code> と書きます。閉ループの極がその位置になるゲイン K が求まり、振子は立ったまま戻ります。</li><li><b>系 › 線形化する前のモデルと比べる</b> に印を付けると、運動方程式そのものの応答を点線で重ねます。初期の傾きを大きくすると、線形化したモデルとの違いが見えます。</li><li><b>リンクをコピー</b> で、この設定を開くリンクを得ます。</li></ol>\n<p></p>\n<h2 id=\"3-画面の構成\">3. 画面の構成</h2>\n<h3 id=\"31-ヘッダーとツールバー\">3.1 ヘッダーとツールバー</h3>\n<p>ヘッダーには名前、言語の選択（日本語・English）、版番号があります。ツールバーのボタンは次のとおりです。</p>\n<table><tr><th>ボタン</th><th>働き</th></tr><tr><td><b>リンクをコピー</b></td><td>設定をアドレスに入れたリンクをクリップボードにコピーする</td></tr><tr><td><b>ファイルに保存</b></td><td>設定を JSON ファイルに保存する</td></tr><tr><td><b>ファイルを開く</b></td><td>保存したファイルの設定を開く</td></tr><tr><td><b>初期値に戻す</b></td><td>すべての設定を初めの値に戻す</td></tr><tr><td><b>マニュアル</b></td><td>このマニュアルを開く</td></tr></table>\n<h3 id=\"32-設定パネル\">3.2 設定パネル</h3>\n<p>左の設定パネルは、<b>設計課題</b> の下に、制御系の 4 つの部分の区画が並びます：<b>制御対象</b>（小見出し <b>系</b>、<b>初期状態</b>、<b>シミュレーションする制御対象</b>）、<b>制御器</b>（<b>制御</b>、<b>オブザーバ</b>、<b>ディジタル制御</b>）、<b>目標値（入力）</b>、<b>外乱</b>。応答を計算する時間の長さ（終了時刻）は、<b>時間応答</b> のパネルで設定します。値を変えるとすぐに計算し直します。書いた式や行列が読めないときは、その下に赤い文字で理由を示します。</p>\n<h3 id=\"33-図とパネル\">3.3 図とパネル</h3>\n<p>右には次のパネルが並びます。使う機能に応じて現れるパネルもあります。</p>\n<table><tr><th>パネル</th><th>内容</th></tr><tr><td><b>設計課題 n：…</b></td><td>設計課題の文、求める構成、仕様と採点（第 8 章）</td></tr><tr><td><b>時間応答</b></td><td>状態、出力、入力の時間応答。凡例の上の印で、どれを描くかを選ぶ</td></tr><tr><td><b>動き</b></td><td>例の系の動きの絵。<b>再生</b> とスライダーで時刻を動かす</td></tr><tr><td><b>位相面</b></td><td>2 つの状態の軌道（<b>横軸</b>、<b>縦軸</b> で選ぶ）</td></tr><tr><td><b>A の固有値</b></td><td>複素平面の固有値と表、安定性の判定。制御があれば閉ループの極</td></tr><tr><td><b>状態フィードバック</b></td><td>ゲイン K、閉ループの特性多項式、|u| の最大値、サーボ系の指標、LQR の P と評価関数</td></tr><tr><td><b>オブザーバ</b></td><td>オブザーバのゲイン L、極、推定の誤差</td></tr><tr><td><b>ディジタル制御</b></td><td>A_d、B_d、z 平面、パルス伝達関数、制御器の更新式のプログラム</td></tr><tr><td><b>伝達関数</b></td><td>入力から出力までの伝達関数、極と零点、ステップ応答の指標。多入出力系では伝達関数行列</td></tr><tr><td><b>可制御性と可観測性</b></td><td>可制御行列と可観測行列のランク、固有値ごとの判定、正準形</td></tr><tr><td><b>状態方程式</b></td><td>いま使っている A、B、C、D</td></tr></table>\n<h2 id=\"4-系を設定する\">4. 系を設定する</h2>\n<h3 id=\"41-例の系\">4.1 例の系</h3>\n<p><b>系 › モデル</b> で選びます。パラメータは表の値を初めの値とし、その下の欄で変えられます。</p>\n<table><tr><th>モデル</th><th>状態</th><th>入力</th><th>出力</th><th>パラメータ</th></tr><tr><td>DC モーター</td><td>ω、i</td><td>v</td><td>ω</td><td>J、b、K、R、L</td></tr><tr><td>ばね・質量・ダンパ</td><td>x、v</td><td>f</td><td>x</td><td>m、c、k</td></tr><tr><td>台車型倒立振子</td><td>x、θ、ẋ、θ̇</td><td>f</td><td>x、θ</td><td>M、m、l、g</td></tr><tr><td>4 タンク系</td><td>h1〜h4</td><td>v1、v2</td><td>h1、h2</td><td>S、a、k、γ1、γ2、v0、g</td></tr></table>\n<p>台車型倒立振子は直立の位置で、4 タンク系は動作点で線形化したモデルです。この 2 つは <b>線形化する前のモデルと比べる</b> で、線形化する前の運動方程式の応答（ルンゲ・クッタ法）を点線で重ねられます。状態フィードバックやサーボ系を設計したときは、同じ制御器を線形化する前のモデルにもかけます。4 タンク系の状態と出力は動作点からのずれで、<b>終了時刻</b> の初めの値は 300 s です。</p>\n<p><b>行列として編集</b> を押すと、例の系の行列をそのまま写した <b>行列（A・B・C・D を入れる）</b> の系に切り替わり、要素を書き換えられます。</p>\n<h3 id=\"42-行列の書き方\">4.2 行列の書き方</h3>\n<p><b>行列（A・B・C・D を入れる）</b> を選ぶと A、B、C、D を書けます。</p>\n<ul><li>行の中は空白かコンマ、行の区切りはセミコロン：<code>[0 1; -2 -3]</code>。外側の <code>[ ]</code> は省いてもかまいません。</li><li>要素には式が使えます（<code>2*pi</code>、<code>sqrt(2)</code>、<code>1e-3</code>）。パラメータの記号は使えません。</li><li>D を空欄にすると零行列です。状態は 20 個まで使えます。</li></ul>\n<h3 id=\"43-伝達関数で入れる\">4.3 伝達関数で入れる</h3>\n<p><b>伝達関数 N(s)/D(s)</b> を選ぶと、分子と分母の係数を降べきの順に <code>[1 3 2]</code> の形で書きます。<b>実現</b> で <b>可制御正準形</b> か <b>可観測正準形</b> を選ぶと、その形の A、B、C、D になります。</p>\n<h3 id=\"44-初期状態目標値入力終了時刻\">4.4 初期状態、目標値（入力）、終了時刻</h3>\n<ul><li><b>初期状態 › x(0)</b>：<code>[1; 0]</code> の形（行でも列でもよい）。空欄なら零です。</li><li><b>目標値（入力） › 種類</b>：<b>なし（零入力応答）</b>、<b>ステップ</b>、<b>インパルス</b>、<b>正弦波</b>、<b>ランプ</b>。入力が複数ある系では <b>加える入力</b> で 1 つを選びます。サーボ系ではこれが目標値 r になります。</li><li><b>時間応答</b> のパネルの <b>終了時刻 (s)</b>：応答を計算する時間の長さです。</li></ul>\n<p>サンプル時刻での応答は、入力を作る系と結合した系の行列指数関数で厳密に計算します。</p>\n<h2 id=\"5-図を読む\">5. 図を読む</h2>\n<h3 id=\"51-時間応答と動き\">5.1 時間応答と動き</h3>\n<p><b>時間応答</b> は、選んだ量（<b>状態</b>、<b>出力</b>、<b>入力</b>）を時間に対して描きます。線形化する前のモデルの応答やオブザーバの推定値も重ねて描き、凡例に線の種類を示します。<b>動き</b> は、スライダーの時刻の状態で例の系を描きます。</p>\n<h3 id=\"52-位相面\">5.2 位相面</h3>\n<p>2 つの状態を軸にした軌道です。状態が 2 つの系では、dx/dt の向きの矢印と固有ベクトルの向きも描きます。実数の固有値の固有ベクトルに沿って始めると、その方向のまま原点に近づく（または離れる）ことが分かります。</p>\n<h3 id=\"53-固有値と安定性\">5.3 固有値と安定性</h3>\n<p><b>A の固有値</b> は固有値を複素平面に × で描き、表に実部と虚部を示します。すべての実部が負なら漸近安定です。制御があると閉ループの極を赤い × で描き、元の固有値も別の色で残します。オブザーバがあると、その極を青い × で描き、表は閉ループ全体の極になります。</p>\n<h3 id=\"54-伝達関数\">5.4 伝達関数</h3>\n<p><b>伝達関数</b> は、選んだ入力から出力までの伝達関数を、極（×）と零点（○）、s = 0 のゲインとともに示します。安定で最終値が 0 でなければ、ステップ応答の指標（立ち上がり時間（10〜90 %）、最終値に対する行き過ぎ量、行き過ぎ時間、整定時間（2 %））も示します。極と零点が同じ位置にあるときは、その入力で動かない部分か、その出力に見えない部分があることを注意します（教科書の第 6 章）。</p>\n<h3 id=\"55-可制御性と可観測性\">5.5 可制御性と可観測性</h3>\n<p>可制御行列と可観測行列、それらのランクと判定、固有値ごとの判定（PBH の判定）を示します。1 入力 1 出力の系では可制御正準形と可観測正準形を示し、<b>この行列を使う</b> でその形の系に切り替えられます。</p>\n<h2 id=\"6-制御系を設計する\">6. 制御系を設計する</h2>\n<h3 id=\"61-状態フィードバックと極配置\">6.1 状態フィードバックと極配置</h3>\n<p><b>制御 › 制御</b> で <b>状態フィードバック u = −Kx + v</b> を選びます。<b>ゲイン K</b> の求め方は次の 3 つです。</p>\n<ul><li><b>極配置</b>：<b>極</b> に閉ループの極を <code>-2, -3, -1±2j</code> の形で書きます（± は共役な対）。1 入力の系ではアッカーマンの式で K を求めます。極は固有値の図の赤い × をドラッグしても動かせます。</li><li><b>直接入れる</b>：K を行列で書きます。</li><li><b>LQR（重み Q，R）</b>：6.2 節。</li></ul>\n<p><b>目標値（入力）</b> で設定した入力は v になり、−Kx に加わります。<b>状態フィードバック</b> のパネルに K、閉ループの特性多項式 det(sI − A + BK)、\\|u\\| の最大値を示します。</p>\n<p>入力が複数の系では、<b>入力が複数のとき</b> で <b>見つかった最小のゲイン</b>（いくつかの方法で求めた K のうちフロベニウスノルムが最小のもの）か <b>入力を重み g でまとめる</b>（u = g w として 1 入力にまとめ、K = g k。教科書の方法）を選びます。</p>\n<p></p>\n<h3 id=\"62-最適制御lqr\">6.2 最適制御（LQR）</h3>\n<p><b>ゲイン K</b> で <b>LQR（重み Q，R）</b> を選び、評価関数 J = ∫(xᵀQx + uᵀRu)dt の重み Q（状態）と R（入力）を書きます。行列で書くか、対角要素の行 <code>[1 10 1 1]</code> で書きます。リッカチ方程式の解 P、x(0) からの最小の評価関数 J = x(0)ᵀP x(0)、1 入力の系では還送差 |1 + K(jωI − A)⁻¹B| の最小値（1 以上になる円条件）を示します。積分器のサーボ系では Q は n + 1 行で、最後の行が偏差の積分の重みです。</p>\n<h3 id=\"63-サーボ系\">6.3 サーボ系</h3>\n<p><b>制御 › 制御</b> で <b>サーボ系（前置補償）</b> か <b>サーボ系（積分器）</b> を選びます。<b>目標値（入力）</b> で設定した入力が目標値 r になり、<b>追従させる出力</b> の出力を r に追従させます。</p>\n<ul><li>前置補償：u = −Kx + N r。N は直流ゲインが 1 になるように決めます。モデルの誤差や外乱があると定常偏差が残ります。</li><li>積分器：u = −Kx + kI∫(r − y)dt。拡大系の n + 1 個の極（または LQR）で K と kI を決めます。ステップ状の外乱やモデルの誤差があっても定常偏差が 0 になります。</li></ul>\n<p>パネルには最終値、終端の偏差、行き過ぎ量（最終値に対する）、立ち上がり時間、整定時間、\\|u\\| の最大値を示します。外乱があるときは、外乱が始まる前の応答で測ります。<b>仕様（空欄なら調べない）</b> に上限を書くと、満たせば ✓、満たさなければ ✗ を付けます。</p>\n<p>多出力の系では <b>追従させる出力</b> で <b>すべての出力</b> を選ぶと、出力ごとに目標値を与えるサーボ系（直流ゲインの逆行列による前置補償、または出力ごとの積分器）になります。</p>\n<h3 id=\"64-外乱とモデルの誤差\">6.4 外乱とモデルの誤差</h3>\n<ul><li><b>外乱</b>：制御対象の入力に d を加えます（制御対象は u + d を受け取る）。<b>種類</b>（ステップ、正弦波）、<b>振幅</b>、<b>加え始める時刻</b>、正弦波の <b>角周波数</b> を設定します。</li><li><b>シミュレーションする制御対象 › 制御対象を設計に使うモデルと別にする</b>：シミュレーションする制御対象のパラメータを、設計に使うモデルとは別に変えられます。設計の頑健さを確かめるのに使います。</li></ul>\n<h3 id=\"65-オブザーバ\">6.5 オブザーバ</h3>\n<p><b>オブザーバ › オブザーバ</b> で <b>同一次元オブザーバ</b>（n 個の極）か <b>最小次元オブザーバ</b>（n − p 個の極、p は出力の数）を選び、<b>極</b> を書きます。オブザーバは出力 y と入力 u から状態を推定し、制御があれば制御器は x の代わりに推定値 x̂ を使います。<b>x̂(0)</b> は推定値の初期値です（空欄なら零）。<b>測定ノイズ（標準偏差）</b> で、測る出力に正規分布の雑音を加えます（同じ設定なら同じ雑音）。</p>\n<p>時間応答には推定値を細い線で重ねます。<b>A の固有値</b> の表は閉ループ全体の極（制御の極とオブザーバの極を合わせたもの、分離定理）になります。<b>オブザーバ</b> のパネルにゲイン L、極、終端の推定の誤差、推定値を使った制御器の伝達関数を示します。オブザーバの極は青い × をドラッグして動かせます。</p>\n<p></p>\n<h3 id=\"66-ディジタル制御\">6.6 ディジタル制御</h3>\n<p><b>ディジタル制御 › 零次ホールドでサンプリングする</b> に印を付けると、制御器はサンプリング時刻 t = kT に測って入力を計算し、次のサンプルまで保ちます。制御対象は連続時間で動きます。</p>\n<ul><li><b>サンプリング周期 T</b>。</li><li><b>設計</b>：<b>連続時間で設計してサンプリング</b>（連続時間の極や K をそのまま使う）か、<b>離散時間のモデルで設計（極は z）</b>（極を z で書く。0 を並べると有限整定。LQR は Σ(xᵀQx + uᵀRu) の評価関数。オブザーバは予測型の同一次元オブザーバ）。設計を切り替えると、極を s と z の間で z = e^{sT} により書き換えます。</li><li><b>1 サンプルの遅れ</b>：計算した入力を次のサンプルで加えます。</li><li><b>A/D 変換の分解能</b>：測る出力をその刻みに丸めます。</li></ul>\n<p><b>ディジタル制御</b> のパネルに A_d、B_d、単位円を描いた z 平面（A_d の固有値と、サンプリングした閉ループの極）、パルス伝達関数を示します。すべての極が単位円の中にあれば安定です。連続時間で設計したときは、連続時間の制御の応答を時間応答に重ねます。<b>制御器の更新式</b> は、この制御器を C か Python のプログラムとして書き出します（<b>コピー</b>）。</p>\n<p></p>\n<h3 id=\"67-多入出力系\">6.7 多入出力系</h3>\n<p>入力や出力が複数の系（4 タンク系、または行列で入れた系）では、<b>伝達関数</b> のパネルが伝達関数行列 G(s)、その直流ゲイン G(0)、相対ゲイン行列 Λ を示します。Λ の対角要素が 1 に近ければ干渉は小さく、対角以外の要素が 0 と 1 から離れていれば干渉が強いことを表します。極配置は 6.1 節、サーボ系は 6.3 節のとおりです。</p>\n<p></p>\n<h2 id=\"7-入力の書き方のまとめ\">7. 入力の書き方のまとめ</h2>\n<table><tr><th>欄</th><th>書き方</th><th>例</th></tr><tr><td>行列 A、B、C、D、K</td><td>行は空白かコンマ、行の区切りはセミコロン</td><td><code>[0 1; -2 -3]</code></td></tr><tr><td>ベクトル x(0)、x̂(0)</td><td>行でも列でもよい</td><td><code>[1; 0]</code>、<code>[1 0]</code></td></tr><tr><td>極</td><td>コンマで区切る。± は共役な対。離散時間の設計では z</td><td><code>-2, -3, -1±2j</code>、<code>0.5, 0</code></td></tr><tr><td>重み Q、R</td><td>行列か、対角要素の行</td><td><code>[1 10 1 1]</code>、<code>[0.1]</code></td></tr><tr><td>重み g</td><td>入力の数の要素</td><td><code>[1 2]</code></td></tr><tr><td>数</td><td>式も使える</td><td><code>2*pi</code>、<code>sqrt(2)</code>、<code>1e-3</code></td></tr></table>\n<h2 id=\"8-設計課題\">8. 設計課題</h2>\n<h3 id=\"81-課題の種類\">8.1 課題の種類</h3>\n<p><b>設計課題 › 課題</b> で種類を選び、<b>番号</b> を入れます。番号ごとに制御対象のパラメータと条件（目標値、外乱、初期状態、雑音、サンプリング周期）が乱数で変わり、同じ番号はいつも同じ課題になります。学生ごとに番号を割り当てれば、それぞれ違う課題を出せます。</p>\n<table><tr><th>課題</th><th>内容</th><th>求める構成</th><th>教科書</th></tr><tr><td>DC モーターの積分型サーボ系</td><td>角速度をステップ状の目標値に追従させ、ステップ状の外乱を除去する</td><td>積分型サーボ系</td><td>第 8 章</td></tr><tr><td>オブザーバを使う状態フィードバック</td><td>位置だけを雑音つきで測るばね・質量・ダンパ系を、初期状態から 0 に戻す</td><td>状態フィードバックとオブザーバ</td><td>第 9、10 章</td></tr><tr><td>台車型倒立振子（積分型サーボ系）</td><td>振子を倒さずに台車を目標の位置まで動かす。線形化する前のモデルでも仕様を満たす</td><td>積分型サーボ系、追従させる出力は x</td><td>第 8、11 章</td></tr><tr><td>DC モーターのディジタル制御</td><td>1 サンプルの遅れがあるディジタル制御器で、1 番目の課題と同じことをする</td><td>積分型サーボ系とディジタル制御</td><td>第 13 章</td></tr></table>\n<h3 id=\"82-課題を解く\">8.2 課題を解く</h3>\n<ol><li><b>課題</b> と <b>番号</b> を選び、<b>課題を始める</b> を押します。制御対象と条件が設定され、制御は外れます。</li><li><b>設計課題 n：…</b> のパネルに課題の文、制御対象のパラメータ、求める構成と仕様の表が出ます。</li><li>第 6 章の機能で制御器を設計します。設定を変えるたびに採点し直し、満たした項目に ✓、満たしていない項目に ✗ を付けます。すべて満たすと「構成と仕様をすべて満たしている．」と表示します。</li></ol>\n<p>仕様はすべて上限です。</p>\n<table><tr><th>仕様</th><th>測り方</th></tr><tr><td>行き過ぎ量（%）</td><td>追従させる出力の最終値に対する行き過ぎ量（外乱が始まる前の応答）</td></tr><tr><td>整定時間（2 %）（s）</td><td>最終値の ±2 % に収まるまでの時間（外乱が始まる前の応答）</td></tr><tr><td>|u| の最大値</td><td>応答の全体での入力の絶対値の最大値</td></tr><tr><td>終端の偏差 |r − y|</td><td>終了時刻での目標値と出力の差</td></tr><tr><td>|θ| の最大値（rad）</td><td>振子の角度の絶対値の最大値</td></tr><tr><td>|x| が x(0) の 5 % 以内に収まるまでの時間（s）</td><td>それ以後ずっと |x| ≤ 0.05|x(0)| となる時刻</td></tr></table>\n<p>制御対象のパラメータや課題の条件（入力、外乱、初期状態、雑音、終了時刻、サンプリング）を変えると、パネルに「制御対象または課題の条件が変わっている」と表示し、合格になりません。<b>課題を始める</b> で設定し直せます。</p>\n<h3 id=\"83-参考の設計\">8.3 参考の設計</h3>\n<p><b>参考の設計</b> を押すと、設計を課題を満たす 1 つの設計（極配置か LQR、必要ならオブザーバやサンプリング）に置き換えます。仕様は、この参考の設計の応答に余裕を持たせて決めているので、どの課題も満たす設計があります。参考の設計は答えの 1 つにすぎません。極や重みを変えて、仕様をより余裕を持って満たす設計や、\\|u\\| がより小さい設計を探してください。</p>\n<p></p>\n<h3 id=\"84-授業での使い方\">8.4 授業での使い方</h3>\n<ul><li>課題の種類と番号を指定して出題します。設計したら <b>リンクをコピー</b> か <b>ファイルに保存</b> で提出させます。リンクやファイルには課題（種類と番号）と設計がすべて入っているので、開けば同じ採点が表示されます。</li><li>採点はブラウザの中で行い、成績を記録したり送ったりはしません。</li></ul>\n<h2 id=\"9-保存と共有\">9. 保存と共有</h2>\n<ul><li><b>リンクをコピー</b>：設定を <code>#lang=…&amp;s=…</code> の形でアドレスに入れたリンクを作ります。そのリンクを開くと同じ設定で始まります。教科書の Web 版のリンクも同じ形です。</li><li><b>ファイルに保存</b>、<b>ファイルを開く</b>：設定を JSON ファイルに保存し、また開きます。</li><li>言語はヘッダーで切り替えます。設定はそのまま残ります。</li></ul>\n<h2 id=\"10-教科書との関係\">10. 教科書との関係</h2>\n<p>教科書『動かしてわかる現代制御』の各章には「LambdaPhi で試す」の枠があり、Web 版ではその設定で LambdaPhi を開くリンクが付きます。</p>\n<table><tr><th>教科書</th><th>LambdaPhi の機能</th></tr><tr><td>第 1〜3 章</td><td>例の系、行列の入力、時間応答、位相面、固有値</td></tr><tr><td>第 4 章</td><td>伝達関数、正準形での実現</td></tr><tr><td>第 5、6 章</td><td>可制御性と可観測性、正準形</td></tr><tr><td>第 7 章</td><td>状態フィードバック、極配置</td></tr><tr><td>第 8 章</td><td>サーボ系、外乱、モデルの誤差、設計課題</td></tr><tr><td>第 9、10 章</td><td>オブザーバ、併合系、測定ノイズ</td></tr><tr><td>第 11 章</td><td>LQR</td></tr><tr><td>第 12、13 章</td><td>サンプリング、ディジタル制御</td></tr><tr><td>第 14 章</td><td>多入出力系</td></tr></table>"};
+  var MANUAL = {"en":"<h1 id=\"lambdaphi-user-manual\">LambdaPhi User Manual</h1>\n<p>State-Space Control Simulator</p>\n<p><b>Version 1.1.6</b> (2026-12-15)</p>\n<p>Masanobu Koga, Kyushu Institute of Technology</p>\n<p>日本語 | English</p>\n<blockquote><p>This manual is the one the button <b>Manual</b> of the simulator opens. The names of the screen are those of the English page. The screenshots are only in the version shown on GitHub.</p></blockquote>\n<h2 id=\"contents\">Contents</h2>\n<ul><li><a href=\"#1-introduction\">1. Introduction</a></li><li><a href=\"#11-what-lambdaphi-is\">1.1 What LambdaPhi is</a></li><li><a href=\"#12-what-it-runs-on\">1.2 What it runs on</a></li><li><a href=\"#13-how-names-are-written\">1.3 How names are written</a></li><li><a href=\"#2-quick-start\">2. Quick start</a></li><li><a href=\"#3-the-screen\">3. The screen</a></li><li><a href=\"#31-the-header-and-the-toolbar\">3.1 The header and the toolbar</a></li><li><a href=\"#32-the-settings\">3.2 The settings</a></li><li><a href=\"#33-the-panels\">3.3 The panels</a></li><li><a href=\"#34-moving-the-panels-and-changing-their-sizes\">3.4 Moving the panels and changing their sizes</a></li><li><a href=\"#4-setting-up-the-system\">4. Setting up the system</a></li><li><a href=\"#41-the-example-systems\">4.1 The example systems</a></li><li><a href=\"#42-writing-matrices\">4.2 Writing matrices</a></li><li><a href=\"#43-entering-a-transfer-function\">4.3 Entering a transfer function</a></li><li><a href=\"#44-initial-state-reference-input-and-end-time\">4.4 Initial state, reference (input) and end time</a></li><li><a href=\"#5-reading-the-panels\">5. Reading the panels</a></li><li><a href=\"#51-time-response-and-motion\">5.1 Time response and motion</a></li><li><a href=\"#52-phase-plane\">5.2 Phase plane</a></li><li><a href=\"#53-eigenvalues-and-stability\">5.3 Eigenvalues and stability</a></li><li><a href=\"#54-transfer-function\">5.4 Transfer function</a></li><li><a href=\"#55-controllability-and-observability\">5.5 Controllability and observability</a></li><li><a href=\"#6-designing-control\">6. Designing control</a></li><li><a href=\"#61-state-feedback-and-pole-placement\">6.1 State feedback and pole placement</a></li><li><a href=\"#62-optimal-control-lqr\">6.2 Optimal control (LQR)</a></li><li><a href=\"#63-servo-systems\">6.3 Servo systems</a></li><li><a href=\"#64-disturbances-and-model-errors\">6.4 Disturbances and model errors</a></li><li><a href=\"#65-observers\">6.5 Observers</a></li><li><a href=\"#66-digital-control\">6.6 Digital control</a></li><li><a href=\"#67-several-inputs-and-outputs\">6.7 Several inputs and outputs</a></li><li><a href=\"#7-writing-the-inputs-a-summary\">7. Writing the inputs: a summary</a></li><li><a href=\"#8-design-tasks\">8. Design tasks</a></li><li><a href=\"#81-the-kinds-of-task\">8.1 The kinds of task</a></li><li><a href=\"#82-working-on-a-task\">8.2 Working on a task</a></li><li><a href=\"#83-the-reference-design\">8.3 The reference design</a></li><li><a href=\"#84-in-a-class\">8.4 In a class</a></li><li><a href=\"#9-saving-and-sharing\">9. Saving and sharing</a></li><li><a href=\"#10-the-textbook\">10. The textbook</a></li></ul>\n<h2 id=\"1-introduction\">1. Introduction</h2>\n<h3 id=\"11-what-lambdaphi-is\">1.1 What LambdaPhi is</h3>\n<p>LambdaPhi (λΦ: the eigenvalues λ and the transition matrix Φ) is a simulator of state equations that runs in the browser. You pick a system</p>\n<p>dx/dt = A x + B u,   y = C x + D u</p>\n<p>from the examples (a DC motor, a mass-spring-damper, a cart inverted pendulum, a four-tank system) or write its matrices A, B, C, D, and see its response, its eigenvalues, its transfer function, its controllability and observability. You can design a state feedback (pole placement and LQR), a servo system, an observer, digital control and the control of systems with several inputs and outputs, and see the response at once. The design tasks give a different task for each number and grade whether a design meets its specifications.</p>\n<p>It was made for a course of modern control and the textbook <i>Hands-On Modern Control</i>. It is the sister app of SigmaOmega, the simulator of classical control.</p>\n<h3 id=\"12-what-it-runs-on\">1.2 What it runs on</h3>\n<p>It is one HTML file and runs in a recent Chrome, Edge, Firefox or Safari, with nothing to install. Everything is computed in the browser; the settings are sent nowhere. A link of the Web edition of the textbook opens it with the settings of its example or problem.</p>\n<h3 id=\"13-how-names-are-written\">1.3 How names are written</h3>\n<p>The names shown on the screen are written in <b>bold</b>. An item of the settings is written “subheading › item” (for example <b>Control › Control</b>), or “group › item” in a group with no subheadings (for example <b>Disturbance › Kind</b>).</p>\n<h2 id=\"2-quick-start\">2. Quick start</h2>\n<ol><li>Choose <b>Cart inverted pendulum</b> in <b>System › Model</b> and write <code>[0; 0.1; 0; 0]</code> in <b>Initial state › x(0)</b>, and choose <b>None (zero-input response)</b> in <b>Reference (input) › Kind</b>: the pendulum starts tilted by 0.1 rad.</li><li>Look at <b>Time response</b> and <b>Motion</b>: the upright position is unstable and the pendulum falls. <b>Eigenvalues of A</b> has an eigenvalue with a positive real part.</li><li>Choose <b>State feedback u = −Kx + v</b> in <b>Control › Control</b> and write <code>-2, -3, -2±1j</code> in <b>Poles</b>. The gain K that puts the poles of the closed loop there is found, and the pendulum comes back upright.</li><li>Tick <b>System › Compare with the model before linearization</b> to draw the response of the equations of motion themselves, dotted. Tilt the pendulum more to see them part from the linearized model.</li><li><b>Copy link</b> gives a link that opens these settings.</li></ol>\n<p></p>\n<h2 id=\"3-the-screen\">3. The screen</h2>\n<h3 id=\"31-the-header-and-the-toolbar\">3.1 The header and the toolbar</h3>\n<p>The header has the name, the choice of the language (日本語, English) and the version. The buttons of the toolbar:</p>\n<table><tr><th>Button</th><th>What it does</th></tr><tr><td><b>Copy link</b></td><td>copies a link holding the settings in its address</td></tr><tr><td><b>Save</b></td><td>saves the settings in a JSON file</td></tr><tr><td><b>Open</b></td><td>opens the settings of a saved file</td></tr><tr><td><b>Reset</b></td><td>puts every setting back to its first value</td></tr><tr><td><b>Reset the layout</b></td><td>puts the arrangement and the sizes of the panels and the width of the settings back as they were at first (3.4)</td></tr><tr><td><b>Manual</b></td><td>opens this manual</td></tr></table>\n<h3 id=\"32-the-settings\">3.2 The settings</h3>\n<p>The settings on the left are, under <b>Design task</b>, the groups of the parts of a control system: <b>Plant</b> (with the subheadings <b>System</b>, <b>Initial state</b> and <b>Plant simulated</b>), <b>Controller</b> (<b>Control</b>, <b>Observer</b>, <b>Digital control</b>), <b>Reference (input)</b>, <b>Disturbance</b> and <b>Noise</b>. How long the response is computed (the end time) is set in the panel <b>Time response</b>. Everything is computed again at each change. When an expression or a matrix cannot be read, the reason is shown under it in red.</p>\n<h3 id=\"33-the-panels\">3.3 The panels</h3>\n<p>The panels on the right; some appear with the features that use them.</p>\n<table><tr><th>Panel</th><th>What it shows</th></tr><tr><td><b>Design task n: …</b></td><td>the statement of a design task, its requirements and specifications, graded (Chapter 8)</td></tr><tr><td><b>Time response</b></td><td>the states, outputs and inputs against time; the boxes above choose which are drawn</td></tr><tr><td><b>Motion</b></td><td>a picture of the example system moving; <b>Play</b> and the slider move the time</td></tr><tr><td><b>Phase plane</b></td><td>the trajectory of two states (chosen in <b>Horizontal</b> and <b>Vertical</b>)</td></tr><tr><td><b>Eigenvalues of A</b></td><td>the eigenvalues in the complex plane and in a table, and the stability; with a control, the poles of the closed loop</td></tr><tr><td><b>State feedback</b></td><td>the gain K, the characteristic polynomial of the closed loop, the largest |u|, the measures of a servo system, P and the cost of LQR</td></tr><tr><td><b>Observer</b></td><td>the gain L of the observer, its poles, the error of the estimate</td></tr><tr><td><b>Digital control</b></td><td>A_d, B_d, the z-plane, the pulse transfer function, the controller as a program</td></tr><tr><td><b>Transfer function</b></td><td>the transfer function from an input to an output, its poles and zeros, the measures of the step response; with several inputs and outputs, the transfer function matrix</td></tr><tr><td><b>Controllability and observability</b></td><td>the ranks of the controllability and observability matrices, the test of each eigenvalue, the canonical forms</td></tr><tr><td><b>State equation</b></td><td>the A, B, C, D in use</td></tr></table>\n<h3 id=\"34-moving-the-panels-and-changing-their-sizes\">3.4 Moving the panels and changing their sizes</h3>\n<p>As in SigmaOmega, the panels can be moved and their sizes changed. They are in rows, of up to three panels side by side.</p>\n<ul><li><b>Moving</b>: drag the ⠿ at the top left of a panel. Dropped beside another panel, it joins that row; dropped between two rows (near the top or bottom edge of a panel), it gets a row of its own. A blue line shows where it goes. With ⠿ chosen, the arrow keys move it too (← → within its row, ↑ ↓ to the row above or below).</li><li><b>Height</b>: in a panel with a drawing, drag its bottom edge to change the height of the drawing.</li><li><b>Width</b>: drag the border between two panels side by side to share their width; the right edge of the settings sets their width.</li></ul>\n<p>The edges and borders move with the arrow keys too, and a double-click puts them back to their first size. Esc during a drag puts everything back. The layout is kept in the browser for the next visit; <b>Reset the layout</b> brings back the first one. On a narrow screen the panels are in one column.</p>\n<h2 id=\"4-setting-up-the-system\">4. Setting up the system</h2>\n<h3 id=\"41-the-example-systems\">4.1 The example systems</h3>\n<p>Choose one in <b>System › Model</b>. The parameters start at the values of the table and can be changed below it.</p>\n<table><tr><th>Model</th><th>States</th><th>Inputs</th><th>Outputs</th><th>Parameters</th></tr><tr><td>DC motor</td><td>ω, i</td><td>v</td><td>ω</td><td>J, b, K, R, L</td></tr><tr><td>Mass-spring-damper</td><td>x, v</td><td>f</td><td>x</td><td>m, c, k</td></tr><tr><td>Cart inverted pendulum</td><td>x, θ, ẋ, θ̇</td><td>f</td><td>x, θ</td><td>M, m, l, g</td></tr><tr><td>Four-tank system</td><td>h1 … h4</td><td>v1, v2</td><td>h1, h2</td><td>S, a, k, γ1, γ2, v0, g</td></tr></table>\n<p>The cart inverted pendulum is linearized about the upright position, the four-tank system about its operating point. For these two, <b>Compare with the model before linearization</b> draws the response of the equations of motion before linearization (Runge–Kutta), dotted. With a state feedback or a servo system, the same controller acts on that model too. The states and outputs of the four-tank system are the deviations from the operating point, and its <b>End time</b> starts at 300 s.</p>\n<p><b>Edit as matrices</b> switches to the system <b>Matrices (enter A, B, C, D)</b> with the matrices of the example copied, to be edited.</p>\n<h3 id=\"42-writing-matrices\">4.2 Writing matrices</h3>\n<p>With <b>Matrices (enter A, B, C, D)</b> you write A, B, C, D:</p>\n<ul><li>spaces or commas between the elements of a row, semicolons between rows: <code>[0 1; -2 -3]</code> (the outer <code>[ ]</code> may be left out);</li><li>elements may be expressions (<code>2*pi</code>, <code>sqrt(2)</code>, <code>1e-3</code>), but not the symbols of parameters;</li><li>an empty D is a zero matrix. Up to 20 states.</li></ul>\n<h3 id=\"43-entering-a-transfer-function\">4.3 Entering a transfer function</h3>\n<p>With <b>Transfer function N(s)/D(s)</b> you write the coefficients of the numerator and the denominator in descending powers of s, as <code>[1 3 2]</code>. <b>Realization</b> chooses <b>Controllable canonical form</b> or <b>Observable canonical form</b> for A, B, C, D.</p>\n<h3 id=\"44-initial-state-reference-input-and-end-time\">4.4 Initial state, reference (input) and end time</h3>\n<ul><li><b>Initial state › x(0)</b>: as <code>[1; 0]</code> (a row or a column). Empty: zero.</li><li><b>Reference (input) › Kind</b>: <b>None (zero-input response)</b>, <b>Step</b>, <b>Impulse</b>, <b>Sine</b>, <b>Ramp</b>. With several inputs, <b>Applied to</b> chooses one. In a servo system the input is the reference r.</li><li><b>End time (s)</b> in the panel <b>Time response</b>: how long the response is computed.</li></ul>\n<p>The response at the sampling times is exact: it is computed with the matrix exponential of the system joined with the system that makes the input.</p>\n<h2 id=\"5-reading-the-panels\">5. Reading the panels</h2>\n<h3 id=\"51-time-response-and-motion\">5.1 Time response and motion</h3>\n<p><b>Time response</b> draws the quantities chosen (<b>States</b>, <b>Outputs</b>, <b>Inputs</b>) against time. The response of the model before linearization and the estimate of an observer are drawn over them; the legend gives the kind of each line. <b>Motion</b> draws the example system in the state at the time of the slider.</p>\n<h3 id=\"52-phase-plane\">5.2 Phase plane</h3>\n<p>The trajectory with two states as axes. For a system of two states, arrows show the direction of dx/dt and lines the directions of the eigenvectors: starting on the eigenvector of a real eigenvalue, the state moves towards the origin (or away from it) along that direction.</p>\n<h3 id=\"53-eigenvalues-and-stability\">5.3 Eigenvalues and stability</h3>\n<p><b>Eigenvalues of A</b> draws the eigenvalues as × in the complex plane and gives their real and imaginary parts in a table. The system is asymptotically stable when every real part is negative. With a control, the poles of the closed loop are the red ×, and the eigenvalues of A are kept in another colour. With an observer its poles are the blue ×, and the table gives the poles of the whole loop.</p>\n<h3 id=\"54-transfer-function\">5.4 Transfer function</h3>\n<p><b>Transfer function</b> gives the transfer function from the input to the output chosen, with its poles (×), zeros (○) and gain at s = 0. For a stable system with a nonzero final value it gives the measures of the step response: rise time (10–90 %), overshoot relative to the final value, peak time and settling time (2 %). When a pole and a zero are at the same place it says that a part of the system is not moved by this input or not seen in this output (Chapter 6 of the textbook).</p>\n<h3 id=\"55-controllability-and-observability\">5.5 Controllability and observability</h3>\n<p>The controllability and observability matrices, their ranks and the conclusions, and the test of each eigenvalue (the PBH test). For one input and one output it also gives the controllable and observable canonical forms; <b>Use these matrices</b> switches to that form.</p>\n<h2 id=\"6-designing-control\">6. Designing control</h2>\n<h3 id=\"61-state-feedback-and-pole-placement\">6.1 State feedback and pole placement</h3>\n<p>Choose <b>State feedback u = −Kx + v</b> in <b>Control › Control</b>. <b>Gain K</b> is found in one of three ways:</p>\n<ul><li><b>Pole placement</b>: write the poles of the closed loop in <b>Poles</b> as <code>-2, -3, -1±2j</code> (± gives a conjugate pair). For one input K is found by Ackermann's formula. The poles can also be dragged: the red × in the plot of the eigenvalues.</li><li><b>Enter K</b>: write K as a matrix.</li><li><b>LQR (weights Q, R)</b>: section 6.2.</li></ul>\n<p>The input set in <b>Reference (input)</b> becomes v, added to −Kx. The panel <b>State feedback</b> gives K, the characteristic polynomial det(sI − A + BK) of the closed loop and the largest \\|u\\|.</p>\n<p>With several inputs, <b>Several inputs</b> chooses <b>The smallest gain found</b> (of the gains found by several methods, the one of the smallest Frobenius norm) or <b>Join the inputs by weights g</b> (u = g w joins the inputs into one, and K = g k: the method of the textbook).</p>\n<p></p>\n<h3 id=\"62-optimal-control-lqr\">6.2 Optimal control (LQR)</h3>\n<p>Choose <b>LQR (weights Q, R)</b> in <b>Gain K</b> and write the weights of the cost J = ∫(xᵀQx + uᵀRu)dt: Q of the states and R of the inputs, as matrices or as the rows of their diagonals (<code>[1 10 1 1]</code>). The panel gives the solution P of the Riccati equation, the least cost J = x(0)ᵀP x(0) from x(0) and, for one input, the smallest return difference |1 + K(jωI − A)⁻¹B| (at least 1: the circle condition). In a servo system with an integrator Q has n + 1 rows, the last for the integral of the error.</p>\n<h3 id=\"63-servo-systems\">6.3 Servo systems</h3>\n<p>Choose <b>Servo: precompensation</b> or <b>Servo: integrator</b> in <b>Control › Control</b>. The input set in <b>Reference (input)</b> becomes the reference r, followed by the output chosen in <b>Output followed</b>.</p>\n<ul><li>Precompensation: u = −Kx + N r, with N for a DC gain of 1. An error of the model or a disturbance leaves a steady-state error.</li><li>Integrator: u = −Kx + kI∫(r − y)dt, with K and kI from the n + 1 poles of the augmented system (or from LQR). A step disturbance or an error of the model leaves no steady-state error.</li></ul>\n<p>The panel gives the final value, the error at the end, the overshoot (relative to the final value), the rise time, the settling time and the largest \\|u\\|, measured before a disturbance starts. Limits written in <b>Specifications (blank: not checked)</b> are marked ✓ when met and ✗ when not.</p>\n<p>With several outputs, <b>All outputs</b> in <b>Output followed</b> makes each output follow a reference of its own (precompensation by the inverse of the DC gain, or an integrator for each output).</p>\n<h3 id=\"64-disturbances-and-model-errors\">6.4 Disturbances and model errors</h3>\n<ul><li><b>Disturbance</b>: d is added to the input of the plant (the plant receives u + d): its <b>Kind</b> (step, sine), <b>Amplitude</b>, start time (<b>From the time</b>) and, for a sine, <b>Angular frequency</b>.</li><li><b>Plant simulated › The plant differs from the model used in the design</b>: the plant simulated gets parameters of its own, while the design keeps the model, to test how robust a design is.</li></ul>\n<h3 id=\"65-observers\">6.5 Observers</h3>\n<p>Choose <b>Full-order observer</b> (n poles) or <b>Reduced-order observer</b> (n − p poles, p the number of outputs) in <b>Observer › Observer</b> and write its <b>Poles</b>. The observer estimates the state from the outputs y and the input u; with a control, the controller uses the estimate x̂ in place of x. <b>x̂(0)</b> is the initial estimate (empty: zero). <b>Noise › Measurement noise (standard deviation)</b> adds normal noise to the measured outputs (the same settings give the same noise).</p>\n<p>The time response draws the estimate too. The table of the poles gives those of the whole loop: the poles of the control and of the observer together (the separation theorem). The panel <b>Observer</b> gives the gain L, the poles, the error of the estimate at the end and the transfer function of the controller with the estimate. The poles of the observer can be dragged: the blue ×.</p>\n<p></p>\n<h3 id=\"66-digital-control\">6.6 Digital control</h3>\n<p>Tick <b>Digital control › Sample with a zero-order hold</b>: the controller measures at the sampling times t = kT, computes the input and holds it until the next sample, while the plant moves in continuous time.</p>\n<ul><li><b>Sampling period T</b>.</li><li><b>Design</b>: <b>In continuous time, then sampled</b> (the poles or K of the continuous-time design as they are) or <b>For the discrete-time model (poles as z)</b> (the poles written as z, 0 for deadbeat control; LQR with the cost Σ(xᵀQx + uᵀRu); a full-order prediction observer). Changing the design rewrites the poles between s and z by z = e^{sT}.</li><li><b>Delay of one sample</b>: the input computed is applied at the next sample.</li><li><b>Resolution of the A/D conversion</b>: the measured outputs are rounded to its steps.</li></ul>\n<p>The panel <b>Digital control</b> gives A_d, B_d, the z-plane with the unit circle (the eigenvalues of A_d and the poles of the sampled loop) and the pulse transfer function; the loop is stable when every pole is inside the unit circle. With the continuous-time design the time response also draws the response of the continuous-time control. <b>Update equations of the controller</b> writes the controller as a program in C or Python (<b>Copy</b>).</p>\n<p></p>\n<h3 id=\"67-several-inputs-and-outputs\">6.7 Several inputs and outputs</h3>\n<p>For a system with several inputs or outputs (the four-tank system, or matrices), the panel <b>Transfer function</b> gives the transfer function matrix G(s), its DC gain G(0) and the relative gain array Λ: a diagonal close to 1 means little interaction, elements off the diagonal far from 0 and 1 mean strong interaction. Pole placement is as in section 6.1, servo systems as in section 6.3.</p>\n<p></p>\n<h2 id=\"7-writing-the-inputs-a-summary\">7. Writing the inputs: a summary</h2>\n<table><tr><th>Field</th><th>How</th><th>Example</th></tr><tr><td>Matrices A, B, C, D, K</td><td>spaces or commas in a row, semicolons between rows</td><td><code>[0 1; -2 -3]</code></td></tr><tr><td>Vectors x(0), x̂(0)</td><td>a row or a column</td><td><code>[1; 0]</code>, <code>[1 0]</code></td></tr><tr><td>Poles</td><td>separated by commas; ± for a conjugate pair; z with the discrete-time design</td><td><code>-2, -3, -1±2j</code>, <code>0.5, 0</code></td></tr><tr><td>Weights Q, R</td><td>a matrix, or the row of its diagonal</td><td><code>[1 10 1 1]</code>, <code>[0.1]</code></td></tr><tr><td>Weights g</td><td>one element for each input</td><td><code>[1 2]</code></td></tr><tr><td>Numbers</td><td>expressions too</td><td><code>2*pi</code>, <code>sqrt(2)</code>, <code>1e-3</code></td></tr></table>\n<h2 id=\"8-design-tasks\">8. Design tasks</h2>\n<h3 id=\"81-the-kinds-of-task\">8.1 The kinds of task</h3>\n<p>Choose the kind in <b>Design task › Task</b> and enter a <b>Number</b>. Each number draws the parameters of the plant and the conditions (reference, disturbance, initial state, noise, sampling period) at random, and the same number always gives the same task: with a number for each student, each gets a task of their own.</p>\n<table><tr><th>Task</th><th>Goal</th><th>Requirements</th><th>Textbook</th></tr><tr><td>Integral servo of a DC motor</td><td>the angular velocity follows a step reference; a step disturbance is rejected</td><td>an integral servo system</td><td>Chapter 8</td></tr><tr><td>State feedback with an observer</td><td>a mass-spring-damper, only its position measured with noise, brought back to 0</td><td>a state feedback and an observer</td><td>Chapters 9, 10</td></tr><tr><td>Cart inverted pendulum (integral servo)</td><td>the cart moved to a position, the pendulum kept upright; the specifications also met by the model before linearization</td><td>an integral servo system following x</td><td>Chapters 8, 11</td></tr><tr><td>Digital control of a DC motor</td><td>the first task by a digital controller with a delay of one sample</td><td>an integral servo system, digital control</td><td>Chapter 13</td></tr></table>\n<h3 id=\"82-working-on-a-task\">8.2 Working on a task</h3>\n<ol><li>Choose the <b>Task</b> and the <b>Number</b>, then press <b>Start the task</b>: the plant and the conditions are set, and the control is removed.</li><li>The panel <b>Design task n: …</b> gives the statement, the parameters of the plant, and the table of the requirements and specifications.</li><li>Design the controller with the features of Chapter 6. Each change is graded again: ✓ for what is met, ✗ for what is not. When everything is met the panel says “All the requirements and specifications are met.”</li></ol>\n<p>Every specification is an upper limit:</p>\n<table><tr><th>Specification</th><th>How it is measured</th></tr><tr><td>Overshoot (%)</td><td>the overshoot of the output followed, relative to its final value (before the disturbance starts)</td></tr><tr><td>Settling time (2 %) (s)</td><td>the time after which it stays within ±2 % of the final value (before the disturbance starts)</td></tr><tr><td>Largest |u|</td><td>the largest absolute value of the input over the whole response</td></tr><tr><td>Error |r − y| at the end</td><td>the difference of the reference and the output at the end time</td></tr><tr><td>Largest |θ| (rad)</td><td>the largest absolute value of the angle of the pendulum</td></tr><tr><td>Time until |x| stays within 5 % of x(0) (s)</td><td>the time after which |x| ≤ 0.05 |x(0)| holds</td></tr></table>\n<p>If the parameters of the plant or the conditions of the task (input, disturbance, initial state, noise, end time, sampling) are changed, the panel says so and the task is not met; <b>Start the task</b> sets them again.</p>\n<h3 id=\"83-the-reference-design\">8.3 The reference design</h3>\n<p><b>Reference design</b> replaces your design by one that meets the task (pole placement or LQR, with an observer or sampling when the task needs one). The specifications are the performance of this reference design with some slack, so every task can be met. It is only one answer: change the poles or the weights to find designs that meet the specifications with more margin, or with a smaller \\|u\\|.</p>\n<p></p>\n<h3 id=\"84-in-a-class\">8.4 In a class</h3>\n<ul><li>Give the kind and the number of a task. Students hand in their design by <b>Copy link</b> or <b>Save</b>: the link or the file holds the task (kind and number) and the whole design, and opening it shows the same grading.</li><li>The grading is done in the browser; no marks are recorded or sent anywhere.</li></ul>\n<h2 id=\"9-saving-and-sharing\">9. Saving and sharing</h2>\n<ul><li><b>Copy link</b>: a link with the settings in its address, as <code>#lang=…&amp;s=…</code>; opening it starts with the same settings. The links of the Web edition of the textbook have the same form.</li><li><b>Save</b>, <b>Open</b>: the settings in a JSON file.</li><li>The language is chosen in the header; the settings stay as they are.</li></ul>\n<h2 id=\"10-the-textbook\">10. The textbook</h2>\n<p>Each chapter of <i>Hands-On Modern Control</i> has boxes “Try it in LambdaPhi”; in the Web edition they have links that open LambdaPhi with their settings.</p>\n<table><tr><th>Textbook</th><th>Features of LambdaPhi</th></tr><tr><td>Chapters 1–3</td><td>example systems, matrices, time response, phase plane, eigenvalues</td></tr><tr><td>Chapter 4</td><td>transfer functions, realizations in canonical forms</td></tr><tr><td>Chapters 5, 6</td><td>controllability and observability, canonical forms</td></tr><tr><td>Chapter 7</td><td>state feedback, pole placement</td></tr><tr><td>Chapter 8</td><td>servo systems, disturbances, model errors, design tasks</td></tr><tr><td>Chapters 9, 10</td><td>observers, the joined system, measurement noise</td></tr><tr><td>Chapter 11</td><td>LQR</td></tr><tr><td>Chapters 12, 13</td><td>sampling, digital control</td></tr><tr><td>Chapter 14</td><td>several inputs and outputs</td></tr></table>","ja":"<h1 id=\"lambdaphi-利用者マニュアル\">LambdaPhi 利用者マニュアル</h1>\n<p>状態空間 制御シミュレーター</p>\n<p><b>版 1.1.6</b>（2026-12-15）</p>\n<p>古賀 雅伸（Masanobu Koga）、九州工業大学（Kyushu Institute of Technology）</p>\n<p>日本語 | English</p>\n<blockquote><p>このマニュアルは、シミュレーターのボタン <b>マニュアル</b> で開くものと同じです。画面の名前は日本語表示のときのものです。スクリーンショットは GitHub で見る版にだけ入っています。</p></blockquote>\n<h2 id=\"目次\">目次</h2>\n<ul><li><a href=\"#1-はじめに\">1. はじめに</a></li><li><a href=\"#11-lambdaphi-とは\">1.1 LambdaPhi とは</a></li><li><a href=\"#12-動作環境と開き方\">1.2 動作環境と開き方</a></li><li><a href=\"#13-画面の名前の表記\">1.3 画面の名前の表記</a></li><li><a href=\"#2-クイックスタート\">2. クイックスタート</a></li><li><a href=\"#3-画面の構成\">3. 画面の構成</a></li><li><a href=\"#31-ヘッダーとツールバー\">3.1 ヘッダーとツールバー</a></li><li><a href=\"#32-設定パネル\">3.2 設定パネル</a></li><li><a href=\"#33-図とパネル\">3.3 図とパネル</a></li><li><a href=\"#34-区画の移動と大きさ\">3.4 区画の移動と大きさ</a></li><li><a href=\"#4-系を設定する\">4. 系を設定する</a></li><li><a href=\"#41-例の系\">4.1 例の系</a></li><li><a href=\"#42-行列の書き方\">4.2 行列の書き方</a></li><li><a href=\"#43-伝達関数で入れる\">4.3 伝達関数で入れる</a></li><li><a href=\"#44-初期状態目標値入力終了時刻\">4.4 初期状態、目標値（入力）、終了時刻</a></li><li><a href=\"#5-図を読む\">5. 図を読む</a></li><li><a href=\"#51-時間応答と動き\">5.1 時間応答と動き</a></li><li><a href=\"#52-位相面\">5.2 位相面</a></li><li><a href=\"#53-固有値と安定性\">5.3 固有値と安定性</a></li><li><a href=\"#54-伝達関数\">5.4 伝達関数</a></li><li><a href=\"#55-可制御性と可観測性\">5.5 可制御性と可観測性</a></li><li><a href=\"#6-制御系を設計する\">6. 制御系を設計する</a></li><li><a href=\"#61-状態フィードバックと極配置\">6.1 状態フィードバックと極配置</a></li><li><a href=\"#62-最適制御lqr\">6.2 最適制御（LQR）</a></li><li><a href=\"#63-サーボ系\">6.3 サーボ系</a></li><li><a href=\"#64-外乱とモデルの誤差\">6.4 外乱とモデルの誤差</a></li><li><a href=\"#65-オブザーバ\">6.5 オブザーバ</a></li><li><a href=\"#66-ディジタル制御\">6.6 ディジタル制御</a></li><li><a href=\"#67-多入出力系\">6.7 多入出力系</a></li><li><a href=\"#7-入力の書き方のまとめ\">7. 入力の書き方のまとめ</a></li><li><a href=\"#8-設計課題\">8. 設計課題</a></li><li><a href=\"#81-課題の種類\">8.1 課題の種類</a></li><li><a href=\"#82-課題を解く\">8.2 課題を解く</a></li><li><a href=\"#83-参考の設計\">8.3 参考の設計</a></li><li><a href=\"#84-授業での使い方\">8.4 授業での使い方</a></li><li><a href=\"#9-保存と共有\">9. 保存と共有</a></li><li><a href=\"#10-教科書との関係\">10. 教科書との関係</a></li></ul>\n<h2 id=\"1-はじめに\">1. はじめに</h2>\n<h3 id=\"11-lambdaphi-とは\">1.1 LambdaPhi とは</h3>\n<p>LambdaPhi（λΦ：固有値 λ と遷移行列 Φ）は、ブラウザで動く状態方程式のシミュレーターです。</p>\n<p>dx/dt = A x + B u、　y = C x + D u</p>\n<p>の系を、例の系（DC モーター、ばね・質量・ダンパ、台車型倒立振子、4 タンク系）から選ぶか、行列 A、B、C、D を書いて入れ、その応答、固有値、伝達関数、可制御性と可観測性を見ます。状態フィードバック（極配置と LQR）、サーボ系、オブザーバ、ディジタル制御、多入出力系の制御を設計して、その応答をすぐに確かめられます。設計課題は、番号ごとに違う課題を出し、設計が仕様を満たすかを採点します。</p>\n<p>現代制御の講義と教科書『動かしてわかる現代制御』（Hands-On Modern Control）のために作りました。古典制御のシミュレーター SigmaOmega の姉妹のアプリです。</p>\n<h3 id=\"12-動作環境と開き方\">1.2 動作環境と開き方</h3>\n<p>1 つの HTML ファイルで、最近の Chrome、Edge、Firefox、Safari で動きます。インストールは要りません。計算はすべてブラウザの中で行い、設定をどこかへ送ることはありません。教科書の Web 版のリンクを押すと、その例や問題の設定で開きます。</p>\n<h3 id=\"13-画面の名前の表記\">1.3 画面の名前の表記</h3>\n<p>このマニュアルでは、画面に表示される名前を <b>太字</b> で書きます。設定パネルの項目は「小見出し › 項目」と書き（例：<b>制御 › 制御</b>）、小見出しのない区画では「区画 › 項目」と書きます（例：<b>外乱 › 種類</b>）。</p>\n<h2 id=\"2-クイックスタート\">2. クイックスタート</h2>\n<ol><li><b>系 › モデル</b> で <b>台車型倒立振子</b> を選び、<b>初期状態 › x(0)</b> に <code>[0; 0.1; 0; 0]</code> と書き、<b>目標値（入力） › 種類</b> を <b>なし（零入力応答）</b> にします。振子が 0.1 rad 傾いた状態から始まります。</li><li><b>時間応答</b> と <b>動き</b> を見ます。直立の位置は不安定なので、振子は倒れます。<b>A の固有値</b> に正の実部の固有値があります。</li><li><b>制御 › 制御</b> で <b>状態フィードバック u = −Kx + v</b> を選び、<b>極</b> に <code>-2, -3, -2±1j</code> と書きます。閉ループの極がその位置になるゲイン K が求まり、振子は立ったまま戻ります。</li><li><b>系 › 線形化する前のモデルと比べる</b> に印を付けると、運動方程式そのものの応答を点線で重ねます。初期の傾きを大きくすると、線形化したモデルとの違いが見えます。</li><li><b>リンクをコピー</b> で、この設定を開くリンクを得ます。</li></ol>\n<p></p>\n<h2 id=\"3-画面の構成\">3. 画面の構成</h2>\n<h3 id=\"31-ヘッダーとツールバー\">3.1 ヘッダーとツールバー</h3>\n<p>ヘッダーには名前、言語の選択（日本語・English）、版番号があります。ツールバーのボタンは次のとおりです。</p>\n<table><tr><th>ボタン</th><th>働き</th></tr><tr><td><b>リンクをコピー</b></td><td>設定をアドレスに入れたリンクをクリップボードにコピーする</td></tr><tr><td><b>ファイルに保存</b></td><td>設定を JSON ファイルに保存する</td></tr><tr><td><b>ファイルを開く</b></td><td>保存したファイルの設定を開く</td></tr><tr><td><b>初期値に戻す</b></td><td>すべての設定を初めの値に戻す</td></tr><tr><td><b>配置を元に戻す</b></td><td>図の区画の並び方と大きさ、設定パネルの幅を初めに戻す（3.4）</td></tr><tr><td><b>マニュアル</b></td><td>このマニュアルを開く</td></tr></table>\n<h3 id=\"32-設定パネル\">3.2 設定パネル</h3>\n<p>左の設定パネルは、<b>設計課題</b> の下に、制御系の部分ごとの区画が並びます：<b>制御対象</b>（小見出し <b>系</b>、<b>初期状態</b>、<b>シミュレーションする制御対象</b>）、<b>制御器</b>（<b>制御</b>、<b>オブザーバ</b>、<b>ディジタル制御</b>）、<b>目標値（入力）</b>、<b>外乱</b>、<b>雑音</b>。応答を計算する時間の長さ（終了時刻）は、<b>時間応答</b> のパネルで設定します。値を変えるとすぐに計算し直します。書いた式や行列が読めないときは、その下に赤い文字で理由を示します。</p>\n<h3 id=\"33-図とパネル\">3.3 図とパネル</h3>\n<p>右には次のパネルが並びます。使う機能に応じて現れるパネルもあります。</p>\n<table><tr><th>パネル</th><th>内容</th></tr><tr><td><b>設計課題 n：…</b></td><td>設計課題の文、求める構成、仕様と採点（第 8 章）</td></tr><tr><td><b>時間応答</b></td><td>状態、出力、入力の時間応答。凡例の上の印で、どれを描くかを選ぶ</td></tr><tr><td><b>動き</b></td><td>例の系の動きの絵。<b>再生</b> とスライダーで時刻を動かす</td></tr><tr><td><b>位相面</b></td><td>2 つの状態の軌道（<b>横軸</b>、<b>縦軸</b> で選ぶ）</td></tr><tr><td><b>A の固有値</b></td><td>複素平面の固有値と表、安定性の判定。制御があれば閉ループの極</td></tr><tr><td><b>状態フィードバック</b></td><td>ゲイン K、閉ループの特性多項式、|u| の最大値、サーボ系の指標、LQR の P と評価関数</td></tr><tr><td><b>オブザーバ</b></td><td>オブザーバのゲイン L、極、推定の誤差</td></tr><tr><td><b>ディジタル制御</b></td><td>A_d、B_d、z 平面、パルス伝達関数、制御器の更新式のプログラム</td></tr><tr><td><b>伝達関数</b></td><td>入力から出力までの伝達関数、極と零点、ステップ応答の指標。多入出力系では伝達関数行列</td></tr><tr><td><b>可制御性と可観測性</b></td><td>可制御行列と可観測行列のランク、固有値ごとの判定、正準形</td></tr><tr><td><b>状態方程式</b></td><td>いま使っている A、B、C、D</td></tr></table>\n<h3 id=\"34-区画の移動と大きさ\">3.4 区画の移動と大きさ</h3>\n<p>SigmaOmega と同じように、図の区画を動かしたり、大きさを変えたりできます。区画は段に並び、1 つの段には 3 つまで横に並べられます。</p>\n<ul><li><b>移動</b>：区画の左上の ⠿ をドラッグし、ほかの区画の横に置くと同じ段に並び、2 つの段の間（区画の上下の縁の近く）に置くとその区画だけの段になります。落とす場所は青い線で示します。⠿ を選んで矢印キーを押しても動かせます（←→ で段の中、↑↓ で上下の段へ）。</li><li><b>高さ</b>：図のある区画は、その下の縁をドラッグすると図の高さが変わります。</li><li><b>幅</b>：横に並んだ 2 つの区画の境をドラッグすると、2 つの幅の割合が変わります。設定パネルの幅は、その右の縁で変えます。</li></ul>\n<p>縁と境は矢印キーでも動かせ、ダブルクリックで初めの大きさに戻ります。ドラッグの途中で Esc を押すと、動かす前に戻ります。配置はブラウザに保存され、次に開いたときも同じです。<b>配置を元に戻す</b> で初めの配置に戻ります。画面の幅が狭いときは、区画は 1 列に並びます。</p>\n<h2 id=\"4-系を設定する\">4. 系を設定する</h2>\n<h3 id=\"41-例の系\">4.1 例の系</h3>\n<p><b>系 › モデル</b> で選びます。パラメータは表の値を初めの値とし、その下の欄で変えられます。</p>\n<table><tr><th>モデル</th><th>状態</th><th>入力</th><th>出力</th><th>パラメータ</th></tr><tr><td>DC モーター</td><td>ω、i</td><td>v</td><td>ω</td><td>J、b、K、R、L</td></tr><tr><td>ばね・質量・ダンパ</td><td>x、v</td><td>f</td><td>x</td><td>m、c、k</td></tr><tr><td>台車型倒立振子</td><td>x、θ、ẋ、θ̇</td><td>f</td><td>x、θ</td><td>M、m、l、g</td></tr><tr><td>4 タンク系</td><td>h1〜h4</td><td>v1、v2</td><td>h1、h2</td><td>S、a、k、γ1、γ2、v0、g</td></tr></table>\n<p>台車型倒立振子は直立の位置で、4 タンク系は動作点で線形化したモデルです。この 2 つは <b>線形化する前のモデルと比べる</b> で、線形化する前の運動方程式の応答（ルンゲ・クッタ法）を点線で重ねられます。状態フィードバックやサーボ系を設計したときは、同じ制御器を線形化する前のモデルにもかけます。4 タンク系の状態と出力は動作点からのずれで、<b>終了時刻</b> の初めの値は 300 s です。</p>\n<p><b>行列として編集</b> を押すと、例の系の行列をそのまま写した <b>行列（A・B・C・D を入れる）</b> の系に切り替わり、要素を書き換えられます。</p>\n<h3 id=\"42-行列の書き方\">4.2 行列の書き方</h3>\n<p><b>行列（A・B・C・D を入れる）</b> を選ぶと A、B、C、D を書けます。</p>\n<ul><li>行の中は空白かコンマ、行の区切りはセミコロン：<code>[0 1; -2 -3]</code>。外側の <code>[ ]</code> は省いてもかまいません。</li><li>要素には式が使えます（<code>2*pi</code>、<code>sqrt(2)</code>、<code>1e-3</code>）。パラメータの記号は使えません。</li><li>D を空欄にすると零行列です。状態は 20 個まで使えます。</li></ul>\n<h3 id=\"43-伝達関数で入れる\">4.3 伝達関数で入れる</h3>\n<p><b>伝達関数 N(s)/D(s)</b> を選ぶと、分子と分母の係数を降べきの順に <code>[1 3 2]</code> の形で書きます。<b>実現</b> で <b>可制御正準形</b> か <b>可観測正準形</b> を選ぶと、その形の A、B、C、D になります。</p>\n<h3 id=\"44-初期状態目標値入力終了時刻\">4.4 初期状態、目標値（入力）、終了時刻</h3>\n<ul><li><b>初期状態 › x(0)</b>：<code>[1; 0]</code> の形（行でも列でもよい）。空欄なら零です。</li><li><b>目標値（入力） › 種類</b>：<b>なし（零入力応答）</b>、<b>ステップ</b>、<b>インパルス</b>、<b>正弦波</b>、<b>ランプ</b>。入力が複数ある系では <b>加える入力</b> で 1 つを選びます。サーボ系ではこれが目標値 r になります。</li><li><b>時間応答</b> のパネルの <b>終了時刻 (s)</b>：応答を計算する時間の長さです。</li></ul>\n<p>サンプル時刻での応答は、入力を作る系と結合した系の行列指数関数で厳密に計算します。</p>\n<h2 id=\"5-図を読む\">5. 図を読む</h2>\n<h3 id=\"51-時間応答と動き\">5.1 時間応答と動き</h3>\n<p><b>時間応答</b> は、選んだ量（<b>状態</b>、<b>出力</b>、<b>入力</b>）を時間に対して描きます。線形化する前のモデルの応答やオブザーバの推定値も重ねて描き、凡例に線の種類を示します。<b>動き</b> は、スライダーの時刻の状態で例の系を描きます。</p>\n<h3 id=\"52-位相面\">5.2 位相面</h3>\n<p>2 つの状態を軸にした軌道です。状態が 2 つの系では、dx/dt の向きの矢印と固有ベクトルの向きも描きます。実数の固有値の固有ベクトルに沿って始めると、その方向のまま原点に近づく（または離れる）ことが分かります。</p>\n<h3 id=\"53-固有値と安定性\">5.3 固有値と安定性</h3>\n<p><b>A の固有値</b> は固有値を複素平面に × で描き、表に実部と虚部を示します。すべての実部が負なら漸近安定です。制御があると閉ループの極を赤い × で描き、元の固有値も別の色で残します。オブザーバがあると、その極を青い × で描き、表は閉ループ全体の極になります。</p>\n<h3 id=\"54-伝達関数\">5.4 伝達関数</h3>\n<p><b>伝達関数</b> は、選んだ入力から出力までの伝達関数を、極（×）と零点（○）、s = 0 のゲインとともに示します。安定で最終値が 0 でなければ、ステップ応答の指標（立ち上がり時間（10〜90 %）、最終値に対する行き過ぎ量、行き過ぎ時間、整定時間（2 %））も示します。極と零点が同じ位置にあるときは、その入力で動かない部分か、その出力に見えない部分があることを注意します（教科書の第 6 章）。</p>\n<h3 id=\"55-可制御性と可観測性\">5.5 可制御性と可観測性</h3>\n<p>可制御行列と可観測行列、それらのランクと判定、固有値ごとの判定（PBH の判定）を示します。1 入力 1 出力の系では可制御正準形と可観測正準形を示し、<b>この行列を使う</b> でその形の系に切り替えられます。</p>\n<h2 id=\"6-制御系を設計する\">6. 制御系を設計する</h2>\n<h3 id=\"61-状態フィードバックと極配置\">6.1 状態フィードバックと極配置</h3>\n<p><b>制御 › 制御</b> で <b>状態フィードバック u = −Kx + v</b> を選びます。<b>ゲイン K</b> の求め方は次の 3 つです。</p>\n<ul><li><b>極配置</b>：<b>極</b> に閉ループの極を <code>-2, -3, -1±2j</code> の形で書きます（± は共役な対）。1 入力の系ではアッカーマンの式で K を求めます。極は固有値の図の赤い × をドラッグしても動かせます。</li><li><b>直接入れる</b>：K を行列で書きます。</li><li><b>LQR（重み Q，R）</b>：6.2 節。</li></ul>\n<p><b>目標値（入力）</b> で設定した入力は v になり、−Kx に加わります。<b>状態フィードバック</b> のパネルに K、閉ループの特性多項式 det(sI − A + BK)、\\|u\\| の最大値を示します。</p>\n<p>入力が複数の系では、<b>入力が複数のとき</b> で <b>見つかった最小のゲイン</b>（いくつかの方法で求めた K のうちフロベニウスノルムが最小のもの）か <b>入力を重み g でまとめる</b>（u = g w として 1 入力にまとめ、K = g k。教科書の方法）を選びます。</p>\n<p></p>\n<h3 id=\"62-最適制御lqr\">6.2 最適制御（LQR）</h3>\n<p><b>ゲイン K</b> で <b>LQR（重み Q，R）</b> を選び、評価関数 J = ∫(xᵀQx + uᵀRu)dt の重み Q（状態）と R（入力）を書きます。行列で書くか、対角要素の行 <code>[1 10 1 1]</code> で書きます。リッカチ方程式の解 P、x(0) からの最小の評価関数 J = x(0)ᵀP x(0)、1 入力の系では還送差 |1 + K(jωI − A)⁻¹B| の最小値（1 以上になる円条件）を示します。積分器のサーボ系では Q は n + 1 行で、最後の行が偏差の積分の重みです。</p>\n<h3 id=\"63-サーボ系\">6.3 サーボ系</h3>\n<p><b>制御 › 制御</b> で <b>サーボ系（前置補償）</b> か <b>サーボ系（積分器）</b> を選びます。<b>目標値（入力）</b> で設定した入力が目標値 r になり、<b>追従させる出力</b> の出力を r に追従させます。</p>\n<ul><li>前置補償：u = −Kx + N r。N は直流ゲインが 1 になるように決めます。モデルの誤差や外乱があると定常偏差が残ります。</li><li>積分器：u = −Kx + kI∫(r − y)dt。拡大系の n + 1 個の極（または LQR）で K と kI を決めます。ステップ状の外乱やモデルの誤差があっても定常偏差が 0 になります。</li></ul>\n<p>パネルには最終値、終端の偏差、行き過ぎ量（最終値に対する）、立ち上がり時間、整定時間、\\|u\\| の最大値を示します。外乱があるときは、外乱が始まる前の応答で測ります。<b>仕様（空欄なら調べない）</b> に上限を書くと、満たせば ✓、満たさなければ ✗ を付けます。</p>\n<p>多出力の系では <b>追従させる出力</b> で <b>すべての出力</b> を選ぶと、出力ごとに目標値を与えるサーボ系（直流ゲインの逆行列による前置補償、または出力ごとの積分器）になります。</p>\n<h3 id=\"64-外乱とモデルの誤差\">6.4 外乱とモデルの誤差</h3>\n<ul><li><b>外乱</b>：制御対象の入力に d を加えます（制御対象は u + d を受け取る）。<b>種類</b>（ステップ、正弦波）、<b>振幅</b>、<b>加え始める時刻</b>、正弦波の <b>角周波数</b> を設定します。</li><li><b>シミュレーションする制御対象 › 制御対象を設計に使うモデルと別にする</b>：シミュレーションする制御対象のパラメータを、設計に使うモデルとは別に変えられます。設計の頑健さを確かめるのに使います。</li></ul>\n<h3 id=\"65-オブザーバ\">6.5 オブザーバ</h3>\n<p><b>オブザーバ › オブザーバ</b> で <b>同一次元オブザーバ</b>（n 個の極）か <b>最小次元オブザーバ</b>（n − p 個の極、p は出力の数）を選び、<b>極</b> を書きます。オブザーバは出力 y と入力 u から状態を推定し、制御があれば制御器は x の代わりに推定値 x̂ を使います。<b>x̂(0)</b> は推定値の初期値です（空欄なら零）。<b>雑音 › 測定ノイズ（標準偏差）</b> で、測る出力に正規分布の雑音を加えます（同じ設定なら同じ雑音）。</p>\n<p>時間応答には推定値を細い線で重ねます。<b>A の固有値</b> の表は閉ループ全体の極（制御の極とオブザーバの極を合わせたもの、分離定理）になります。<b>オブザーバ</b> のパネルにゲイン L、極、終端の推定の誤差、推定値を使った制御器の伝達関数を示します。オブザーバの極は青い × をドラッグして動かせます。</p>\n<p></p>\n<h3 id=\"66-ディジタル制御\">6.6 ディジタル制御</h3>\n<p><b>ディジタル制御 › 零次ホールドでサンプリングする</b> に印を付けると、制御器はサンプリング時刻 t = kT に測って入力を計算し、次のサンプルまで保ちます。制御対象は連続時間で動きます。</p>\n<ul><li><b>サンプリング周期 T</b>。</li><li><b>設計</b>：<b>連続時間で設計してサンプリング</b>（連続時間の極や K をそのまま使う）か、<b>離散時間のモデルで設計（極は z）</b>（極を z で書く。0 を並べると有限整定。LQR は Σ(xᵀQx + uᵀRu) の評価関数。オブザーバは予測型の同一次元オブザーバ）。設計を切り替えると、極を s と z の間で z = e^{sT} により書き換えます。</li><li><b>1 サンプルの遅れ</b>：計算した入力を次のサンプルで加えます。</li><li><b>A/D 変換の分解能</b>：測る出力をその刻みに丸めます。</li></ul>\n<p><b>ディジタル制御</b> のパネルに A_d、B_d、単位円を描いた z 平面（A_d の固有値と、サンプリングした閉ループの極）、パルス伝達関数を示します。すべての極が単位円の中にあれば安定です。連続時間で設計したときは、連続時間の制御の応答を時間応答に重ねます。<b>制御器の更新式</b> は、この制御器を C か Python のプログラムとして書き出します（<b>コピー</b>）。</p>\n<p></p>\n<h3 id=\"67-多入出力系\">6.7 多入出力系</h3>\n<p>入力や出力が複数の系（4 タンク系、または行列で入れた系）では、<b>伝達関数</b> のパネルが伝達関数行列 G(s)、その直流ゲイン G(0)、相対ゲイン行列 Λ を示します。Λ の対角要素が 1 に近ければ干渉は小さく、対角以外の要素が 0 と 1 から離れていれば干渉が強いことを表します。極配置は 6.1 節、サーボ系は 6.3 節のとおりです。</p>\n<p></p>\n<h2 id=\"7-入力の書き方のまとめ\">7. 入力の書き方のまとめ</h2>\n<table><tr><th>欄</th><th>書き方</th><th>例</th></tr><tr><td>行列 A、B、C、D、K</td><td>行は空白かコンマ、行の区切りはセミコロン</td><td><code>[0 1; -2 -3]</code></td></tr><tr><td>ベクトル x(0)、x̂(0)</td><td>行でも列でもよい</td><td><code>[1; 0]</code>、<code>[1 0]</code></td></tr><tr><td>極</td><td>コンマで区切る。± は共役な対。離散時間の設計では z</td><td><code>-2, -3, -1±2j</code>、<code>0.5, 0</code></td></tr><tr><td>重み Q、R</td><td>行列か、対角要素の行</td><td><code>[1 10 1 1]</code>、<code>[0.1]</code></td></tr><tr><td>重み g</td><td>入力の数の要素</td><td><code>[1 2]</code></td></tr><tr><td>数</td><td>式も使える</td><td><code>2*pi</code>、<code>sqrt(2)</code>、<code>1e-3</code></td></tr></table>\n<h2 id=\"8-設計課題\">8. 設計課題</h2>\n<h3 id=\"81-課題の種類\">8.1 課題の種類</h3>\n<p><b>設計課題 › 課題</b> で種類を選び、<b>番号</b> を入れます。番号ごとに制御対象のパラメータと条件（目標値、外乱、初期状態、雑音、サンプリング周期）が乱数で変わり、同じ番号はいつも同じ課題になります。学生ごとに番号を割り当てれば、それぞれ違う課題を出せます。</p>\n<table><tr><th>課題</th><th>内容</th><th>求める構成</th><th>教科書</th></tr><tr><td>DC モーターの積分型サーボ系</td><td>角速度をステップ状の目標値に追従させ、ステップ状の外乱を除去する</td><td>積分型サーボ系</td><td>第 8 章</td></tr><tr><td>オブザーバを使う状態フィードバック</td><td>位置だけを雑音つきで測るばね・質量・ダンパ系を、初期状態から 0 に戻す</td><td>状態フィードバックとオブザーバ</td><td>第 9、10 章</td></tr><tr><td>台車型倒立振子（積分型サーボ系）</td><td>振子を倒さずに台車を目標の位置まで動かす。線形化する前のモデルでも仕様を満たす</td><td>積分型サーボ系、追従させる出力は x</td><td>第 8、11 章</td></tr><tr><td>DC モーターのディジタル制御</td><td>1 サンプルの遅れがあるディジタル制御器で、1 番目の課題と同じことをする</td><td>積分型サーボ系とディジタル制御</td><td>第 13 章</td></tr></table>\n<h3 id=\"82-課題を解く\">8.2 課題を解く</h3>\n<ol><li><b>課題</b> と <b>番号</b> を選び、<b>課題を始める</b> を押します。制御対象と条件が設定され、制御は外れます。</li><li><b>設計課題 n：…</b> のパネルに課題の文、制御対象のパラメータ、求める構成と仕様の表が出ます。</li><li>第 6 章の機能で制御器を設計します。設定を変えるたびに採点し直し、満たした項目に ✓、満たしていない項目に ✗ を付けます。すべて満たすと「構成と仕様をすべて満たしている．」と表示します。</li></ol>\n<p>仕様はすべて上限です。</p>\n<table><tr><th>仕様</th><th>測り方</th></tr><tr><td>行き過ぎ量（%）</td><td>追従させる出力の最終値に対する行き過ぎ量（外乱が始まる前の応答）</td></tr><tr><td>整定時間（2 %）（s）</td><td>最終値の ±2 % に収まるまでの時間（外乱が始まる前の応答）</td></tr><tr><td>|u| の最大値</td><td>応答の全体での入力の絶対値の最大値</td></tr><tr><td>終端の偏差 |r − y|</td><td>終了時刻での目標値と出力の差</td></tr><tr><td>|θ| の最大値（rad）</td><td>振子の角度の絶対値の最大値</td></tr><tr><td>|x| が x(0) の 5 % 以内に収まるまでの時間（s）</td><td>それ以後ずっと |x| ≤ 0.05|x(0)| となる時刻</td></tr></table>\n<p>制御対象のパラメータや課題の条件（入力、外乱、初期状態、雑音、終了時刻、サンプリング）を変えると、パネルに「制御対象または課題の条件が変わっている」と表示し、合格になりません。<b>課題を始める</b> で設定し直せます。</p>\n<h3 id=\"83-参考の設計\">8.3 参考の設計</h3>\n<p><b>参考の設計</b> を押すと、設計を課題を満たす 1 つの設計（極配置か LQR、必要ならオブザーバやサンプリング）に置き換えます。仕様は、この参考の設計の応答に余裕を持たせて決めているので、どの課題も満たす設計があります。参考の設計は答えの 1 つにすぎません。極や重みを変えて、仕様をより余裕を持って満たす設計や、\\|u\\| がより小さい設計を探してください。</p>\n<p></p>\n<h3 id=\"84-授業での使い方\">8.4 授業での使い方</h3>\n<ul><li>課題の種類と番号を指定して出題します。設計したら <b>リンクをコピー</b> か <b>ファイルに保存</b> で提出させます。リンクやファイルには課題（種類と番号）と設計がすべて入っているので、開けば同じ採点が表示されます。</li><li>採点はブラウザの中で行い、成績を記録したり送ったりはしません。</li></ul>\n<h2 id=\"9-保存と共有\">9. 保存と共有</h2>\n<ul><li><b>リンクをコピー</b>：設定を <code>#lang=…&amp;s=…</code> の形でアドレスに入れたリンクを作ります。そのリンクを開くと同じ設定で始まります。教科書の Web 版のリンクも同じ形です。</li><li><b>ファイルに保存</b>、<b>ファイルを開く</b>：設定を JSON ファイルに保存し、また開きます。</li><li>言語はヘッダーで切り替えます。設定はそのまま残ります。</li></ul>\n<h2 id=\"10-教科書との関係\">10. 教科書との関係</h2>\n<p>教科書『動かしてわかる現代制御』の各章には「LambdaPhi で試す」の枠があり、Web 版ではその設定で LambdaPhi を開くリンクが付きます。</p>\n<table><tr><th>教科書</th><th>LambdaPhi の機能</th></tr><tr><td>第 1〜3 章</td><td>例の系、行列の入力、時間応答、位相面、固有値</td></tr><tr><td>第 4 章</td><td>伝達関数、正準形での実現</td></tr><tr><td>第 5、6 章</td><td>可制御性と可観測性、正準形</td></tr><tr><td>第 7 章</td><td>状態フィードバック、極配置</td></tr><tr><td>第 8 章</td><td>サーボ系、外乱、モデルの誤差、設計課題</td></tr><tr><td>第 9、10 章</td><td>オブザーバ、併合系、測定ノイズ</td></tr><tr><td>第 11 章</td><td>LQR</td></tr><tr><td>第 12、13 章</td><td>サンプリング、ディジタル制御</td></tr><tr><td>第 14 章</td><td>多入出力系</td></tr></table>"};
   function openManual(id = "") {
     const dlg = $("manualDlg"), body = $("manualBody");
     body.innerHTML = MANUAL[LANG] ?? MANUAL.en ?? "";
@@ -6770,9 +7051,276 @@ dialog.manual::backdrop {
     });
   }
 
+  // src/ts/490-panel-layout.ts
+  var panel_layout_exports = {};
+  __export(panel_layout_exports, {
+    initLayout: () => initLayout
+  });
+  var KEY = "lambdaphi-layout-v1";
+  var HANDLES = {
+    move: "Move the panel (drag, or the arrow keys)",
+    height: "Height of the drawing (drag, or the arrow keys; double-click: back)",
+    width: "Widths of the panels side by side (drag, or the arrow keys; double-click: back)",
+    side: "Width of the settings (drag, or the arrow keys; double-click: back)"
+  };
+  var VIEWS_MIN = 420;
+  var layout = defaultLayout();
+  var redraw = () => {
+  };
+  function load() {
+    try {
+      return layoutOf(JSON.parse(localStorage.getItem(KEY) ?? "null"));
+    } catch {
+      return defaultLayout();
+    }
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(layout));
+    } catch {
+    }
+  }
+  var panelEl = (id) => $(id);
+  var viewsEl = () => document.querySelector("main > .views");
+  var mainEl = () => document.querySelector("main");
+  var drawingOf = (id) => panelEl(id).querySelector("canvas.plot, canvas.scene");
+  function applySizes() {
+    for (const id of PANEL_IDS) {
+      const el = panelEl(id), h = layout.heights[id];
+      el.style.flex = `${weightOf(layout, id)} 1 ${300 * weightOf(layout, id)}px`;
+      if (h) el.style.setProperty("--ph", `${h}px`);
+      else el.style.removeProperty("--ph");
+    }
+    if (layout.side) mainEl().style.setProperty("--side", `${layout.side}px`);
+    else mainEl().style.removeProperty("--side");
+  }
+  function apply() {
+    viewsEl().replaceChildren(
+      ...layout.rows.map((r) => {
+        const row = document.createElement("div");
+        row.className = "prow";
+        row.append(...r.map(panelEl));
+        return row;
+      })
+    );
+    applySizes();
+  }
+  function commit(l2, moved = false) {
+    if (l2 === layout && !moved) return;
+    layout = l2;
+    if (moved) apply();
+    else applySizes();
+    save();
+    redraw();
+  }
+  function dragFrom(handle, start2) {
+    handle.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      const before = layout, x0 = e.clientX, y0 = e.clientY, d = start2(e);
+      handle.setPointerCapture(e.pointerId);
+      handle.classList.add("dragging");
+      const onMove = (ev) => d.move(ev.clientX - x0, ev.clientY - y0, ev), stop = (keep) => {
+        handle.removeEventListener("pointermove", onMove);
+        handle.removeEventListener("pointerup", up);
+        handle.removeEventListener("lostpointercapture", lost);
+        removeEventListener("keydown", esc2, true);
+        handle.classList.remove("dragging");
+        if (keep) d.end();
+        else {
+          layout = before;
+          apply();
+          hideMark();
+        }
+      }, up = () => stop(true), lost = () => stop(false), esc2 = (ev) => {
+        if (ev.key !== "Escape") return;
+        ev.preventDefault();
+        handle.removeEventListener("lostpointercapture", lost);
+        if (handle.hasPointerCapture(e.pointerId)) handle.releasePointerCapture(e.pointerId);
+        stop(false);
+      };
+      handle.addEventListener("pointermove", onMove);
+      handle.addEventListener("pointerup", up);
+      handle.addEventListener("lostpointercapture", lost);
+      addEventListener("keydown", esc2, true);
+    });
+  }
+  function onArrows(handle, step) {
+    handle.addEventListener("keydown", (e) => {
+      const dir = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" }[e.key];
+      if (!dir) return;
+      e.preventDefault();
+      step(dir);
+      handle.focus();
+    });
+  }
+  function handleEl(cls, name, tag = "div") {
+    const el = document.createElement(tag);
+    el.className = cls;
+    el.dataset.i18nTitle = HANDLES[name];
+    if (tag === "button") {
+      el.setAttribute("type", "button");
+      el.textContent = "⠿";
+    } else {
+      el.tabIndex = 0;
+      el.setAttribute("role", "separator");
+    }
+    return el;
+  }
+  function dropAt(x, y) {
+    const rows2 = [...viewsEl().children];
+    for (let i = 0; i < rows2.length; i++) {
+      const r = rows2[i].getBoundingClientRect();
+      if (r.height === 0) continue;
+      if (y < r.top) return { row: i, newRow: true };
+      if (y > r.bottom) continue;
+      const edge = Math.min(24, r.height / 4);
+      if (y < r.top + edge) return { row: i, newRow: true };
+      if (y > r.bottom - edge) return { row: i + 1, newRow: true };
+      const shown2 = [...rows2[i].children].filter((c) => !c.hidden), before = shown2.find((c) => x < c.getBoundingClientRect().left + c.getBoundingClientRect().width / 2);
+      return { row: i, at: before ? layout.rows[i].indexOf(before.id) : layout.rows[i].length };
+    }
+    return { row: rows2.length, newRow: true };
+  }
+  var mark2 = null;
+  function showMark(to) {
+    mark2 ??= Object.assign(document.createElement("div"), { className: "dropmark" });
+    if (!mark2.isConnected) document.body.append(mark2);
+    const rows2 = [...viewsEl().children], v = viewsEl().getBoundingClientRect();
+    let box;
+    if (to.newRow) {
+      const shown2 = rows2.filter((r) => r.getBoundingClientRect().height > 0), next = rows2[to.row], y = next && next.getBoundingClientRect().height > 0 ? next.getBoundingClientRect().top - 7 : (shown2.at(-1)?.getBoundingClientRect().bottom ?? v.top) + 7;
+      box = { left: v.left, top: y - 2, width: v.width, height: 4 };
+    } else {
+      const row = rows2[to.row].getBoundingClientRect(), id = layout.rows[to.row][to.at], at = id && !panelEl(id).hidden ? panelEl(id).getBoundingClientRect().left - 7 : row.right + 7;
+      box = { left: at - 2, top: row.top, width: 4, height: row.height };
+    }
+    Object.assign(mark2.style, {
+      left: `${box.left + scrollX}px`,
+      top: `${box.top + scrollY}px`,
+      width: `${box.width}px`,
+      height: `${box.height}px`
+    });
+  }
+  var hideMark = () => mark2?.remove();
+  function addMover(id) {
+    const grip = handleEl("grip", "move", "button");
+    panelEl(id).append(grip);
+    dragFrom(grip, () => {
+      let to = null;
+      panelEl(id).classList.add("moving");
+      return {
+        move(_dx, _dy, e) {
+          to = dropAt(e.clientX, e.clientY);
+          showMark(to);
+        },
+        end() {
+          hideMark();
+          panelEl(id).classList.remove("moving");
+          if (to) commit(movePanel(layout, id, to), true);
+        }
+      };
+    });
+    grip.addEventListener("lostpointercapture", () => panelEl(id).classList.remove("moving"));
+    onArrows(grip, (dir) => commit(stepPanel(layout, id, dir), true));
+  }
+  function addHeight(id) {
+    const edge = handleEl("hgrip", "height");
+    panelEl(id).append(edge);
+    const set = (h) => commit(setHeight(layout, id, h));
+    dragFrom(edge, () => {
+      const h0 = drawingOf(id).getBoundingClientRect().height;
+      return {
+        move(_dx, dy) {
+          layout = setHeight(layout, id, h0 + dy);
+          applySizes();
+        },
+        end: () => {
+          save();
+          redraw();
+        }
+      };
+    });
+    edge.addEventListener("dblclick", () => set(null));
+    onArrows(edge, (dir) => {
+      if (dir === "up" || dir === "down") set(drawingOf(id).getBoundingClientRect().height + (dir === "up" ? -10 : 10));
+    });
+  }
+  var nextShown = (el) => {
+    let n = el.nextElementSibling;
+    while (n && n.hidden) n = n.nextElementSibling;
+    return n;
+  };
+  function addBorder(id) {
+    const border = handleEl("wgrip", "width");
+    panelEl(id).append(border);
+    const share = (dx) => {
+      const b = nextShown(panelEl(id));
+      if (!b) return null;
+      const wa = panelEl(id).getBoundingClientRect().width, wb = b.getBoundingClientRect().width;
+      return { b: b.id, f: (wa + dx) / (wa + wb), wa, wb };
+    };
+    dragFrom(border, () => {
+      const start2 = layout, s0 = share(0);
+      return {
+        move(dx) {
+          if (!s0) return;
+          layout = resizeBorder(start2, id, s0.b, (s0.wa + dx) / (s0.wa + s0.wb));
+          applySizes();
+        },
+        end: () => {
+          save();
+          redraw();
+        }
+      };
+    });
+    border.addEventListener("dblclick", () => {
+      const b = nextShown(panelEl(id));
+      if (b) commit(resetBorder(layout, id, b.id));
+    });
+    onArrows(border, (dir) => {
+      const s = share(dir === "left" ? -20 : dir === "right" ? 20 : 0);
+      if (s && (dir === "left" || dir === "right")) commit(resizeBorder(layout, id, s.b, s.f));
+    });
+  }
+  function addSide() {
+    const edge = handleEl("sgrip", "side"), settings = $("settings"), width = () => settings.getBoundingClientRect().width, room = () => mainEl().getBoundingClientRect().width - VIEWS_MIN - 58;
+    settings.append(edge);
+    dragFrom(edge, () => {
+      const w0 = width();
+      return {
+        move(dx) {
+          layout = setSide(layout, w0 + dx, room());
+          applySizes();
+        },
+        end: () => {
+          save();
+          redraw();
+        }
+      };
+    });
+    edge.addEventListener("dblclick", () => commit(setSide(layout, 0)));
+    onArrows(edge, (dir) => {
+      if (dir === "left" || dir === "right") commit(setSide(layout, width() + (dir === "left" ? -10 : 10), room()));
+    });
+  }
+  function initLayout(draw) {
+    redraw = draw;
+    layout = load();
+    for (const id of PANEL_IDS) {
+      addMover(id);
+      if (drawingOf(id)) addHeight(id);
+      addBorder(id);
+    }
+    addSide();
+    apply();
+    $("resetLayout").addEventListener("click", () => commit(defaultLayout(), true));
+  }
+
   // src/ts/990-init.ts
   var init_exports = {};
   $("ver").textContent = "v" + CHANGELOG[0].v;
+  initLayout(update);
   initLanguage();
   initSettings();
   initTask(update);
@@ -6793,7 +7341,7 @@ dialog.manual::backdrop {
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["055-poly.ts", poly_exports], ["058-signals.ts", signals_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["093-lqr.ts", lqr_exports], ["095-feedback.ts", feedback_exports], ["097-servo.ts", servo_exports], ["098-observer.ts", observer_exports], ["099-digital.ts", digital_exports], ["100-run.ts", run_exports], ["102-results.ts", results_exports], ["103-task-base.ts", task_base_exports], ["104-task-motor.ts", task_motor_exports], ["105-task-observer.ts", task_observer_exports], ["106-task-pendulum.ts", task_pendulum_exports], ["107-task.ts", task_exports], ["108-task-grade.ts", task_grade_exports], ["110-settings-changes.ts", settings_changes_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["422-settings-input.ts", settings_input_exports], ["425-motion.ts", motion_exports], ["430-views.ts", views_exports], ["432-control-views.ts", control_views_exports], ["433-digital-view.ts", digital_view_exports], ["435-animation.ts", animation_exports], ["436-task-settings.ts", task_settings_exports], ["437-task-view.ts", task_view_exports], ["438-analysis-views.ts", analysis_views_exports], ["440-update.ts", update_exports], ["445-pole-drag.ts", pole_drag_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["480-manual.ts", manual_exports], ["990-init.ts", init_exports]])
+  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["055-poly.ts", poly_exports], ["058-signals.ts", signals_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["093-lqr.ts", lqr_exports], ["095-feedback.ts", feedback_exports], ["097-servo.ts", servo_exports], ["098-observer.ts", observer_exports], ["099-digital.ts", digital_exports], ["100-run.ts", run_exports], ["102-results.ts", results_exports], ["103-task-base.ts", task_base_exports], ["104-task-motor.ts", task_motor_exports], ["105-task-observer.ts", task_observer_exports], ["106-task-pendulum.ts", task_pendulum_exports], ["107-task.ts", task_exports], ["108-task-grade.ts", task_grade_exports], ["110-settings-changes.ts", settings_changes_exports], ["115-layout.ts", layout_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["422-settings-input.ts", settings_input_exports], ["425-motion.ts", motion_exports], ["430-views.ts", views_exports], ["432-control-views.ts", control_views_exports], ["433-digital-view.ts", digital_view_exports], ["435-animation.ts", animation_exports], ["436-task-settings.ts", task_settings_exports], ["437-task-view.ts", task_view_exports], ["438-analysis-views.ts", analysis_views_exports], ["440-update.ts", update_exports], ["445-pole-drag.ts", pole_drag_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["480-manual.ts", manual_exports], ["490-panel-layout.ts", panel_layout_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m2)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

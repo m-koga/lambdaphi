@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.6',
+    d: '2026-12-15',
+    en: [
+      'The panels can be moved and resized as in SigmaOmega: drag ⠿ at the top left of a panel beside another panel (up to three in a row) or between two rows for a row of its own, or move it with the arrow keys; the bottom edge of a panel with a drawing sets its height, the border between two panels side by side their widths, and the right edge of the settings their width (also with the arrow keys; a double-click goes back; Esc stops a drag). The layout is kept in the browser, and "Reset the layout" in the toolbar brings back the first one.',
+      'The measurement noise has a section of its own in the settings: Noise.',
+    ],
+    ja: [
+      'SigmaOmega と同じように、区画を動かしたり大きさを変えたりできるようにした：区画の左上の ⠿ をほかの区画の横（1 段に 3 つまで）か 2 つの段の間（その区画だけの段）へドラッグするか、矢印キーで動かす。図のある区画の下の縁で図の高さ、横に並んだ区画の境でその幅、設定パネルの右の縁でその幅を変える（矢印キーでも。ダブルクリックで元に戻る。ドラッグ中の Esc で取りやめ）。配置はブラウザに保存し、ツールバーの「配置を元に戻す」で初めの配置に戻る。',
+      '測定ノイズを設定の独立した区画「雑音」にした。',
+    ],
+  },
+  {
     v: '1.1.5',
     d: '2026-12-15',
     en: [
