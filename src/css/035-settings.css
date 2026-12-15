@@ -1,0 +1,42 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Masanobu Koga */
+/* the settings in four groups (h2: plant, controller, reference, disturbance), each of parts (h3) */
+.settings h2 {
+  font-size: 14px;
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.settings > h2:first-child,
+.settings .scard > h2:first-child {
+  margin-top: 0;
+  border-top: 0;
+  padding-top: 0;
+}
+.settings h3 {
+  font-size: 12.5px;
+  margin: 12px 0 6px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.shows .tend input {
+  width: 6em;
+}
+.settings .sub {
+  margin: 10px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.settings .check {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.plot.square {
+  height: auto;
+  width: min(100%, var(--ph, 100%));
+  margin-inline: auto;
+  aspect-ratio: 1;
+}

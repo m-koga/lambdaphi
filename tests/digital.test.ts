@@ -12,16 +12,8 @@ import path from 'node:path';
 import { eig } from '../src/ts/030-matrix.ts';
 import { defaultSettings, type Settings, systemOf } from '../src/ts/060-state.ts';
 import { simulate } from '../src/ts/070-response.ts';
-import {
-  c2d,
-  controllerCode,
-  digitalOf,
-  digitalPoles,
-  radius,
-  simulateDigital,
-  sOfZ,
-  zOfS,
-} from '../src/ts/099-digital.ts';
+import { c2d, digitalOf, digitalPoles, radius, simulateDigital, sOfZ, zOfS } from '../src/ts/099-digital.ts';
+import { controllerCode } from '../src/ts/101-controller-code.ts';
 
 const close = (a: number, b: number, tol = 1e-9) => Math.abs(a - b) <= tol * (1 + Math.abs(b));
 const NO_D = { kind: 'none', amp: 0, t0: 0, freq: 1, ch: 0 } as const;

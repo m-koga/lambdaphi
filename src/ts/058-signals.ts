@@ -3,7 +3,8 @@
 /* ================= The signals of the input and of the disturbance: their names, values and generators =================
    A kind of input is one entry of SIGNALS (its value and its generator) and of INPUT_NAMES (its name on the page);
    a kind of disturbance, a signal with a generator, one entry of DIST_NAMES as well. The simulations take the value
-   and the generator from here, and the page builds its lists from the names (tests/kinds.test.ts checks). */
+   and the generator from here, and the page builds its lists from the names (tests/kinds.test.ts checks). The noise
+   of the measurements is a normal pseudo-random sequence (noiseSequence). */
 
 /** The keys of a table of names, in their order */
 const keysOf = <K extends string>(names: Record<K, string>): K[] => Object.keys(names) as K[];
@@ -69,4 +70,23 @@ export const signalAt = (kind: InputKind, amp: number, freq: number, t: number):
 export function generatorOf(input: { kind: string; freq: number }): Generator {
   const make = (SIGNALS as Record<string, Signal | undefined>)[input.kind]?.generator;
   return make ? make(input.freq) : { G: [], g0: [] };
+}
+
+/** A normal pseudo-random sequence with a fixed seed: the same settings, the same noise */
+export function noiseSequence(N: number, p: number, sd: number, seed = 1): number[][] {
+  let a = seed >>> 0;
+  const uniform = () => {
+    // mulberry32
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const normal = () => {
+    const u = Math.max(uniform(), 1e-300),
+      v = uniform();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  };
+  return Array.from({ length: N + 1 }, () => Array.from({ length: p }, () => (sd > 0 ? sd * normal() : 0)));
 }

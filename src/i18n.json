@@ -824,9 +824,6 @@
   "Move the panel (drag, or the arrow keys)": {
     "ja": "区画を動かす（ドラッグ、または矢印キー）"
   },
-  "Height of the drawing (drag, or the arrow keys; double-click: back)": {
-    "ja": "図の高さ（ドラッグ、または矢印キー。ダブルクリックで元に戻す）"
-  },
   "Widths of the panels side by side (drag, or the arrow keys; double-click: back)": {
     "ja": "並んだ区画の幅（ドラッグ、または矢印キー。ダブルクリックで元に戻す）"
   },
@@ -925,5 +922,8 @@
   },
   "Stability (poles)": {
     "ja": "安定性（極）"
+  },
+  "Height of the panel (drag, or the arrow keys; double-click: back)": {
+    "ja": "区画の高さ（ドラッグ、または矢印キー。ダブルクリックで元に戻す）"
   }
 }

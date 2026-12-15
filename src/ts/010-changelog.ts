@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.19',
+    d: '2026-12-16',
+    en: [
+      'Development (maintainability): the programs of the digital controller in a file of their own (101-controller-code.ts), the noise of the measurements with the signals (058); the handles of the panels (488-panel-handles.ts, knowing nothing of the layout) and the menus of the panels (492-panel-menus.ts) out of the layout of the page (490); the style sheet in eleven files by topic instead of one of 680 lines. The page draws the same, pixel for pixel.',
+      'The title of the bottom edge of a panel says Height of the panel (every panel has one).',
+    ],
+    ja: [
+      '開発（保守性）：ディジタル制御器のプログラムを別のファイル（101-controller-code.ts）に，観測ノイズを信号のファイル（058）に移した。区画の取っ手（488-panel-handles.ts，配置を知らない）と区画のメニュー（492-panel-menus.ts）を，ページの配置（490）から分けた。680 行のスタイルシートを話題ごとの 11 個のファイルに分けた。ページの描画はピクセル単位で同じ。',
+      '区画の下の縁の説明を「区画の高さ」にした（どの区画にもあるので）。',
+    ],
+  },
+  {
     v: '1.1.18',
     d: '2026-12-16',
     en: [

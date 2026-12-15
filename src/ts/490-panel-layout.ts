@@ -6,8 +6,8 @@
    widths, the bottom edge of a panel sets the height of its drawing (or of its body), and the right edge of the settings their width
    (drag, the arrow keys; a double-click goes back to the first size; Esc stops a drag). Above the settings, as in
    SigmaOmega, ≪ folds them into a narrow button (≫ shows them again) and ⇔ widens them. The layout (115-layout.ts) is
-   kept in the browser, and "Reset the layout" brings back the first one. The menu Plots to show chooses the panels
-   shown, a setting (S.panels: kept in links and files; shown by 426-shown-panels.ts). */
+   kept in the browser, and "Reset the layout" brings back the first one. The handles themselves: 488-panel-handles.ts;
+   the menus that choose the panels shown: 492-panel-menus.ts. */
 import {
   defaultLayout,
   type Layout,
@@ -22,28 +22,13 @@ import {
   wideSide,
   weightOf,
 } from './115-layout.ts';
-import {
-  ANALYSIS_NAMES,
-  ANALYSIS_PANELS,
-  PANEL_IDS,
-  PANEL_MIN_WIDTH,
-  PANEL_NAMES,
-  type PanelId,
-} from './057-panels.ts';
-import { S } from './060-state.ts';
-import { setPanel } from './110-settings-changes.ts';
-import { $, applyI18n } from './400-dom.ts';
-import { dropdown } from './405-menu.ts';
+import { PANEL_IDS, PANEL_MIN_WIDTH, type PanelId } from './057-panels.ts';
+import { $ } from './400-dom.ts';
+import { initCards } from './424-settings-cards.ts';
+import { dragFrom, handleEl, onArrows, smallest } from './488-panel-handles.ts';
 
 // v2: the block diagram at the top of the first layout (1.1.17)
 const KEY = 'lambdaphi-layout-v2';
-// T: the names of the handles (the title and the label of each)
-const HANDLES = {
-  move: 'Move the panel (drag, or the arrow keys)',
-  height: 'Height of the drawing (drag, or the arrow keys; double-click: back)',
-  width: 'Widths of the panels side by side (drag, or the arrow keys; double-click: back)',
-  side: 'Width of the settings (drag, or the arrow keys; double-click: back)',
-};
 /** The room the views keep beside the settings (px) */
 const VIEWS_MIN = 420;
 let layout: Layout = defaultLayout(),
@@ -140,74 +125,20 @@ function commit(l: Layout, moved = false) {
   redraw();
 }
 
-/* A drag of a handle: move(dx, dy) as the pointer moves, end() when it is let go; Esc (or a lost pointer) puts back
-   the layout of the start */
-function dragFrom(
-  handle: HTMLElement,
-  start: (e: PointerEvent) => { move(dx: number, dy: number, e: PointerEvent): void; end(): void },
-) {
-  handle.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
-    e.preventDefault();
+// a drag of a handle that changes the layout: Esc (or a lost pointer) puts back the layout of its start
+function dragLayout(handle: HTMLElement, start: Parameters<typeof dragFrom>[1]) {
+  dragFrom(handle, e => {
     const before = layout,
-      x0 = e.clientX,
-      y0 = e.clientY,
       d = start(e);
-    handle.setPointerCapture(e.pointerId);
-    handle.classList.add('dragging');
-    const onMove = (ev: PointerEvent) => d.move(ev.clientX - x0, ev.clientY - y0, ev),
-      stop = (keep: boolean) => {
-        handle.removeEventListener('pointermove', onMove);
-        handle.removeEventListener('pointerup', up);
-        handle.removeEventListener('lostpointercapture', lost);
-        removeEventListener('keydown', esc, true);
-        handle.classList.remove('dragging');
-        if (keep) d.end();
-        else {
-          layout = before;
-          apply();
-          hideMark();
-        }
+    return {
+      ...d,
+      cancel() {
+        layout = before;
+        apply();
+        hideMark();
       },
-      up = () => stop(true),
-      lost = () => stop(false),
-      esc = (ev: KeyboardEvent) => {
-        if (ev.key !== 'Escape') return;
-        ev.preventDefault();
-        handle.removeEventListener('lostpointercapture', lost);
-        if (handle.hasPointerCapture(e.pointerId)) handle.releasePointerCapture(e.pointerId);
-        stop(false);
-      };
-    handle.addEventListener('pointermove', onMove);
-    handle.addEventListener('pointerup', up);
-    handle.addEventListener('lostpointercapture', lost);
-    addEventListener('keydown', esc, true);
+    };
   });
-}
-// the arrow keys on a handle: a step (dir), then the handle keeps the focus
-function onArrows(handle: HTMLElement, step: (dir: 'left' | 'right' | 'up' | 'down') => void) {
-  handle.addEventListener('keydown', e => {
-    const dir = ({ ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' } as const)[
-      e.key as 'ArrowLeft'
-    ];
-    if (!dir) return;
-    e.preventDefault();
-    step(dir);
-    handle.focus();
-  });
-}
-function handleEl(cls: string, name: keyof typeof HANDLES, tag: 'button' | 'div' = 'div') {
-  const el = document.createElement(tag);
-  el.className = cls;
-  el.dataset.i18nTitle = HANDLES[name];
-  if (tag === 'button') {
-    el.setAttribute('type', 'button');
-    el.textContent = '⠿';
-  } else {
-    el.tabIndex = 0;
-    el.setAttribute('role', 'separator');
-  }
-  return el;
 }
 
 // where a panel dragged to (x, y) goes: into a row before a panel (or at its end), or into a new row between two
@@ -263,7 +194,7 @@ function addMover(id: PanelId) {
   const grip = handleEl('grip', 'move', 'button');
   // last in the panel (placed at its top left by the style), so that its title stays its first child
   panelEl(id).append(grip);
-  dragFrom(grip, () => {
+  dragLayout(grip, () => {
     let to: ReturnType<typeof dropAt> | null = null;
     panelEl(id).classList.add('moving');
     return {
@@ -289,7 +220,7 @@ function addHeight(id: PanelId) {
   const edge = handleEl('hgrip', 'height');
   panelEl(id).append(edge);
   const set = (h: number | null) => commit(setHeight(layout, id, h));
-  dragFrom(edge, () => {
+  dragLayout(edge, () => {
     const h0 = drawingOf(id)!.getBoundingClientRect().height;
     return {
       move(_dx, dy) {
@@ -306,16 +237,6 @@ function addHeight(id: PanelId) {
   onArrows(edge, dir => {
     if (dir === 'up' || dir === 'down') set(drawingOf(id)!.getBoundingClientRect().height + (dir === 'up' ? -10 : 10));
   });
-}
-// the smallest width of a panel on the page: its own, or its content's if wider (measured at that width)
-function smallest(el: HTMLElement) {
-  const { flex, width } = el.style;
-  el.style.flex = 'none';
-  el.style.width = 'min-content';
-  const w = el.getBoundingClientRect().width;
-  el.style.flex = flex;
-  el.style.width = width;
-  return w;
 }
 // the next panel shown in the row of a panel
 const nextShown = (el: HTMLElement) => {
@@ -342,7 +263,7 @@ function addBorder(id: PanelId) {
       wb,
     };
   };
-  dragFrom(border, () => {
+  dragLayout(border, () => {
     const start = layout,
       s0 = share(0);
     return {
@@ -376,9 +297,8 @@ function addSideTools() {
     commit(setSide(layout, layout.side && layout.side >= w - 1 ? 0 : w));
   });
 }
-/** Shows the settings panel when it is folded (a section of the settings chosen or a part of the block diagram
- *  clicked) */
-export function showSide() {
+// the settings panel shown when it is folded (a section of the settings chosen or a part of the block diagram clicked)
+function showSide() {
   commit(setFolded(layout, false));
 }
 
@@ -388,7 +308,7 @@ function addSide() {
     width = () => settings.getBoundingClientRect().width,
     room = () => mainEl().getBoundingClientRect().width - VIEWS_MIN - 58;
   settings.append(edge);
-  dragFrom(edge, () => {
+  dragLayout(edge, () => {
     const w0 = width();
     return {
       move(dx) {
@@ -407,35 +327,8 @@ function addSide() {
   });
 }
 
-// a menu of panels to show (Plots to show, Analysis and design): an item checked for each panel shown; the list stays
-// open while several are chosen
-function panelMenu(menu: 'plotMenu' | 'analysisMenu', ids: PanelId[], names: Partial<Record<PanelId, string>>) {
-  const list = $(`${menu}List`),
-    items = () => [...list.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')],
-    check = () =>
-      items().forEach(b => b.setAttribute('aria-checked', String(S.panels.includes(b.dataset.panel as PanelId))));
-  for (const id of ids) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('role', 'menuitemcheckbox');
-    b.dataset.panel = id;
-    b.dataset.i18n = '';
-    b.textContent = names[id] ?? id;
-    b.addEventListener('click', () => {
-      setPanel(id, !S.panels.includes(id));
-      check();
-      redraw();
-    });
-    list.append(b);
-  }
-  applyI18n(list);
-  dropdown(menu, `${menu}Btn`, `${menu}List`, items, undefined, true);
-  $(`${menu}Btn`).addEventListener('click', check);
-  check();
-}
-
 /** Sets up the layout of the page (once, at start-up, before the first drawing): the saved layout, the handles of the
- *  panels and of the settings, and the button "Reset the layout"; redraw draws the views again after a change */
+ *  panels and of the settings (with its sections), and the button "Reset the layout"; redraw draws the views again after a change */
 export function initLayout(draw: () => void) {
   redraw = draw;
   layout = load();
@@ -446,16 +339,9 @@ export function initLayout(draw: () => void) {
   }
   addSide();
   addSideTools();
+  // the sections of the settings, the folded panel shown when one is chosen
+  initCards(showSide);
   apply();
   watchRows();
-  panelMenu(
-    'plotMenu',
-    PANEL_IDS.filter(id => !ANALYSIS_PANELS.includes(id)),
-    PANEL_NAMES,
-  );
-  panelMenu('analysisMenu', ANALYSIS_PANELS, ANALYSIS_NAMES);
-  dropdown('viewMenu', 'viewMenuBtn', 'viewMenuList', () => [
-    ...$('viewMenuList').querySelectorAll<HTMLElement>('[role="menuitem"]'),
-  ]);
   $('resetLayout').addEventListener('click', () => commit(defaultLayout(), true));
 }

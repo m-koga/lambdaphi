@@ -1,0 +1,83 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Masanobu Koga */
+/* What the panels show: the legends of the plots, the tables of eigenvalues, the verdicts and the matrices */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12.5px;
+  margin-top: 6px;
+}
+.legend i {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 2px solid;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+.legend i.dash {
+  border-top-style: dashed;
+}
+.legend i.dot {
+  border-top-style: dotted;
+  border-top-width: 3px;
+}
+table.eig {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.eig th,
+table.eig td {
+  padding: 3px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+}
+table.eig th {
+  font-family: inherit;
+  color: var(--muted);
+  font-weight: 500;
+}
+.verdict {
+  margin: 10px 0 0;
+  font-weight: 600;
+}
+.verdict.stable {
+  color: #2e7d32;
+}
+.verdict.unstable {
+  color: var(--red);
+}
+.verdict.boundary {
+  color: #b26a00;
+}
+.mats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+.matv {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.matv table {
+  border-left: 1.5px solid var(--ink);
+  border-right: 1.5px solid var(--ink);
+  border-radius: 4px;
+  border-collapse: separate;
+  padding: 0 4px;
+}
+.matv td {
+  padding: 1px 6px;
+  text-align: right;
+}
+.dims {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-top: 8px;
+}

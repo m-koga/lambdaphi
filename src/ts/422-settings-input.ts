@@ -8,7 +8,7 @@
 import { T } from './020-i18n.ts';
 import { MODEL_KEYS, MODELS } from './050-models.ts';
 import { S, systemOf } from './060-state.ts';
-import { CODE_LANGS, codeLangOf } from './099-digital.ts';
+import { CODE_LANGS, codeLangOf } from './101-controller-code.ts';
 import {
   CHOICE_SETTINGS,
   FLAG_SETTINGS,

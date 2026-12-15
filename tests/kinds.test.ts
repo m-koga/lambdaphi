@@ -17,7 +17,8 @@ import {
   REALIZATION_NAMES,
   TASK_KINDS,
 } from '../src/ts/059-kinds.ts';
-import { CODE_LANGS, controllerCode, digitalOf } from '../src/ts/099-digital.ts';
+import { digitalOf } from '../src/ts/099-digital.ts';
+import { CODE_LANGS, controllerCode } from '../src/ts/101-controller-code.ts';
 import { TASK_NAMES, TASKS, taskOf } from '../src/ts/107-task.ts';
 
 test('each signal: its generator gives its value, amp · (the first state of e^{G t} g0)', () => {

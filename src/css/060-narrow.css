@@ -1,0 +1,18 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Masanobu Koga */
+/* Narrow screens (one column: the settings above the views) */
+@media (max-width: 900px) {
+  main,
+  main.side-folded {
+    grid-template-columns: 1fr;
+  }
+  #sideWide {
+    display: none;
+  }
+  .sgrip {
+    display: none;
+  }
+  .eig-wrap {
+    grid-template-columns: 1fr;
+  }
+}

@@ -35,7 +35,7 @@ import {
 } from './030-matrix.ts';
 import { asError, InputError, parseMatrix } from './040-parser.ts';
 import type { Settings, System } from './060-state.ts';
-import { generatorOf } from './058-signals.ts';
+import { generatorOf, noiseSequence } from './058-signals.ts';
 import { type Input, STEPS, SUBSTEPS } from './070-response.ts';
 import { ctrbMatrix, modes, rank } from './090-analysis.ts';
 import { parsePoles, placeMany } from './095-feedback.ts';
@@ -194,25 +194,6 @@ export function initialEstimate(n: number, st: Settings): number[] {
   if (v.length !== n || v.some(x => Number.isNaN(x)))
     throw new InputError('x̂(0) must have {n} elements (the number of states)', { n });
   return v;
-}
-
-/** A normal pseudo-random sequence with a fixed seed: the same settings, the same noise */
-export function noiseSequence(N: number, p: number, sd: number, seed = 1): number[][] {
-  let a = seed >>> 0;
-  const uniform = () => {
-    // mulberry32
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  const normal = () => {
-    const u = Math.max(uniform(), 1e-300),
-      v = uniform();
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-  };
-  return Array.from({ length: N + 1 }, () => Array.from({ length: p }, () => (sd > 0 ? sd * normal() : 0)));
 }
 
 /* The loop as linear forms. The signals are rows of coefficients over [X; ν] (X: the joined state

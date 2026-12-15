@@ -13,12 +13,12 @@ import { initFiles, loadScenarioFromURL } from './450-files.ts';
 import { initLanguage, setLang } from './460-language.ts';
 import { listenForLinks } from './470-link-tab.ts';
 import { initManual } from './480-manual.ts';
-import { initLayout, showSide } from './490-panel-layout.ts';
-import { initCards } from './424-settings-cards.ts';
+import { initLayout } from './490-panel-layout.ts';
+import { initPanelMenus } from './492-panel-menus.ts';
 
 $('ver').textContent = 'v' + CHANGELOG[0].v;
 initLayout(update);
-initCards(showSide);
+initPanelMenus(update);
 initLanguage();
 initSettings();
 initTask(update);
