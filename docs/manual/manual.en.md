@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.1.7** (2026-12-15)
+**Version 1.1.8** (2026-12-15)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -97,6 +97,7 @@ The header has the name, the choice of the language (日本語, English) and the
 
 | Button | What it does |
 |---|---|
+| **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation) (3.2) |
 | **Copy link** | copies a link holding the settings in its address |
 | **Save** | saves the settings in a JSON file |
 | **Open** | opens the settings of a saved file |
@@ -106,7 +107,7 @@ The header has the name, the choice of the language (日本語, English) and the
 
 ### 3.2 The settings
 
-The settings on the left are, under **Design task**, the groups of the parts of a control system: **Plant** (with the subheadings **System**, **Initial state** and **Plant simulated**), **Controller** (**Control**, **Observer**, **Digital control**), **Reference (input)**, **Disturbance** and **Noise**. How long the response is computed (the end time) is set in the panel **Time response**. Everything is computed again at each change. When an expression or a matrix cannot be read, the reason is shown under it in red.
+The settings on the left show, under **Design task**, one of the sections of the parts of a control system. As in SigmaOmega, **System setup** in the toolbar chooses it: **Plant** (with the subheadings **System**, **Initial state** and **Plant simulated**), **Controller** (**Control**, **Observer**, **Digital control**), **Reference (input)**, **Disturbance**, **Measurement noise** and **Actuator saturation**. **Plant** is shown at first. The section shown is kept in links and files too, and a click on a part of the block diagram shows the section of its settings. How long the response is computed (the end time) is set in the panel **Time response**. Everything is computed again at each change. When an expression or a matrix cannot be read, the reason is shown under it in red.
 
 ### 3.3 The panels
 
@@ -232,10 +233,11 @@ With several outputs, **All outputs** in **Output followed** makes each output f
 
 - **Disturbance**: d is added to the input of the plant (the plant receives u + d): its **Kind** (step, sine), **Amplitude**, start time (**From the time**) and, for a sine, **Angular frequency**.
 - **Plant simulated › The plant differs from the model used in the design**: the plant simulated gets parameters of its own, while the design keeps the model, to test how robust a design is.
+- **Actuator saturation**: with **Limit each input to |u| ≤ u_max**, the input the controller computes is limited to ±**Largest input u_max** on every input before it enters the plant; the observer and the response use the limited input. There is no anti-windup: an integrator goes on integrating while the input is limited (the windup of an integrator can be seen).
 
 ### 6.5 Observers
 
-Choose **Full-order observer** (n poles) or **Reduced-order observer** (n − p poles, p the number of outputs) in **Observer › Observer** and write its **Poles**. The observer estimates the state from the outputs y and the input u; with a control, the controller uses the estimate x̂ in place of x. **x̂(0)** is the initial estimate (empty: zero). **Noise › Measurement noise (standard deviation)** adds normal noise to the measured outputs (the same settings give the same noise).
+Choose **Full-order observer** (n poles) or **Reduced-order observer** (n − p poles, p the number of outputs) in **Observer › Observer** and write its **Poles**. The observer estimates the state from the outputs y and the input u; with a control, the controller uses the estimate x̂ in place of x. **x̂(0)** is the initial estimate (empty: zero). **Measurement noise › Measurement noise (standard deviation)** adds normal noise to the measured outputs (the same settings give the same noise).
 
 The time response draws the estimate too. The table of the poles gives those of the whole loop: the poles of the control and of the observer together (the separation theorem). The panel **Observer** gives the gain L, the poles, the error of the estimate at the end and the transfer function of the controller with the estimate. The poles of the observer can be dragged: the blue ×.
 

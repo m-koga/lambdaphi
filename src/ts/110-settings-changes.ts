@@ -12,6 +12,7 @@ import { matrixText, parseMatrix } from './040-parser.ts';
 import { isModelKey, modelOf } from './050-models.ts';
 import { DIST_NAMES, INPUT_NAMES } from './058-signals.ts';
 import {
+  CARD_NAMES,
   CONTROL_NAMES,
   DESIGN_NAMES,
   GAIN_BY_NAMES,
@@ -177,6 +178,12 @@ export const CHOICE_SETTINGS = {
     st => st.dist.kind,
     (st, v) => void (st.dist.kind = v),
   ),
+  // the section of the settings shown (the menu System setup)
+  card: choice(
+    CARD_NAMES,
+    st => st.card,
+    (st, v) => void (st.card = v),
+  ),
   design: choice(
     DESIGN_NAMES,
     st => st.sample.design,
@@ -264,6 +271,11 @@ export const NUMBER_SETTINGS = {
     (st, v) => void (st.sample.quant = v),
     orZero,
   ),
+  satMax: number(
+    st => st.sat.max,
+    (st, v) => void (st.sat.max = v),
+    when(x => x > 0),
+  ),
 };
 /** Sets a number from the text written; a text it does not take is refused (false) */
 export function setNumber(k: keyof typeof NUMBER_SETTINGS, text: string, st: Settings = S): boolean {
@@ -309,6 +321,10 @@ export const FLAG_SETTINGS = {
   delay: flag(
     st => st.sample.delay,
     (st, v) => void (st.sample.delay = v),
+  ),
+  saturated: flag(
+    st => st.sat.on,
+    (st, v) => void (st.sat.on = v),
   ),
 };
 /** Turns a setting on or off */

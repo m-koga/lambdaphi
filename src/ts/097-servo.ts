@@ -245,6 +245,7 @@ function servoSim(
   tEnd: number,
   N: number,
   nonlinear: boolean,
+  sat: number,
 ) {
   const { B, C, D, n, m } = plant,
     h = tEnd / N,
@@ -262,12 +263,15 @@ function servoSim(
   const rIn = new Array<number>(m).fill(0);
   if (mode === 'none' || mode === 'statefb') rIn[ch] = 1;
   if (mode === 'precomp') for (let i = 0; i < m; i++) rIn[i] = s!.Nm![i][ref];
+  // (each |u_i| at most sat: the saturation of the input)
   const ctrl = (x: number[], z: number[], rv: number) =>
-    K.map(
-      (row, i) =>
+    K.map((row, i) =>
+      saturate(
         -row.reduce((acc, k, j) => acc + k * x[j], 0) -
-        Kz[i].reduce((acc, k, l) => acc + k * (z[l] ?? 0), 0) +
-        rIn[i] * rv,
+          Kz[i].reduce((acc, k, l) => acc + k * (z[l] ?? 0), 0) +
+          rIn[i] * rv,
+        sat,
+      ),
     );
   const out: ServoResponse = { t: [], x: [], y: [], u: [], r: [], d: [] };
   const record = (t: number, x: number[], z: number[], rv: number, dv: number) => {
@@ -295,11 +299,14 @@ function servoSim(
   return { plant, x0, r, d, N, h, q, ref, tracks, dch, K, Kz, k0, dist, rIn, ctrl, record, jump, out };
 }
 type ServoSim = ReturnType<typeof servoSim>;
-// the model before linearization: the classical Runge–Kutta method, SUBSTEPS steps between the times recorded
-function servoNonlinear({ plant, x0, r, N, h, q, ref, tracks, dch, dist, ctrl, record, jump, out }: ServoSim) {
+// the plant dx/dt = f(x, w) (the model before linearization, or the linear one with a saturated input): the classical
+// Runge–Kutta method, SUBSTEPS steps between the times recorded
+function servoStepped(
+  { plant, x0, r, N, h, q, ref, tracks, dch, dist, ctrl, record, jump, out }: ServoSim,
+  f: (x: number[], w: number[]) => number[],
+) {
   const { C, D } = plant;
-  const f = plant.nonlinear!,
-    hs = h / SUBSTEPS,
+  const hs = h / SUBSTEPS,
     deriv = (x: number[], z: number[], t: number): [number[], number[]] => {
       const rv = refAt(r, t),
         dv = distAt(dist, t),
@@ -373,9 +380,17 @@ function servoLinear({ plant, x0, r, d, N, h, q, ref, tracks, dch, K, Kz, k0, rI
   return out;
 }
 
+/** The input u limited to −sat ≤ u ≤ sat (the saturation of the input; sat = Infinity: none) */
+export const saturate = (u: number, sat: number) => (u > sat ? sat : u < -sat ? -sat : u);
+/** The linear plant as dx/dt = f(x, w) */
+export const linearDeriv =
+  ({ A, B }: Pick<System, 'A' | 'B'>) =>
+  (x: number[], w: number[]) =>
+    A.map((row, i) => row.reduce((acc, a, j) => acc + a * x[j], 0) + B[i].reduce((acc, b, j) => acc + b * w[j], 0));
+
 /** The response of the plant with the controller (null: none) from the initial state x0, to the reference r (the
  *  input v without a servo) and the disturbance d, over 0 ≤ t ≤ tEnd at N + 1 times; with nonlinear, the model
- *  before linearization of the plant */
+ *  before linearization of the plant; each input saturated at ±sat (Infinity: no saturation) */
 export function simulateServo(
   plant: System,
   s: Servo | null,
@@ -385,9 +400,11 @@ export function simulateServo(
   tEnd: number,
   N: number = STEPS,
   nonlinear = false,
+  sat = Infinity,
 ): ServoResponse {
-  const c = servoSim(plant, s, x0, r, d, tEnd, N, nonlinear);
-  return nonlinear && plant.nonlinear ? servoNonlinear(c) : servoLinear(c);
+  const c = servoSim(plant, s, x0, r, d, tEnd, N, nonlinear, sat);
+  if (nonlinear && plant.nonlinear) return servoStepped(c, plant.nonlinear);
+  return Number.isFinite(sat) ? servoStepped(c, linearDeriv(plant)) : servoLinear(c);
 }
 
 /** Measures of the response of the output i in a servo system, before the time until (a disturbance): its final

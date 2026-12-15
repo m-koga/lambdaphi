@@ -11,6 +11,7 @@ import { type DiagramParts, diagramOf, partsOf } from '../src/ts/120-block-diagr
 const parts = (o: Partial<DiagramParts> = {}): DiagramParts => ({
   control: 'none',
   observer: 'none',
+  sat: false,
   d: false,
   n: false,
   zoh: false,
@@ -41,8 +42,17 @@ test('the plant alone, and each part drawn only when used', () => {
   assert.deepEqual(goes(alone.svg), ['inputKind', 'model']);
   assert.match(alone.svg, / = Ax \+ Bu/);
   assert.doesNotMatch(alone.svg, />K</);
-  const all = diagramOf(parts({ control: 'integral', observer: 'full', d: true, n: true, zoh: true }));
-  assert.deepEqual(goes(all.svg), ['control', 'distKind', 'inputKind', 'model', 'noise', 'observer', 'sampleOn']);
+  const all = diagramOf(parts({ control: 'integral', observer: 'full', sat: true, d: true, n: true, zoh: true }));
+  assert.deepEqual(goes(all.svg), [
+    'control',
+    'distKind',
+    'inputKind',
+    'model',
+    'noise',
+    'observer',
+    'sampleOn',
+    'satOn',
+  ]);
   assert.ok(all.w > alone.w + 400 && all.h > alone.h, 'shorter without the parts');
   for (const t of ['>K<', '∫', 'Observer', 'ZOH', 'stroke-dasharray', 'Digital controller (T = 0.1 s)', '>d<', '>n<'])
     assert.ok(all.svg.includes(t), t);

@@ -15,6 +15,7 @@ import { setMotion } from './435-animation.ts';
 import { syncTask } from './436-task-settings.ts';
 import { drawTask } from './437-task-view.ts';
 import { drawBlock } from './434-block-view.ts';
+import { showCard } from './424-settings-cards.ts';
 import { drawCo, drawTf } from './438-analysis-views.ts';
 
 /** The results of the last update (null when the settings have an error) */
@@ -37,6 +38,7 @@ export function update() {
     { errors, fb, dg, ob } = run;
   showErrors(errors);
   drawBlock();
+  showCard();
   $('fbPanel').hidden = !fb;
   $('obsPanel').hidden = !ob || !!dg;
   $('dtPanel').hidden = !dg;

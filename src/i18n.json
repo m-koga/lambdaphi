@@ -501,7 +501,7 @@
     "ja": "オブザーバは出力 y と入力 u から状態を推定する。制御をかけると、制御器は x の代わりに推定値 x̂ を使う。同一次元：極は n 個、最小次元：極は n − p 個（p は出力の数）。極の図の青い × をドラッグしても動かせる。"
   },
   "Measurement noise (standard deviation)": {
-    "ja": "測定ノイズ（標準偏差）"
+    "ja": "観測ノイズ（標準偏差）"
   },
   "Write {n} poles of the observer": {
     "ja": "オブザーバの極を {n} 個書く"
@@ -842,9 +842,6 @@
   "Plant simulated": {
     "ja": "シミュレーションする制御対象"
   },
-  "Noise": {
-    "ja": "雑音"
-  },
   "Normal noise is added to every measured output (the same settings give the same noise).": {
     "ja": "測るすべての出力に正規分布の雑音を加える（同じ設定なら同じ雑音）。"
   },
@@ -880,5 +877,26 @@
   },
   "(differs from the model)": {
     "ja": "（モデルと異なる）"
+  },
+  "Measurement noise": {
+    "ja": "観測ノイズ"
+  },
+  "Actuator saturation": {
+    "ja": "操作量の飽和"
+  },
+  "System setup": {
+    "ja": "系の設定"
+  },
+  "Limit each input to |u| ≤ u_max": {
+    "ja": "各入力を |u| ≤ u_max に制限する"
+  },
+  "Largest input u_max": {
+    "ja": "入力の最大値 u_max"
+  },
+  "The input the controller computes is limited before it enters the plant, on every input; the observer and the response use the limited input. There is no anti-windup: an integrator goes on integrating while the input is limited.": {
+    "ja": "制御器が計算した入力を、制御対象に入る前にすべての入力で制限する。オブザーバと応答は制限した入力を使う。アンチワインドアップはない：入力が制限されている間も積分器は積分を続ける。"
+  },
+  "Saturation": {
+    "ja": "飽和"
   }
 }

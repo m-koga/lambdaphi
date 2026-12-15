@@ -7,6 +7,7 @@ import { LANG } from './020-i18n.ts';
 import { S } from './060-state.ts';
 import { diagramOf, partsOf } from './120-block-diagram.ts';
 import { $ } from './400-dom.ts';
+import { openCardOf } from './424-settings-cards.ts';
 
 let key = '';
 // the input of the settings a part names: shown in the middle of the screen, with the focus
@@ -14,6 +15,8 @@ function goTo(target: EventTarget | null) {
   const id = target instanceof Element ? target.getAttribute('data-go') : null,
     el = id ? document.getElementById(id) : null;
   if (!el) return;
+  // in a section of the settings not shown: that section first
+  openCardOf(el);
   el.scrollIntoView({ block: 'center', behavior: 'smooth' });
   el.focus({ preventScroll: true });
 }

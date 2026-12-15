@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.8',
+    d: '2026-12-15',
+    en: [
+      'The menu System setup, as in SigmaOmega: it chooses the section of the settings shown under the design task (Plant, Controller, Reference (input), Disturbance, Measurement noise, Actuator saturation); only that one is shown, Plant at first. The section shown is kept in links and files, and a part of the block diagram shows the section of its settings.',
+      'The saturation of the input (Actuator saturation): each input the controller computes is limited to ±u_max before it enters the plant, in every simulation (state feedback, servo systems, observers, digital control, the model before linearization); the observer and the response use the limited input, with no anti-windup. The block diagram shows it.',
+    ],
+    ja: [
+      'SigmaOmega と同じように、メニュー「系の設定」を作った：設計課題の下に表示する設定の区画（制御対象、制御器、目標値（入力）、外乱、観測ノイズ、操作量の飽和）を選び、その区画だけを表示する。初めは制御対象。表示している区画はリンクとファイルに保存し、ブロック線図の部分はその設定のある区画を表示する。',
+      '操作量の飽和を足した：制御器が計算した各入力を、制御対象に入る前に ±u_max に制限する。すべてのシミュレーション（状態フィードバック、サーボ系、オブザーバ、ディジタル制御、線形化する前のモデル）で使え、オブザーバと応答は制限した入力を使う（アンチワインドアップなし）。ブロック線図にも描く。',
+    ],
+  },
+  {
     v: '1.1.7',
     d: '2026-12-15',
     en: [

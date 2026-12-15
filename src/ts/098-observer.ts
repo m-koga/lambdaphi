@@ -39,7 +39,7 @@ import { generatorOf } from './058-signals.ts';
 import { type Input, STEPS, SUBSTEPS } from './070-response.ts';
 import { ctrbMatrix, modes, rank } from './090-analysis.ts';
 import { parsePoles, placeMany } from './095-feedback.ts';
-import type { Disturbance, Servo, ServoResponse } from './097-servo.ts';
+import { type Disturbance, linearDeriv, saturate, type Servo, type ServoResponse } from './097-servo.ts';
 
 export interface Observer {
   kind: 'full' | 'reduced';
@@ -414,29 +414,87 @@ function initialLoop(
   }
   return X;
 }
-// the derivative of the joined loop with the plant before linearization: dx/dt = f(x, w); the integrator, the
-// observer and the generators as in F (val: a signal of the loop, a row of coefficients of X and the noise v)
+// how the change δ of the input made by its saturation enters each row of the joined loop (but those of the plant, from
+// f): the integrator through the feedthrough of the output followed (−D δ), the observer through u and through the
+// measured output (Bu δ + By D δ)
+function saturationRows(plant: System, s: Servo | null, o: Observer | null, lp: ReturnType<typeof loopOf>): Mat {
+  const { D, m, p } = plant,
+    E = zeros(lp.NX, m);
+  if (lp.io > lp.iz) {
+    const track = Math.min(s!.track, p - 1);
+    for (let j = 0; j < m; j++) E[lp.iz][j] = -D[track][j];
+  }
+  if (o)
+    for (let i = 0; i < o.no; i++)
+      for (let j = 0; j < m; j++) E[lp.io + i][j] = o.Bu[i][j] + o.By[i].reduce((acc, b, k) => acc + b * D[k][j], 0);
+  return E;
+}
+// the derivative of the joined loop with the plant dx/dt = f(x, w) (the model before linearization, or the linear one
+// with a saturated input): the integrator, the observer and the generators as in F, and the change δ the saturation
+// at ±sat makes to the input (val: a signal of the loop, a row of coefficients of X and the noise v)
 function loopDeriv(
   plant: System,
   lp: ReturnType<typeof loopOf>,
   d: Disturbance,
   val: (row: number[], Xv: number[], v: number[]) => number,
+  f: (x: number[], w: number[]) => number[],
+  sat: { E: Mat; du: (Xv: number[], v: number[]) => number[] },
 ) {
   const { n, m } = plant,
-    f = plant.nonlinear!,
     nd = lp.gd.length,
     Wp = lp.U.map((row, i) =>
       row.map((c, k) => c + (nd && i === Math.min(Math.max(0, d.ch), m - 1) && k === lp.id ? d.amp : 0)),
     );
   return (Xv: number[], v: number[]) => {
-    const dX = lp.F.map((row, i) =>
-      i < n ? 0 : row.reduce((acc, c, k) => acc + c * Xv[k], 0) + lp.G[i].reduce((acc, g, j) => acc + g * v[j], 0),
-    );
-    const w = Wp.map(row => val(row, Xv, v)),
+    const du = sat.du(Xv, v),
+      dX = lp.F.map((row, i) =>
+        i < n
+          ? 0
+          : row.reduce((acc, c, k) => acc + c * Xv[k], 0) +
+            lp.G[i].reduce((acc, g, j) => acc + g * v[j], 0) +
+            sat.E[i].reduce((acc, e, j) => acc + e * du[j], 0),
+      );
+    const w = Wp.map((row, i) => val(row, Xv, v) + du[i]),
       fx = f(Xv.slice(0, n), w);
     for (let i = 0; i < n; i++) dX[i] = fx[i];
     return dX;
   };
+}
+// the joined loop stepped by the classical Runge–Kutta method, SUBSTEPS steps between the N + 1 times recorded, the
+// noise v held over each; start(k, X) changes the state at a time before it is recorded (the start of a disturbance)
+function rk4Loop(
+  X0: number[],
+  N: number,
+  h: number,
+  nu: number[][],
+  deriv: (Xv: number[], v: number[]) => number[],
+  record: (k: number, Xv: number[]) => void,
+  start: (at: { k: number; X: number[] }) => void,
+) {
+  const hs = h / SUBSTEPS;
+  let X = X0;
+  for (let k = 0; k <= N; k++) {
+    start({ k, X });
+    if (!X.every(Number.isFinite)) break;
+    record(k, X);
+    const v = nu[k];
+    for (let j = 0; j < SUBSTEPS && k < N; j++) {
+      const k1 = deriv(X, v),
+        k2 = deriv(
+          X.map((x, i) => x + (hs / 2) * k1[i]),
+          v,
+        ),
+        k3 = deriv(
+          X.map((x, i) => x + (hs / 2) * k2[i]),
+          v,
+        ),
+        k4 = deriv(
+          X.map((x, i) => x + hs * k3[i]),
+          v,
+        );
+      X = X.map((x, i) => x + (hs / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+    }
+  }
 }
 /** The response of the plant with the controller (null: none) using the estimate of the observer (null: the state
  *  itself), from x0 and the estimate xh0, to the reference r and the disturbance d, with noise of standard
@@ -453,8 +511,9 @@ export function simulateObserver(
   tEnd: number,
   N: number = STEPS,
   nonlinear = false,
+  sat = Infinity,
 ): ObserverResponse {
-  const { n, p } = plant,
+  const { n, p, D } = plant,
     h = tEnd / N,
     lp = loopOf(plant, s, o, r, d),
     { NX, ir, id } = lp,
@@ -466,43 +525,36 @@ export function simulateObserver(
   const out: ObserverResponse = { t: [], x: [], y: [], u: [], r: [], d: [], xhat: [], ym: [] };
   const val = (row: number[], Xv: number[], v: number[]) =>
     row.reduce((acc, c, k) => acc + c * (k < NX ? Xv[k] : v[k - NX]), 0);
+  // the change of the input made by its saturation, and the signals changed by it through the feedthrough D
+  const du = (Xv: number[], v: number[]) =>
+      lp.U.map(row => {
+        const u = val(row, Xv, v);
+        return saturate(u, sat) - u;
+      }),
+    withDu = (y: number[], dv: number[]) => y.map((yi, i) => yi + D[i].reduce((acc, dd, j) => acc + dd * dv[j], 0));
   const record = (k: number, Xv: number[]) => {
-    const v = nu[k];
+    const v = nu[k],
+      dv = Number.isFinite(sat) ? du(Xv, v) : null;
     out.t.push(k * h);
     out.x.push(Xv.slice(0, n));
-    out.u.push(lp.U.map(row => val(row, Xv, v)));
-    out.y.push(lp.Y.map(row => val(row, Xv, v)));
-    out.ym.push(lp.Ym.map(row => val(row, Xv, v)));
+    const u = lp.U.map(row => val(row, Xv, v)),
+      y = lp.Y.map(row => val(row, Xv, v)),
+      ym = lp.Ym.map(row => val(row, Xv, v));
+    out.u.push(dv ? u.map((ui, i) => ui + dv[i]) : u);
+    out.y.push(dv ? withDu(y, dv) : y);
+    out.ym.push(dv ? withDu(ym, dv) : ym);
     out.xhat.push(lp.Xh.map(row => val(row, Xv, v)));
     out.r.push(nr ? r.amp * Xv[ir] : 0);
     out.d.push(nd ? d.amp * Xv[id] : 0);
   };
-  if (nonlinear && plant.nonlinear) {
-    // the plant before linearization: dx/dt = f(x, w); the integrator, observer and generators as in F
-    const hs = h / SUBSTEPS,
-      deriv = loopDeriv(plant, lp, d, val);
-    for (let k = 0; k <= N; k++) {
-      if (k === k0) for (let i = 0; i < nd; i++) X[id + i] = lp.gd[i];
-      if (!X.every(Number.isFinite)) break;
-      record(k, X);
-      const v = nu[k];
-      for (let j = 0; j < SUBSTEPS && k < N; j++) {
-        const k1 = deriv(X, v),
-          k2 = deriv(
-            X.map((x, i) => x + (hs / 2) * k1[i]),
-            v,
-          ),
-          k3 = deriv(
-            X.map((x, i) => x + (hs / 2) * k2[i]),
-            v,
-          ),
-          k4 = deriv(
-            X.map((x, i) => x + hs * k3[i]),
-            v,
-          );
-        X = X.map((x, i) => x + (hs / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
-      }
-    }
+  if ((nonlinear && plant.nonlinear) || Number.isFinite(sat)) {
+    // the plant before linearization, or the linear one with a saturated input: dx/dt = f(x, w); the integrator,
+    // observer and generators as in F, with the change the saturation makes to the input
+    const f = nonlinear && plant.nonlinear ? plant.nonlinear : linearDeriv(plant),
+      deriv = loopDeriv(plant, lp, d, val, f, { E: saturationRows(plant, s, o, lp), du });
+    rk4Loop(X, N, h, nu, deriv, record, at => {
+      if (at.k === k0) for (let i = 0; i < nd; i++) at.X[id + i] = lp.gd[i];
+    });
     return out;
   }
   // exact for the linear loop with the noise held over each step: [E Γ] from e^{[F G; 0 0] h}

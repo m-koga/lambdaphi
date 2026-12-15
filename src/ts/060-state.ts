@@ -20,6 +20,8 @@ import {
   GAIN_BY_NAMES,
   OBSERVER_NAMES,
   DESIGN_NAMES,
+  CARD_NAMES,
+  type CardKey,
   type PlaceBy,
   type TaskKind,
   TASK_KINDS,
@@ -94,9 +96,13 @@ export interface Settings {
   obsPoles: string;
   xhat0: string;
   noise: number;
+  /** the saturation of the input of the plant: each |u_i| at most max */
+  sat: { on: boolean; max: number };
   sample: Sampling;
   /** the design task worked on (graded on every change), and its number */
   task: { kind: TaskKind; n: number };
+  /** the section of the settings shown (the menu System setup) */
+  card: CardKey;
 }
 /** The largest number of states */
 const MAX_STATES = 20;
@@ -138,8 +144,10 @@ export const defaultSettings = (): Settings => ({
   obsPoles: '',
   xhat0: '',
   noise: 0,
+  sat: { on: false, max: 1 },
   sample: { on: false, T: 0.1, design: 'continuous', delay: false, quant: 0 },
   task: { kind: 'none', n: 1 },
+  card: 'plant',
 });
 /** The current settings (changed in place by the page and by applySettings) */
 export const S: Settings = defaultSettings();
@@ -376,6 +384,12 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
   if (typeof o.observer === 'string' && Object.hasOwn(OBSERVER_NAMES, o.observer))
     next.observer = o.observer as ObserverKind;
   if (typeof o.noise === 'number' && Number.isFinite(o.noise) && o.noise >= 0) next.noise = o.noise;
+  if (o.sat && typeof o.sat === 'object') {
+    const v = o.sat as Record<string, unknown>;
+    if (typeof v.on === 'boolean') next.sat.on = v.on;
+    if (typeof v.max === 'number' && Number.isFinite(v.max) && v.max > 0) next.sat.max = v.max;
+  }
+  if (typeof o.card === 'string' && Object.hasOwn(CARD_NAMES, o.card)) next.card = o.card as CardKey;
   if (typeof o.track === 'number' && Number.isInteger(o.track) && o.track >= -1) next.track = o.track;
   applyGroups(o, next);
   Object.assign(st, next);

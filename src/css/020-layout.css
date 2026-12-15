@@ -69,6 +69,43 @@ main {
   height: var(--ph, 300px);
   display: block;
 }
+/* the menu "System setup" (424-settings-cards.ts): its list below its button, the section chosen checked */
+.menu {
+  position: relative;
+}
+.menu-list {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 220px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 12%);
+}
+.menu-list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 7px 10px 7px 26px;
+  border-radius: 6px;
+  position: relative;
+}
+.menu-list button:hover,
+.menu-list button:focus-visible {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  outline: none;
+}
+.menu-list button[aria-checked='true']::before {
+  content: '✓';
+  position: absolute;
+  left: 9px;
+  color: var(--accent);
+}
 /* the block diagram: at one scale whatever its parts (--dgw: the width of the drawing), no wider than its panel */
 .diagram svg {
   display: block;
@@ -133,7 +170,7 @@ main {
   padding-top: 10px;
   border-top: 1px solid var(--line);
 }
-.settings h2:first-child {
+.settings > h2:first-child {
   margin-top: 0;
   border-top: 0;
   padding-top: 0;

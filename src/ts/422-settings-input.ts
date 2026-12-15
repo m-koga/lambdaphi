@@ -76,6 +76,7 @@ const NUMBER_INPUTS: Record<string, keyof typeof NUMBER_SETTINGS> = {
   distFreq: 'distFreq',
   sampleT: 'sampleT',
   sampleQuant: 'quant',
+  satMax: 'satMax',
 };
 const FLAG_INPUTS: Record<string, keyof typeof FLAG_SETTINGS> = {
   showX: 'plotX',
@@ -85,6 +86,7 @@ const FLAG_INPUTS: Record<string, keyof typeof FLAG_SETTINGS> = {
   mismatch: 'mismatch',
   sampleOn: 'sampled',
   sampleDelay: 'delay',
+  satOn: 'saturated',
 };
 const INDEX_INPUTS: Record<string, keyof typeof INDEX_SETTINGS> = {
   inputCh: 'ch',

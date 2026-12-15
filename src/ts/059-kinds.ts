@@ -39,3 +39,15 @@ export const REALIZATION_NAMES: Record<Realization, string> = {
 /** the design tasks (107-task.ts): none, or the kind of the task; each kind has numbered tasks */
 export const TASK_KINDS = ['none', 'servo', 'observer', 'pendulum', 'digital'] as const;
 export type TaskKind = (typeof TASK_KINDS)[number];
+
+// T: the sections of the settings, one shown at a time (the menu System setup), named as their headings
+export const CARD_NAMES = {
+  plant: 'Plant',
+  controller: 'Controller',
+  reference: 'Reference (input)',
+  disturbance: 'Disturbance',
+  noise: 'Measurement noise',
+  saturation: 'Actuator saturation',
+};
+/** A section of the settings */
+export type CardKey = keyof typeof CARD_NAMES;

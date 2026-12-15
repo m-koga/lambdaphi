@@ -22,6 +22,10 @@
   <span class="ver" id="ver"></span>
 </header>
 <nav class="toolbar" aria-label="File">
+  <div class="menu" id="sysMenu">
+    <button type="button" id="sysMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="sysMenuList"><span data-i18n>System setup</span> ▾</button>
+    <div class="menu-list" id="sysMenuList" role="menu" hidden></div>
+  </div>
   <button type="button" id="copyLink" data-i18n>Copy link</button>
   <button type="button" id="saveFile" data-i18n>Save</button>
   <button type="button" id="openFile" data-i18n>Open</button>
@@ -42,112 +46,128 @@
       </div>
       <p class="note" data-i18n>Each number gives a plant and conditions of its own. “Start the task” sets them (and removes the control); then design the controller below. The panel of the task grades every change. “Reference design” replaces your design by one that meets the task.</p>
     </div>
-    <h2 data-i18n>Plant</h2>
-    <h3 data-i18n>System</h3>
-    <label class="row"><span data-i18n>Model</span><select id="model"></select></label>
-    <div id="paramBox"></div>
-    <div id="matrixBox">
-      <label class="mat"><span>A</span><textarea id="matA" rows="2" spellcheck="false"></textarea></label>
-      <div class="err" id="errA"></div>
-      <label class="mat"><span>B</span><textarea id="matB" rows="2" spellcheck="false"></textarea></label>
-      <div class="err" id="errB"></div>
-      <label class="mat"><span>C</span><textarea id="matC" rows="1" spellcheck="false"></textarea></label>
-      <div class="err" id="errC"></div>
-      <label class="mat"><span>D</span><textarea id="matD" rows="1" spellcheck="false"></textarea></label>
-      <div class="err" id="errD"></div>
-      <p class="note" data-i18n>Write a matrix as [0 1; -2 -3]. An empty C gives the states as the outputs; an empty D is zero.</p>
+    <div class="scard" data-card="plant">
+      <h2 data-i18n>Plant</h2>
+      <h3 data-i18n>System</h3>
+      <label class="row"><span data-i18n>Model</span><select id="model"></select></label>
+      <div id="paramBox"></div>
+      <div id="matrixBox">
+        <label class="mat"><span>A</span><textarea id="matA" rows="2" spellcheck="false"></textarea></label>
+        <div class="err" id="errA"></div>
+        <label class="mat"><span>B</span><textarea id="matB" rows="2" spellcheck="false"></textarea></label>
+        <div class="err" id="errB"></div>
+        <label class="mat"><span>C</span><textarea id="matC" rows="1" spellcheck="false"></textarea></label>
+        <div class="err" id="errC"></div>
+        <label class="mat"><span>D</span><textarea id="matD" rows="1" spellcheck="false"></textarea></label>
+        <div class="err" id="errD"></div>
+        <p class="note" data-i18n>Write a matrix as [0 1; -2 -3]. An empty C gives the states as the outputs; an empty D is zero.</p>
+      </div>
+      <div id="tfBox">
+        <label class="mat"><span>N(s)</span><input id="tfNum" spellcheck="false"></label>
+        <div class="err" id="errNum"></div>
+        <label class="mat"><span>D(s)</span><input id="tfDen" spellcheck="false"></label>
+        <div class="err" id="errDen"></div>
+        <p class="note" data-i18n>Write the coefficients in descending powers of s: [1 3 2] is s^2 + 3s + 2.</p>
+        <label class="row"><span data-i18n>Realization</span><select id="realization"></select></label>
+      </div>
+      <div class="err" id="errParam"></div>
+      <label class="check" id="compareRow"><input type="checkbox" id="compare"> <span data-i18n>Compare with the model before linearization</span></label>
+      <button type="button" id="toMatrices" data-i18n>Edit as matrices</button>
+      <h3 data-i18n>Initial state</h3>
+      <label class="mat"><span>x(0)</span><input id="x0" spellcheck="false" placeholder="0"></label>
+      <div class="err" id="errX0"></div>
+      <div id="plantBox">
+        <h3 data-i18n>Plant simulated</h3>
+        <label class="check"><input type="checkbox" id="mismatch"> <span data-i18n>The plant differs from the model used in the design</span></label>
+        <div id="plantParams"></div>
+        <div class="err" id="errPlant"></div>
+      </div>
     </div>
-    <div id="tfBox">
-      <label class="mat"><span>N(s)</span><input id="tfNum" spellcheck="false"></label>
-      <div class="err" id="errNum"></div>
-      <label class="mat"><span>D(s)</span><input id="tfDen" spellcheck="false"></label>
-      <div class="err" id="errDen"></div>
-      <p class="note" data-i18n>Write the coefficients in descending powers of s: [1 3 2] is s^2 + 3s + 2.</p>
-      <label class="row"><span data-i18n>Realization</span><select id="realization"></select></label>
-    </div>
-    <div class="err" id="errParam"></div>
-    <label class="check" id="compareRow"><input type="checkbox" id="compare"> <span data-i18n>Compare with the model before linearization</span></label>
-    <button type="button" id="toMatrices" data-i18n>Edit as matrices</button>
-    <h3 data-i18n>Initial state</h3>
-    <label class="mat"><span>x(0)</span><input id="x0" spellcheck="false" placeholder="0"></label>
-    <div class="err" id="errX0"></div>
-    <div id="plantBox">
-      <h3 data-i18n>Plant simulated</h3>
-      <label class="check"><input type="checkbox" id="mismatch"> <span data-i18n>The plant differs from the model used in the design</span></label>
-      <div id="plantParams"></div>
-      <div class="err" id="errPlant"></div>
-    </div>
-    <h2 data-i18n>Controller</h2>
-    <h3 data-i18n>Control</h3>
-    <label class="row"><span data-i18n>Control</span><select id="control"></select></label>
-    <div id="fbBox">
-      <label class="row"><span data-i18n>Gain K</span><select id="gainBy"></select></label>
-      <div id="polesRow">
-        <div id="placeRow"><label class="row"><span data-i18n>Several inputs</span><select id="placeBy"></select></label>
-          <div id="weightsRow"><label class="mat"><span>g</span><input id="weights" spellcheck="false"></label>
-            <div class="err" id="errWeights"></div>
-            <p class="note" data-i18n>u = g w joins the inputs into one; its gain k is placed for (A, Bg) and K = g k.</p></div>
+    <div class="scard" data-card="controller" hidden>
+      <h2 data-i18n>Controller</h2>
+      <h3 data-i18n>Control</h3>
+      <label class="row"><span data-i18n>Control</span><select id="control"></select></label>
+      <div id="fbBox">
+        <label class="row"><span data-i18n>Gain K</span><select id="gainBy"></select></label>
+        <div id="polesRow">
+          <div id="placeRow"><label class="row"><span data-i18n>Several inputs</span><select id="placeBy"></select></label>
+            <div id="weightsRow"><label class="mat"><span>g</span><input id="weights" spellcheck="false"></label>
+              <div class="err" id="errWeights"></div>
+              <p class="note" data-i18n>u = g w joins the inputs into one; its gain k is placed for (A, Bg) and K = g k.</p></div>
+          </div>
+          <label class="mat"><span data-i18n>Poles</span><input id="poles" spellcheck="false"></label>
+          <div class="err" id="errPoles"></div>
+          <p class="note" data-i18n>Separate the poles with commas: -2, -3, -1±2j (± gives a pair). You can also drag the red × in the plot of the poles.</p>
         </div>
-        <label class="mat"><span data-i18n>Poles</span><input id="poles" spellcheck="false"></label>
-        <div class="err" id="errPoles"></div>
-        <p class="note" data-i18n>Separate the poles with commas: -2, -3, -1±2j (± gives a pair). You can also drag the red × in the plot of the poles.</p>
+        <div id="gainRow">
+          <label class="mat"><span>K</span><input id="gainK" spellcheck="false"></label>
+          <div class="err" id="errK"></div>
+        </div>
+        <div id="lqrRow">
+          <label class="mat"><span>Q</span><input id="lqrQ" spellcheck="false"></label>
+          <div class="err" id="errQ"></div>
+          <label class="mat"><span>R</span><input id="lqrR" spellcheck="false"></label>
+          <div class="err" id="errR"></div>
+          <p class="note" data-i18n>K minimizes J = ∫(xᵀQx + uᵀRu)dt. Write Q (states) and R (inputs) as matrices, or as the rows of their diagonals: [1 10 1 1]. With the integrator, Q has n + 1 rows (the last for the integral of the error).</p>
+        </div>
+        <p class="note" id="vNote" data-i18n>The input set in “Reference (input)” becomes v, added to −Kx.</p>
+        <div id="servoBox">
+          <label class="row"><span data-i18n>Output followed</span><select id="track"></select></label>
+          <p class="note" data-i18n>The input set in “Reference (input)” is the reference r of the output followed. Precompensation: u = −Kx + Nr. Integrator: u = −Kx + kI∫(r − y)dt, with n + 1 poles (the states and the integrator).</p>
+          <p class="sub" data-i18n>Specifications (blank: not checked)</p>
+          <label class="row"><span data-i18n>Overshoot ≤ (%)</span><input id="specOs" type="number" step="any" min="0"></label>
+          <label class="row"><span data-i18n>Settling time ≤ (s)</span><input id="specTs" type="number" step="any" min="0"></label>
+          <label class="row"><span data-i18n>Largest |u| ≤</span><input id="specU" type="number" step="any" min="0"></label>
+        </div>
       </div>
-      <div id="gainRow">
-        <label class="mat"><span>K</span><input id="gainK" spellcheck="false"></label>
-        <div class="err" id="errK"></div>
+      <h3 data-i18n>Observer</h3>
+      <label class="row"><span data-i18n>Observer</span><select id="observer"></select></label>
+      <div id="obsBox">
+        <label class="mat"><span data-i18n>Poles</span><input id="obsPoles" spellcheck="false"></label>
+        <div class="err" id="errObsPoles"></div>
+        <label class="mat"><span>x̂(0)</span><input id="xhat0" spellcheck="false" placeholder="0"></label>
+        <div class="err" id="errXhat0"></div>
+        <p class="note" data-i18n>The observer estimates the state from the outputs y and the input u. With a control, the controller uses the estimate x̂ in place of x. Full order: n poles; reduced order: n − p poles (p outputs). You can also drag the blue × in the plot of the poles.</p>
       </div>
-      <div id="lqrRow">
-        <label class="mat"><span>Q</span><input id="lqrQ" spellcheck="false"></label>
-        <div class="err" id="errQ"></div>
-        <label class="mat"><span>R</span><input id="lqrR" spellcheck="false"></label>
-        <div class="err" id="errR"></div>
-        <p class="note" data-i18n>K minimizes J = ∫(xᵀQx + uᵀRu)dt. Write Q (states) and R (inputs) as matrices, or as the rows of their diagonals: [1 10 1 1]. With the integrator, Q has n + 1 rows (the last for the integral of the error).</p>
-      </div>
-      <p class="note" id="vNote" data-i18n>The input set in “Reference (input)” becomes v, added to −Kx.</p>
-      <div id="servoBox">
-        <label class="row"><span data-i18n>Output followed</span><select id="track"></select></label>
-        <p class="note" data-i18n>The input set in “Reference (input)” is the reference r of the output followed. Precompensation: u = −Kx + Nr. Integrator: u = −Kx + kI∫(r − y)dt, with n + 1 poles (the states and the integrator).</p>
-        <p class="sub" data-i18n>Specifications (blank: not checked)</p>
-        <label class="row"><span data-i18n>Overshoot ≤ (%)</span><input id="specOs" type="number" step="any" min="0"></label>
-        <label class="row"><span data-i18n>Settling time ≤ (s)</span><input id="specTs" type="number" step="any" min="0"></label>
-        <label class="row"><span data-i18n>Largest |u| ≤</span><input id="specU" type="number" step="any" min="0"></label>
+      <h3 data-i18n>Digital control</h3>
+      <label class="check"><input type="checkbox" id="sampleOn"> <span data-i18n>Sample with a zero-order hold (the controller acts at the sampling times)</span></label>
+      <div id="sampleBox">
+        <label class="row"><span data-i18n>Sampling period T (s)</span><input id="sampleT" type="number" step="any" min="0"></label>
+        <label class="row"><span data-i18n>Design</span><select id="sampleDesign"></select></label>
+        <label class="check"><input type="checkbox" id="sampleDelay"> <span data-i18n>Delay of one sample (the input is applied at the next sample)</span></label>
+        <label class="row"><span data-i18n>Resolution of the A/D conversion (0: none)</span><input id="sampleQuant" type="number" step="any" min="0"></label>
+        <p class="note" data-i18n>The plant moves in continuous time; the controller measures at t = kT and holds its input until the next sample. With the discrete-time design the poles (also of the observer) are written as z: 0 for deadbeat control; LQR uses the cost Σ(xᵀQx + uᵀRu).</p>
       </div>
     </div>
-    <h3 data-i18n>Observer</h3>
-    <label class="row"><span data-i18n>Observer</span><select id="observer"></select></label>
-    <div id="obsBox">
-      <label class="mat"><span data-i18n>Poles</span><input id="obsPoles" spellcheck="false"></label>
-      <div class="err" id="errObsPoles"></div>
-      <label class="mat"><span>x̂(0)</span><input id="xhat0" spellcheck="false" placeholder="0"></label>
-      <div class="err" id="errXhat0"></div>
-      <p class="note" data-i18n>The observer estimates the state from the outputs y and the input u. With a control, the controller uses the estimate x̂ in place of x. Full order: n poles; reduced order: n − p poles (p outputs). You can also drag the blue × in the plot of the poles.</p>
+    <div class="scard" data-card="reference" hidden>
+      <h2 data-i18n>Reference (input)</h2>
+      <label class="row"><span data-i18n>Kind</span><select id="inputKind"></select></label>
+      <label class="row" id="chRow"><span data-i18n>Applied to</span><select id="inputCh"></select></label>
+      <label class="row" id="ampRow"><span data-i18n>Amplitude</span><input id="amp" type="number" step="any"></label>
+      <label class="row" id="freqRow"><span data-i18n>Angular frequency (rad/s)</span><input id="freq" type="number" step="any" min="0"></label>
     </div>
-    <h3 data-i18n>Digital control</h3>
-    <label class="check"><input type="checkbox" id="sampleOn"> <span data-i18n>Sample with a zero-order hold (the controller acts at the sampling times)</span></label>
-    <div id="sampleBox">
-      <label class="row"><span data-i18n>Sampling period T (s)</span><input id="sampleT" type="number" step="any" min="0"></label>
-      <label class="row"><span data-i18n>Design</span><select id="sampleDesign"></select></label>
-      <label class="check"><input type="checkbox" id="sampleDelay"> <span data-i18n>Delay of one sample (the input is applied at the next sample)</span></label>
-      <label class="row"><span data-i18n>Resolution of the A/D conversion (0: none)</span><input id="sampleQuant" type="number" step="any" min="0"></label>
-      <p class="note" data-i18n>The plant moves in continuous time; the controller measures at t = kT and holds its input until the next sample. With the discrete-time design the poles (also of the observer) are written as z: 0 for deadbeat control; LQR uses the cost Σ(xᵀQx + uᵀRu).</p>
+    <div class="scard" data-card="disturbance" hidden>
+      <h2 data-i18n>Disturbance</h2>
+      <label class="row"><span data-i18n>Kind</span><select id="distKind"></select></label>
+      <div id="distBox">
+        <label class="row" id="distChRow"><span data-i18n>Added to</span><select id="distCh"></select></label>
+        <label class="row"><span data-i18n>Amplitude</span><input id="distAmp" type="number" step="any"></label>
+        <label class="row"><span data-i18n>From the time (s)</span><input id="distT0" type="number" step="any" min="0"></label>
+        <label class="row" id="distFreqRow"><span data-i18n>Angular frequency (rad/s)</span><input id="distFreq" type="number" step="any" min="0"></label>
+        <p class="note" data-i18n>The disturbance d is added to the input of the plant: the plant receives u + d.</p>
+      </div>
     </div>
-    <h2 data-i18n>Reference (input)</h2>
-    <label class="row"><span data-i18n>Kind</span><select id="inputKind"></select></label>
-    <label class="row" id="chRow"><span data-i18n>Applied to</span><select id="inputCh"></select></label>
-    <label class="row" id="ampRow"><span data-i18n>Amplitude</span><input id="amp" type="number" step="any"></label>
-    <label class="row" id="freqRow"><span data-i18n>Angular frequency (rad/s)</span><input id="freq" type="number" step="any" min="0"></label>
-    <h2 data-i18n>Disturbance</h2>
-    <label class="row"><span data-i18n>Kind</span><select id="distKind"></select></label>
-    <div id="distBox">
-      <label class="row" id="distChRow"><span data-i18n>Added to</span><select id="distCh"></select></label>
-      <label class="row"><span data-i18n>Amplitude</span><input id="distAmp" type="number" step="any"></label>
-      <label class="row"><span data-i18n>From the time (s)</span><input id="distT0" type="number" step="any" min="0"></label>
-      <label class="row" id="distFreqRow"><span data-i18n>Angular frequency (rad/s)</span><input id="distFreq" type="number" step="any" min="0"></label>
-      <p class="note" data-i18n>The disturbance d is added to the input of the plant: the plant receives u + d.</p>
+    <div class="scard" data-card="noise" hidden>
+      <h2 data-i18n>Measurement noise</h2>
+      <label class="row"><span data-i18n>Measurement noise (standard deviation)</span><input id="noise" type="number" step="any" min="0"></label>
+      <p class="note" data-i18n>Normal noise is added to every measured output (the same settings give the same noise).</p>
     </div>
-    <h2 data-i18n>Noise</h2>
-    <label class="row"><span data-i18n>Measurement noise (standard deviation)</span><input id="noise" type="number" step="any" min="0"></label>
-    <p class="note" data-i18n>Normal noise is added to every measured output (the same settings give the same noise).</p>
+    <div class="scard" data-card="saturation" hidden>
+      <h2 data-i18n>Actuator saturation</h2>
+      <label class="check"><input type="checkbox" id="satOn"> <span data-i18n>Limit each input to |u| ≤ u_max</span></label>
+      <label class="row"><span data-i18n>Largest input u_max</span><input id="satMax" type="number" step="any" min="0"></label>
+      <p class="note" data-i18n>The input the controller computes is limited before it enters the plant, on every input; the observer and the response use the limited input. There is no anti-windup: an integrator goes on integrating while the input is limited.</p>
+    </div>
   </section>
   <div class="views">
     <section class="card" id="taskPanel" hidden>

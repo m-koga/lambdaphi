@@ -110,20 +110,22 @@ function simulationOf(run: Run, st: Settings): NonNullable<Run['sim']> {
     // with an observer or noise: the simulation with the estimate (Chapters 9, 10); for a servo, a disturbance or a
     // plant of its own: the joined simulation (Chapter 8); else that of Chapters 1–7
     withObs = !!obs || st.noise > 0,
-    joined = withObs || isServo || st.dist.kind !== 'none' || plant !== sys,
+    // the saturation of the input (each |u_i| at most sat), simulated step by step (the joined simulation)
+    sat = st.sat.on ? st.sat.max : Infinity,
+    joined = withObs || isServo || st.dist.kind !== 'none' || plant !== sys || Number.isFinite(sat),
     contResponse: Response = withObs
-      ? simulateObserver(plant, servo, obs, x0, xh0 ?? x0, input, st.dist, st.noise, st.tEnd)
+      ? simulateObserver(plant, servo, obs, x0, xh0 ?? x0, input, st.dist, st.noise, st.tEnd, STEPS, false, sat)
       : joined
-        ? simulateServo(plant, servo, x0, input, st.dist, st.tEnd)
+        ? simulateServo(plant, servo, x0, input, st.dist, st.tEnd, STEPS, false, sat)
         : K
           ? simulateLoop(sys, K, x0, input, st.tEnd)
           : simulate(sys, x0, input, st.tEnd),
     contNl: Response | null = !withNl
       ? null
       : withObs
-        ? simulateObserver(plant, servo, obs, x0, xh0 ?? x0, input, st.dist, st.noise, st.tEnd, STEPS, true)
+        ? simulateObserver(plant, servo, obs, x0, xh0 ?? x0, input, st.dist, st.noise, st.tEnd, STEPS, true, sat)
         : joined
-          ? simulateServo(plant, servo, x0, input, st.dist, st.tEnd, STEPS, true)
+          ? simulateServo(plant, servo, x0, input, st.dist, st.tEnd, STEPS, true, sat)
           : K
             ? simulateLoop(sys, K, x0, input, st.tEnd, true)
             : simulateNonlinear(sys, sys.nonlinear!, x0, input, st.tEnd),
@@ -131,11 +133,11 @@ function simulationOf(run: Run, st: Settings): NonNullable<Run['sim']> {
     zeros = new Array<number>(sys.n).fill(0),
     // digital control: the sampled loop; the response of the continuous-time control drawn beside it
     response: Response = dig
-      ? simulateDigital(plant, dig, x0, xh0 ?? zeros, input, st.dist, st.noise, st.tEnd)
+      ? simulateDigital(plant, dig, x0, xh0 ?? zeros, input, st.dist, st.noise, st.tEnd, false, sat)
       : contResponse,
     nonlinear: Response | null =
       dig && withNl
-        ? simulateDigital(plant, dig, x0, xh0 ?? zeros, input, st.dist, st.noise, st.tEnd, true)
+        ? simulateDigital(plant, dig, x0, xh0 ?? zeros, input, st.dist, st.noise, st.tEnd, true, sat)
         : dig
           ? null
           : contNl,

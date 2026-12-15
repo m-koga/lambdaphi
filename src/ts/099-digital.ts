@@ -24,7 +24,7 @@ import { generatorOf, signalAt } from './058-signals.ts';
 import { type Input, STEPS, SUBSTEPS } from './070-response.ts';
 import { type Lqr, dlqrOf, parseWeight } from './093-lqr.ts';
 import { type GainErrors, parsePoles, placePoles } from './095-feedback.ts';
-import { type Disturbance, type ServoResponse, servoOf, tracksOf } from './097-servo.ts';
+import { type Disturbance, saturate, type ServoResponse, servoOf, tracksOf } from './097-servo.ts';
 import { noiseSequence, placeDual } from './098-observer.ts';
 
 /** The zero-order-hold discretization of (A, B) with the period T */
@@ -330,6 +330,26 @@ function observerStep(dig: Digital, C: Mat, D: Mat, xh: number[], u: number[], y
       v + Bd[j].reduce((acc, b, l) => acc + b * u[l], 0) + L[j].reduce((acc, ll, l) => acc + ll * (ym[l] - yh[l]), 0),
   );
 }
+// a time of the response of the digital control: the state, the input held, the output (with the disturbance dv on
+// the input dch through D), the reference and the disturbance
+function recordHeld(
+  out: DigitalResponse,
+  { C, D }: System,
+  t: number,
+  x: number[],
+  w: number[],
+  dv: number,
+  dch: number,
+  rv: number,
+) {
+  const wd = w.map((v, j) => v + (j === dch ? dv : 0));
+  out.t.push(t);
+  out.x.push(x.slice());
+  out.u.push(w.slice());
+  out.y.push(mulVec(C, x).map((v, j) => v + D[j].reduce((acc, dd, l) => acc + dd * wd[l], 0)));
+  out.r.push(rv);
+  out.d.push(dv);
+}
 /** The response of the sampled loop: the plant in continuous time (with nonlinear, the model before linearization),
  *  the controller at the samples. xhat holds the estimate of the last sample; ks lists the indices of the samples. */
 export interface DigitalResponse extends ServoResponse {
@@ -347,6 +367,7 @@ export function simulateDigital(
   sd: number,
   tEnd: number,
   nonlinear = false,
+  sat = Infinity,
 ): DigitalResponse {
   const { B, C, D, n, m, p } = plant,
     T = dig.T,
@@ -387,7 +408,10 @@ export function simulateDigital(
         wd = w.map((v, j) => v + (j === dch ? distAt(t) : 0)),
         ym = mulVec(C, x).map((v, j) => round(v + D[j].reduce((acc, dd, l) => acc + dd * wd[l], 0) + nu[k][j])),
         e = xh ?? x.map(round),
-        uc = K.map((row, j) => -row.reduce((acc, kk, l) => acc + kk * e[l], 0) - (q ? dig.kz! * z : 0) + rIn[j] * rk),
+        // the input computed, saturated at ±sat (held, it stays within the limits)
+        uc = K.map((row, j) =>
+          saturate(-row.reduce((acc, kk, l) => acc + kk * e[l], 0) - (q ? dig.kz! * z : 0) + rIn[j] * rk, sat),
+        ),
         ua = dig.delay ? up : uc;
       if (xh) {
         xh = observerStep(dig, C, D, xh, ua, ym);
@@ -398,14 +422,7 @@ export function simulateDigital(
       w = ua.slice();
       out.ks.push(out.t.length);
     } else if (out.xhat) out.xhat.push(out.xhat.at(-1)!);
-    const dv = distAt(t),
-      wd = w.map((v, j) => v + (j === dch ? dv : 0));
-    out.t.push(t);
-    out.x.push(x.slice());
-    out.u.push(w.slice());
-    out.y.push(mulVec(C, x).map((v, j) => v + D[j].reduce((acc, dd, l) => acc + dd * wd[l], 0)));
-    out.r.push(r.kind === 'impulse' ? 0 : refAt(r, t));
-    out.d.push(dv);
+    recordHeld(out, plant, t, x, w, distAt(t), dch, r.kind === 'impulse' ? 0 : refAt(r, t));
     if (i === total) break;
     if (nonlinear && f) x = rk4Held(f, x, w, distAt, dch, t, h);
     else {

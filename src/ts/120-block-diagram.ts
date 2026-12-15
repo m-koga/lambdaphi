@@ -16,7 +16,9 @@ import type { Settings } from './060-state.ts';
 export interface DiagramParts {
   control: Control;
   observer: ObserverKind;
-  /** the disturbance d, the measurement noise n, the zero-order hold (digital control) with its period T */
+  /** the saturation of the input, the disturbance d, the measurement noise n, the zero-order hold (digital control)
+   *  with its period T */
+  sat: boolean;
   d: boolean;
   n: boolean;
   zoh: boolean;
@@ -28,6 +30,7 @@ export interface DiagramParts {
 export const partsOf = (st: Settings): DiagramParts => ({
   control: st.control,
   observer: st.observer,
+  sat: st.sat.on,
   d: st.dist.kind !== 'none',
   n: st.noise > 0,
   zoh: st.sample.on,
@@ -59,6 +62,7 @@ function pen() {
   return {
     line: (pts: number[], arrow = true) =>
       L.push(`<polyline points="${pts.join(',')}"${arrow ? ' marker-end="url(#ar)"' : ''}/>`),
+    raw: (svg: string) => L.push(svg),
     rect: (x: number, y: number, w: number, h: number) =>
       L.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`),
     dashed: (x: number, y: number, w: number, h: number) =>
@@ -163,6 +167,18 @@ function forward(d: Pen, p: DiagramParts, c: Places) {
     d.line([cur, Y, zl - 2, Y]);
     cur = block(d, zl, Y, Math.max(56, textW(T('ZOH'), 15) + 18), esc(T('ZOH')), 'sampleOn', 'Digital control', '');
     boxR = Math.max(cur, c.obs ? c.obsL + 116 : 0, c.kx === null ? 0 : c.kx + 25) + 10;
+  }
+  if (p.sat) {
+    // the saturation: its block with the curve of a limit, named above it
+    const sl = after() + 2;
+    d.line([cur, Y, sl - 2, Y]);
+    d.rect(sl, Y - 20, 56, 40);
+    d.raw(
+      `<polyline points="${sl + 9},${Y + 11} ${sl + 20},${Y + 11} ${sl + 36},${Y - 11} ${sl + 47},${Y - 11}" stroke-width="1.4"/>`,
+    );
+    d.text(sl + 28, Y - 27, esc(T('Saturation')), MID + SMALL);
+    d.go(sl, Y - 20, 56, 40, 'satOn', 'Actuator saturation');
+    cur = sl + 56;
   }
   if (p.d) {
     const cx = after() + 12;
