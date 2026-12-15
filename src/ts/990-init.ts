@@ -6,7 +6,7 @@ import { isLang, LANG } from './020-i18n.ts';
 import { $ } from './400-dom.ts';
 import { initSettings } from './422-settings-input.ts';
 import { initMotion } from './435-animation.ts';
-import { initTask } from './437-task-view.ts';
+import { initTask } from './436-task-settings.ts';
 import { initPoleDrag } from './445-pole-drag.ts';
 import { update } from './440-update.ts';
 import { initFiles, loadScenarioFromURL } from './450-files.ts';

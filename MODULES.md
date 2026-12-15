@@ -20,12 +20,12 @@ flowchart TD
   startup["start-up 990–999"]
   model -->|4| basics
   computing -->|16| basics
-  computing -->|25| model
+  computing -->|30| model
   pagebasics -->|3| basics
-  page -->|21| basics
-  page -->|19| model
-  page -->|29| computing
-  page -->|18| pagebasics
+  page -->|22| basics
+  page -->|20| model
+  page -->|32| computing
+  page -->|19| pagebasics
   startup -->|2| basics
   startup -->|1| pagebasics
   startup -->|9| page
@@ -37,7 +37,7 @@ flowchart TD
 |---|---|---|---|---|
 | `010-changelog.ts` | Change log: one entry per version, the newest first |  | 1 | 990 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 425 460 |
-| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 16 files |
+| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 17 files |
 | `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 19 | 18 files |
 | `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 5 | 060 093 095 097 098 099 100 110 432 |
 
@@ -48,31 +48,36 @@ flowchart TD
 | `050-models.ts` | The example systems: their parameters and state equations | 030 | 6 | 060 100 110 420 422 425 435 437 |
 | `055-poly.ts` | Polynomials, and the realizations of a transfer function | 030 | 12 | 059 060 090 095 430 432 433 438 |
 | `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 9 | 060 070 097 098 099 110 |
-| `059-kinds.ts` | The kinds of the settings and their names | 055 | 13 | 060 097 099 105 110 437 |
-| `060-state.ts` | The settings S, and the system they define | 030 040 050 055 058 059 | 10 | 21 files |
+| `059-kinds.ts` | The kinds of the settings and their names | 055 | 13 | 060 097 099 103 110 436 |
+| `060-state.ts` | The settings S, and the system they define | 030 040 050 055 058 059 | 10 | 27 files |
 
 ## computing (070–399)
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `070-response.ts` | The time response of a linear system, and the eigenvalues of A | 030 058 060 | 8 | 090 095 097 098 099 100 102 105 425 430 432 435 |
+| `070-response.ts` | The time response of a linear system, and the eigenvalues of A | 030 058 060 | 8 | 090 095 097 098 099 100 102 103 425 430 432 435 |
 | `080-scenario.ts` | Scenarios: the settings as data, in a file or in a link | 060 | 8 | 095 425 430 432 433 435 437 438 450 |
 | `090-analysis.ts` | Analysis: transfer functions, step-response measures, controllability and observability | 030 055 060 070 | 8 | 095 098 432 433 438 |
 | `093-lqr.ts` | Optimal control (LQR) | 030 040 060 | 9 | 095 097 099 102 |
 | `095-feedback.ts` | State feedback u = −K x + v and pole placement | 030 040 055 060 070 080 090 093 | 12 | 097 098 099 100 102 110 445 |
-| `097-servo.ts` | Servo systems, disturbances and a plant that differs from the model (Chapter 8) | 030 040 058 059 060 070 093 095 | 12 | 098 099 100 102 105 110 432 |
+| `097-servo.ts` | Servo systems, disturbances and a plant that differs from the model (Chapter 8) | 030 040 058 059 060 070 093 095 | 12 | 098 099 100 102 103 110 432 |
 | `098-observer.ts` | Observers and the control that uses their estimate (Chapters 9 and 10) | 030 040 058 060 070 090 095 097 | 10 | 099 100 102 432 |
 | `099-digital.ts` | Digital control: discretization and the controller at the sampling times | 030 040 058 059 060 070 093 095 097 098 | 12 | 100 102 110 422 433 |
-| `100-run.ts` | The settings run: the system, its controller and its response | 040 050 060 070 095 097 098 099 | 2 | 102 105 440 |
+| `100-run.ts` | The settings run: the system, its controller and its response | 040 050 060 070 095 097 098 099 | 2 | 102 103 108 440 |
 | `102-results.ts` | The results of a run: what the views show | 030 060 070 093 095 097 098 099 100 | 3 | 432 440 |
-| `105-task.ts` | Design tasks and their grading | 059 060 070 097 100 | 10 | 437 |
-| `110-settings-changes.ts` | The changes of the settings: the one way the page changes S | 030 040 050 058 059 060 095 097 099 | 16 | 420 422 437 445 450 |
+| `103-task-base.ts` | Design tasks: what a task is, and the parts every kind of task uses | 059 060 070 097 100 | 14 | 104 105 106 107 108 436 |
+| `104-task-motor.ts` | Design tasks on the DC motor: the integral servo, and its digital control | 060 103 | 2 | 107 |
+| `105-task-observer.ts` | Design task on the mass-spring-damper: state feedback with an observer | 060 103 | 1 | 107 |
+| `106-task-pendulum.ts` | Design task on the cart inverted pendulum: an integral servo | 060 103 | 1 | 107 |
+| `107-task.ts` | Design tasks: the kinds, and a task made from its kind and number | 060 103 104 105 106 | 5 | 108 436 437 |
+| `108-task-grade.ts` | Grading a design task | 060 100 103 107 | 2 | 437 |
+| `110-settings-changes.ts` | The changes of the settings: the one way the page changes S | 030 040 050 058 059 060 095 097 099 | 16 | 420 422 436 445 450 |
 
 ## page basics (400–419, the page)
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 3 | 14 files |
+| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 3 | 15 files |
 | `410-plot.ts` | Plots on a canvas: axes with round ticks, curves and marks | 015 020 | 4 | 425 430 433 438 445 |
 
 ## page (420–989, the page)
@@ -80,15 +85,16 @@ flowchart TD
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
 | `420-settings.ts` | The settings panel: the rows each setting needs, and the errors of the texts | 020 050 060 110 400 | 9 | 422 440 |
-| `422-settings-input.ts` | The settings panel: its inputs, connected to the settings S | 020 050 060 099 110 400 420 | 5 | 433 437 438 450 460 990 |
+| `422-settings-input.ts` | The settings panel: its inputs, connected to the settings S | 020 050 060 099 110 400 420 | 5 | 433 436 438 450 460 990 |
 | `425-motion.ts` | The motion of the example systems, drawn at one time of their response | 015 020 050 070 080 410 | 2 | 435 |
 | `430-views.ts` | The views: the time response, the eigenvalues and the state equation | 020 030 055 060 070 080 400 410 | 11 | 432 433 438 440 |
 | `432-control-views.ts` | The views of the control: state feedback, servo and observer | 020 030 040 055 060 070 080 090 097 098 102 400 430 | 4 | 440 |
 | `433-digital-view.ts` | The view of the digital control | 020 030 055 060 080 090 099 400 410 422 430 | 1 | 440 |
 | `435-animation.ts` | The motion panel: the scene of the example system, played along its response | 020 050 070 080 400 425 | 2 | 440 990 |
-| `437-task-view.ts` | Design tasks on the page | 020 050 059 060 080 105 110 400 422 | 2 | 440 990 |
+| `436-task-settings.ts` | The section "Design task" of the settings | 020 059 060 103 107 110 400 422 | 2 | 440 990 |
+| `437-task-view.ts` | The panel of the design task | 020 050 060 080 107 108 400 | 1 | 440 |
 | `438-analysis-views.ts` | The views of the analysis: the transfer functions, controllability and observability | 020 030 055 060 080 090 400 410 422 430 | 2 | 440 |
-| `440-update.ts` | update(): from the settings to the views | 060 100 102 400 420 430 432 433 435 437 438 | 2 | 445 450 460 990 |
+| `440-update.ts` | update(): from the settings to the views | 060 100 102 400 420 430 432 433 435 436 437 438 | 2 | 445 450 460 990 |
 | `445-pole-drag.ts` | Moving the poles of the closed loop by dragging them in the plot of the poles | 030 060 095 110 400 410 440 | 1 | 990 |
 | `450-files.ts` | Links and files: the settings in the address of the page or in a JSON file | 020 080 110 400 422 440 | 2 | 470 990 |
 | `460-language.ts` | The language of the page | 015 020 400 422 440 | 2 | 470 990 |
@@ -99,7 +105,7 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `990-init.ts` | Start-up: builds the page and opens the settings of the address | 010 020 400 422 435 437 440 445 450 460 470 480 | 0 |  |
+| `990-init.ts` | Start-up: builds the page and opens the settings of the address | 010 020 400 422 435 436 440 445 450 460 470 480 | 0 |  |
 
 ## Elements of the page shown by one file and handled by another
 

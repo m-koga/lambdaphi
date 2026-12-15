@@ -1,57 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Design tasks on the page =================
-   The section "Design task" of the settings (the kind, the number, the buttons to start a task and to show its
-   reference design) and the panel of the task: its statement, the plant, the requirements and the specifications,
-   each met (✓) or not (✗) by the current settings, graded after every change (drawTask, called by update()). */
+/* ================= The panel of the design task =================
+   The statement of the task, its plant, its requirements and its specifications, each met (✓) or not (✗) by the
+   current settings, graded after every change (drawTask, called by update()). */
 import { T } from './020-i18n.ts';
 import { modelOf } from './050-models.ts';
-import { applySettings, S } from './060-state.ts';
-import { TASK_KINDS } from './059-kinds.ts';
+import { S } from './060-state.ts';
 import { fmt } from './080-scenario.ts';
-import { gradeTask, referenceDesign, startTask, TASK_NAMES, type TaskType } from './105-task.ts';
+import { TASK_NAMES } from './107-task.ts';
+import { gradeTask } from './108-task-grade.ts';
 import { $, esc } from './400-dom.ts';
-import { setTask } from './110-settings-changes.ts';
-import { fillSettings } from './422-settings-input.ts';
-
-const kindSel = () => $<HTMLSelectElement>('taskKind'),
-  numIn = () => $<HTMLInputElement>('taskN');
-
-/** Writes the task of the settings into the section of the settings (the names of the kinds are translated with
- *  the page, applyI18n) */
-function syncTask() {
-  kindSel().value = S.task.kind;
-  if (document.activeElement !== numIn()) numIn().value = String(S.task.n);
-  $('taskBox').hidden = S.task.kind === 'none';
-}
-
-/** Sets up the section of the settings; change: what to do after the settings change */
-export function initTask(change: () => void) {
-  kindSel().innerHTML = TASK_KINDS.map(k => {
-    const en = k === 'none' ? 'None' : TASK_NAMES[k];
-    return `<option value="${k}" data-i18n data-en="${esc(en)}">${esc(T(en))}</option>`;
-  }).join('');
-  syncTask();
-  kindSel().addEventListener('change', () => {
-    setTask(kindSel().value, S.task.n);
-    $('taskBox').hidden = S.task.kind === 'none';
-    change();
-  });
-  numIn().addEventListener('change', () => {
-    const n = Math.round(Number(numIn().value));
-    setTask(S.task.kind, n);
-    numIn().value = String(S.task.n);
-    change();
-  });
-  const put = (f: (k: TaskType, n: number) => typeof S) => {
-    if (S.task.kind === 'none') return;
-    applySettings(f(S.task.kind, S.task.n), S);
-    fillSettings();
-    change();
-  };
-  $('taskStart').addEventListener('click', () => put(startTask));
-  $('taskRef').addEventListener('click', () => put(referenceDesign));
-}
 
 // a value far below its limit (an error below the accuracy of the response) is shown as 0
 const value = (v: number, limit: number) => (!Number.isFinite(v) ? '—' : fmt(Math.abs(v) < 1e-3 * limit ? 0 : v));
@@ -59,7 +17,6 @@ const mark = (ok: boolean) => (ok ? '<b class="ok">✓</b>' : '<b class="ng">✗
 
 /** Draws the panel of the task graded with the current settings (hidden without a task) */
 export function drawTask() {
-  syncTask();
   const g = gradeTask(S);
   $('taskPanel').hidden = !g;
   if (!g) return;

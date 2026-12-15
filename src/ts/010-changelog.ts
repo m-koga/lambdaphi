@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.4',
+    d: '2026-12-15',
+    en: [
+      'Development: the design tasks split by topic. What a task is and the parts every kind uses (103), each kind of task in a file of its own with its name, goal, seed, specifications and how it is made (104 DC motor: servo and digital, 105 observer, 106 pendulum), the table of the kinds and a task made from its number (107), and the grading (108); on the page, the section of the settings (436) and the panel of the task (437). A new kind of task is a new file and an entry of TASKS. The pages, the tasks and every number of the textbook are unchanged.',
+    ],
+    ja: [
+      '開発：設計課題を話題ごとに分けた。課題とは何かと各種類が使う共通の部分（103）、課題の種類ごとのファイル（名前、目標、種、仕様、作り方。104 DC モーター：サーボ系とディジタル制御、105 オブザーバ、106 倒立振子）、種類の表と番号から課題を作る部分（107）、採点（108）。ページでは設定の区画（436）と課題のパネル（437）。新しい種類の課題はファイルを 1 つ足し、TASKS に 1 項目足せばよい。画面、課題、教科書のすべての数値は変わらない。',
+    ],
+  },
+  {
     v: '1.1.3',
     d: '2026-12-15',
     en: [

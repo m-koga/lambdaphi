@@ -12,6 +12,7 @@ import { drawControl, drawObserver, feedbackError, observerError } from './432-c
 import { drawDigital } from './433-digital-view.ts';
 import { clearViews, drawEigs, drawPhase, drawSystem, drawTime } from './430-views.ts';
 import { setMotion } from './435-animation.ts';
+import { syncTask } from './436-task-settings.ts';
 import { drawTask } from './437-task-view.ts';
 import { drawCo, drawTf } from './438-analysis-views.ts';
 
@@ -25,6 +26,7 @@ function showNothing() {
   $('phasePanel').hidden = true;
   $('tfPanel').hidden = true;
   $('coPanel').hidden = true;
+  syncTask();
   drawTask();
 }
 
@@ -55,6 +57,7 @@ export function update() {
     drawControl(r, act as typeof act & { K: NonNullable<typeof act.K> }, actServo, !!dig, S);
   else feedbackError(fb?.errors.poles ?? fb?.errors.K);
   setMotion(S.model, S.params[S.model] ?? {}, response, nonlinear ?? undefined);
+  syncTask();
   drawTask();
   $('tfPanel').hidden = false;
   $('coPanel').hidden = false;

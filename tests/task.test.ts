@@ -5,7 +5,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { applySettings, defaultSettings } from '../src/ts/060-state.ts';
-import { gradeTask, referenceDesign, sig2Up, startTask, taskOf, type TaskType } from '../src/ts/105-task.ts';
+import { sig2Up, type TaskType } from '../src/ts/103-task-base.ts';
+import { referenceDesign, startTask, taskOf } from '../src/ts/107-task.ts';
+import { gradeTask } from '../src/ts/108-task-grade.ts';
 
 const KINDS: TaskType[] = ['servo', 'observer', 'pendulum', 'digital'];
 

@@ -36,6 +36,6 @@ export const REALIZATION_NAMES: Record<Realization, string> = {
   controllable: 'Controllable canonical form',
   observable: 'Observable canonical form',
 };
-/** the design tasks (105-task.ts): none, or the kind of the task; each kind has numbered tasks */
+/** the design tasks (107-task.ts): none, or the kind of the task; each kind has numbered tasks */
 export const TASK_KINDS = ['none', 'servo', 'observer', 'pendulum', 'digital'] as const;
 export type TaskKind = (typeof TASK_KINDS)[number];

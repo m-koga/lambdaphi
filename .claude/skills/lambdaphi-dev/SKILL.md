@@ -25,8 +25,8 @@ description: Use when changing, testing or releasing the LambdaPhi (State-Space 
 
 - `src/index.html`（`@@VERSION@@`、`@@COPYRIGHT@@`、`/*@@CSS@@*/`、`//@@JS@@`）、`src/css/NNN-*.css`、`src/i18n.json`（英語をキーにした日本語の辞書）、`src/ts/NNN-*.ts`。
 - `src/ts` は ES モジュール。`scripts/build.ts` が esbuild でファイル名の順に 1 つのスクリプトにまとめ、`index.html` を作る。各ファイルは番号の小さいファイルだけを import する（`tests/modules.test.ts`）。
-  - 計算の層（400 未満、ページに触れない）：010 更新履歴、015 言語、020 翻訳 `T()`、030 行列（`solve`・`expm`・`eig`）、040 式と行列の構文解析、050 例の系 `MODELS`、055 多項式と正準形による実現、058 入力と外乱の信号（`SIGNALS`）、059 設定の種類と名前の表、060 設定 `S` と `systemOf()`、070 時間応答と安定性、080 シナリオ・リンク・数の表記、090 解析（伝達関数、ステップ応答の指標、特異値とランク、可制御性・可観測性）、093–099 LQR・状態フィードバック・サーボ系・オブザーバ・ディジタル制御、100 設定の実行、102 実行の結果（`resultOf`、`lastResult` の中身）、105 設計課題、110 設定の変更（ページが S を変える唯一の道。設定の種類ごとの表と `setChoice` などの関数。変更に伴う極・ゲイン・重みの補完もここ）。単体テストはこれらを直接 import する。`scripts/build-core.ts` がこれらを `LambdaPhiCore` にまとめ、教科書の数値の計算と Web 版で使う。
-  - ページの層：400 要素と翻訳の適用、410 図、420 設定パネル（行の表示と誤り）、422 設定パネルの入力（要素の id の表、`fillSettings`、`CHOICES`）、425 動きの絵、430 表示（と HTML の小物）、432 状態フィードバック・サーボ系・オブザーバの表示、433 ディジタル制御の表示、435 動きの再生、437 設計課題の表示、438 伝達関数と可制御性の表示、440 `update()`（実行と結果を描くだけ）、445 極のドラッグ、450 リンクとファイル、460 言語、470 教科書のリンクのチャンネル（`lambdaphi`）、990 起動。
+  - 計算の層（400 未満、ページに触れない）：010 更新履歴、015 言語、020 翻訳 `T()`、030 行列（`solve`・`expm`・`eig`）、040 式と行列の構文解析、050 例の系 `MODELS`、055 多項式と正準形による実現、058 入力と外乱の信号（`SIGNALS`）、059 設定の種類と名前の表、060 設定 `S` と `systemOf()`、070 時間応答と安定性、080 シナリオ・リンク・数の表記、090 解析（伝達関数、ステップ応答の指標、特異値とランク、可制御性・可観測性）、093–099 LQR・状態フィードバック・サーボ系・オブザーバ・ディジタル制御、100 設定の実行、102 実行の結果（`resultOf`、`lastResult` の中身）、103–108 設計課題（103 課題の型と共通の部分、104–106 種類ごと：DC モーター・オブザーバ・倒立振子、107 課題の表 `TASKS` と作り方、108 採点）、110 設定の変更（ページが S を変える唯一の道。設定の種類ごとの表と `setChoice` などの関数。変更に伴う極・ゲイン・重みの補完もここ）。単体テストはこれらを直接 import する。`scripts/build-core.ts` がこれらを `LambdaPhiCore` にまとめ、教科書の数値の計算と Web 版で使う。
+  - ページの層：400 要素と翻訳の適用、410 図、420 設定パネル（行の表示と誤り）、422 設定パネルの入力（要素の id の表、`fillSettings`、`CHOICES`）、425 動きの絵、430 表示（と HTML の小物）、432 状態フィードバック・サーボ系・オブザーバの表示、433 ディジタル制御の表示、435 動きの再生、436 設定の「設計課題」の区画、437 設計課題のパネル、438 伝達関数と可制御性の表示、440 `update()`（実行と結果を描くだけ）、445 極のドラッグ、450 リンクとファイル、460 言語、470 教科書のリンクのチャンネル（`lambdaphi`）、990 起動。
 - モジュールの決まり（`tests/modules.test.ts`、SigmaOmega と同じ）：import するファイルは 14 個まで、export する名前は 16 個まで（共通の道具 030 を除く）、export はファイルの外（ほかのファイル・テスト・スクリプト）で使うものだけ、ページのファイルは `S` に代入しない（110 の関数を呼ぶ）、再代入する変数をほかのファイルが import しない（`LANG` を除く）、ページの要素は 1 つのファイルか、表示と操作の組（`scripts/modules.ts` の `SHOWN_AND_HANDLED`）だけが使う。ファイルを足したり import を変えたら `npm run docs` で `MODULES.md` を作り直す（生成物。手で直さない）。
 - 例の系を足すときは `MODELS`（050）に 1 項目を足し、名前とパラメータ名の訳を `src/i18n.json` に足す（`tests/i18n.test.ts` と `tests/state.test.ts` が確かめる）。
 - 種類を足すときは表に 1 項目を足す（ページのリストは表から作る。訳は `src/i18n.json`。`tests/kinds.test.ts` と `ui/settings.spec.ts` が確かめる）：
@@ -34,7 +34,7 @@ description: Use when changing, testing or releasing the LambdaPhi (State-Space 
   - 制御・ゲインの決め方・複数入力の配置・オブザーバ・ディジタル制御の設計・実現：`CONTROL_NAMES`、`GAIN_BY_NAMES`、`PLACE_BY_NAMES`、`OBSERVER_NAMES`、`DESIGN_NAMES`、`REALIZATION_NAMES`（059。計算の側はそれぞれの層で扱う。設定の変更とその後の補完は 110 の `CHOICE_SETTINGS`）
   - 設定の欄：110 の表（`CHOICE_SETTINGS`・`NUMBER_SETTINGS`・`FLAG_SETTINGS`・`INDEX_SETTINGS`、文字の設定は `setText`）に 1 項目、422 の要素の id の表（`CHOICE_INPUTS` など）に 1 項目。新しいリストは HTML に空の `<select>` を置く（`CHOICES` は 422 の表から作る）
   - 制御器のプログラムの言語：`CODE_LANGS`（099。書き出す関数）
-  - 設計課題の種類：`TASKS`（105。種、仕様の量、作り方）と `TASK_NAMES`・`GOALS`（105）、`TASK_KINDS`（059）
+  - 設計課題の種類：種類ごとのファイル（104–106 のように。`TaskKindDef`：名前と目標の文（前の行に `// T:`）、種、仕様の量、作り方）を足し、`TASKS`（107）と `TASK_KINDS`（059）に 1 項目。要求する構造を足すなら `Requirement`（103）と 108 の表
 - UI の文字列は英語で `T('…')`（HTML は `data-i18n`）。表に置いて後で `T()` に渡す文字列は、その表の前の行に `// T: …` と書く（`tests/i18n.test.ts` がそこから拾う）。
 - 新しいソースファイルの先頭には `SPDX-License-Identifier: Apache-2.0` と `Copyright 2026 Masanobu Koga` の 2 行を入れる。3 行目にファイルの題（`/* ===== 題 ===== */`）を書く。1 ファイルに 1 つの話題で 600 行以内（更新履歴を除く）、関数は 80 行以内（`tests/modules.test.ts`）。長くなったら、何をするかをコメントに書いた名前付きの部分に分ける。入力の誤りは `asError`（040）で `InputError` にする。
 
