@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.1.4** (2026-12-15)
+**Version 1.1.5** (2026-12-15)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -32,7 +32,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [4.1 The example systems](#41-the-example-systems)
   - [4.2 Writing matrices](#42-writing-matrices)
   - [4.3 Entering a transfer function](#43-entering-a-transfer-function)
-  - [4.4 Initial state, input and time](#44-initial-state-input-and-time)
+  - [4.4 Initial state, reference (input) and end time](#44-initial-state-reference-input-and-end-time)
 - [5. Reading the panels](#5-reading-the-panels)
   - [5.1 Time response and motion](#51-time-response-and-motion)
   - [5.2 Phase plane](#52-phase-plane)
@@ -75,11 +75,11 @@ It is one HTML file and runs in a recent Chrome, Edge, Firefox or Safari, with n
 
 ### 1.3 How names are written
 
-The names shown on the screen are written in **bold**. An item under a heading of the settings is written “heading › item” (for example **Control › Control**).
+The names shown on the screen are written in **bold**. An item of the settings is written “subheading › item” (for example **Control › Control**), or “group › item” in a group with no subheadings (for example **Disturbance › Kind**).
 
 ## 2. Quick start
 
-1. Choose **Cart inverted pendulum** in **System › Model** and write `[0; 0.1; 0; 0]` in **Initial state › x(0)**, and choose **None (zero-input response)** in **Input › Kind**: the pendulum starts tilted by 0.1 rad.
+1. Choose **Cart inverted pendulum** in **System › Model** and write `[0; 0.1; 0; 0]` in **Initial state › x(0)**, and choose **None (zero-input response)** in **Reference (input) › Kind**: the pendulum starts tilted by 0.1 rad.
 2. Look at **Time response** and **Motion**: the upright position is unstable and the pendulum falls. **Eigenvalues of A** has an eigenvalue with a positive real part.
 3. Choose **State feedback u = −Kx + v** in **Control › Control** and write `-2, -3, -2±1j` in **Poles**. The gain K that puts the poles of the closed loop there is found, and the pendulum comes back upright.
 4. Tick **System › Compare with the model before linearization** to draw the response of the equations of motion themselves, dotted. Tilt the pendulum more to see them part from the linearized model.
@@ -104,7 +104,7 @@ The header has the name, the choice of the language (日本語, English) and the
 
 ### 3.2 The settings
 
-The settings on the left are, from the top, **Design task**, **System**, **Initial state**, **Input**, **Control**, **Observer**, **Disturbance**, **Plant**, **Digital control** and **Time**. Everything is computed again at each change. When an expression or a matrix cannot be read, the reason is shown under it in red.
+The settings on the left are, under **Design task**, the groups of the four parts of a control system: **Plant** (with the subheadings **System**, **Initial state** and **Plant simulated**), **Controller** (**Control**, **Observer**, **Digital control**), **Reference (input)** and **Disturbance**. How long the response is computed (the end time) is set in the panel **Time response**. Everything is computed again at each change. When an expression or a matrix cannot be read, the reason is shown under it in red.
 
 ### 3.3 The panels
 
@@ -153,11 +153,11 @@ With **Matrices (enter A, B, C, D)** you write A, B, C, D:
 
 With **Transfer function N(s)/D(s)** you write the coefficients of the numerator and the denominator in descending powers of s, as `[1 3 2]`. **Realization** chooses **Controllable canonical form** or **Observable canonical form** for A, B, C, D.
 
-### 4.4 Initial state, input and time
+### 4.4 Initial state, reference (input) and end time
 
 - **Initial state › x(0)**: as `[1; 0]` (a row or a column). Empty: zero.
-- **Input › Kind**: **None (zero-input response)**, **Step**, **Impulse**, **Sine**, **Ramp**. With several inputs, **Applied to** chooses one. In a servo system the input is the reference r.
-- **Time › End time**: how long the response is computed.
+- **Reference (input) › Kind**: **None (zero-input response)**, **Step**, **Impulse**, **Sine**, **Ramp**. With several inputs, **Applied to** chooses one. In a servo system the input is the reference r.
+- **End time (s)** in the panel **Time response**: how long the response is computed.
 
 The response at the sampling times is exact: it is computed with the matrix exponential of the system joined with the system that makes the input.
 
@@ -193,7 +193,7 @@ Choose **State feedback u = −Kx + v** in **Control › Control**. **Gain K** i
 - **Enter K**: write K as a matrix.
 - **LQR (weights Q, R)**: section 6.2.
 
-The input set above becomes v, added to −Kx. The panel **State feedback** gives K, the characteristic polynomial det(sI − A + BK) of the closed loop and the largest \|u\|.
+The input set in **Reference (input)** becomes v, added to −Kx. The panel **State feedback** gives K, the characteristic polynomial det(sI − A + BK) of the closed loop and the largest \|u\|.
 
 With several inputs, **Several inputs** chooses **The smallest gain found** (of the gains found by several methods, the one of the smallest Frobenius norm) or **Join the inputs by weights g** (u = g w joins the inputs into one, and K = g k: the method of the textbook).
 
@@ -206,7 +206,7 @@ Choose **LQR (weights Q, R)** in **Gain K** and write the weights of the cost J 
 
 ### 6.3 Servo systems
 
-Choose **Servo: precompensation** or **Servo: integrator** in **Control › Control**. The **Input** becomes the reference r, followed by the output chosen in **Output followed**.
+Choose **Servo: precompensation** or **Servo: integrator** in **Control › Control**. The input set in **Reference (input)** becomes the reference r, followed by the output chosen in **Output followed**.
 
 - Precompensation: u = −Kx + N r, with N for a DC gain of 1. An error of the model or a disturbance leaves a steady-state error.
 - Integrator: u = −Kx + kI∫(r − y)dt, with K and kI from the n + 1 poles of the augmented system (or from LQR). A step disturbance or an error of the model leaves no steady-state error.
@@ -218,7 +218,7 @@ With several outputs, **All outputs** in **Output followed** makes each output f
 ### 6.4 Disturbances and model errors
 
 - **Disturbance**: d is added to the input of the plant (the plant receives u + d): its **Kind** (step, sine), **Amplitude**, start time (**From the time**) and, for a sine, **Angular frequency**.
-- **Plant › The plant differs from the model used in the design**: the plant simulated gets parameters of its own, while the design keeps the model, to test how robust a design is.
+- **Plant simulated › The plant differs from the model used in the design**: the plant simulated gets parameters of its own, while the design keeps the model, to test how robust a design is.
 
 ### 6.5 Observers
 

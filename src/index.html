@@ -41,7 +41,8 @@
       </div>
       <p class="note" data-i18n>Each number gives a plant and conditions of its own. “Start the task” sets them (and removes the control); then design the controller below. The panel of the task grades every change. “Reference design” replaces your design by one that meets the task.</p>
     </div>
-    <h2 data-i18n>System</h2>
+    <h2 data-i18n>Plant</h2>
+    <h3 data-i18n>System</h3>
     <label class="row"><span data-i18n>Model</span><select id="model"></select></label>
     <div id="paramBox"></div>
     <div id="matrixBox">
@@ -66,15 +67,17 @@
     <div class="err" id="errParam"></div>
     <label class="check" id="compareRow"><input type="checkbox" id="compare"> <span data-i18n>Compare with the model before linearization</span></label>
     <button type="button" id="toMatrices" data-i18n>Edit as matrices</button>
-    <h2 data-i18n>Initial state</h2>
+    <h3 data-i18n>Initial state</h3>
     <label class="mat"><span>x(0)</span><input id="x0" spellcheck="false" placeholder="0"></label>
     <div class="err" id="errX0"></div>
-    <h2 data-i18n>Input</h2>
-    <label class="row"><span data-i18n>Kind</span><select id="inputKind"></select></label>
-    <label class="row" id="chRow"><span data-i18n>Applied to</span><select id="inputCh"></select></label>
-    <label class="row" id="ampRow"><span data-i18n>Amplitude</span><input id="amp" type="number" step="any"></label>
-    <label class="row" id="freqRow"><span data-i18n>Angular frequency (rad/s)</span><input id="freq" type="number" step="any" min="0"></label>
-    <h2 data-i18n>Control</h2>
+    <div id="plantBox">
+      <h3 data-i18n>Plant simulated</h3>
+      <label class="check"><input type="checkbox" id="mismatch"> <span data-i18n>The plant differs from the model used in the design</span></label>
+      <div id="plantParams"></div>
+      <div class="err" id="errPlant"></div>
+    </div>
+    <h2 data-i18n>Controller</h2>
+    <h3 data-i18n>Control</h3>
     <label class="row"><span data-i18n>Control</span><select id="control"></select></label>
     <div id="fbBox">
       <label class="row"><span data-i18n>Gain K</span><select id="gainBy"></select></label>
@@ -99,17 +102,17 @@
         <div class="err" id="errR"></div>
         <p class="note" data-i18n>K minimizes J = ∫(xᵀQx + uᵀRu)dt. Write Q (states) and R (inputs) as matrices, or as the rows of their diagonals: [1 10 1 1]. With the integrator, Q has n + 1 rows (the last for the integral of the error).</p>
       </div>
-      <p class="note" id="vNote" data-i18n>The input set above becomes v, added to −Kx.</p>
+      <p class="note" id="vNote" data-i18n>The input set in “Reference (input)” becomes v, added to −Kx.</p>
       <div id="servoBox">
         <label class="row"><span data-i18n>Output followed</span><select id="track"></select></label>
-        <p class="note" data-i18n>The input set above is the reference r of the output followed. Precompensation: u = −Kx + Nr. Integrator: u = −Kx + kI∫(r − y)dt, with n + 1 poles (the states and the integrator).</p>
+        <p class="note" data-i18n>The input set in “Reference (input)” is the reference r of the output followed. Precompensation: u = −Kx + Nr. Integrator: u = −Kx + kI∫(r − y)dt, with n + 1 poles (the states and the integrator).</p>
         <p class="sub" data-i18n>Specifications (blank: not checked)</p>
         <label class="row"><span data-i18n>Overshoot ≤ (%)</span><input id="specOs" type="number" step="any" min="0"></label>
         <label class="row"><span data-i18n>Settling time ≤ (s)</span><input id="specTs" type="number" step="any" min="0"></label>
         <label class="row"><span data-i18n>Largest |u| ≤</span><input id="specU" type="number" step="any" min="0"></label>
       </div>
     </div>
-    <h2 data-i18n>Observer</h2>
+    <h3 data-i18n>Observer</h3>
     <label class="row"><span data-i18n>Observer</span><select id="observer"></select></label>
     <div id="obsBox">
       <label class="mat"><span data-i18n>Poles</span><input id="obsPoles" spellcheck="false"></label>
@@ -119,6 +122,20 @@
       <p class="note" data-i18n>The observer estimates the state from the outputs y and the input u. With a control, the controller uses the estimate x̂ in place of x. Full order: n poles; reduced order: n − p poles (p outputs). You can also drag the blue × in the plot of the poles.</p>
     </div>
     <label class="row"><span data-i18n>Measurement noise (standard deviation)</span><input id="noise" type="number" step="any" min="0"></label>
+    <h3 data-i18n>Digital control</h3>
+    <label class="check"><input type="checkbox" id="sampleOn"> <span data-i18n>Sample with a zero-order hold (the controller acts at the sampling times)</span></label>
+    <div id="sampleBox">
+      <label class="row"><span data-i18n>Sampling period T (s)</span><input id="sampleT" type="number" step="any" min="0"></label>
+      <label class="row"><span data-i18n>Design</span><select id="sampleDesign"></select></label>
+      <label class="check"><input type="checkbox" id="sampleDelay"> <span data-i18n>Delay of one sample (the input is applied at the next sample)</span></label>
+      <label class="row"><span data-i18n>Resolution of the A/D conversion (0: none)</span><input id="sampleQuant" type="number" step="any" min="0"></label>
+      <p class="note" data-i18n>The plant moves in continuous time; the controller measures at t = kT and holds its input until the next sample. With the discrete-time design the poles (also of the observer) are written as z: 0 for deadbeat control; LQR uses the cost Σ(xᵀQx + uᵀRu).</p>
+    </div>
+    <h2 data-i18n>Reference (input)</h2>
+    <label class="row"><span data-i18n>Kind</span><select id="inputKind"></select></label>
+    <label class="row" id="chRow"><span data-i18n>Applied to</span><select id="inputCh"></select></label>
+    <label class="row" id="ampRow"><span data-i18n>Amplitude</span><input id="amp" type="number" step="any"></label>
+    <label class="row" id="freqRow"><span data-i18n>Angular frequency (rad/s)</span><input id="freq" type="number" step="any" min="0"></label>
     <h2 data-i18n>Disturbance</h2>
     <label class="row"><span data-i18n>Kind</span><select id="distKind"></select></label>
     <div id="distBox">
@@ -128,23 +145,6 @@
       <label class="row" id="distFreqRow"><span data-i18n>Angular frequency (rad/s)</span><input id="distFreq" type="number" step="any" min="0"></label>
       <p class="note" data-i18n>The disturbance d is added to the input of the plant: the plant receives u + d.</p>
     </div>
-    <div id="plantBox">
-      <h2 data-i18n>Plant</h2>
-      <label class="check"><input type="checkbox" id="mismatch"> <span data-i18n>The plant differs from the model used in the design</span></label>
-      <div id="plantParams"></div>
-      <div class="err" id="errPlant"></div>
-    </div>
-    <h2 data-i18n>Digital control</h2>
-    <label class="check"><input type="checkbox" id="sampleOn"> <span data-i18n>Sample with a zero-order hold (the controller acts at the sampling times)</span></label>
-    <div id="sampleBox">
-      <label class="row"><span data-i18n>Sampling period T (s)</span><input id="sampleT" type="number" step="any" min="0"></label>
-      <label class="row"><span data-i18n>Design</span><select id="sampleDesign"></select></label>
-      <label class="check"><input type="checkbox" id="sampleDelay"> <span data-i18n>Delay of one sample (the input is applied at the next sample)</span></label>
-      <label class="row"><span data-i18n>Resolution of the A/D conversion (0: none)</span><input id="sampleQuant" type="number" step="any" min="0"></label>
-      <p class="note" data-i18n>The plant moves in continuous time; the controller measures at t = kT and holds its input until the next sample. With the discrete-time design the poles (also of the observer) are written as z: 0 for deadbeat control; LQR uses the cost Σ(xᵀQx + uᵀRu).</p>
-    </div>
-    <h2 data-i18n>Time</h2>
-    <label class="row"><span data-i18n>End time (s)</span><input id="tEnd" type="number" step="any" min="0"></label>
   </section>
   <div class="views">
     <section class="card" id="taskPanel" hidden>
@@ -157,6 +157,7 @@
           <label><input type="checkbox" id="showX"> <span data-i18n>States</span></label>
           <label><input type="checkbox" id="showY"> <span data-i18n>Outputs</span></label>
           <label><input type="checkbox" id="showU"> <span data-i18n>Inputs</span></label>
+          <label class="tend"><span data-i18n>End time (s)</span> <input id="tEnd" type="number" step="any" min="0"></label>
         </span>
       </div>
       <canvas id="timePlot" class="plot"></canvas>

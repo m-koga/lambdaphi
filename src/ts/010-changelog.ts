@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.5',
+    d: '2026-12-15',
+    en: [
+      'The settings panel is in the four parts of a control system: Plant (System, Initial state, Plant simulated), Controller (Control, Observer, Digital control), Reference (input) and Disturbance, under Design task. The end time moved to the panel Time response, next to its heading. The manual and its screenshots follow.',
+    ],
+    ja: [
+      '設定パネルを制御系の 4 つの部分に分けた：設計課題の下に、制御対象（系、初期状態、シミュレーションする制御対象）、制御器（制御、オブザーバ、ディジタル制御）、目標値（入力）、外乱。終了時刻は「時間応答」のパネルの見出しの横に移した。マニュアルとそのスクリーンショットも合わせた。',
+    ],
+  },
+  {
     v: '1.1.4',
     d: '2026-12-15',
     en: [

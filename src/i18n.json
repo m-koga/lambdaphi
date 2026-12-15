@@ -32,9 +32,6 @@
   "Initial state": {
     "ja": "初期状態"
   },
-  "Input": {
-    "ja": "入力"
-  },
   "Kind": {
     "ja": "種類"
   },
@@ -58,9 +55,6 @@
   },
   "Angular frequency (rad/s)": {
     "ja": "角周波数 (rad/s)"
-  },
-  "Time": {
-    "ja": "時間"
   },
   "End time (s)": {
     "ja": "終了時刻 (s)"
@@ -371,8 +365,8 @@
   "Separate the poles with commas: -2, -3, -1±2j (± gives a pair). You can also drag the red × in the plot of the poles.": {
     "ja": "極はコンマで区切る：-2, -3, -1±2j（± で組になる）。極の図の赤い × をドラッグしても動かせる。"
   },
-  "The input set above becomes v, added to −Kx.": {
-    "ja": "上で設定した入力は v になり、−Kx に加わる。"
+  "The input set in “Reference (input)” becomes v, added to −Kx.": {
+    "ja": "「目標値（入力）」で設定した入力は v になり、−Kx に加わる。"
   },
   "State feedback": {
     "ja": "状態フィードバック"
@@ -491,8 +485,8 @@
   "Servo: integrator": {
     "ja": "サーボ系（積分器）"
   },
-  "The input set above is the reference r of the output followed. Precompensation: u = −Kx + Nr. Integrator: u = −Kx + kI∫(r − y)dt, with n + 1 poles (the states and the integrator).": {
-    "ja": "上で設定した入力が、追従させる出力の目標値 r になる。前置補償：u = −Kx + Nr。積分器：u = −Kx + kI∫(r − y)dt、極は n + 1 個（状態と積分器の分）。"
+  "The input set in “Reference (input)” is the reference r of the output followed. Precompensation: u = −Kx + Nr. Integrator: u = −Kx + kI∫(r − y)dt, with n + 1 poles (the states and the integrator).": {
+    "ja": "「目標値（入力）」で設定した入力が、追従させる出力の目標値 r になる。前置補償：u = −Kx + Nr。積分器：u = −Kx + kI∫(r − y)dt、極は n + 1 個（状態と積分器の分）。"
   },
   "Observer": {
     "ja": "オブザーバ"
@@ -838,5 +832,14 @@
   },
   "Close": {
     "ja": "閉じる"
+  },
+  "Controller": {
+    "ja": "制御器"
+  },
+  "Reference (input)": {
+    "ja": "目標値（入力）"
+  },
+  "Plant simulated": {
+    "ja": "シミュレーションする制御対象"
   }
 }
