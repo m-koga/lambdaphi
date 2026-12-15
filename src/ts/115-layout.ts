@@ -7,7 +7,7 @@
    its drawing (setHeight), and the right edge of the settings sets their width (setSide). Every function returns a new
    layout; layoutOf takes a saved one, keeping what is valid (the page keeps it in the browser, 490-panel-layout.ts).
    The first layout is the page as it has always been. */
-import { PANEL_IDS, type PanelId } from './057-panels.ts';
+import { firstRows, PANEL_IDS, type PanelId } from './057-panels.ts';
 
 /** The most panels side by side in a row */
 export const MAX_IN_ROW = 3;
@@ -29,15 +29,11 @@ export interface Layout {
 
 /** The first layout: one panel in a row, but the phase plane and the eigenvalues side by side */
 export function defaultLayout(): Layout {
+  // the places the table of the panels gives (057-panels.ts)
+  const { rows, shares } = firstRows();
   return {
-    // the block diagram at the top, then the panels in their order (the eigenvalues beside the phase plane)
-    rows: [
-      ['blockPanel'],
-      ...PANEL_IDS.flatMap(id =>
-        id === 'eigPanel' || id === 'blockPanel' ? [] : [id === 'phasePanel' ? [id, 'eigPanel' as PanelId] : [id]],
-      ),
-    ],
-    weights: { phasePanel: 1, eigPanel: 1.4 },
+    rows,
+    weights: shares,
     heights: {},
     side: 0,
     folded: false,

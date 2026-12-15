@@ -3,6 +3,17 @@
 // The tables to extend (a new kind is a new entry): every entry of each table is complete and used — the signals
 // (their value and their generator agree), the choices of the settings (a scenario keeps each of them and nothing
 // else), the kinds of design task and the languages of the program of the controller
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  ANALYSIS_PANELS,
+  FIRST_PANELS,
+  firstRows,
+  menuName,
+  minWidth,
+  PANEL_IDS,
+  PANELS,
+} from '../src/ts/057-panels.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { expm, scale } from '../src/ts/030-matrix.ts';
@@ -95,4 +106,22 @@ test('each language of the program of the controller writes a function step', ()
     dig = digitalOf(sys, st)!.dig!;
   for (const lang of Object.keys(CODE_LANGS) as (keyof typeof CODE_LANGS)[])
     assert.match(controllerCode(dig, lang, sys), /\bstep\b/, lang);
+});
+
+test('each panel of the table has its section on the page, a menu, a smallest width and a place in the first layout', () => {
+  const html = fs.readFileSync(path.join(import.meta.dirname, '../src/index.html'), 'utf8');
+  for (const id of PANEL_IDS) {
+    assert.match(html, new RegExp(`<section class="card[^"]*" id="${id}"`), id);
+    assert.ok(minWidth(id) > 0 && minWidth(id) < 400, id);
+    assert.ok(menuName(id), id);
+  }
+  // every panel once in the first layout, a panel beside another in a row of at most three
+  const { rows, shares } = firstRows();
+  assert.deepEqual(rows.flat().sort(), [...PANEL_IDS].sort());
+  assert.ok(rows.every(r => r.length <= 3));
+  for (const [id, s] of Object.entries(shares)) assert.ok(s > 0, id);
+  for (const d of Object.values(PANELS) as { beside?: string }[])
+    if (d.beside) assert.ok((PANEL_IDS as string[]).includes(d.beside), d.beside);
+  assert.ok(FIRST_PANELS.length > 0);
+  assert.ok(ANALYSIS_PANELS.length > 0);
 });

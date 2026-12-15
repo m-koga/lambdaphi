@@ -1,67 +1,72 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= The panels of the views and their names =================
-   The panels of the page (their ids, in the order of the page), the names the menu Plots to show gives them (as their
-   headings), the panels of analysis and design chosen in the menu Analysis and design instead (with the names it
-   gives them), and those shown at first (S.panels, 060-state.ts). A new panel is an entry of PANEL_IDS and of
-   PANEL_NAMES (and of ANALYSIS_NAMES for one of analysis or design), with its section in src/index.html. */
+/* ================= The panels of the views: one table =================
+   Every panel of the page is one entry of PANELS, in the order of the page: its heading (the name the menus give it),
+   the menu that shows it (Plots to show, or Analysis and design with the name of its item there, in the order of the
+   table), its smallest width, whether it is shown at first, and its place in the first layout (at the top, or beside
+   another panel with a share of their row). A new panel is an entry here, with its section in src/index.html and
+   its drawing in update() (440-update.ts); the menus, the layout, the settings (S.panels) and the tests follow from
+   the table (tests/kinds.test.ts checks it). */
+
+/** What the page knows of a panel */
+interface PanelDef {
+  /** its heading, and its name in the menu Plots to show */
+  name: string;
+  /** in the menu Analysis and design instead, with the name of its item there */
+  analysis?: string;
+  /** the smallest width (px): its drawing, its table or its controls still readable (a panel is never narrower than
+   *  its content either, whichever is wider) */
+  min: number;
+  /** shown at first */
+  first?: true;
+  /** at the top of the first layout */
+  top?: true;
+  /** in the first layout, beside this panel (after it), with this share of their row (1 for the other) */
+  beside?: string;
+  share?: number;
+}
+// T: the panels: their headings and the names of their items in the menu Analysis and design
+export const PANELS = {
+  taskPanel: { name: 'Design task', min: 200 },
+  timePanel: { name: 'Time response', min: 220, first: true },
+  motionPanel: { name: 'Animation', min: 180 },
+  blockPanel: { name: 'Block diagram', min: 260, first: true, top: true },
+  phasePanel: { name: 'Phase plane', min: 180 },
+  eigPanel: { name: 'Eigenvalues of A', analysis: 'Stability (poles)', min: 160, beside: 'phasePanel', share: 1.4 },
+  coPanel: { name: 'Controllability and observability', analysis: 'Controllability and observability', min: 140 },
+  fbPanel: { name: 'State feedback', analysis: 'State feedback', min: 140 },
+  obsPanel: { name: 'Observer', analysis: 'Observer', min: 140 },
+  dtPanel: { name: 'Digital control', analysis: 'Digital control', min: 160 },
+  tfPanel: { name: 'Transfer function', min: 140 },
+  sysPanel: { name: 'State equation', min: 140, first: true },
+} satisfies Record<string, PanelDef>;
+export type PanelId = keyof typeof PANELS;
+const def = (id: PanelId): PanelDef => PANELS[id];
 
 /** The panels of the views, in the order of the page */
-export const PANEL_IDS = [
-  'taskPanel',
-  'timePanel',
-  'motionPanel',
-  'blockPanel',
-  'phasePanel',
-  'eigPanel',
-  'fbPanel',
-  'obsPanel',
-  'dtPanel',
-  'tfPanel',
-  'coPanel',
-  'sysPanel',
-] as const;
-export type PanelId = (typeof PANEL_IDS)[number];
-// T: the names of the panels in the menu Plots to show (as their headings)
-export const PANEL_NAMES: Record<PanelId, string> = {
-  taskPanel: 'Design task',
-  timePanel: 'Time response',
-  motionPanel: 'Animation',
-  blockPanel: 'Block diagram',
-  phasePanel: 'Phase plane',
-  eigPanel: 'Eigenvalues of A',
-  fbPanel: 'State feedback',
-  obsPanel: 'Observer',
-  dtPanel: 'Digital control',
-  tfPanel: 'Transfer function',
-  coPanel: 'Controllability and observability',
-  sysPanel: 'State equation',
-};
-// T: the panels of analysis and design, in the order of the menu Analysis and design, with the names it gives them
-export const ANALYSIS_NAMES: Partial<Record<PanelId, string>> = {
-  eigPanel: 'Stability (poles)',
-  coPanel: 'Controllability and observability',
-  fbPanel: 'State feedback',
-  obsPanel: 'Observer',
-  dtPanel: 'Digital control',
-};
-/** The panels chosen in the menu Analysis and design (the others in Plots to show) */
-export const ANALYSIS_PANELS = Object.keys(ANALYSIS_NAMES) as PanelId[];
-/** The smallest width of each panel (px): its drawing, its table or its controls still readable. A panel is never
- *  narrower than its content either (a word, a matrix, a row of controls), whichever is wider */
-export const PANEL_MIN_WIDTH: Record<PanelId, number> = {
-  taskPanel: 200,
-  timePanel: 220,
-  motionPanel: 180,
-  blockPanel: 260,
-  phasePanel: 180,
-  eigPanel: 160,
-  fbPanel: 140,
-  obsPanel: 140,
-  dtPanel: 160,
-  tfPanel: 140,
-  coPanel: 140,
-  sysPanel: 140,
-};
+export const PANEL_IDS = Object.keys(PANELS) as PanelId[];
 /** The panels shown at first */
-export const FIRST_PANELS: PanelId[] = ['timePanel', 'blockPanel', 'sysPanel'];
+export const FIRST_PANELS = PANEL_IDS.filter(id => def(id).first);
+/** The panels of the menu Analysis and design, in its order (the others are in Plots to show) */
+export const ANALYSIS_PANELS = PANEL_IDS.filter(id => def(id).analysis);
+/** The name of a panel in its menu */
+export const menuName = (id: PanelId) => def(id).analysis ?? def(id).name;
+/** The smallest width of a panel (px) */
+export const minWidth = (id: PanelId) => def(id).min;
+/** The rows of the first layout (the panels at the top first, then one panel a row in the order of the page, a panel
+ *  beside another in its row) and the shares of the panels side by side */
+export function firstRows(): { rows: PanelId[][]; shares: Partial<Record<PanelId, number>> } {
+  const rows: PanelId[][] = [],
+    shares: Partial<Record<PanelId, number>> = {},
+    alone = PANEL_IDS.filter(id => !def(id).beside);
+  for (const id of [...alone.filter(id => def(id).top), ...alone.filter(id => !def(id).top)]) rows.push([id]);
+  for (const id of PANEL_IDS) {
+    const d = def(id),
+      row = rows.find(r => r[0] === d.beside);
+    if (!d.beside || !row) continue;
+    row.push(id);
+    shares[row[0]] = 1;
+    shares[id] = d.share ?? 1;
+  }
+  return { rows, shares };
+}

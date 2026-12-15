@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.20',
+    d: '2026-12-16',
+    en: [
+      'Development (extensibility): a panel is one entry of the table PANELS (057-panels.ts): its heading, its item in the menu Analysis and design, its smallest width, whether it is shown at first and its place in the first layout; the menus, the first layout and the settings follow from it. update() draws each panel from a table (DRAW). A new panel is that entry, its section in the page and its drawing. The tests check the table, and the test of the translations reads the names of a table of objects.',
+      'The panel Controllability and observability comes after the eigenvalues in the first layout, in the order of the menu Analysis and design.',
+    ],
+    ja: [
+      '開発（拡張性）：区画を表 PANELS（057-panels.ts）の 1 項目にした：見出し，メニュー「解析・設計」の項目名，最小の幅，初めに表示するか，初めの配置。メニュー，初めの配置，設定はこの表から作る。update() は区画ごとの描き方を表（DRAW）から呼ぶ。新しい区画は，この 1 項目とページの区画と描き方だけで足せる。テストが表を確かめ，翻訳のテストはオブジェクトの表の名前も読む。',
+      '初めの配置で，「可制御性と可観測性」の区画を固有値の次に置いた（メニュー「解析・設計」の順）。',
+    ],
+  },
+  {
     v: '1.1.19',
     d: '2026-12-16',
     en: [

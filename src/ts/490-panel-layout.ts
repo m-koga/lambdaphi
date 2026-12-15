@@ -22,7 +22,7 @@ import {
   wideSide,
   weightOf,
 } from './115-layout.ts';
-import { PANEL_IDS, PANEL_MIN_WIDTH, type PanelId } from './057-panels.ts';
+import { minWidth, PANEL_IDS, type PanelId } from './057-panels.ts';
 import { $ } from './400-dom.ts';
 import { initCards } from './424-settings-cards.ts';
 import { dragFrom, handleEl, onArrows, smallest } from './488-panel-handles.ts';
@@ -67,7 +67,7 @@ function applySizes() {
     // columns of a grid), whether the row grows or shrinks
     el.style.flex = `${weightOf(layout, id)} 1 ${300 * weightOf(layout, id)}px`;
     // its smallest width (or its content's, if wider: 020-layout.css)
-    el.style.setProperty('--minw', `${PANEL_MIN_WIDTH[id]}px`);
+    el.style.setProperty('--minw', `${minWidth(id)}px`);
     if (h) el.style.setProperty('--ph', `${h}px`);
     else el.style.removeProperty('--ph');
     el.classList.toggle('sized', !!h);

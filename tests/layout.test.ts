@@ -4,7 +4,7 @@
 // new row, one step with the arrow keys), the widths in a row, the heights, the width of the settings and its folding
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PANEL_IDS } from '../src/ts/057-panels.ts';
+import { PANEL_IDS, type PanelId } from '../src/ts/057-panels.ts';
 import {
   defaultLayout,
   HEIGHT,
@@ -23,18 +23,32 @@ import {
 } from '../src/ts/115-layout.ts';
 
 const rowsOf = (l: { rows: string[][] }) => l.rows.map(r => r.join(' ')).join(' | ');
-// the first layout with the panels in the order of the page (the block diagram in its place), to move them from
-const inPageOrder = () => {
-  const l = defaultLayout();
-  l.rows.splice(0, 1);
-  l.rows.splice(3, 0, ['blockPanel']);
-  return l;
-};
+// a layout of one panel a row (the eigenvalues beside the phase plane), to move the panels from
+const inPageOrder = () => ({
+  ...defaultLayout(),
+  rows: [
+    ['taskPanel'],
+    ['timePanel'],
+    ['motionPanel'],
+    ['blockPanel'],
+    ['phasePanel', 'eigPanel'],
+    ['fbPanel'],
+    ['obsPanel'],
+    ['dtPanel'],
+    ['tfPanel'],
+    ['coPanel'],
+    ['sysPanel'],
+  ] as PanelId[][],
+});
 
 test('the first layout: the block diagram at the top, then one panel a row, the phase plane and the eigenvalues side by side', () => {
   const l = defaultLayout();
   assert.deepEqual(l.rows[0], ['blockPanel']);
-  assert.deepEqual(inPageOrder().rows.flat(), [...PANEL_IDS]);
+  // the others one a row in the order of the page
+  assert.deepEqual(
+    l.rows.slice(1).flat(),
+    PANEL_IDS.filter(id => id !== 'blockPanel'),
+  );
   assert.deepEqual(l.rows[4], ['phasePanel', 'eigPanel']);
   assert.equal(l.rows.length, PANEL_IDS.length - 1);
   assert.equal(weightOf(l, 'eigPanel'), 1.4);

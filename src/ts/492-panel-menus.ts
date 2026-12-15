@@ -2,10 +2,10 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The menus of the panels: Plots to show, Analysis and design, View settings =================
    Plots to show and Analysis and design choose the panels shown (S.panels: kept in links and files; shown by
-   426-shown-panels.ts), each item checked when its panel is shown; the panels of Analysis and design are those of
-   ANALYSIS_NAMES (057-panels.ts), the others are in Plots to show. View settings holds Reset the layout (its action:
+   426-shown-panels.ts), each item checked when its panel is shown; the panels of Analysis and design are those with an
+   item there in PANELS (057-panels.ts), the others are in Plots to show. View settings holds Reset the layout (its action:
    490-panel-layout.ts). */
-import { ANALYSIS_NAMES, ANALYSIS_PANELS, PANEL_IDS, PANEL_NAMES, type PanelId } from './057-panels.ts';
+import { ANALYSIS_PANELS, menuName, PANEL_IDS, type PanelId } from './057-panels.ts';
 import { S } from './060-state.ts';
 import { setPanel } from './110-settings-changes.ts';
 import { $, applyI18n } from './400-dom.ts';
@@ -13,12 +13,7 @@ import { dropdown } from './405-menu.ts';
 
 // a menu of panels to show (Plots to show, Analysis and design): an item checked for each panel shown; the list stays
 // open while several are chosen
-function panelMenu(
-  redraw: () => void,
-  menu: 'plotMenu' | 'analysisMenu',
-  ids: PanelId[],
-  names: Partial<Record<PanelId, string>>,
-) {
+function panelMenu(redraw: () => void, menu: 'plotMenu' | 'analysisMenu', ids: PanelId[]) {
   const list = $(`${menu}List`),
     items = () => [...list.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')],
     check = () =>
@@ -29,7 +24,7 @@ function panelMenu(
     b.setAttribute('role', 'menuitemcheckbox');
     b.dataset.panel = id;
     b.dataset.i18n = '';
-    b.textContent = names[id] ?? id;
+    b.textContent = menuName(id);
     b.addEventListener('click', () => {
       setPanel(id, !S.panels.includes(id));
       check();
@@ -50,9 +45,8 @@ export function initPanelMenus(redraw: () => void) {
     redraw,
     'plotMenu',
     PANEL_IDS.filter(id => !ANALYSIS_PANELS.includes(id)),
-    PANEL_NAMES,
   );
-  panelMenu(redraw, 'analysisMenu', ANALYSIS_PANELS, ANALYSIS_NAMES);
+  panelMenu(redraw, 'analysisMenu', ANALYSIS_PANELS);
   dropdown('viewMenu', 'viewMenuBtn', 'viewMenuList', () => [
     ...$('viewMenuList').querySelectorAll<HTMLElement>('[role="menuitem"]'),
   ]);
