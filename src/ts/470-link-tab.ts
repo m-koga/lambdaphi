@@ -11,12 +11,12 @@ import { loadScenarioFromURL } from './450-files.ts';
 import { setLang } from './460-language.ts';
 
 /** The name of the tab and of the channel of the textbook's links */
-export const LINK_TAB = 'lambdaphi';
+const LINK_TAB = 'lambdaphi';
 const TAB_ID = Math.random().toString(36).slice(2);
 let lastUsed = Date.now();
 
 /** Opens the language and scenario of an address after '#' (#lang=ja&s=…) in this running page */
-export function openLinkHash(hash: string) {
+function openLinkHash(hash: string) {
   const m = hash.match(/[#&]lang=([A-Za-z-]+)/),
     l = m && m[1].toLowerCase();
   if (isLang(l) && l !== LANG) setLang(l);

@@ -14,7 +14,8 @@
      observer  mass-spring-damper, only the position measured with noise, back to 0 from x(0) (Chapters 9, 10)
      pendulum  cart inverted pendulum, the cart moved to a position, also on the nonlinear model (Chapters 8, 11)
      digital   the task servo with sampling and a delay of one sample (Chapter 13) */
-import { type Settings, defaultSettings, type TaskKind } from './060-state.ts';
+import { type Settings, defaultSettings } from './060-state.ts';
+import { type TaskKind } from './059-kinds.ts';
 import type { Response } from './070-response.ts';
 import { type ServoResponse, servoMeasures } from './097-servo.ts';
 import { type Run, runSettings } from './100-run.ts';
@@ -29,9 +30,9 @@ export const TASK_NAMES: Record<TaskType, string> = {
   digital: 'Digital control of a DC motor',
 };
 /** The quantities a specification bounds from above */
-export type SpecKey = 'overshoot' | 'settling' | 'umax' | 'error' | 'theta' | 'settle5';
+type SpecKey = 'overshoot' | 'settling' | 'umax' | 'error' | 'theta' | 'settle5';
 // T: the labels
-export const SPEC_LABELS: Record<SpecKey, string> = {
+const SPEC_LABELS: Record<SpecKey, string> = {
   overshoot: 'Overshoot (%)',
   settling: 'Settling time (2 %) (s)',
   umax: 'Largest |u|',
@@ -40,9 +41,9 @@ export const SPEC_LABELS: Record<SpecKey, string> = {
   settle5: 'Time until |x| stays within 5 % of x(0) (s)',
 };
 /** A requirement of structure: what the settings must be */
-export type Requirement = 'integral' | 'statefb' | 'observer' | 'sampled' | 'trackX';
+type Requirement = 'integral' | 'statefb' | 'observer' | 'sampled' | 'trackX';
 // T: the labels
-export const REQUIREMENT_LABELS: Record<Requirement, string> = {
+const REQUIREMENT_LABELS: Record<Requirement, string> = {
   integral: 'An integral servo system (Control: “Servo: integrator”)',
   statefb: 'A state feedback (Control: “State feedback u = −Kx + v”)',
   observer: 'An observer (of full or reduced order)',
@@ -57,7 +58,7 @@ const REQUIRED: Record<Requirement, (st: Settings) => boolean> = {
   trackX: st => st.track === 0,
 };
 
-export interface TaskDef {
+interface TaskDef {
   kind: TaskType;
   n: number;
   /** the settings the task starts from (the plant and the conditions); the fields of fixed may not be changed */
@@ -97,7 +98,7 @@ function random(seed: number): () => number {
   };
 }
 /** x with 2 significant digits */
-export const sig2 = (x: number): number => Number(x.toPrecision(2));
+const sig2 = (x: number): number => Number(x.toPrecision(2));
 /** The smallest number of 2 significant digits not below x (x > 0) */
 export function sig2Up(x: number): number {
   if (!(x > 0) || !Number.isFinite(x)) return x;
@@ -318,7 +319,7 @@ export interface Check {
   /** measured on the model before linearization */
   nl: boolean;
 }
-export interface Grade {
+interface Grade {
   def: TaskDef;
   /** whether the plant and the conditions of the task are unchanged */
   fixed: boolean;
@@ -328,7 +329,7 @@ export interface Grade {
 }
 
 /** Whether the settings keep the plant and the conditions of a task */
-export function keepsTask(st: Settings, def: TaskDef): boolean {
+function keepsTask(st: Settings, def: TaskDef): boolean {
   const s = def.setup,
     same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b),
     p = st.params[s.model] ?? {};

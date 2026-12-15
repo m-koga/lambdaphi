@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.3',
+    d: '2026-12-15',
+    en: [
+      'Development: more modular. Every change of the settings is made below the page, in 110-settings-changes.ts (a table for each kind of setting, with the poles, gains and weights a change fills in), tested without the page (tests/settings.test.ts); the files of the page only call it. The results of a run are computed below the page too (102-results.ts), so that update() only draws them. The tables of choices moved to 059-kinds.ts, the views of the control and of the digital control to files of their own (432, 433). No file imports more than 14 files or exports more than 16 names (but the matrices), every export is used outside its file, and an element of the page belongs to one file (or to the pair that shows and handles it); tests/modules.test.ts checks, and MODULES.md (npm run docs) shows the layers and the files. The pages and every number of the textbook are unchanged.',
+    ],
+    ja: [
+      '開発：モジュール性を高めた。設定の変更はすべてページの下の層の 110-settings-changes.ts で行う（設定の種類ごとの表。変更に伴って埋める極・ゲイン・重みも含む）。ページなしでテストする（tests/settings.test.ts）。ページのファイルはそれを呼ぶだけにした。実行の結果もページの下の層で求め（102-results.ts）、update() は描くだけにした。選択肢の表は 059-kinds.ts に、制御とディジタル制御の表示はそれぞれのファイル（432、433）に分けた。import するファイルは 14 個まで、export する名前は 16 個まで（行列を除く）、export はすべてファイルの外で使い、ページの要素は 1 つのファイル（または表示と操作の組）に属する。tests/modules.test.ts が確かめ、MODULES.md（npm run docs）が層とファイルを示す。画面と教科書のすべての数値は変わらない。',
+    ],
+  },
+  {
     v: '1.1.2',
     d: '2026-12-15',
     en: [

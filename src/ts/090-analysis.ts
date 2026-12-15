@@ -138,7 +138,7 @@ export function transferFunction(sys: System, i: number, j: number): TransferFun
   };
 }
 
-export interface StepMeasures {
+interface StepMeasures {
   final: number;
   /** 10–90 % rise time, time of the peak, overshoot (%) and 2 % settling time, all relative to the final value */
   rise: number;

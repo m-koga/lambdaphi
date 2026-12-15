@@ -7,7 +7,7 @@
 import type { Mat } from './030-matrix.ts';
 
 /** A physical parameter of a model */
-export interface Param {
+interface Param {
   /** symbol in the formulas and the key of its value */
   sym: string;
   /** name in English (translated with T()) */
@@ -18,13 +18,13 @@ export interface Param {
   positive?: boolean;
 }
 /** The matrices of a state equation */
-export interface StateSpace {
+interface StateSpace {
   A: Mat;
   B: Mat;
   C: Mat;
   D: Mat;
 }
-export interface Model {
+interface Model {
   /** name in English (translated with T()) */
   name: string;
   params: readonly Param[];

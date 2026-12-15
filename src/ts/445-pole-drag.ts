@@ -7,6 +7,7 @@
 import type { Complex } from './030-matrix.ts';
 import { S } from './060-state.ts';
 import { parsePoles, polesText } from './095-feedback.ts';
+import { setText } from './110-settings-changes.ts';
 import { $ } from './400-dom.ts';
 import { frameOf } from './410-plot.ts';
 import { update } from './440-update.ts';
@@ -91,7 +92,7 @@ export function initPoleDrag() {
       p.im = Math.sign(p.im) * Math.max(step, Math.abs(im));
       if (drag.pair >= 0) drag.poles[drag.pair] = { re: p.re, im: -p.im };
     }
-    S[drag.field] = polesText(drag.poles, 6);
+    setText(drag.field, polesText(drag.poles, 6));
     $<HTMLInputElement>(drag.field).value = S[drag.field];
     update();
   });

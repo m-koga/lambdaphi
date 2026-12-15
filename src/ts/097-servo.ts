@@ -28,7 +28,8 @@ import {
   zeros,
 } from './030-matrix.ts';
 import { asError, InputError, parseMatrix } from './040-parser.ts';
-import type { Control, Settings, System } from './060-state.ts';
+import type { Settings, System } from './060-state.ts';
+import type { Control } from './059-kinds.ts';
 import { type DistKind, generatorOf, signalAt } from './058-signals.ts';
 import { type Input, type Response, STEPS, SUBSTEPS } from './070-response.ts';
 import type { Lqr } from './093-lqr.ts';

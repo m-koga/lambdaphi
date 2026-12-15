@@ -6,7 +6,7 @@
 import { LANGUAGES } from './015-languages.ts';
 
 /** The dictionary: English text → { language: text } */
-export type I18nDict = Record<string, Partial<Record<Lang, string>>>;
+type I18nDict = Record<string, Partial<Record<Lang, string>>>;
 // prettier-ignore
 export const I18N = '@@I18N@@' as unknown as I18nDict; // the build puts the dictionary (src/i18n.json) here
 /** Display language */

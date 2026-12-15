@@ -6,8 +6,8 @@
    it has and gives the others their default values (applySettings). Also the format of numbers on the page. */
 import { applySettings, S, type Settings } from './060-state.ts';
 
-export const SCENARIO_FORMAT = 1;
-export interface Scenario extends Partial<Settings> {
+const SCENARIO_FORMAT = 1;
+interface Scenario extends Partial<Settings> {
   format: number;
   name?: string;
 }

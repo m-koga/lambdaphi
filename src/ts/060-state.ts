@@ -9,47 +9,22 @@ import { eye, type Mat, rows, cols, zeros } from './030-matrix.ts';
 import { asError, InputError, parseMatrix } from './040-parser.ts';
 import { defaultParams, isModelKey, type ModelKey, modelOf } from './050-models.ts';
 import { type Realization, realize } from './055-poly.ts';
-import { DIST_KINDS, type DistKind, INPUT_KINDS, type InputKind, keysOf } from './058-signals.ts';
+import { DIST_KINDS, type DistKind, INPUT_KINDS, type InputKind } from './058-signals.ts';
+import {
+  type Control,
+  type Design,
+  type GainBy,
+  type ObserverKind,
+  PLACE_BY_NAMES,
+  CONTROL_NAMES,
+  GAIN_BY_NAMES,
+  OBSERVER_NAMES,
+  DESIGN_NAMES,
+  type PlaceBy,
+  type TaskKind,
+  TASK_KINDS,
+} from './059-kinds.ts';
 
-// The choices of the settings, each a table of the names the page shows (the page builds its lists from them; a new
-// choice is a new entry, with its translation in src/i18n.json)
-// T: the kinds of control, as the page names them: none, or the state feedback u = −K x + v (095-feedback.ts), and
-// the servo systems (097-servo.ts)
-export const CONTROL_NAMES = {
-  none: 'None',
-  statefb: 'State feedback u = −Kx + v',
-  precomp: 'Servo: precompensation',
-  integral: 'Servo: integrator',
-};
-export type Control = keyof typeof CONTROL_NAMES;
-export const CONTROLS = keysOf(CONTROL_NAMES);
-// T: how K is given: by the poles of the closed loop, written, or by the LQR (093-lqr.ts)
-export const GAIN_BY_NAMES = { poles: 'Pole placement', gain: 'Enter K', lqr: 'LQR (weights Q, R)' };
-export type GainBy = keyof typeof GAIN_BY_NAMES;
-export const GAIN_BY = keysOf(GAIN_BY_NAMES);
-// T: pole placement with several inputs: the smallest gain found, or one joined input with the weights g
-export const PLACE_BY_NAMES = { auto: 'The smallest gain found', weights: 'Join the inputs by weights g' };
-export type PlaceBy = keyof typeof PLACE_BY_NAMES;
-// T: the observer: none, of full order (n states), or of reduced order (n − p states) (098-observer.ts)
-export const OBSERVER_NAMES = { none: 'None', full: 'Full-order observer', reduced: 'Reduced-order observer' };
-export type ObserverKind = keyof typeof OBSERVER_NAMES;
-export const OBSERVERS = keysOf(OBSERVER_NAMES);
-// T: digital control (Chapters 12, 13): designed in continuous time and then sampled, or designed for the
-// discrete-time model (the poles written as z)
-export const DESIGN_NAMES = {
-  continuous: 'In continuous time, then sampled',
-  discrete: 'For the discrete-time model (poles as z)',
-};
-export type Design = keyof typeof DESIGN_NAMES;
-export const DESIGNS = keysOf(DESIGN_NAMES);
-// T: the realization of a transfer function (055-poly.ts)
-export const REALIZATION_NAMES: Record<Realization, string> = {
-  controllable: 'Controllable canonical form',
-  observable: 'Observable canonical form',
-};
-/** the design tasks (100-task.ts): none, or the kind of the task; each kind has numbered tasks */
-export const TASK_KINDS = ['none', 'servo', 'observer', 'pendulum', 'digital'] as const;
-export type TaskKind = (typeof TASK_KINDS)[number];
 export interface Sampling {
   /** the plant driven through a zero-order hold, the controller computed at the sampling times */
   on: boolean;
@@ -124,7 +99,7 @@ export interface Settings {
   task: { kind: TaskKind; n: number };
 }
 /** The largest number of states */
-export const MAX_STATES = 20;
+const MAX_STATES = 20;
 
 export const defaultSettings = (): Settings => ({
   model: 'dcmotor',
@@ -334,7 +309,7 @@ function applyGroups(o: Record<string, unknown>, next: Settings) {
     const v = o.sample as Record<string, unknown>;
     if (typeof v.on === 'boolean') next.sample.on = v.on;
     if (typeof v.delay === 'boolean') next.sample.delay = v.delay;
-    if ((DESIGNS as readonly unknown[]).includes(v.design)) next.sample.design = v.design as Design;
+    if (typeof v.design === 'string' && Object.hasOwn(DESIGN_NAMES, v.design)) next.sample.design = v.design as Design;
     if (typeof v.T === 'number' && v.T > 0 && v.T <= 1e3) next.sample.T = v.T;
     if (typeof v.quant === 'number' && v.quant >= 0 && Number.isFinite(v.quant)) next.sample.quant = v.quant;
   }
@@ -381,8 +356,8 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
     if (typeof o[f] === 'string') next[f] = o[f] as string;
   if (o.realization === 'controllable' || o.realization === 'observable') next.realization = o.realization;
   if ((INPUT_KINDS as readonly unknown[]).includes(o.input)) next.input = o.input as InputKind;
-  if ((CONTROLS as readonly unknown[]).includes(o.control)) next.control = o.control as Control;
-  if ((GAIN_BY as readonly unknown[]).includes(o.gainBy)) next.gainBy = o.gainBy as GainBy;
+  if (typeof o.control === 'string' && Object.hasOwn(CONTROL_NAMES, o.control)) next.control = o.control as Control;
+  if (typeof o.gainBy === 'string' && Object.hasOwn(GAIN_BY_NAMES, o.gainBy)) next.gainBy = o.gainBy as GainBy;
   if (typeof o.placeBy === 'string' && Object.hasOwn(PLACE_BY_NAMES, o.placeBy)) next.placeBy = o.placeBy as PlaceBy;
   const num = (f: 'amp' | 'freq' | 'ch' | 'tEnd', ok: (x: number) => boolean) => {
     if (typeof o[f] === 'number' && ok(o[f] as number)) next[f] = o[f] as number;
@@ -398,7 +373,8 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
     }
   if (typeof o.compare === 'boolean') next.compare = o.compare;
   if (typeof o.mismatch === 'boolean') next.mismatch = o.mismatch;
-  if ((OBSERVERS as readonly unknown[]).includes(o.observer)) next.observer = o.observer as ObserverKind;
+  if (typeof o.observer === 'string' && Object.hasOwn(OBSERVER_NAMES, o.observer))
+    next.observer = o.observer as ObserverKind;
   if (typeof o.noise === 'number' && Number.isFinite(o.noise) && o.noise >= 0) next.noise = o.noise;
   if (typeof o.track === 'number' && Number.isInteger(o.track) && o.track >= -1) next.track = o.track;
   applyGroups(o, next);

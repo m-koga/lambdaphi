@@ -9,7 +9,7 @@
      shift), after Numerical Recipes (balanc, elmhes, hqr) */
 
 export type Mat = number[][];
-export type Vec = number[];
+type Vec = number[];
 /** A complex number */
 export interface Complex {
   re: number;
@@ -40,7 +40,7 @@ export function mul(A: Mat, B: Mat): Mat {
 }
 export const mulVec = (A: Mat, x: Vec): Vec => A.map(r => r.reduce((s, a, j) => s + a * x[j], 0));
 /** The 1-norm: the largest sum of the absolute values of a column */
-export const norm1 = (A: Mat): number =>
+const norm1 = (A: Mat): number =>
   Array.from({ length: cols(A) }, (_, j) => A.reduce((s, r) => s + Math.abs(r[j]), 0)).reduce(
     (a, b) => Math.max(a, b),
     0,

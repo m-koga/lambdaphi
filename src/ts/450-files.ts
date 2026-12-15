@@ -2,10 +2,10 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Links and files: the settings in the address of the page or in a JSON file ================= */
 import { LANG, T } from './020-i18n.ts';
-import { defaultSettings, S } from './060-state.ts';
 import { applyScenario, linkHash, scenarioInHash, scenarioOf } from './080-scenario.ts';
 import { $, toast } from './400-dom.ts';
-import { fillSettings } from './420-settings.ts';
+import { resetSettings } from './110-settings-changes.ts';
+import { fillSettings } from './422-settings-input.ts';
 import { update } from './440-update.ts';
 
 /** Opens the scenario of an address after '#' (#lang=…&s=…), if it holds one */
@@ -22,7 +22,7 @@ export function loadScenarioFromURL(hash: string = location.hash) {
   update();
 }
 /** Opens a scenario (an object read from a file) */
-export function openScenario(d: unknown) {
+function openScenario(d: unknown) {
   applyScenario(d);
   fillSettings();
   update();
@@ -97,7 +97,7 @@ export function initFiles() {
     }
   });
   $('reset').addEventListener('click', () => {
-    Object.assign(S, defaultSettings());
+    resetSettings();
     fillSettings();
     update();
   });

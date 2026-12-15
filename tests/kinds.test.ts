@@ -7,19 +7,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { expm, scale } from '../src/ts/030-matrix.ts';
 import { DIST_KINDS, DIST_NAMES, generatorOf, INPUT_KINDS, INPUT_NAMES, SIGNALS } from '../src/ts/058-signals.ts';
+import { applySettings, defaultSettings, type Settings, systemOf } from '../src/ts/060-state.ts';
 import {
-  applySettings,
   CONTROL_NAMES,
-  defaultSettings,
   DESIGN_NAMES,
   GAIN_BY_NAMES,
   OBSERVER_NAMES,
   PLACE_BY_NAMES,
   REALIZATION_NAMES,
-  type Settings,
-  systemOf,
   TASK_KINDS,
-} from '../src/ts/060-state.ts';
+} from '../src/ts/059-kinds.ts';
 import { CODE_LANGS, controllerCode, digitalOf } from '../src/ts/099-digital.ts';
 import { TASK_NAMES, TASKS, taskOf } from '../src/ts/105-task.ts';
 

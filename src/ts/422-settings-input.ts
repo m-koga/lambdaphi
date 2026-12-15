@@ -1,300 +1,171 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= The settings panel: its lists, and its inputs connected to the settings S =================
-   The lists are built from the tables of names (CHOICES); each input writes its setting and tells the change
-   (changed(), 420-settings.ts). */
+/* ================= The settings panel: its inputs, connected to the settings S =================
+   Each input is an entry of a table of ids, by the kind of its setting (110-settings-changes.ts): a change sets the
+   setting through that file, writes S back into the inputs (what the change filled in) and tells the change
+   (changed(), 420-settings.ts). The lists are built from the tables of names (CHOICES). fillSettings writes S into
+   every input (after a scenario is opened, a reset or a change of the language). */
 import { T } from './020-i18n.ts';
-import { modelOf, type ModelKey } from './050-models.ts';
-import type { Realization } from './055-poly.ts';
-import { DIST_NAMES, type DistKind, INPUT_NAMES, type InputKind } from './058-signals.ts';
+import { MODEL_KEYS, MODELS } from './050-models.ts';
+import { S, systemOf } from './060-state.ts';
+import { CODE_LANGS, codeLangOf } from './099-digital.ts';
 import {
-  CONTROL_NAMES,
-  type Control,
-  DESIGN_NAMES,
-  GAIN_BY_NAMES,
-  type GainBy,
-  OBSERVER_NAMES,
-  type ObserverKind,
-  PLACE_BY_NAMES,
-  type PlaceBy,
-  REALIZATION_NAMES,
-  S,
-  systemOf,
-} from './060-state.ts';
-import { CODE_LANGS } from './099-digital.ts';
+  CHOICE_SETTINGS,
+  FLAG_SETTINGS,
+  INDEX_SETTINGS,
+  NUMBER_SETTINGS,
+  setChoice,
+  setFlag,
+  setIndex,
+  setModel,
+  setNumber,
+  setText,
+  type TextField,
+  useMatrices,
+} from './110-settings-changes.ts';
 import { $, esc } from './400-dom.ts';
 import {
   areaEl,
   changed,
-  convertPoles,
-  defaultFeedback,
-  defaultObserver,
-  discreteDesign,
-  fitPoles,
   inputEl,
   renderChannels,
   renderParams,
   renderPlantParams,
   showInputFields,
-  useMatrices,
 } from './420-settings.ts';
 
-// the system: the model, its matrices or transfer function, the input and output of the transfer function shown
-function bindSystem() {
-  $<HTMLSelectElement>('model').addEventListener('change', e => {
-    S.model = (e.target as HTMLSelectElement).value as ModelKey;
-    // a model with an end time of its own (the slow four-tank system)
-    const end = modelOf(S.model)?.tEnd;
-    if (end) {
-      S.tEnd = end;
-      inputEl('tEnd').value = String(end);
-    }
-    renderParams();
-    renderChannels();
-    changed();
-  });
-  for (const f of ['A', 'B', 'C', 'D'] as const)
-    areaEl(`mat${f}`).addEventListener('input', () => {
-      S[f] = areaEl(`mat${f}`).value;
-      renderChannels();
-      changed();
-    });
-  for (const [id, f] of [
-    ['tfNum', 'num'],
-    ['tfDen', 'den'],
-  ] as const)
-    inputEl(id).addEventListener('input', () => {
-      S[f] = inputEl(id).value;
-      renderChannels();
-      changed();
-    });
-  $<HTMLSelectElement>('realization').addEventListener('change', e => {
-    S.realization = (e.target as HTMLSelectElement).value as Realization;
-    changed();
-  });
-  for (const [id, k] of [
-    ['tfIn', 'in'],
-    ['tfOut', 'out'],
-  ] as const)
-    $<HTMLSelectElement>(id).addEventListener('change', e => {
-      S.io[k] = Number((e.target as HTMLSelectElement).value);
-      changed();
-    });
-  // the matrices of the example, to edit them as the user's own system
-  $('toMatrices').addEventListener('click', () => {
-    const { sys } = systemOf();
-    if (sys) useMatrices(sys);
-  });
+// the inputs of the settings written as text, by their ids; those of the system change its inputs and outputs
+const TEXT_INPUTS: Record<string, TextField | 'obsPoles' | 'xhat0'> = {
+  matA: 'A',
+  matB: 'B',
+  matC: 'C',
+  matD: 'D',
+  tfNum: 'num',
+  tfDen: 'den',
+  x0: 'x0',
+  poles: 'poles',
+  gainK: 'K',
+  lqrQ: 'Q',
+  lqrR: 'R',
+  weights: 'weights',
+  obsPoles: 'obsPoles',
+  xhat0: 'xhat0',
+};
+const SYSTEM_TEXTS = ['A', 'B', 'C', 'D', 'num', 'den'];
+// the lists of the choices, the numbers, the check boxes and the lists of states, inputs and outputs, by their ids
+const CHOICE_INPUTS: Record<string, keyof typeof CHOICE_SETTINGS> = {
+  realization: 'realization',
+  inputKind: 'input',
+  control: 'control',
+  gainBy: 'gainBy',
+  placeBy: 'placeBy',
+  observer: 'observer',
+  distKind: 'distKind',
+  sampleDesign: 'design',
+};
+const NUMBER_INPUTS: Record<string, keyof typeof NUMBER_SETTINGS> = {
+  amp: 'amp',
+  freq: 'freq',
+  tEnd: 'tEnd',
+  specOs: 'overshoot',
+  specTs: 'settling',
+  specU: 'umax',
+  noise: 'noise',
+  distAmp: 'distAmp',
+  distT0: 'distT0',
+  distFreq: 'distFreq',
+  sampleT: 'sampleT',
+  sampleQuant: 'quant',
+};
+const FLAG_INPUTS: Record<string, keyof typeof FLAG_SETTINGS> = {
+  showX: 'plotX',
+  showY: 'plotY',
+  showU: 'plotU',
+  compare: 'compare',
+  mismatch: 'mismatch',
+  sampleOn: 'sampled',
+  sampleDelay: 'delay',
+};
+const INDEX_INPUTS: Record<string, keyof typeof INDEX_SETTINGS> = {
+  inputCh: 'ch',
+  tfIn: 'tfIn',
+  tfOut: 'tfOut',
+  phaseX: 'phaseX',
+  phaseY: 'phaseY',
+  track: 'track',
+  distCh: 'distCh',
+};
+const select = (id: string) => $<HTMLSelectElement>(id),
+  textEl = (id: string) => (id.startsWith('mat') ? areaEl(id) : inputEl(id));
+
+// S written into the inputs (but the lists of states, inputs and outputs, which renderChannels builds)
+function fillValues() {
+  for (const [id, f] of Object.entries(TEXT_INPUTS)) textEl(id).value = S[f];
+  for (const [id, k] of Object.entries(CHOICE_INPUTS)) select(id).value = CHOICE_SETTINGS[k].get(S);
+  for (const [id, k] of Object.entries(NUMBER_INPUTS)) {
+    const v = NUMBER_SETTINGS[k].get(S);
+    inputEl(id).value = Number.isFinite(v) ? String(v) : '';
+  }
+  for (const [id, k] of Object.entries(FLAG_INPUTS)) inputEl(id).checked = FLAG_SETTINGS[k].get(S);
 }
-// the initial state, the input, the end time, what the plots show and the comparison before linearization
-function bindInput() {
-  inputEl('x0').addEventListener('input', () => {
-    S.x0 = inputEl('x0').value;
-    changed();
-  });
-  $<HTMLSelectElement>('inputKind').addEventListener('change', e => {
-    S.input = (e.target as HTMLSelectElement).value as InputKind;
-    showInputFields();
-    changed();
-  });
-  $<HTMLSelectElement>('inputCh').addEventListener('change', e => {
-    S.ch = Number((e.target as HTMLSelectElement).value);
-    changed();
-  });
-  const num = (id: 'amp' | 'freq' | 'tEnd', ok: (x: number) => boolean) =>
-    inputEl(id).addEventListener('input', () => {
-      const v = Number(inputEl(id).value),
-        good = inputEl(id).value.trim() !== '' && Number.isFinite(v) && ok(v);
-      inputEl(id).classList.toggle('bad', !good);
-      if (good) {
-        S[id] = v;
-        changed();
-      }
-    });
-  num('amp', () => true);
-  num('freq', x => x > 0);
-  num('tEnd', x => x > 0 && x <= 1e6);
-  for (const [id, k] of [
-    ['showX', 'x'],
-    ['showY', 'y'],
-    ['showU', 'u'],
-  ] as const)
-    inputEl(id).addEventListener('change', () => {
-      S.plot[k] = inputEl(id).checked;
-      changed();
-    });
-  inputEl('compare').addEventListener('change', () => {
-    S.compare = inputEl('compare').checked;
-    changed();
-  });
-  for (const k of ['x', 'y'] as const)
-    $<HTMLSelectElement>(k === 'x' ? 'phaseX' : 'phaseY').addEventListener('change', e => {
-      S.phase[k] = Number((e.target as HTMLSelectElement).value);
-      changed();
-    });
-}
-// the control: its kind, the way of the gain and its texts, the inputs and outputs of a servo, its specifications
-function bindControl() {
-  for (const [id, k] of [
-    ['control', 'control'],
-    ['gainBy', 'gainBy'],
-  ] as const)
-    $<HTMLSelectElement>(id).addEventListener('change', e => {
-      const v = (e.target as HTMLSelectElement).value;
-      if (k === 'control') S.control = v as Control;
-      else S.gainBy = v as GainBy;
-      defaultFeedback();
-      fitPoles();
-      showInputFields();
-      renderChannels();
-      changed();
-    });
-  $<HTMLSelectElement>('placeBy').addEventListener('change', e => {
-    S.placeBy = (e.target as HTMLSelectElement).value as PlaceBy;
-    const { sys } = systemOf();
-    if (S.placeBy === 'weights' && !S.weights.trim() && sys)
-      // 1, 2, …: equal weights can leave a symmetric system (the four-tank system) uncontrollable
-      S.weights = '[' + Array.from({ length: sys.m }, (_, i) => i + 1).join(' ') + ']';
-    inputEl('weights').value = S.weights;
-    renderChannels();
-    changed();
-  });
-  inputEl('weights').addEventListener('input', () => {
-    S.weights = inputEl('weights').value;
-    changed();
-  });
-  $<HTMLSelectElement>('track').addEventListener('change', e => {
-    S.track = Number((e.target as HTMLSelectElement).value);
-    defaultFeedback();
-    fitPoles();
-    renderChannels();
-    changed();
-  });
-  for (const [id, k] of [
-    ['poles', 'poles'],
-    ['gainK', 'K'],
-    ['lqrQ', 'Q'],
-    ['lqrR', 'R'],
-  ] as const)
-    inputEl(id).addEventListener('input', () => {
-      S[k] = inputEl(id).value;
-      changed();
-    });
-  for (const [id, k] of [
-    ['specOs', 'overshoot'],
-    ['specTs', 'settling'],
-    ['specU', 'umax'],
-  ] as const)
-    inputEl(id).addEventListener('input', () => {
-      const v = Number(inputEl(id).value);
-      S.spec[k] = inputEl(id).value.trim() !== '' && v > 0 ? v : NaN;
-      changed();
-    });
-}
-// the observer and its noise, the disturbance, and the plant different from the model
-function bindObserverAndPlant() {
-  $<HTMLSelectElement>('observer').addEventListener('change', e => {
-    S.observer = (e.target as HTMLSelectElement).value as ObserverKind;
-    defaultObserver();
-    showInputFields();
-    changed();
-  });
-  for (const [id, k] of [
-    ['obsPoles', 'obsPoles'],
-    ['xhat0', 'xhat0'],
-  ] as const)
-    inputEl(id).addEventListener('input', () => {
-      S[k] = inputEl(id).value;
-      changed();
-    });
-  inputEl('noise').addEventListener('input', () => {
-    const v = Number(inputEl('noise').value);
-    S.noise = inputEl('noise').value.trim() !== '' && v >= 0 ? v : 0;
-    changed();
-  });
-  inputEl('mismatch').addEventListener('change', () => {
-    S.mismatch = inputEl('mismatch').checked;
-    // the plant starts equal to the model, to be changed from there
-    if (S.mismatch) S.plantParams[S.model] = { ...S.params[S.model] };
-    renderPlantParams();
-    showInputFields();
-    changed();
-  });
-  $<HTMLSelectElement>('distCh').addEventListener('change', e => {
-    S.dist.ch = Number((e.target as HTMLSelectElement).value);
-    changed();
-  });
-  $<HTMLSelectElement>('distKind').addEventListener('change', e => {
-    S.dist.kind = (e.target as HTMLSelectElement).value as DistKind;
-    showInputFields();
-    changed();
-  });
-  for (const [id, k] of [
-    ['distAmp', 'amp'],
-    ['distT0', 't0'],
-    ['distFreq', 'freq'],
-  ] as const)
-    inputEl(id).addEventListener('input', () => {
-      const v = Number(inputEl(id).value);
-      if (inputEl(id).value.trim() !== '' && Number.isFinite(v) && (k === 'amp' || v >= 0)) {
-        S.dist[k] = v;
-        changed();
-      }
-    });
-}
-// digital control: a change between the continuous and the discrete-time design moves the poles written
-function bindDigital() {
-  inputEl('sampleOn').addEventListener('change', () => {
-    const was = discreteDesign();
-    S.sample.on = inputEl('sampleOn').checked;
-    if (was !== discreteDesign()) convertPoles(discreteDesign());
-    showInputFields();
-    changed();
-  });
-  $<HTMLSelectElement>('sampleDesign').addEventListener('change', e => {
-    const was = discreteDesign();
-    S.sample.design = (e.target as HTMLSelectElement).value === 'discrete' ? 'discrete' : 'continuous';
-    if (was !== discreteDesign()) convertPoles(discreteDesign());
-    changed();
-  });
-  inputEl('sampleDelay').addEventListener('change', () => {
-    S.sample.delay = inputEl('sampleDelay').checked;
-    changed();
-  });
-  inputEl('sampleT').addEventListener('input', () => {
-    const v = Number(inputEl('sampleT').value);
-    if (v > 0 && v <= 1e3) {
-      S.sample.T = v;
-      changed();
-    }
-  });
-  inputEl('sampleQuant').addEventListener('input', () => {
-    const v = Number(inputEl('sampleQuant').value);
-    S.sample.quant = inputEl('sampleQuant').value.trim() !== '' && v >= 0 ? v : 0;
-    changed();
-  });
-  $<HTMLSelectElement>('codeLang').addEventListener('change', changed);
-  $('copyCode').addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText($('code').textContent ?? '');
-    } catch {
-      // the page may not be allowed to write to the clipboard: the text can still be selected
-    }
-  });
+// a change that may have filled in other settings: S written back and the rows it needs shown
+function refill() {
+  fillValues();
+  renderPlantParams();
+  renderChannels();
+  showInputFields();
+  changed();
 }
 
-/** The lists of the settings and the tables of names they are built from (060-state.ts, 058-signals.ts): a new
+// the system: the model (with its parameters), the texts, and the matrices of the example to edit them as the user's
+// own system
+function bindSystem() {
+  select('model').addEventListener('change', () => {
+    if (!setModel(select('model').value)) return;
+    renderParams();
+    refill();
+  });
+  for (const [id, f] of Object.entries(TEXT_INPUTS))
+    textEl(id).addEventListener('input', () => {
+      setText(f, textEl(id).value);
+      if (SYSTEM_TEXTS.includes(f)) renderChannels();
+      changed();
+    });
+  $('toMatrices').addEventListener('click', () => {
+    const { sys } = systemOf();
+    if (sys) editMatrices(sys);
+  });
+}
+// the choices, the numbers (a text a number does not take is marked and leaves its setting), the check boxes and the
+// lists of states, inputs and outputs
+function bindSettings() {
+  for (const [id, k] of Object.entries(CHOICE_INPUTS))
+    select(id).addEventListener('change', () => {
+      if (setChoice(k, select(id).value)) refill();
+    });
+  for (const [id, k] of Object.entries(NUMBER_INPUTS))
+    inputEl(id).addEventListener('input', () => {
+      const ok = setNumber(k, inputEl(id).value);
+      inputEl(id).classList.toggle('bad', !ok);
+      if (ok) changed();
+    });
+  for (const [id, k] of Object.entries(FLAG_INPUTS))
+    inputEl(id).addEventListener('change', () => {
+      setFlag(k, inputEl(id).checked);
+      refill();
+    });
+  for (const [id, k] of Object.entries(INDEX_INPUTS))
+    select(id).addEventListener('change', () => {
+      if (setIndex(k, Number(select(id).value))) refill();
+    });
+  select('codeLang').addEventListener('change', changed);
+}
+
+/** The lists of the settings and the tables of names they are built from (059-kinds.ts, 058-signals.ts): a new
  *  choice is a new entry of its table. The names follow the language (data-i18n), but those of the programs. */
-export const CHOICES: Record<string, Record<string, string>> = {
-  realization: REALIZATION_NAMES,
-  inputKind: INPUT_NAMES,
-  control: CONTROL_NAMES,
-  gainBy: GAIN_BY_NAMES,
-  placeBy: PLACE_BY_NAMES,
-  observer: OBSERVER_NAMES,
-  distKind: DIST_NAMES,
-  sampleDesign: DESIGN_NAMES,
-};
+export const CHOICES: Record<string, Record<string, string>> = Object.fromEntries(
+  Object.entries(CHOICE_INPUTS).map(([id, k]) => [id, CHOICE_SETTINGS[k].names]),
+);
 function fillChoices() {
   for (const [id, names] of Object.entries(CHOICES))
     $<HTMLSelectElement>(id).innerHTML = Object.entries(names)
@@ -305,12 +176,38 @@ function fillChoices() {
     .join('');
 }
 
+/** Writes S into every input of the panel, and builds its rows again */
+export function fillSettings() {
+  select('model').innerHTML = MODEL_KEYS.map(
+    k =>
+      `<option value="${k}">${esc(
+        k === 'custom'
+          ? T('Matrices (enter A, B, C, D)')
+          : k === 'tf'
+            ? T('Transfer function N(s)/D(s)')
+            : T(MODELS[k].name),
+      )}</option>`,
+  ).join('');
+  select('model').value = S.model;
+  fillValues();
+  renderParams();
+  renderChannels();
+  showInputFields();
+}
+
+/** The language chosen for the program of a digital controller */
+export const codeLang = () => codeLangOf(select('codeLang').value);
+
+/** Makes matrices the user's own system ('custom') and shows them in the panel, to edit them */
+export function editMatrices(m: Parameters<typeof useMatrices>[0]) {
+  useMatrices(m);
+  fillSettings();
+  changed();
+}
+
 /** Connects the inputs of the panel to S (once, at start-up) */
 export function initSettings() {
   fillChoices();
   bindSystem();
-  bindInput();
-  bindControl();
-  bindObserverAndPlant();
-  bindDigital();
+  bindSettings();
 }

@@ -8,6 +8,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
 import { PAGE_LAYER, scriptFiles } from '../scripts/build.ts';
+import {
+  elementUsers,
+  exportsOf,
+  files,
+  importsOf,
+  layerOf,
+  MODULES_MD,
+  modulesMd,
+  SHOWN_AND_HANDLED,
+} from '../scripts/modules.ts';
 
 const TS = path.join(import.meta.dirname, '..', 'src', 'ts');
 const src = (f: string) => fs.readFileSync(path.join(TS, f), 'utf8');
@@ -85,4 +95,132 @@ test(`no function of src/ts or scripts is longer than ${MAX_FUNCTION_LINES} line
     ],
     long = (await Promise.all(files.map(([f, t]) => longFunctions(f, t)))).flat();
   assert.deepEqual(long, [], `functions longer than ${MAX_FUNCTION_LINES} lines:\n` + long.join('\n'));
+});
+
+test('every file has its own number and is in a layer', () => {
+  const nums = files().map(f => f.slice(0, 3));
+  assert.equal(new Set(nums).size, nums.length, files().join(', '));
+  assert.deepEqual(
+    files().filter(f => !layerOf(f)),
+    [],
+  );
+  for (const f of files()) assert.equal(!!layerOf(f)!.page, Number(f.slice(0, 3)) >= PAGE_LAYER, f);
+});
+
+test('imports and exports have the one form the other checks read (named, from ./NNN-name.ts)', () => {
+  const bad: string[] = [];
+  for (const f of files()) {
+    const s = src(f),
+      all = s.match(/^import\b/gm)?.length ?? 0,
+      named = s.match(/^import (?:type )?\{[^}]*\} from '\.\/\d{3}-[\w-]+\.ts';$/gm)?.length ?? 0;
+    if (all !== named) bad.push(`${f}: ${all - named} other import(s)`);
+    for (const m of s.matchAll(/^export (?:\*|\{|default\b).*/gm)) bad.push(`${f}: ${m[0]}`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+/* A file that needs many others does too much, and is split by what it does (as the views of the control 432, of
+   the digital control 433 and of the analysis 438) */
+const MAX_IMPORTS = 14;
+test(`no file imports from more than ${MAX_IMPORTS} files`, () => {
+  assert.deepEqual(
+    files()
+      .map(f => [f, importsOf(f).length] as const)
+      .filter(([, n]) => n > MAX_IMPORTS),
+    [],
+  );
+});
+/* What a file exports is what the others may use; a short list keeps the rest its own. A file with more names is
+   split by topic (as the kinds of the settings 059 from the settings 060). The shared toolkits offer more. */
+const MAX_EXPORTS = 16;
+const MANY_EXPORTS: Record<string, string> = {
+  '030-matrix.ts': 'the matrices and complex numbers that every computation uses',
+};
+test(`no file exports more than ${MAX_EXPORTS} names, but the shared toolkits`, () => {
+  assert.deepEqual(
+    files()
+      .filter(f => !MANY_EXPORTS[f])
+      .map(f => [f, exportsOf(f).length] as const)
+      .filter(([, n]) => n > MAX_EXPORTS),
+    [],
+  );
+  for (const f of Object.keys(MANY_EXPORTS)) assert.ok(files().includes(f), `${f} exists`);
+});
+
+/* A file exports only what is used outside it: by another file, a test, a browser test or a script (the textbook
+   reads the computing layers through LambdaPhiCore, scripts/build-core.ts). The rest is its own, and can be changed
+   without looking elsewhere. */
+test('every export is used outside its file', () => {
+  const ROOT = path.join(import.meta.dirname, '..'),
+    outside = ['tests', 'ui', 'scripts']
+      .flatMap(d =>
+        fs
+          .readdirSync(path.join(ROOT, d))
+          .filter(f => f.endsWith('.ts'))
+          .map(f => fs.readFileSync(path.join(ROOT, d, f), 'utf8')),
+      )
+      .join('\n');
+  const unused = files().flatMap(f =>
+    exportsOf(f)
+      .filter(n => {
+        const re = new RegExp(`\\b${n}\\b`);
+        return !files().some(g => g !== f && re.test(src(g))) && !re.test(outside);
+      })
+      .map(n => `${f}: ${n}`),
+  );
+  assert.deepEqual(unused, []);
+});
+
+// the code without comments and string contents (enough to look for names)
+const code = (s: string) =>
+  s
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:\\])\/\/.*$/gm, '$1')
+    .replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g, "''");
+/* The files of the page do not assign the settings S: they call the functions of 110-settings-changes.ts (or of the
+   settings, applySettings), so that every change of the settings is made below the page and tested without it
+   (tests/settings.test.ts) */
+test('the files of the page do not assign the settings: they call 110-settings-changes.ts', () => {
+  const re =
+    /\bS(?:\.\w+|\[[^\]]+\])+\)?\s*(?:=(?![=>])|\+=|-=|\+\+|--)|\(S(?:\.\w+|\[[^\]]+\])+ as [^)]*\)\s*=(?!=)|Object\.assign\(\s*S\b/;
+  const bad = files()
+    .filter(f => layerOf(f)!.page)
+    .flatMap(f =>
+      code(src(f))
+        .split('\n')
+        .flatMap((l, i) => (re.test(l) ? [`${f}:${i + 1}: ${l.trim()}`] : [])),
+    );
+  assert.deepEqual(bad, []);
+});
+
+/* A variable that can be assigned again is read by other files only through the functions of its own file; the
+   exception is the language LANG (set by setLang), read almost everywhere */
+test('no other file imports a variable that can be assigned again, but the language', () => {
+  const lets = new Map<string, string>();
+  for (const f of files()) for (const m of src(f).matchAll(/^export let (\w+)/gm)) lets.set(m[1], f);
+  const bad = files().flatMap(f =>
+    [...src(f).matchAll(/^import \{([^}]*)\} from '\.\/([\w.-]+)';/gm)].flatMap(m =>
+      m[1]
+        .split(',')
+        .map(x => x.trim())
+        .filter(n => lets.get(n) === m[2] && n !== 'LANG')
+        .map(n => `${f}: ${n} (${m[2]})`),
+    ),
+  );
+  assert.deepEqual(bad, []);
+});
+
+/* An element of the page is read and written by one file, or by the pair that shows it and handles it
+   (SHOWN_AND_HANDLED); any other file asks one of them (as editMatrices(), 422-settings-input.ts) */
+test('an element of the page is used by one file, or by the one that shows it and the one that handles it', () => {
+  const pair = (u: string[]) => SHOWN_AND_HANDLED.some(p => p.join() === u.join());
+  assert.deepEqual(
+    [...elementUsers()].filter(([, u]) => u.length > 1 && !pair(u)).map(([id, u]) => `#${id}: ${u.join(', ')}`),
+    [],
+  );
+  assert.ok(elementUsers().size > 50);
+});
+
+test('MODULES.md is up to date (npm run docs)', () => {
+  assert.equal(fs.readFileSync(MODULES_MD, 'utf8'), modulesMd());
 });

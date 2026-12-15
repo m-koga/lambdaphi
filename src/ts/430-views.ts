@@ -3,6 +3,7 @@
 /* ================= The views: the time response, the eigenvalues and the state equation ================= */
 import { T } from './020-i18n.ts';
 import { type Complex, eigenvector, type Mat } from './030-matrix.ts';
+import type { Poly } from './055-poly.ts';
 import type { System, Settings } from './060-state.ts';
 import { stabilityOf, type Response } from './070-response.ts';
 import { fmt, fmtComplex } from './080-scenario.ts';
@@ -158,6 +159,25 @@ export function drawPhase(sys: System, eigs: Complex[], r: Response, st: Setting
       )
     : T('× is the initial state.');
 }
+
+/** The HTML of a polynomial in v, of a list of complex numbers (or "none") and of a row of a table of facts */
+export function polyHtml(p: Poly, v = 's'): string {
+  const n = p.length - 1,
+    terms = p
+      .map((c, k) => ({ c, e: n - k }))
+      .filter(t => t.c !== 0)
+      .map((t, i) => {
+        const a = Math.abs(t.c),
+          sign = t.c < 0 ? (i ? ' − ' : '−') : i ? ' + ' : '',
+          coef = a === 1 && t.e > 0 ? '' : fmt(a),
+          pow = t.e === 0 ? '' : t.e === 1 ? v : `${v}<sup>${t.e}</sup>`;
+        return sign + coef + pow;
+      });
+  return terms.length ? terms.join('') : '0';
+}
+export const complexList = (zs: Complex[]) =>
+  zs.length ? zs.map(z => esc(fmtComplex(z.re, z.im))).join(', ') : esc(T('none'));
+export const factRow = (name: string, value: string) => `<tr><th>${esc(name)}</th><td>${value}</td></tr>`;
 
 export const matHtml = (name: string, M: Mat) =>
   `<span class="matv">${name} =<table>${M.map(r => `<tr>${r.map(x => `<td>${fmt(x)}</td>`).join('')}</tr>`).join('')}</table></span>`;

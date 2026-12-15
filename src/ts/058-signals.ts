@@ -6,7 +6,7 @@
    and the generator from here, and the page builds its lists from the names (tests/kinds.test.ts checks). */
 
 /** The keys of a table of names, in their order */
-export const keysOf = <K extends string>(names: Record<K, string>): K[] => Object.keys(names) as K[];
+const keysOf = <K extends string>(names: Record<K, string>): K[] => Object.keys(names) as K[];
 
 // T: the kinds of input, as the page names them
 export const INPUT_NAMES = {
@@ -24,7 +24,7 @@ export type DistKind = keyof typeof DIST_NAMES;
 export const DIST_KINDS = keysOf(DIST_NAMES);
 
 /** The generator of a signal: g states with dg/dt = G g from g0, the signal being amp · (the first state) */
-export interface Generator {
+interface Generator {
   G: number[][];
   g0: number[];
 }

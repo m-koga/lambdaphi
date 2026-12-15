@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.1.2">
+<meta name="version" content="1.1.3">
 <title>LambdaPhi — State-Space Control Simulator</title>
 <meta name="claude:search" content="A browser simulator of state equations for a course of modern control. Enter the matrices A, B, C, D or pick an example system such as a DC motor or a cart inverted pendulum, and see the time response of the states and the eigenvalues of A in the complex plane. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -820,6 +820,16 @@ dialog.manual::backdrop {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "1.1.3",
+      d: "2026-12-15",
+      en: [
+        "Development: more modular. Every change of the settings is made below the page, in 110-settings-changes.ts (a table for each kind of setting, with the poles, gains and weights a change fills in), tested without the page (tests/settings.test.ts); the files of the page only call it. The results of a run are computed below the page too (102-results.ts), so that update() only draws them. The tables of choices moved to 059-kinds.ts, the views of the control and of the digital control to files of their own (432, 433). No file imports more than 14 files or exports more than 16 names (but the matrices), every export is used outside its file, and an element of the page belongs to one file (or to the pair that shows and handles it); tests/modules.test.ts checks, and MODULES.md (npm run docs) shows the layers and the files. The pages and every number of the textbook are unchanged."
+      ],
+      ja: [
+        "開発：モジュール性を高めた。設定の変更はすべてページの下の層の 110-settings-changes.ts で行う（設定の種類ごとの表。変更に伴って埋める極・ゲイン・重みも含む）。ページなしでテストする（tests/settings.test.ts）。ページのファイルはそれを呼ぶだけにした。実行の結果もページの下の層で求め（102-results.ts）、update() は描くだけにした。選択肢の表は 059-kinds.ts に、制御とディジタル制御の表示はそれぞれのファイル（432、433）に分けた。import するファイルは 14 個まで、export する名前は 16 個まで（行列を除く）、export はすべてファイルの外で使い、ページの要素は 1 つのファイル（または表示と操作の組）に属する。tests/modules.test.ts が確かめ、MODULES.md（npm run docs）が層とファイルを示す。画面と教科書のすべての数値は変わらない。"
+      ]
+    },
     {
       v: "1.1.2",
       d: "2026-12-15",
@@ -1916,8 +1926,8 @@ dialog.manual::backdrop {
       if (isLang(sv)) return sv;
     } catch (e) {
     }
-    const nav = globalThis.navigator, list2 = nav ? nav.languages?.length ? nav.languages : [nav.language || "en"] : ["en"];
-    for (const x of list2) {
+    const nav = globalThis.navigator, list = nav ? nav.languages?.length ? nav.languages : [nav.language || "en"] : ["en"];
+    for (const x of list) {
       const p = String(x).toLowerCase().split("-")[0];
       if (isLang(p)) return p;
     }
@@ -1950,7 +1960,6 @@ dialog.manual::backdrop {
     inv: () => inv,
     mul: () => mul,
     mulVec: () => mulVec,
-    norm1: () => norm1,
     part: () => part,
     rows: () => rows,
     scale: () => scale,
@@ -2333,12 +2342,12 @@ dialog.manual::backdrop {
     if (!Number.isFinite(v)) throw new InputError('"{text}" is not a finite number', { text: src });
     return v;
   }
-  function splitRow(row2) {
+  function splitRow(row) {
     const out = [];
     let cur = "", depth = 0;
     const isOp = (c) => c !== void 0 && "+-*/^".includes(c);
-    for (let i = 0; i < row2.length; i++) {
-      const c = row2[i];
+    for (let i = 0; i < row.length; i++) {
+      const c = row[i];
       if (c === "(") depth++;
       if (c === ")") depth--;
       if (depth === 0 && c === ",") {
@@ -2348,9 +2357,9 @@ dialog.manual::backdrop {
       }
       if (depth === 0 && (c === " " || c === "	")) {
         let j = i;
-        while (row2[j] === " " || row2[j] === "	") j++;
-        const next = row2[j], last = cur.trimEnd().slice(-1);
-        const joins = !cur.trim() || isOp(last) || last === "(" || next === void 0 || next === "," || "*/^".includes(next) || (next === "+" || next === "-") && (row2[j + 1] === " " || row2[j + 1] === "	");
+        while (row[j] === " " || row[j] === "	") j++;
+        const next = row[j], last = cur.trimEnd().slice(-1);
+        const joins = !cur.trim() || isOp(last) || last === "(" || next === void 0 || next === "," || "*/^".includes(next) || (next === "+" || next === "-") && (row[j + 1] === " " || row[j + 1] === "	");
         if (!joins) {
           out.push(cur);
           cur = "";
@@ -2618,7 +2627,6 @@ dialog.manual::backdrop {
     INPUT_NAMES: () => INPUT_NAMES,
     SIGNALS: () => SIGNALS,
     generatorOf: () => generatorOf,
-    keysOf: () => keysOf,
     signalAt: () => signalAt
   });
   var keysOf = (names2) => Object.keys(names2);
@@ -2665,26 +2673,16 @@ dialog.manual::backdrop {
     return make ? make(input.freq) : { G: [], g0: [] };
   }
 
-  // src/ts/060-state.ts
-  var state_exports = {};
-  __export(state_exports, {
-    CONTROLS: () => CONTROLS,
+  // src/ts/059-kinds.ts
+  var kinds_exports = {};
+  __export(kinds_exports, {
     CONTROL_NAMES: () => CONTROL_NAMES,
-    DESIGNS: () => DESIGNS,
     DESIGN_NAMES: () => DESIGN_NAMES,
-    GAIN_BY: () => GAIN_BY,
     GAIN_BY_NAMES: () => GAIN_BY_NAMES,
-    MAX_STATES: () => MAX_STATES,
-    OBSERVERS: () => OBSERVERS,
     OBSERVER_NAMES: () => OBSERVER_NAMES,
     PLACE_BY_NAMES: () => PLACE_BY_NAMES,
     REALIZATION_NAMES: () => REALIZATION_NAMES,
-    S: () => S,
-    TASK_KINDS: () => TASK_KINDS,
-    applySettings: () => applySettings,
-    defaultSettings: () => defaultSettings,
-    initialState: () => initialState,
-    systemOf: () => systemOf
+    TASK_KINDS: () => TASK_KINDS
   });
   var CONTROL_NAMES = {
     none: "None",
@@ -2692,22 +2690,28 @@ dialog.manual::backdrop {
     precomp: "Servo: precompensation",
     integral: "Servo: integrator"
   };
-  var CONTROLS = keysOf(CONTROL_NAMES);
   var GAIN_BY_NAMES = { poles: "Pole placement", gain: "Enter K", lqr: "LQR (weights Q, R)" };
-  var GAIN_BY = keysOf(GAIN_BY_NAMES);
   var PLACE_BY_NAMES = { auto: "The smallest gain found", weights: "Join the inputs by weights g" };
   var OBSERVER_NAMES = { none: "None", full: "Full-order observer", reduced: "Reduced-order observer" };
-  var OBSERVERS = keysOf(OBSERVER_NAMES);
   var DESIGN_NAMES = {
     continuous: "In continuous time, then sampled",
     discrete: "For the discrete-time model (poles as z)"
   };
-  var DESIGNS = keysOf(DESIGN_NAMES);
   var REALIZATION_NAMES = {
     controllable: "Controllable canonical form",
     observable: "Observable canonical form"
   };
   var TASK_KINDS = ["none", "servo", "observer", "pendulum", "digital"];
+
+  // src/ts/060-state.ts
+  var state_exports = {};
+  __export(state_exports, {
+    S: () => S,
+    applySettings: () => applySettings,
+    defaultSettings: () => defaultSettings,
+    initialState: () => initialState,
+    systemOf: () => systemOf
+  });
   var MAX_STATES = 20;
   var defaultSettings = () => ({
     model: "dcmotor",
@@ -2856,7 +2860,7 @@ dialog.manual::backdrop {
       const v = o.sample;
       if (typeof v.on === "boolean") next.sample.on = v.on;
       if (typeof v.delay === "boolean") next.sample.delay = v.delay;
-      if (DESIGNS.includes(v.design)) next.sample.design = v.design;
+      if (typeof v.design === "string" && Object.hasOwn(DESIGN_NAMES, v.design)) next.sample.design = v.design;
       if (typeof v.T === "number" && v.T > 0 && v.T <= 1e3) next.sample.T = v.T;
       if (typeof v.quant === "number" && v.quant >= 0 && Number.isFinite(v.quant)) next.sample.quant = v.quant;
     }
@@ -2901,8 +2905,8 @@ dialog.manual::backdrop {
       if (typeof o[f] === "string") next[f] = o[f];
     if (o.realization === "controllable" || o.realization === "observable") next.realization = o.realization;
     if (INPUT_KINDS.includes(o.input)) next.input = o.input;
-    if (CONTROLS.includes(o.control)) next.control = o.control;
-    if (GAIN_BY.includes(o.gainBy)) next.gainBy = o.gainBy;
+    if (typeof o.control === "string" && Object.hasOwn(CONTROL_NAMES, o.control)) next.control = o.control;
+    if (typeof o.gainBy === "string" && Object.hasOwn(GAIN_BY_NAMES, o.gainBy)) next.gainBy = o.gainBy;
     if (typeof o.placeBy === "string" && Object.hasOwn(PLACE_BY_NAMES, o.placeBy)) next.placeBy = o.placeBy;
     const num = (f, ok) => {
       if (typeof o[f] === "number" && ok(o[f])) next[f] = o[f];
@@ -2918,7 +2922,8 @@ dialog.manual::backdrop {
       }
     if (typeof o.compare === "boolean") next.compare = o.compare;
     if (typeof o.mismatch === "boolean") next.mismatch = o.mismatch;
-    if (OBSERVERS.includes(o.observer)) next.observer = o.observer;
+    if (typeof o.observer === "string" && Object.hasOwn(OBSERVER_NAMES, o.observer))
+      next.observer = o.observer;
     if (typeof o.noise === "number" && Number.isFinite(o.noise) && o.noise >= 0) next.noise = o.noise;
     if (typeof o.track === "number" && Number.isInteger(o.track) && o.track >= -1) next.track = o.track;
     applyGroups(o, next);
@@ -2931,7 +2936,6 @@ dialog.manual::backdrop {
     STEPS: () => STEPS,
     SUBSTEPS: () => SUBSTEPS,
     eigenvalues: () => eigenvalues,
-    inputAt: () => inputAt,
     simulate: () => simulate,
     simulateNonlinear: () => simulateNonlinear,
     stabilityOf: () => stabilityOf
@@ -2999,7 +3003,6 @@ dialog.manual::backdrop {
   // src/ts/080-scenario.ts
   var scenario_exports = {};
   __export(scenario_exports, {
-    SCENARIO_FORMAT: () => SCENARIO_FORMAT,
     applyScenario: () => applyScenario,
     b64urlDecode: () => b64urlDecode,
     b64urlEncode: () => b64urlEncode,
@@ -3229,7 +3232,7 @@ dialog.manual::backdrop {
     );
     let Z = [
       ...A.map((r, i) => [...r, ...G[i].map((x) => -x)]),
-      ...Q.map((r, i) => [...r.map((x) => -x), ...A.map((row2) => -row2[i])])
+      ...Q.map((r, i) => [...r.map((x) => -x), ...A.map((row) => -row[i])])
     ];
     for (let it = 0; it < 100; it++) {
       let Zi;
@@ -3335,7 +3338,6 @@ dialog.manual::backdrop {
     placeGain: () => placeGain,
     placeMany: () => placeMany,
     placePoles: () => placePoles,
-    placeSylvester: () => placeSylvester,
     polesText: () => polesText,
     simulateLoop: () => simulateLoop,
     weightsOf: () => weightsOf
@@ -3584,7 +3586,7 @@ dialog.manual::backdrop {
         const k = try1(A0, g);
         if (k)
           keep(
-            F.map((row2, i) => row2.map((f, j) => f + g[i] * k[j])),
+            F.map((row, i) => row.map((f, j) => f + g[i] * k[j])),
             g
           );
       }
@@ -3735,7 +3737,7 @@ dialog.manual::backdrop {
     if (mode === "none" || mode === "statefb") rIn[ch] = 1;
     if (mode === "precomp") for (let i = 0; i < m2; i++) rIn[i] = s.Nm[i][ref];
     const ctrl = (x, z, rv) => K.map(
-      (row2, i) => -row2.reduce((acc, k, j) => acc + k * x[j], 0) - Kz[i].reduce((acc, k, l2) => acc + k * (z[l2] ?? 0), 0) + rIn[i] * rv
+      (row, i) => -row.reduce((acc, k, j) => acc + k * x[j], 0) - Kz[i].reduce((acc, k, l2) => acc + k * (z[l2] ?? 0), 0) + rIn[i] * rv
     );
     const out = { t: [], x: [], y: [], u: [], r: [], d: [] };
     const record = (t, x, z, rv, dv) => {
@@ -3860,10 +3862,10 @@ dialog.manual::backdrop {
     const n = rows(A), p = rows(C), At = transpose(A);
     if (poles2.length !== n) throw new InputError("Write {n} poles of the observer", { n });
     if (rank(ctrbMatrix(At, transpose(C))) < n) {
-      const sys = { ...sysOf(A, zeros(n, 1)), C, p }, list2 = modes(sys, eig(A)).filter((o) => !o.observable).map(
+      const sys = { ...sysOf(A, zeros(n, 1)), C, p }, list = modes(sys, eig(A)).filter((o) => !o.observable).map(
         (o) => Math.abs(o.lam.im) < 1e-12 ? fmtNum(o.lam.re) : `${fmtNum(o.lam.re)}±${fmtNum(Math.abs(o.lam.im))}j`
       );
-      throw new InputError("The system is not observable: no L moves the eigenvalues {list}", { list: list2.join(", ") });
+      throw new InputError("The system is not observable: no L moves the eigenvalues {list}", { list: list.join(", ") });
     }
     const { K, g } = placeMany(
       At,
@@ -3983,7 +3985,7 @@ dialog.manual::backdrop {
       if (q) U[i][iz] -= s.kz;
       if (nr) U[i][ir] += rIn[i] * r.amp;
     }
-    const Wp = U.map((row2, i) => row2.map((v, k) => v + (nd && i === dch && k === id ? d.amp : 0))), Y = zeros(p, W), Ym = zeros(p, W);
+    const Wp = U.map((row, i) => row.map((v, k) => v + (nd && i === dch && k === id ? d.amp : 0))), Y = zeros(p, W), Ym = zeros(p, W);
     for (let i = 0; i < p; i++)
       for (let k = 0; k < W; k++) {
         Y[i][k] = (k < n ? C[i][k] : 0) + D[i].reduce((acc, dd, j) => acc + dd * Wp[j][k], 0);
@@ -4008,8 +4010,8 @@ dialog.manual::backdrop {
       io,
       ir,
       id,
-      F: Fw.map((row2) => row2.slice(0, NX)),
-      G: Fw.map((row2) => row2.slice(NX)),
+      F: Fw.map((row) => row.slice(0, NX)),
+      G: Fw.map((row) => row.slice(NX)),
       U,
       Y,
       Ym,
@@ -4064,13 +4066,13 @@ dialog.manual::backdrop {
   }
   function loopDeriv(plant, lp, d, val) {
     const { n, m: m2 } = plant, f = plant.nonlinear, nd = lp.gd.length, Wp = lp.U.map(
-      (row2, i) => row2.map((c, k) => c + (nd && i === Math.min(Math.max(0, d.ch), m2 - 1) && k === lp.id ? d.amp : 0))
+      (row, i) => row.map((c, k) => c + (nd && i === Math.min(Math.max(0, d.ch), m2 - 1) && k === lp.id ? d.amp : 0))
     );
     return (Xv, v) => {
       const dX = lp.F.map(
-        (row2, i) => i < n ? 0 : row2.reduce((acc, c, k) => acc + c * Xv[k], 0) + lp.G[i].reduce((acc, g, j) => acc + g * v[j], 0)
+        (row, i) => i < n ? 0 : row.reduce((acc, c, k) => acc + c * Xv[k], 0) + lp.G[i].reduce((acc, g, j) => acc + g * v[j], 0)
       );
-      const w = Wp.map((row2) => val(row2, Xv, v)), fx = f(Xv.slice(0, n), w);
+      const w = Wp.map((row) => val(row, Xv, v)), fx = f(Xv.slice(0, n), w);
       for (let i = 0; i < n; i++) dX[i] = fx[i];
       return dX;
     };
@@ -4079,15 +4081,15 @@ dialog.manual::backdrop {
     const { n, p } = plant, h = tEnd / N, lp = loopOf(plant, s, o, r, d), { NX, ir, id } = lp, nr = lp.gr.length, nd = lp.gd.length, k0 = d.kind === "none" ? Infinity : Math.round(d.t0 / h), nu = noiseSequence(N, p, sd);
     let X = initialLoop(plant, s, o, lp, x0, xh0, r, nu[0]);
     const out = { t: [], x: [], y: [], u: [], r: [], d: [], xhat: [], ym: [] };
-    const val = (row2, Xv, v) => row2.reduce((acc, c, k) => acc + c * (k < NX ? Xv[k] : v[k - NX]), 0);
+    const val = (row, Xv, v) => row.reduce((acc, c, k) => acc + c * (k < NX ? Xv[k] : v[k - NX]), 0);
     const record = (k, Xv) => {
       const v = nu[k];
       out.t.push(k * h);
       out.x.push(Xv.slice(0, n));
-      out.u.push(lp.U.map((row2) => val(row2, Xv, v)));
-      out.y.push(lp.Y.map((row2) => val(row2, Xv, v)));
-      out.ym.push(lp.Ym.map((row2) => val(row2, Xv, v)));
-      out.xhat.push(lp.Xh.map((row2) => val(row2, Xv, v)));
+      out.u.push(lp.U.map((row) => val(row, Xv, v)));
+      out.y.push(lp.Y.map((row) => val(row, Xv, v)));
+      out.ym.push(lp.Ym.map((row) => val(row, Xv, v)));
+      out.xhat.push(lp.Xh.map((row) => val(row, Xv, v)));
       out.r.push(nr ? r.amp * Xv[ir] : 0);
       out.d.push(nd ? d.amp * Xv[id] : 0);
     };
@@ -4116,7 +4118,7 @@ dialog.manual::backdrop {
     }
     const big = zeros(NX + p, NX + p);
     for (let i = 0; i < NX; i++) for (let k = 0; k < NX + p; k++) big[i][k] = k < NX ? lp.F[i][k] : lp.G[i][k - NX];
-    const Eb = expm(scale(big, h)), E = Eb.slice(0, NX).map((row2) => row2.slice(0, NX)), Gm = Eb.slice(0, NX).map((row2) => row2.slice(NX));
+    const Eb = expm(scale(big, h)), E = Eb.slice(0, NX).map((row) => row.slice(0, NX)), Gm = Eb.slice(0, NX).map((row) => row.slice(NX));
     for (let k = 0; k <= N; k++) {
       if (k === k0) for (let i = 0; i < nd; i++) X[id + i] = lp.gd[i];
       record(k, X);
@@ -4131,14 +4133,11 @@ dialog.manual::backdrop {
   var digital_exports = {};
   __export(digital_exports, {
     CODE_LANGS: () => CODE_LANGS,
-    augmentedD: () => augmentedD,
     c2d: () => c2d,
     codeLangOf: () => codeLangOf,
     controllerCode: () => controllerCode,
     digitalOf: () => digitalOf,
     digitalPoles: () => digitalPoles,
-    discreteOf: () => discreteOf,
-    loopMatrixD: () => loopMatrixD,
     radius: () => radius,
     sOfZ: () => sOfZ,
     simulateDigital: () => simulateDigital,
@@ -4286,7 +4285,7 @@ dialog.manual::backdrop {
     return { n, m: m2, no, q, nd, N: n + no + q + nd };
   }
   function loopStep(dig, plantD, s) {
-    const { n, m: m2, no, q, nd } = loopParts(dig), { A, B } = plantD, { C, D } = dig.sysd, x = s.slice(0, n), xh = s.slice(n, n + no), z = q ? s[n + no] : 0, up = s.slice(n + no + q), e = no ? xh : x, K = dig.K ?? zeros(m2, n), uc = K.map((row2) => -row2.reduce((acc, k, j) => acc + k * e[j], 0) - (q ? dig.kz * z : 0)), ua = nd ? up : uc, y = mulVec(C, x).map((v, i) => v + D[i].reduce((acc, d, j) => acc + d * ua[j], 0)), out = mulVec(A, x).map((v, i) => v + B[i].reduce((acc, b, j) => acc + b * ua[j], 0));
+    const { n, m: m2, no, q, nd } = loopParts(dig), { A, B } = plantD, { C, D } = dig.sysd, x = s.slice(0, n), xh = s.slice(n, n + no), z = q ? s[n + no] : 0, up = s.slice(n + no + q), e = no ? xh : x, K = dig.K ?? zeros(m2, n), uc = K.map((row) => -row.reduce((acc, k, j) => acc + k * e[j], 0) - (q ? dig.kz * z : 0)), ua = nd ? up : uc, y = mulVec(C, x).map((v, i) => v + D[i].reduce((acc, d, j) => acc + d * ua[j], 0)), out = mulVec(A, x).map((v, i) => v + B[i].reduce((acc, b, j) => acc + b * ua[j], 0));
     if (no) {
       const { A: Ad, B: Bd } = dig.sysd, yh = mulVec(C, xh).map((v, i) => v + D[i].reduce((acc, d, j) => acc + d * ua[j], 0)), L = dig.L;
       out.push(
@@ -4318,7 +4317,7 @@ dialog.manual::backdrop {
       if (nd) F[i][n + m2] = B[i][dch] * d.amp;
     }
     for (let i = 0; i < nd; i++) for (let j = 0; j < nd; j++) F[n + m2 + i][n + m2 + j] = gd.G[i][j];
-    return { E: expm(F.map((row2) => row2.map((v) => v * h))), gd, nd };
+    return { E: expm(F.map((row) => row.map((v) => v * h))), gd, nd };
   }
   function rk4Held(f, x0, w, distAt2, dch, t, h) {
     let x = x0;
@@ -4361,7 +4360,7 @@ dialog.manual::backdrop {
       if (i === k0) g = gd.g0.slice();
       if (!x.every(Number.isFinite)) break;
       if (i % nsub === 0) {
-        const k = i / nsub, rk = r.kind === "impulse" ? 0 : refAt2(r, t), wd2 = w.map((v, j) => v + (j === dch ? distAt2(t) : 0)), ym = mulVec(C, x).map((v, j) => round(v + D[j].reduce((acc, dd, l2) => acc + dd * wd2[l2], 0) + nu[k][j])), e = xh ?? x.map(round), uc = K.map((row2, j) => -row2.reduce((acc, kk, l2) => acc + kk * e[l2], 0) - (q ? dig.kz * z : 0) + rIn[j] * rk), ua = dig.delay ? up : uc;
+        const k = i / nsub, rk = r.kind === "impulse" ? 0 : refAt2(r, t), wd2 = w.map((v, j) => v + (j === dch ? distAt2(t) : 0)), ym = mulVec(C, x).map((v, j) => round(v + D[j].reduce((acc, dd, l2) => acc + dd * wd2[l2], 0) + nu[k][j])), e = xh ?? x.map(round), uc = K.map((row, j) => -row.reduce((acc, kk, l2) => acc + kk * e[l2], 0) - (q ? dig.kz * z : 0) + rIn[j] * rk), ua = dig.delay ? up : uc;
         if (xh) {
           xh = observerStep(dig, C, D, xh, ua, ym);
           out.xhat.push(e.slice());
@@ -4570,18 +4569,73 @@ dialog.manual::backdrop {
     return run;
   }
 
+  // src/ts/102-results.ts
+  var results_exports = {};
+  __export(results_exports, {
+    resultOf: () => resultOf
+  });
+  function lqrInfoOf(run, sys, x0) {
+    const { fb } = run, { dig, servo } = run.sim;
+    if (dig?.lqr) return { P: dig.lqr.P, J: lqrCost(dig.lqr.P, dig.mode === "integral" ? [...x0, 0] : x0), rd: null };
+    if (dig || !fb?.lqr || !servo) return null;
+    const design = servo.mode === "integral" ? augmented(sys, servo.tracks) : sys, xs = servo.mode === "integral" ? [...x0, ...servo.tracks.map(() => 0)] : x0;
+    return {
+      P: fb.lqr.P,
+      J: lqrCost(fb.lqr.P, xs),
+      rd: sys.m === 1 ? returnDifference(design.A, design.B, fb.lqr.K) : null
+    };
+  }
+  function othersOf(sys, act, response, nonlinear) {
+    if (act.tracks.length < 2) return null;
+    return act.tracks.filter((i) => i !== act.track).map((i) => ({
+      name: sys.outputs[i],
+      v: response.y.at(-1)[i],
+      nl: nonlinear && nonlinear.y.length ? nonlinear.y.at(-1)[i] : null
+    }));
+  }
+  function resultOf(run, st) {
+    const { plant, sys, x0, sim } = run;
+    if (!sys || !x0 || !sim) return null;
+    const { servo, K, closed, obs, dig, response, nonlinear, measures: measures2, act, actServo, until, joined } = sim, dPoles = dig && (dig.K || dig.L) ? digitalPoles(dig) : null;
+    return {
+      sys,
+      lqr: lqrInfoOf(run, sys, x0),
+      plant,
+      eigs: eigenvalues(sys),
+      K,
+      servo,
+      closed,
+      closedEigs: servo ? servoPoles(sys, servo) : null,
+      obs,
+      obsEigs: obs ? observerPoles(obs) : null,
+      loopEigs: obs && servo && K ? eig(loopMatrix(sys, servo, obs)) : null,
+      response,
+      nonlinear,
+      maxU: maxInput(response),
+      nlMaxU: nonlinear ? maxInput(nonlinear) : null,
+      measures: measures2,
+      nlMeasures: actServo && act && nonlinear ? servoMeasures(nonlinear, act.track, until) : null,
+      others: actServo && act ? othersOf(sys, act, response, nonlinear) : null,
+      g: !dig ? run.fb?.g ?? null : null,
+      dig,
+      dPoles,
+      dPlant: dig && dPoles && plant !== sys ? digitalPoles(dig, plant) : null,
+      time: {
+        servo: joined || dig ? response : null,
+        ks: dig ? response.ks : null,
+        continuous: dig && st.sample.design === "continuous" && (servo || obs) ? sim.contResponse : null
+      }
+    };
+  }
+
   // src/ts/105-task.ts
   var task_exports = {};
   __export(task_exports, {
-    REQUIREMENT_LABELS: () => REQUIREMENT_LABELS,
-    SPEC_LABELS: () => SPEC_LABELS,
     TASKS: () => TASKS,
     TASK_NAMES: () => TASK_NAMES,
     gradeTask: () => gradeTask,
-    keepsTask: () => keepsTask,
     measure: () => measure,
     referenceDesign: () => referenceDesign,
-    sig2: () => sig2,
     sig2Up: () => sig2Up,
     startTask: () => startTask,
     taskOf: () => taskOf
@@ -4805,6 +4859,323 @@ dialog.manual::backdrop {
       return { label: SPEC_LABELS[key], value: value2, limit, ok: value2 <= limit, nl: isNl };
     }), checks = [...check(lin, false), ...def.nonlinear ? check(nl, true) : []];
     return { def, fixed, require: require2, checks, passed: fixed && require2.every((r) => r.ok) && checks.every((c) => c.ok) };
+  }
+
+  // src/ts/110-settings-changes.ts
+  var settings_changes_exports = {};
+  __export(settings_changes_exports, {
+    CHOICE_SETTINGS: () => CHOICE_SETTINGS,
+    FLAG_SETTINGS: () => FLAG_SETTINGS,
+    INDEX_SETTINGS: () => INDEX_SETTINGS,
+    NUMBER_SETTINGS: () => NUMBER_SETTINGS,
+    discreteDesign: () => discreteDesign,
+    resetSettings: () => resetSettings,
+    setChoice: () => setChoice,
+    setFlag: () => setFlag,
+    setIndex: () => setIndex,
+    setModel: () => setModel,
+    setNumber: () => setNumber,
+    setParam: () => setParam,
+    setTask: () => setTask,
+    setText: () => setText,
+    useMatrices: () => useMatrices
+  });
+  var polesOf = (text) => {
+    try {
+      return parsePoles(text);
+    } catch {
+      return null;
+    }
+  };
+  var discreteDesign = (st = S) => st.sample.on && st.sample.design === "discrete";
+  var ordersOf = (st) => {
+    const { sys } = systemOf(st);
+    return sys ? { sys, n: sys.n + (st.control === "integral" ? tracksOf(sys, st).length : 0) } : null;
+  };
+  function defaultFeedback(st) {
+    const o = ordersOf(st);
+    if (!o) return;
+    const { sys, n } = o;
+    if (st.gainBy === "poles" && !st.poles.trim())
+      st.poles = discreteDesign(st) ? polesText(
+        Array.from({ length: n }, (_, i) => zOfS({ re: -(i + 1), im: 0 }, st.sample.T)),
+        4
+      ) : Array.from({ length: n }, (_, i) => String(-(i + 1))).join(", ");
+    if (st.gainBy === "gain" && !st.K.trim())
+      st.K = "[" + Array.from({ length: sys.m }, () => new Array(n).fill(0).join(" ")).join("; ") + "]";
+    if (st.gainBy !== "lqr") return;
+    const ones = (k) => k === 1 ? "1" : "[" + new Array(k).fill(1).join(" ") + "]";
+    let rowsQ = -1;
+    try {
+      const q = parseMatrix(st.Q);
+      rowsQ = q.length === 1 ? q[0].length : q.length;
+    } catch {
+      rowsQ = -1;
+    }
+    if (!st.Q.trim() || rowsQ !== n && Math.abs(rowsQ - n) === 1) st.Q = ones(n);
+    if (!st.R.trim()) st.R = ones(sys.m);
+  }
+  function fitPoles(st) {
+    const o = st.control === "none" ? null : ordersOf(st), poles2 = o ? polesOf(st.poles) : null;
+    if (!o || !poles2) return;
+    if (poles2.length === o.n - 1) poles2.push({ re: Math.round(Math.min(...poles2.map((p) => p.re))) - 1, im: 0 });
+    else if (poles2.length === o.n + 1 && poles2.at(-1).im === 0) poles2.pop();
+    else return;
+    st.poles = polesText(poles2, 6);
+  }
+  function defaultObserver(st) {
+    const { sys } = systemOf(st);
+    if (!sys || st.observer === "none") return;
+    const no = st.observer === "full" ? sys.n : sys.n - sys.p, have = polesOf(st.obsPoles), z = discreteDesign(st), base2 = st.control !== "none" && st.gainBy === "poles" ? (polesOf(st.poles) ?? []).filter((p) => p.im === 0) : [];
+    if (have && have.length === no) return;
+    const poles2 = Array.from(
+      { length: no },
+      (_, i) => i < base2.length ? { re: z ? base2[i].re ** 3 : 3 * base2[i].re, im: 0 } : z ? zOfS({ re: -2 * (i + 1), im: 0 }, st.sample.T) : { re: -2 * (i + 1), im: 0 }
+    );
+    st.obsPoles = polesText(poles2, z ? 4 : 6);
+  }
+  function defaultWeights(st) {
+    const { sys } = systemOf(st);
+    if (st.placeBy === "weights" && !st.weights.trim() && sys)
+      st.weights = "[" + Array.from({ length: sys.m }, (_, i) => i + 1).join(" ") + "]";
+  }
+  function changeDesign(st, change) {
+    const was = discreteDesign(st);
+    change();
+    const toZ = discreteDesign(st);
+    if (was === toZ) return;
+    for (const f of ["poles", "obsPoles"]) {
+      const moved = polesOf(st[f])?.map((p) => toZ ? zOfS(p, st.sample.T) : sOfZ(p, st.sample.T));
+      if (moved && moved.every((p) => p)) st[f] = polesText(moved, 4);
+    }
+  }
+  var newControl = (st) => {
+    defaultFeedback(st);
+    fitPoles(st);
+  };
+  function setText(f, text, st = S) {
+    st[f] = text;
+  }
+  var choice = (names2, get, set) => ({ names: names2, get, set });
+  var CHOICE_SETTINGS = {
+    realization: choice(
+      REALIZATION_NAMES,
+      (st) => st.realization,
+      (st, v) => void (st.realization = v)
+    ),
+    input: choice(
+      INPUT_NAMES,
+      (st) => st.input,
+      (st, v) => void (st.input = v)
+    ),
+    control: choice(
+      CONTROL_NAMES,
+      (st) => st.control,
+      (st, v) => newControl(Object.assign(st, { control: v }))
+    ),
+    gainBy: choice(
+      GAIN_BY_NAMES,
+      (st) => st.gainBy,
+      (st, v) => newControl(Object.assign(st, { gainBy: v }))
+    ),
+    placeBy: choice(
+      PLACE_BY_NAMES,
+      (st) => st.placeBy,
+      (st, v) => defaultWeights(Object.assign(st, { placeBy: v }))
+    ),
+    observer: choice(
+      OBSERVER_NAMES,
+      (st) => st.observer,
+      (st, v) => defaultObserver(Object.assign(st, { observer: v }))
+    ),
+    distKind: choice(
+      DIST_NAMES,
+      (st) => st.dist.kind,
+      (st, v) => void (st.dist.kind = v)
+    ),
+    design: choice(
+      DESIGN_NAMES,
+      (st) => st.sample.design,
+      (st, v) => changeDesign(st, () => st.sample.design = v)
+    )
+  };
+  function setChoice(k, v, st = S) {
+    const c = CHOICE_SETTINGS[k];
+    if (!Object.hasOwn(c.names, v)) return false;
+    c.set(st, v);
+    return true;
+  }
+  var number = (get, set, read) => ({ get, set, read });
+  var given = (text) => text.trim() === "" ? NaN : Number(text);
+  var when = (ok) => (text) => Number.isFinite(given(text)) && ok(given(text)) ? given(text) : null;
+  var orNaN = (text) => given(text) > 0 ? given(text) : NaN;
+  var orZero = (text) => given(text) >= 0 ? given(text) : 0;
+  var NUMBER_SETTINGS = {
+    amp: number(
+      (st) => st.amp,
+      (st, v) => void (st.amp = v),
+      when(() => true)
+    ),
+    freq: number(
+      (st) => st.freq,
+      (st, v) => void (st.freq = v),
+      when((x) => x > 0)
+    ),
+    tEnd: number(
+      (st) => st.tEnd,
+      (st, v) => void (st.tEnd = v),
+      when((x) => x > 0 && x <= 1e6)
+    ),
+    overshoot: number(
+      (st) => st.spec.overshoot,
+      (st, v) => void (st.spec.overshoot = v),
+      orNaN
+    ),
+    settling: number(
+      (st) => st.spec.settling,
+      (st, v) => void (st.spec.settling = v),
+      orNaN
+    ),
+    umax: number(
+      (st) => st.spec.umax,
+      (st, v) => void (st.spec.umax = v),
+      orNaN
+    ),
+    noise: number(
+      (st) => st.noise,
+      (st, v) => void (st.noise = v),
+      orZero
+    ),
+    distAmp: number(
+      (st) => st.dist.amp,
+      (st, v) => void (st.dist.amp = v),
+      when(() => true)
+    ),
+    distT0: number(
+      (st) => st.dist.t0,
+      (st, v) => void (st.dist.t0 = v),
+      when((x) => x >= 0)
+    ),
+    distFreq: number(
+      (st) => st.dist.freq,
+      (st, v) => void (st.dist.freq = v),
+      when((x) => x >= 0)
+    ),
+    sampleT: number(
+      (st) => st.sample.T,
+      (st, v) => void (st.sample.T = v),
+      when((x) => x > 0 && x <= 1e3)
+    ),
+    quant: number(
+      (st) => st.sample.quant,
+      (st, v) => void (st.sample.quant = v),
+      orZero
+    )
+  };
+  function setNumber(k, text, st = S) {
+    const e = NUMBER_SETTINGS[k], v = e.read(text);
+    if (v === null) return false;
+    e.set(st, v);
+    return true;
+  }
+  var flag = (get, set) => ({ get, set });
+  var FLAG_SETTINGS = {
+    plotX: flag(
+      (st) => st.plot.x,
+      (st, v) => void (st.plot.x = v)
+    ),
+    plotY: flag(
+      (st) => st.plot.y,
+      (st, v) => void (st.plot.y = v)
+    ),
+    plotU: flag(
+      (st) => st.plot.u,
+      (st, v) => void (st.plot.u = v)
+    ),
+    compare: flag(
+      (st) => st.compare,
+      (st, v) => void (st.compare = v)
+    ),
+    // the plant starts equal to the model, to be changed from there
+    mismatch: flag(
+      (st) => st.mismatch,
+      (st, v) => {
+        st.mismatch = v;
+        if (v && st.params[st.model]) st.plantParams[st.model] = { ...st.params[st.model] };
+      }
+    ),
+    sampled: flag(
+      (st) => st.sample.on,
+      (st, v) => changeDesign(st, () => st.sample.on = v)
+    ),
+    delay: flag(
+      (st) => st.sample.delay,
+      (st, v) => void (st.sample.delay = v)
+    )
+  };
+  function setFlag(k, on, st = S) {
+    FLAG_SETTINGS[k].set(st, on);
+  }
+  var index = (get, set) => ({ get, set });
+  var INDEX_SETTINGS = {
+    ch: index(
+      (st) => st.ch,
+      (st, v) => void (st.ch = v)
+    ),
+    tfIn: index(
+      (st) => st.io.in,
+      (st, v) => void (st.io.in = v)
+    ),
+    tfOut: index(
+      (st) => st.io.out,
+      (st, v) => void (st.io.out = v)
+    ),
+    phaseX: index(
+      (st) => st.phase.x,
+      (st, v) => void (st.phase.x = v)
+    ),
+    phaseY: index(
+      (st) => st.phase.y,
+      (st, v) => void (st.phase.y = v)
+    ),
+    // the outputs followed change the number of integrators, and so of the poles
+    track: index(
+      (st) => st.track,
+      (st, v) => newControl(Object.assign(st, { track: v }))
+    ),
+    distCh: index(
+      (st) => st.dist.ch,
+      (st, v) => void (st.dist.ch = v)
+    )
+  };
+  function setIndex(k, i, st = S) {
+    if (!Number.isInteger(i) || i < (k === "track" ? -1 : 0)) return false;
+    INDEX_SETTINGS[k].set(st, i);
+    return true;
+  }
+  function setModel(key, st = S) {
+    if (!isModelKey(key)) return false;
+    st.model = key;
+    const end = modelOf(key)?.tEnd;
+    if (end) st.tEnd = end;
+    return true;
+  }
+  function setParam(sym2, text, plant = false, st = S) {
+    const values2 = (plant ? st.plantParams : st.params)[st.model];
+    if (values2 && sym2 in values2) values2[sym2] = given(text);
+  }
+  function useMatrices(m2, st = S) {
+    const num12 = (x) => String(Number(x.toPrecision(12)) + 0);
+    for (const f of ["A", "B", "C", "D"]) st[f] = matrixText(m2[f], num12);
+    st.model = "custom";
+  }
+  function setTask(kind, n, st = S) {
+    if (!TASK_KINDS.includes(kind) || !Number.isInteger(n) || n < 1 || n > 9999) return false;
+    st.task = { kind, n };
+    return true;
+  }
+  function resetSettings(st = S) {
+    Object.assign(st, defaultSettings());
   }
 
   // src/ts/400-dom.ts
@@ -5056,20 +5427,13 @@ dialog.manual::backdrop {
   __export(settings_exports, {
     areaEl: () => areaEl,
     changed: () => changed,
-    convertPoles: () => convertPoles,
-    defaultFeedback: () => defaultFeedback,
-    defaultObserver: () => defaultObserver,
-    discreteDesign: () => discreteDesign,
-    fillSettings: () => fillSettings,
-    fitPoles: () => fitPoles,
     inputEl: () => inputEl,
     renderChannels: () => renderChannels,
     renderParams: () => renderParams,
     renderPlantParams: () => renderPlantParams,
     setOnChange: () => setOnChange,
     showErrors: () => showErrors,
-    showInputFields: () => showInputFields,
-    useMatrices: () => useMatrices
+    showInputFields: () => showInputFields
   });
   var onChange = () => {
   };
@@ -5090,16 +5454,16 @@ dialog.manual::backdrop {
     renderPlantParams();
     if (!model) return;
     for (const p of model.params) {
-      const row2 = document.createElement("label");
-      row2.className = "param";
-      row2.innerHTML = `<span class="sym">${esc(p.sym)}</span><span>${esc(T(p.name))}</span><input type="number" step="any" data-sym="${esc(p.sym)}"><span class="unit">${esc(p.unit)}</span>`;
-      const inp = row2.querySelector("input");
+      const row = document.createElement("label");
+      row.className = "param";
+      row.innerHTML = `<span class="sym">${esc(p.sym)}</span><span>${esc(T(p.name))}</span><input type="number" step="any" data-sym="${esc(p.sym)}"><span class="unit">${esc(p.unit)}</span>`;
+      const inp = row.querySelector("input");
       inp.value = String(S.params[S.model][p.sym]);
       inp.addEventListener("input", () => {
-        S.params[S.model][p.sym] = inp.value.trim() === "" ? NaN : Number(inp.value);
+        setParam(p.sym, inp.value);
         onChange();
       });
-      box.append(row2);
+      box.append(row);
     }
   }
   function renderPlantParams() {
@@ -5108,16 +5472,16 @@ dialog.manual::backdrop {
     box.hidden = !model || !S.mismatch;
     if (!model) return;
     for (const p of model.params) {
-      const row2 = document.createElement("label");
-      row2.className = "param";
-      row2.innerHTML = `<span class="sym">${esc(p.sym)}</span><span>${esc(T(p.name))}</span><input type="number" step="any" data-plant="${esc(p.sym)}"><span class="unit">${esc(p.unit)}</span>`;
-      const inp = row2.querySelector("input");
+      const row = document.createElement("label");
+      row.className = "param";
+      row.innerHTML = `<span class="sym">${esc(p.sym)}</span><span>${esc(T(p.name))}</span><input type="number" step="any" data-plant="${esc(p.sym)}"><span class="unit">${esc(p.unit)}</span>`;
+      const inp = row.querySelector("input");
       inp.value = String(S.plantParams[S.model][p.sym]);
       inp.addEventListener("input", () => {
-        S.plantParams[S.model][p.sym] = inp.value.trim() === "" ? NaN : Number(inp.value);
+        setParam(p.sym, inp.value, true);
         onChange();
       });
-      box.append(row2);
+      box.append(row);
     }
   }
   function renderChannels() {
@@ -5141,14 +5505,14 @@ dialog.manual::backdrop {
     dch.innerHTML = ins.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("");
     dch.value = String(Math.min(S.dist.ch, Math.max(0, ins.length - 1)));
     $("distChRow").hidden = ins.length < 2;
-    for (const [id, row2, list2, k] of [
+    for (const [id, row, list, k] of [
       ["tfIn", "tfInRow", sys ? sys.inputs : [], "in"],
       ["tfOut", "tfOutRow", sys ? sys.outputs : [], "out"]
     ]) {
       const sl = $(id);
-      sl.innerHTML = list2.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("");
-      sl.value = String(Math.min(S.io[k], Math.max(0, list2.length - 1)));
-      $(row2).hidden = list2.length < 2;
+      sl.innerHTML = list.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("");
+      sl.value = String(Math.min(S.io[k], Math.max(0, list.length - 1)));
+      $(row).hidden = list.length < 2;
     }
   }
   function showInputFields() {
@@ -5165,142 +5529,6 @@ dialog.manual::backdrop {
     $("plantParams").hidden = !S.mismatch;
     $("obsBox").hidden = S.observer === "none";
     $("sampleBox").hidden = !S.sample.on;
-  }
-  function defaultObserver() {
-    const { sys } = systemOf();
-    if (!sys || S.observer === "none") return;
-    const no = S.observer === "full" ? sys.n : sys.n - sys.p;
-    let base2 = [];
-    try {
-      base2 = S.control !== "none" && S.gainBy === "poles" ? parsePoles(S.poles).filter((z) => z.im === 0) : [];
-    } catch {
-      base2 = [];
-    }
-    let have = null;
-    try {
-      have = parsePoles(S.obsPoles);
-    } catch {
-      have = null;
-    }
-    if (have && have.length === no) return;
-    const poles2 = Array.from({ length: no }, (_, i) => ({
-      re: i < base2.length ? discreteDesign() ? base2[i].re ** 3 : 3 * base2[i].re : -2 * (i + 1),
-      im: 0
-    })).map((p, i) => discreteDesign() && i >= base2.length ? zOfS(p, S.sample.T) : p);
-    S.obsPoles = polesText(poles2, discreteDesign() ? 4 : 6);
-    inputEl("obsPoles").value = S.obsPoles;
-  }
-  function fitPoles() {
-    const { sys } = systemOf();
-    if (!sys || S.control === "none") return;
-    const want = sys.n + (S.control === "integral" ? tracksOf(sys, S).length : 0);
-    let poles2;
-    try {
-      poles2 = parsePoles(S.poles);
-    } catch {
-      return;
-    }
-    if (poles2.length === want - 1) {
-      const left = Math.min(...poles2.map((p) => p.re));
-      poles2.push({ re: Math.round(left) - 1, im: 0 });
-    } else if (poles2.length === want + 1 && poles2.at(-1).im === 0) poles2.pop();
-    else return;
-    S.poles = polesText(poles2, 6);
-    inputEl("poles").value = S.poles;
-  }
-  function defaultFeedback() {
-    const { sys } = systemOf();
-    if (!sys) return;
-    const n = sys.n + (S.control === "integral" ? tracksOf(sys, S).length : 0);
-    if (S.gainBy === "poles" && !S.poles.trim())
-      S.poles = discreteDesign() ? polesText(
-        Array.from({ length: n }, (_, i) => zOfS({ re: -(i + 1), im: 0 }, S.sample.T)),
-        4
-      ) : Array.from({ length: n }, (_, i) => String(-(i + 1))).join(", ");
-    if (S.gainBy === "gain" && !S.K.trim())
-      S.K = "[" + Array.from({ length: sys.m }, () => new Array(n).fill(0).join(" ")).join("; ") + "]";
-    if (S.gainBy === "lqr") {
-      const ones = (k) => k === 1 ? "1" : "[" + new Array(k).fill(1).join(" ") + "]";
-      let rowsQ = -1;
-      try {
-        const q = parseMatrix(S.Q);
-        rowsQ = q.length === 1 ? q[0].length : q.length;
-      } catch {
-        rowsQ = -1;
-      }
-      if (!S.Q.trim() || rowsQ !== n && Math.abs(rowsQ - n) === 1) S.Q = ones(n);
-      if (!S.R.trim()) S.R = ones(sys.m);
-    }
-    inputEl("poles").value = S.poles;
-    inputEl("gainK").value = S.K;
-    inputEl("lqrQ").value = S.Q;
-    inputEl("lqrR").value = S.R;
-  }
-  var discreteDesign = () => S.sample.on && S.sample.design === "discrete";
-  function convertPoles(toZ) {
-    const T2 = S.sample.T;
-    for (const [f, id] of [
-      ["poles", "poles"],
-      ["obsPoles", "obsPoles"]
-    ]) {
-      try {
-        const ps = parsePoles(S[f]), moved = ps.map((p) => toZ ? zOfS(p, T2) : sOfZ(p, T2));
-        if (moved.some((p) => !p)) continue;
-        S[f] = polesText(moved, 4);
-        inputEl(id).value = S[f];
-      } catch {
-      }
-    }
-  }
-  function fillSettings() {
-    const sel = $("model");
-    sel.innerHTML = MODEL_KEYS.map(
-      (k) => `<option value="${k}">${esc(
-        k === "custom" ? T("Matrices (enter A, B, C, D)") : k === "tf" ? T("Transfer function N(s)/D(s)") : T(MODELS[k].name)
-      )}</option>`
-    ).join("");
-    sel.value = S.model;
-    for (const f of ["A", "B", "C", "D"]) areaEl(`mat${f}`).value = S[f];
-    inputEl("tfNum").value = S.num;
-    inputEl("tfDen").value = S.den;
-    $("realization").value = S.realization;
-    inputEl("x0").value = S.x0;
-    $("inputKind").value = S.input;
-    inputEl("amp").value = String(S.amp);
-    inputEl("freq").value = String(S.freq);
-    inputEl("tEnd").value = String(S.tEnd);
-    inputEl("showX").checked = S.plot.x;
-    inputEl("showY").checked = S.plot.y;
-    inputEl("showU").checked = S.plot.u;
-    inputEl("compare").checked = S.compare;
-    $("control").value = S.control;
-    $("gainBy").value = S.gainBy;
-    inputEl("poles").value = S.poles;
-    inputEl("gainK").value = S.K;
-    inputEl("lqrQ").value = S.Q;
-    inputEl("lqrR").value = S.R;
-    $("placeBy").value = S.placeBy;
-    inputEl("weights").value = S.weights;
-    $("distKind").value = S.dist.kind;
-    inputEl("distAmp").value = String(S.dist.amp);
-    inputEl("distT0").value = String(S.dist.t0);
-    inputEl("distFreq").value = String(S.dist.freq);
-    inputEl("mismatch").checked = S.mismatch;
-    $("observer").value = S.observer;
-    inputEl("obsPoles").value = S.obsPoles;
-    inputEl("xhat0").value = S.xhat0;
-    inputEl("noise").value = String(S.noise);
-    inputEl("sampleOn").checked = S.sample.on;
-    inputEl("sampleT").value = String(S.sample.T);
-    $("sampleDesign").value = S.sample.design;
-    inputEl("sampleDelay").checked = S.sample.delay;
-    inputEl("sampleQuant").value = String(S.sample.quant);
-    inputEl("specOs").value = Number.isFinite(S.spec.overshoot) ? String(S.spec.overshoot) : "";
-    inputEl("specTs").value = Number.isFinite(S.spec.settling) ? String(S.spec.settling) : "";
-    inputEl("specU").value = Number.isFinite(S.spec.umax) ? String(S.spec.umax) : "";
-    renderParams();
-    renderChannels();
-    showInputFields();
   }
   function showErrors(errors) {
     const fields2 = [
@@ -5327,276 +5555,162 @@ dialog.manual::backdrop {
       if (inId) $(inId).classList.toggle("bad", !!e);
     }
   }
-  function useMatrices(m2) {
-    const num12 = (x) => String(Number(x.toPrecision(12)) + 0);
-    S.A = matrixText(m2.A, num12);
-    S.B = matrixText(m2.B, num12);
-    S.C = matrixText(m2.C, num12);
-    S.D = matrixText(m2.D, num12);
-    S.model = "custom";
-    fillSettings();
-    onChange();
-  }
 
   // src/ts/422-settings-input.ts
   var settings_input_exports = {};
   __export(settings_input_exports, {
     CHOICES: () => CHOICES,
+    codeLang: () => codeLang,
+    editMatrices: () => editMatrices,
+    fillSettings: () => fillSettings,
     initSettings: () => initSettings
   });
+  var TEXT_INPUTS = {
+    matA: "A",
+    matB: "B",
+    matC: "C",
+    matD: "D",
+    tfNum: "num",
+    tfDen: "den",
+    x0: "x0",
+    poles: "poles",
+    gainK: "K",
+    lqrQ: "Q",
+    lqrR: "R",
+    weights: "weights",
+    obsPoles: "obsPoles",
+    xhat0: "xhat0"
+  };
+  var SYSTEM_TEXTS = ["A", "B", "C", "D", "num", "den"];
+  var CHOICE_INPUTS = {
+    realization: "realization",
+    inputKind: "input",
+    control: "control",
+    gainBy: "gainBy",
+    placeBy: "placeBy",
+    observer: "observer",
+    distKind: "distKind",
+    sampleDesign: "design"
+  };
+  var NUMBER_INPUTS = {
+    amp: "amp",
+    freq: "freq",
+    tEnd: "tEnd",
+    specOs: "overshoot",
+    specTs: "settling",
+    specU: "umax",
+    noise: "noise",
+    distAmp: "distAmp",
+    distT0: "distT0",
+    distFreq: "distFreq",
+    sampleT: "sampleT",
+    sampleQuant: "quant"
+  };
+  var FLAG_INPUTS = {
+    showX: "plotX",
+    showY: "plotY",
+    showU: "plotU",
+    compare: "compare",
+    mismatch: "mismatch",
+    sampleOn: "sampled",
+    sampleDelay: "delay"
+  };
+  var INDEX_INPUTS = {
+    inputCh: "ch",
+    tfIn: "tfIn",
+    tfOut: "tfOut",
+    phaseX: "phaseX",
+    phaseY: "phaseY",
+    track: "track",
+    distCh: "distCh"
+  };
+  var select = (id) => $(id);
+  var textEl = (id) => id.startsWith("mat") ? areaEl(id) : inputEl(id);
+  function fillValues() {
+    for (const [id, f] of Object.entries(TEXT_INPUTS)) textEl(id).value = S[f];
+    for (const [id, k] of Object.entries(CHOICE_INPUTS)) select(id).value = CHOICE_SETTINGS[k].get(S);
+    for (const [id, k] of Object.entries(NUMBER_INPUTS)) {
+      const v = NUMBER_SETTINGS[k].get(S);
+      inputEl(id).value = Number.isFinite(v) ? String(v) : "";
+    }
+    for (const [id, k] of Object.entries(FLAG_INPUTS)) inputEl(id).checked = FLAG_SETTINGS[k].get(S);
+  }
+  function refill() {
+    fillValues();
+    renderPlantParams();
+    renderChannels();
+    showInputFields();
+    changed();
+  }
   function bindSystem() {
-    $("model").addEventListener("change", (e) => {
-      S.model = e.target.value;
-      const end = modelOf(S.model)?.tEnd;
-      if (end) {
-        S.tEnd = end;
-        inputEl("tEnd").value = String(end);
-      }
+    select("model").addEventListener("change", () => {
+      if (!setModel(select("model").value)) return;
       renderParams();
-      renderChannels();
-      changed();
+      refill();
     });
-    for (const f of ["A", "B", "C", "D"])
-      areaEl(`mat${f}`).addEventListener("input", () => {
-        S[f] = areaEl(`mat${f}`).value;
-        renderChannels();
-        changed();
-      });
-    for (const [id, f] of [
-      ["tfNum", "num"],
-      ["tfDen", "den"]
-    ])
-      inputEl(id).addEventListener("input", () => {
-        S[f] = inputEl(id).value;
-        renderChannels();
-        changed();
-      });
-    $("realization").addEventListener("change", (e) => {
-      S.realization = e.target.value;
-      changed();
-    });
-    for (const [id, k] of [
-      ["tfIn", "in"],
-      ["tfOut", "out"]
-    ])
-      $(id).addEventListener("change", (e) => {
-        S.io[k] = Number(e.target.value);
+    for (const [id, f] of Object.entries(TEXT_INPUTS))
+      textEl(id).addEventListener("input", () => {
+        setText(f, textEl(id).value);
+        if (SYSTEM_TEXTS.includes(f)) renderChannels();
         changed();
       });
     $("toMatrices").addEventListener("click", () => {
       const { sys } = systemOf();
-      if (sys) useMatrices(sys);
+      if (sys) editMatrices(sys);
     });
   }
-  function bindInput() {
-    inputEl("x0").addEventListener("input", () => {
-      S.x0 = inputEl("x0").value;
-      changed();
-    });
-    $("inputKind").addEventListener("change", (e) => {
-      S.input = e.target.value;
-      showInputFields();
-      changed();
-    });
-    $("inputCh").addEventListener("change", (e) => {
-      S.ch = Number(e.target.value);
-      changed();
-    });
-    const num = (id, ok) => inputEl(id).addEventListener("input", () => {
-      const v = Number(inputEl(id).value), good = inputEl(id).value.trim() !== "" && Number.isFinite(v) && ok(v);
-      inputEl(id).classList.toggle("bad", !good);
-      if (good) {
-        S[id] = v;
-        changed();
-      }
-    });
-    num("amp", () => true);
-    num("freq", (x) => x > 0);
-    num("tEnd", (x) => x > 0 && x <= 1e6);
-    for (const [id, k] of [
-      ["showX", "x"],
-      ["showY", "y"],
-      ["showU", "u"]
-    ])
+  function bindSettings() {
+    for (const [id, k] of Object.entries(CHOICE_INPUTS))
+      select(id).addEventListener("change", () => {
+        if (setChoice(k, select(id).value)) refill();
+      });
+    for (const [id, k] of Object.entries(NUMBER_INPUTS))
+      inputEl(id).addEventListener("input", () => {
+        const ok = setNumber(k, inputEl(id).value);
+        inputEl(id).classList.toggle("bad", !ok);
+        if (ok) changed();
+      });
+    for (const [id, k] of Object.entries(FLAG_INPUTS))
       inputEl(id).addEventListener("change", () => {
-        S.plot[k] = inputEl(id).checked;
-        changed();
+        setFlag(k, inputEl(id).checked);
+        refill();
       });
-    inputEl("compare").addEventListener("change", () => {
-      S.compare = inputEl("compare").checked;
-      changed();
-    });
-    for (const k of ["x", "y"])
-      $(k === "x" ? "phaseX" : "phaseY").addEventListener("change", (e) => {
-        S.phase[k] = Number(e.target.value);
-        changed();
+    for (const [id, k] of Object.entries(INDEX_INPUTS))
+      select(id).addEventListener("change", () => {
+        if (setIndex(k, Number(select(id).value))) refill();
       });
+    select("codeLang").addEventListener("change", changed);
   }
-  function bindControl() {
-    for (const [id, k] of [
-      ["control", "control"],
-      ["gainBy", "gainBy"]
-    ])
-      $(id).addEventListener("change", (e) => {
-        const v = e.target.value;
-        if (k === "control") S.control = v;
-        else S.gainBy = v;
-        defaultFeedback();
-        fitPoles();
-        showInputFields();
-        renderChannels();
-        changed();
-      });
-    $("placeBy").addEventListener("change", (e) => {
-      S.placeBy = e.target.value;
-      const { sys } = systemOf();
-      if (S.placeBy === "weights" && !S.weights.trim() && sys)
-        S.weights = "[" + Array.from({ length: sys.m }, (_, i) => i + 1).join(" ") + "]";
-      inputEl("weights").value = S.weights;
-      renderChannels();
-      changed();
-    });
-    inputEl("weights").addEventListener("input", () => {
-      S.weights = inputEl("weights").value;
-      changed();
-    });
-    $("track").addEventListener("change", (e) => {
-      S.track = Number(e.target.value);
-      defaultFeedback();
-      fitPoles();
-      renderChannels();
-      changed();
-    });
-    for (const [id, k] of [
-      ["poles", "poles"],
-      ["gainK", "K"],
-      ["lqrQ", "Q"],
-      ["lqrR", "R"]
-    ])
-      inputEl(id).addEventListener("input", () => {
-        S[k] = inputEl(id).value;
-        changed();
-      });
-    for (const [id, k] of [
-      ["specOs", "overshoot"],
-      ["specTs", "settling"],
-      ["specU", "umax"]
-    ])
-      inputEl(id).addEventListener("input", () => {
-        const v = Number(inputEl(id).value);
-        S.spec[k] = inputEl(id).value.trim() !== "" && v > 0 ? v : NaN;
-        changed();
-      });
-  }
-  function bindObserverAndPlant() {
-    $("observer").addEventListener("change", (e) => {
-      S.observer = e.target.value;
-      defaultObserver();
-      showInputFields();
-      changed();
-    });
-    for (const [id, k] of [
-      ["obsPoles", "obsPoles"],
-      ["xhat0", "xhat0"]
-    ])
-      inputEl(id).addEventListener("input", () => {
-        S[k] = inputEl(id).value;
-        changed();
-      });
-    inputEl("noise").addEventListener("input", () => {
-      const v = Number(inputEl("noise").value);
-      S.noise = inputEl("noise").value.trim() !== "" && v >= 0 ? v : 0;
-      changed();
-    });
-    inputEl("mismatch").addEventListener("change", () => {
-      S.mismatch = inputEl("mismatch").checked;
-      if (S.mismatch) S.plantParams[S.model] = { ...S.params[S.model] };
-      renderPlantParams();
-      showInputFields();
-      changed();
-    });
-    $("distCh").addEventListener("change", (e) => {
-      S.dist.ch = Number(e.target.value);
-      changed();
-    });
-    $("distKind").addEventListener("change", (e) => {
-      S.dist.kind = e.target.value;
-      showInputFields();
-      changed();
-    });
-    for (const [id, k] of [
-      ["distAmp", "amp"],
-      ["distT0", "t0"],
-      ["distFreq", "freq"]
-    ])
-      inputEl(id).addEventListener("input", () => {
-        const v = Number(inputEl(id).value);
-        if (inputEl(id).value.trim() !== "" && Number.isFinite(v) && (k === "amp" || v >= 0)) {
-          S.dist[k] = v;
-          changed();
-        }
-      });
-  }
-  function bindDigital() {
-    inputEl("sampleOn").addEventListener("change", () => {
-      const was = discreteDesign();
-      S.sample.on = inputEl("sampleOn").checked;
-      if (was !== discreteDesign()) convertPoles(discreteDesign());
-      showInputFields();
-      changed();
-    });
-    $("sampleDesign").addEventListener("change", (e) => {
-      const was = discreteDesign();
-      S.sample.design = e.target.value === "discrete" ? "discrete" : "continuous";
-      if (was !== discreteDesign()) convertPoles(discreteDesign());
-      changed();
-    });
-    inputEl("sampleDelay").addEventListener("change", () => {
-      S.sample.delay = inputEl("sampleDelay").checked;
-      changed();
-    });
-    inputEl("sampleT").addEventListener("input", () => {
-      const v = Number(inputEl("sampleT").value);
-      if (v > 0 && v <= 1e3) {
-        S.sample.T = v;
-        changed();
-      }
-    });
-    inputEl("sampleQuant").addEventListener("input", () => {
-      const v = Number(inputEl("sampleQuant").value);
-      S.sample.quant = inputEl("sampleQuant").value.trim() !== "" && v >= 0 ? v : 0;
-      changed();
-    });
-    $("codeLang").addEventListener("change", changed);
-    $("copyCode").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText($("code").textContent ?? "");
-      } catch {
-      }
-    });
-  }
-  var CHOICES = {
-    realization: REALIZATION_NAMES,
-    inputKind: INPUT_NAMES,
-    control: CONTROL_NAMES,
-    gainBy: GAIN_BY_NAMES,
-    placeBy: PLACE_BY_NAMES,
-    observer: OBSERVER_NAMES,
-    distKind: DIST_NAMES,
-    sampleDesign: DESIGN_NAMES
-  };
+  var CHOICES = Object.fromEntries(
+    Object.entries(CHOICE_INPUTS).map(([id, k]) => [id, CHOICE_SETTINGS[k].names])
+  );
   function fillChoices() {
     for (const [id, names2] of Object.entries(CHOICES))
       $(id).innerHTML = Object.entries(names2).map(([k, en]) => `<option value="${esc(k)}" data-i18n data-en="${esc(en)}">${esc(T(en))}</option>`).join("");
     $("codeLang").innerHTML = Object.entries(CODE_LANGS).map(([k, l2]) => `<option value="${esc(k)}">${esc(l2.name)}</option>`).join("");
   }
+  function fillSettings() {
+    select("model").innerHTML = MODEL_KEYS.map(
+      (k) => `<option value="${k}">${esc(
+        k === "custom" ? T("Matrices (enter A, B, C, D)") : k === "tf" ? T("Transfer function N(s)/D(s)") : T(MODELS[k].name)
+      )}</option>`
+    ).join("");
+    select("model").value = S.model;
+    fillValues();
+    renderParams();
+    renderChannels();
+    showInputFields();
+  }
+  var codeLang = () => codeLangOf(select("codeLang").value);
+  function editMatrices(m2) {
+    useMatrices(m2);
+    fillSettings();
+    changed();
+  }
   function initSettings() {
     fillChoices();
     bindSystem();
-    bindInput();
-    bindControl();
-    bindObserverAndPlant();
-    bindDigital();
+    bindSettings();
   }
 
   // src/ts/425-motion.ts
@@ -5737,8 +5851,8 @@ dialog.manual::backdrop {
         [0, 0],
         [1, 0]
       ], box = (i) => {
-        const [c, row2] = place[i];
-        return { x: cols2[c] - tw / 2, y: 22 + row2 * (th + 16), w: tw, h: th };
+        const [c, row] = place[i];
+        return { x: cols2[c] - tw / 2, y: 22 + row * (th + 16), w: tw, h: th };
       };
       for (let i = 0; i < 4; i++) {
         const b = box(i), fill = (x, color) => {
@@ -5810,11 +5924,14 @@ dialog.manual::backdrop {
     OBS_COLOR: () => OBS_COLOR,
     OPEN_COLOR: () => OPEN_COLOR,
     clearViews: () => clearViews,
+    complexList: () => complexList,
     drawEigs: () => drawEigs,
     drawPhase: () => drawPhase,
     drawSystem: () => drawSystem,
     drawTime: () => drawTime,
-    matHtml: () => matHtml
+    factRow: () => factRow,
+    matHtml: () => matHtml,
+    polyHtml: () => polyHtml
   });
   function drawTime(sys, r, st, nl, joined = null, servo = false, ks = null, cont = null) {
     const curves = [], legend = [];
@@ -5905,6 +6022,15 @@ dialog.manual::backdrop {
       "× is the initial state. The arrows show dx/dt without input; the dotted lines are the directions of the eigenvectors of the real eigenvalues."
     ) : T("× is the initial state.");
   }
+  function polyHtml(p, v = "s") {
+    const n = p.length - 1, terms = p.map((c, k) => ({ c, e: n - k })).filter((t) => t.c !== 0).map((t, i) => {
+      const a = Math.abs(t.c), sign2 = t.c < 0 ? i ? " − " : "−" : i ? " + " : "", coef = a === 1 && t.e > 0 ? "" : fmt(a), pow = t.e === 0 ? "" : t.e === 1 ? v : `${v}<sup>${t.e}</sup>`;
+      return sign2 + coef + pow;
+    });
+    return terms.length ? terms.join("") : "0";
+  }
+  var complexList = (zs) => zs.length ? zs.map((z) => esc(fmtComplex(z.re, z.im))).join(", ") : esc(T("none"));
+  var factRow = (name, value2) => `<tr><th>${esc(name)}</th><td>${value2}</td></tr>`;
   var matHtml = (name, M) => `<span class="matv">${name} =<table>${M.map((r) => `<tr>${r.map((x) => `<td>${fmt(x)}</td>`).join("")}</tr>`).join("")}</table></span>`;
   function drawSystem(sys) {
     $("sysInfo").innerHTML = `<div class="mats">${matHtml("A", sys.A)}${matHtml("B", sys.B)}${matHtml("C", sys.C)}${matHtml("D", sys.D)}</div><p class="dims">${esc(
@@ -5924,6 +6050,117 @@ dialog.manual::backdrop {
       c.getContext("2d").clearRect(0, 0, c.width, c.height);
     }
     for (const id of ["timeLegend", "eigInfo", "sysInfo", "phaseNote", "eigNote", "fbInfo"]) $(id).innerHTML = "";
+  }
+
+  // src/ts/432-control-views.ts
+  var control_views_exports = {};
+  __export(control_views_exports, {
+    drawControl: () => drawControl,
+    drawObserver: () => drawObserver,
+    feedbackError: () => feedbackError,
+    observerError: () => observerError
+  });
+  function drawFeedback(sys, K, closedEigs, maxU, maxUnl, servo = false, lqr = null, sampled = false) {
+    const p = servo ? fromRoots(closedEigs) : charPoly(sub(sys.A, mul(sys.B, K))), big = Math.max(...p.map(Math.abs)), clean = p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c), rowsU = sys.inputs.map(
+      (u, i) => `<tr><th>max |${esc(u)}|</th><td>${fmt(maxU[i])}</td>${maxUnl ? `<td>${fmt(maxUnl[i])}</td>` : ""}</tr>`
+    ).join("");
+    const lqrRows = lqr ? `<tr><th>${esc(T("Least cost J = x(0)ᵀP x(0)"))}</th><td colspan="2">${fmt(lqr.J)}</td></tr>` + (lqr.rd ? `<tr><th>${esc(T("Smallest |1 + K(jωI − A)⁻¹B|"))}</th><td colspan="2">${fmt(lqr.rd.min)}${Number.isFinite(lqr.rd.w) ? ` (ω = ${fmt(lqr.rd.w)})` : " (ω → ∞)"}</td></tr>` : "") : "";
+    $("fbInfo").innerHTML = `<div class="mats">${lqr ? matHtml("P", lqr.P) : ""}${matHtml("K", K)}</div><table class="facts">` + lqrRows + (sampled ? `<tr><th></th><td colspan="2">${esc(T("The poles are in the panel of the digital control."))}</td></tr>` : `<tr><th>${esc(T("Poles of the closed loop"))}</th><td colspan="2">${complexList(closedEigs)}</td></tr><tr><th>${servo ? esc(T("Characteristic polynomial")) : "det(sI − A + BK)"}</th><td colspan="2">${polyHtml(clean)}</td></tr>`) + (maxUnl ? `<tr><th></th><td>${esc(T("linear model"))}</td><td>${esc(T("before linearization"))}</td></tr>` : "") + rowsU + `</table>`;
+  }
+  function drawServo(sys, s, m2, st, nl, others = null) {
+    const many = sys.m > 1 || s.tracks.length > 1, out = s.tracks.length > 1 ? s.tracks.map((i) => sys.outputs[i]).join(", ") : sys.outputs[s.track], gain = many ? `<tr><th></th><td colspan="2"><div class="mats">${s.mode === "precomp" ? matHtml("N", s.Nm) : matHtml(
+      "K<sub>I</sub> = −K<sub>z</sub>",
+      s.Kz.map((r) => r.map((x) => -x))
+    )}</div></td></tr>` : s.mode === "precomp" ? `<tr><th>N</th><td colspan="2">${fmt(s.N)}</td></tr>` : `<tr><th>k<sub>I</sub> = −k<sub>z</sub></th><td colspan="2">${fmt(-s.kz)}</td></tr>`, cell = (v, unit = "") => Number.isFinite(v) ? `${fmt(v)}${unit}` : "—", check = (v, lim) => Number.isFinite(lim) ? Number.isFinite(v) && v <= lim ? ' <b class="ok">✓</b>' : ' <b class="ng">✗</b>' : "", row = (name, f, lim = NaN, unit = "") => `<tr><th>${name}</th><td>${cell(f(m2), unit)}${check(f(m2), lim)}</td>${nl ? `<td>${cell(f(nl), unit)}${check(f(nl), lim)}</td>` : ""}</tr>`;
+    $("fbInfo").insertAdjacentHTML(
+      "beforeend",
+      `<table class="facts servo">` + gain + `<tr><th>${esc(T("Output followed"))}</th><td colspan="2">${esc(out)}${s.tracks.length > 1 ? ` (${esc(T("the reference to {name}", { name: sys.outputs[s.track] }))})` : ""}</td></tr>` + (nl ? `<tr><th></th><td>${esc(T("linear model"))}</td><td>${esc(T("before linearization"))}</td></tr>` : "") + row(esc(T("Final value")), (x) => x.final) + (others ?? []).map(
+        (o) => `<tr><th>${esc(T("Final value of {name}", { name: o.name }))}</th><td>${fmt(o.v)}</td>${o.nl !== null ? `<td>${fmt(o.nl)}</td>` : ""}</tr>`
+      ).join("") + // an error below the accuracy of the response is shown as 0
+      row(
+        esc(T("Error r − y at the end")),
+        (x) => Math.abs(x.error) < 1e-6 * Math.max(1, Math.abs(x.final)) ? 0 : x.error
+      ) + row(esc(T("Overshoot (%)")), (x) => x.overshoot, st.spec.overshoot) + row(esc(T("Rise time (s)")), (x) => x.rise) + row(esc(T("Settling time (s)")), (x) => x.settling, st.spec.settling) + sys.inputs.map((u, j) => row(`max |${esc(u)}|`, (x) => x.maxU[j], st.spec.umax)).join("") + `</table><p class="note">${esc(T("Measured over the response shown, before the disturbance starts: the overshoot and the settling time against its value at the end (— : not settled by then)."))}</p>`
+    );
+  }
+  function drawControl(r, act, servo, sampled, st) {
+    const { sys, closedEigs, maxU, nlMaxU, measures: measures2, nlMeasures, others, lqr, g } = r;
+    drawFeedback(sys, act.K, closedEigs ?? [], maxU, nlMaxU, servo, lqr, sampled);
+    if (servo) drawServo(sys, act, measures2, st, nlMeasures, others);
+    if (g)
+      $("fbInfo").insertAdjacentHTML(
+        "beforeend",
+        `<p class="note">${esc(T("Weights of the inputs"))}: g = [${g.map((v) => fmt(v, 4)).join(" ")}]</p>`
+      );
+  }
+  var errorHtml = (e) => e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : "";
+  var feedbackError = (e) => void ($("fbInfo").innerHTML = errorHtml(e));
+  var observerError = (e) => void ($("obsInfo").innerHTML = errorHtml(e));
+  function drawObserver(sys, o, s, loop, response) {
+    const r = response, p = fromRoots(eig(o.Ao)), big = Math.max(...p.map(Math.abs)), clean = p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c), err = sys.states.map((_, i) => {
+      const e = Math.abs(r.x.at(-1)[i] - r.xhat.at(-1)[i]), size = Math.max(1, ...r.x.map((x) => Math.abs(x[i])));
+      return e < 1e-6 * size ? 0 : e;
+    }), rowsTf = s && s.K ? (() => {
+      const c = controllerSystem(sys, s, o);
+      return sys.outputs.map((y, j) => {
+        const tf = transferFunction(c, 0, j);
+        return `<tr><th>${esc(T("Controller from {y} to {u}", { y, u: sys.inputs[0] }))}</th><td colspan="2"><span class="frac"><span>${polyHtml(tf.num)}</span><span>${polyHtml(tf.den)}</span></span></td></tr>`;
+      }).join("");
+    })() : "";
+    $("obsInfo").innerHTML = `<div class="mats">${matHtml("L", o.L)}</div><table class="facts"><tr><th>${esc(T("Kind"))}</th><td colspan="2">${esc(o.kind === "full" ? T("Full-order observer") : T("Reduced-order observer"))} (${esc(T("{n} states", { n: o.no }))})</td></tr>` + (o.g.length > 1 ? `<tr><th>${esc(T("Weights of the outputs"))}</th><td colspan="2">[${o.g.map((v) => fmt(v)).join(", ")}]</td></tr>` : "") + `<tr><th>${esc(T("Poles of the observer"))}</th><td colspan="2">${complexList(eig(o.Ao))}</td></tr><tr><th>${esc(T("Characteristic polynomial"))}</th><td colspan="2">${polyHtml(clean)}</td></tr><tr><th>${esc(T("|x − x̂| at the end"))}</th><td colspan="2">${err.map((e, i) => `${esc(sys.states[i])}: ${fmt(e)}`).join(", ")}</td></tr>` + (loop ? `<tr><th>${esc(T("Poles of the whole loop"))}</th><td colspan="2">${complexList(loop)}</td></tr>` : "") + rowsTf + `</table>`;
+  }
+
+  // src/ts/433-digital-view.ts
+  var digital_view_exports = {};
+  __export(digital_view_exports, {
+    drawDigital: () => drawDigital
+  });
+  function drawDigital(sys, dig, loop, withPlant, st) {
+    const open = eig(dig.sysd.A), control = !!dig.K, marks = [
+      ...open.map((e) => ({ x: e.re, y: e.im, color: loop ? OPEN_COLOR : COLORS[1] })),
+      ...(loop ?? []).map((e) => ({ x: e.re, y: e.im, color: COLORS[1] })),
+      ...(dig.obsPoles ?? []).map((e) => ({ x: e.re, y: e.im, color: OBS_COLOR }))
+    ];
+    drawPlot($("zPlot"), {
+      marks,
+      xLabel: T("Real part"),
+      yLabel: T("Imaginary part"),
+      plane: true,
+      unit: true
+    });
+    $("zNote").textContent = loop ? T(
+      "Grey ×: the eigenvalues of A_d (e^(λT) of those of A). Red ×: the poles of the digital control system. Blue ×: the poles of the observer. Stable when every pole is inside the unit circle."
+    ) : T("Red ×: the eigenvalues of A_d (e^(λT) of those of A). Stable when every one is inside the unit circle.");
+    const i = Math.min(st.io.out, sys.p - 1), j = Math.min(st.io.in, sys.m - 1), g = transferFunction(dig.sysd, i, j), name = sys.m * sys.p > 1 ? `G<sub>${i + 1}${j + 1}</sub>(z)` : "G(z)", clean = (p) => {
+      const big = Math.max(...p.map(Math.abs));
+      return p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c);
+    }, radiusRow = (zs) => {
+      const rho = radius(zs);
+      return `${fmt(rho)} <b class="${rho < 1 ? "ok" : "ng"}">${rho < 1 ? "✓" : "✗"}</b>`;
+    }, rowsHtml = factRow(T("Sampling period T (s)"), fmt(dig.T)) + factRow(T("Eigenvalues of A_d"), complexList(open)) + factRow(
+      T("Pulse transfer function"),
+      `${name} = <span class="frac"><span>${polyHtml(clean(g.num), "z")}</span><span>${polyHtml(clean(g.den), "z")}</span></span>`
+    ) + (control ? factRow(
+      T("Design"),
+      esc(
+        T(
+          dig.design === "continuous" ? "In continuous time, then sampled" : "For the discrete-time model (poles as z)"
+        )
+      )
+    ) + (dig.poles ? factRow(T("Poles of the design (z)"), complexList(dig.poles)) : "") : "") + (loop ? factRow(T("Poles of the digital control system"), complexList(loop)) + factRow(T("Largest |z| (stable below 1)"), radiusRow(loop)) : factRow(T("Largest |z| (stable below 1)"), radiusRow(open))) + (withPlant ? factRow(T("Poles with the plant simulated"), complexList(withPlant)) + factRow(T("Largest |z| with the plant"), radiusRow(withPlant)) : "");
+    $("dtInfo").innerHTML = `<div class="mats">${matHtml("<span>A<sub>d</sub></span>", dig.sysd.A)}${matHtml("<span>B<sub>d</sub></span>", dig.sysd.B)}${dig.L ? matHtml("L", dig.L) : ""}</div><table class="facts">${rowsHtml}</table>`;
+    $("codeBox").hidden = !control;
+    if (control) showCode(dig, sys);
+  }
+  function showCode(dig, sys) {
+    const code = controllerCode(dig, codeLang(), sys);
+    $("code").textContent = code;
+    $("copyCode").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch {
+      }
+    };
   }
 
   // src/ts/435-animation.ts
@@ -6002,13 +6239,13 @@ dialog.manual::backdrop {
     }).join("");
     syncTask();
     kindSel().addEventListener("change", () => {
-      S.task.kind = kindSel().value;
+      setTask(kindSel().value, S.task.n);
       $("taskBox").hidden = S.task.kind === "none";
       change();
     });
     numIn().addEventListener("change", () => {
       const n = Math.round(Number(numIn().value));
-      if (Number.isFinite(n) && n >= 1 && n <= 9999) S.task.n = n;
+      setTask(S.task.kind, n);
       numIn().value = String(S.task.n);
       change();
     });
@@ -6041,23 +6278,8 @@ dialog.manual::backdrop {
   var analysis_views_exports = {};
   __export(analysis_views_exports, {
     drawCo: () => drawCo,
-    drawDigital: () => drawDigital,
-    drawFeedback: () => drawFeedback,
-    drawObserver: () => drawObserver,
-    drawServo: () => drawServo,
-    drawTf: () => drawTf,
-    polyHtml: () => polyHtml,
-    tfMatrixHtml: () => tfMatrixHtml
+    drawTf: () => drawTf
   });
-  function polyHtml(p, v = "s") {
-    const n = p.length - 1, terms = p.map((c, k) => ({ c, e: n - k })).filter((t) => t.c !== 0).map((t, i) => {
-      const a = Math.abs(t.c), sign2 = t.c < 0 ? i ? " − " : "−" : i ? " + " : "", coef = a === 1 && t.e > 0 ? "" : fmt(a), pow = t.e === 0 ? "" : t.e === 1 ? v : `${v}<sup>${t.e}</sup>`;
-      return sign2 + coef + pow;
-    });
-    return terms.length ? terms.join("") : "0";
-  }
-  var list = (zs) => zs.length ? zs.map((z) => esc(fmtComplex(z.re, z.im))).join(", ") : esc(T("none"));
-  var row = (name, value2) => `<tr><th>${esc(name)}</th><td>${value2}</td></tr>`;
   function drawTf(sys, eigs, st) {
     const i = Math.min(st.io.out, sys.p - 1), j = Math.min(st.io.in, sys.m - 1), g = transferFunction(sys, i, j), name = sys.m * sys.p > 1 ? `G<sub>${i + 1}${j + 1}</sub>(s)` : "G(s)", near2 = (a, b) => Math.hypot(a.re - b.re, a.im - b.im) < 1e-6 * (1 + Math.hypot(b.re, b.im)), cancel = g.zeros.some((z) => g.poles.some((p) => near2(z, p))), m2 = stepMeasures(sys, eigs, i, j);
     drawPlot($("pzPlot"), {
@@ -6070,7 +6292,7 @@ dialog.manual::backdrop {
       plane: true
     });
     const gain = Number.isFinite(g.dcGain) ? fmt(g.dcGain) : Number.isNaN(g.dcGain) ? "—" : "∞";
-    $("tfInfo").innerHTML = `<div class="tf">${name} = <span class="frac"><span>${polyHtml(g.num)}</span><span>${polyHtml(g.den)}</span></span></div><table class="facts">${row(T("Poles (×)"), list(g.poles))}${row(T("Zeros (○)"), list(g.zeros))}${row(T("Gain at s = 0"), gain)}` + (m2 ? row(T("Final value of the step response"), fmt(m2.final)) + row(T("Rise time (10–90 %)"), `${fmt(m2.rise, 3)} s`) + row(T("Overshoot (relative to the final value)"), `${fmt(m2.overshoot, 3)} %`) + row(T("Peak time"), m2.overshoot > 0 ? `${fmt(m2.peakTime, 3)} s` : "—") + row(T("Settling time (2 %)"), `${fmt(m2.settling, 3)} s`) : "") + `</table>` + (m2 ? "" : `<p class="note">${esc(T("The measures of the step response are shown for a stable system with a nonzero final value."))}</p>`) + (cancel ? `<p class="note">${esc(T("A pole and a zero are at the same place: a part of the system is not moved by this input or not seen in this output (Chapter 6)."))}</p>` : "") + (sys.m * sys.p > 1 ? tfMatrixHtml(sys) : "");
+    $("tfInfo").innerHTML = `<div class="tf">${name} = <span class="frac"><span>${polyHtml(g.num)}</span><span>${polyHtml(g.den)}</span></span></div><table class="facts">${factRow(T("Poles (×)"), complexList(g.poles))}${factRow(T("Zeros (○)"), complexList(g.zeros))}${factRow(T("Gain at s = 0"), gain)}` + (m2 ? factRow(T("Final value of the step response"), fmt(m2.final)) + factRow(T("Rise time (10–90 %)"), `${fmt(m2.rise, 3)} s`) + factRow(T("Overshoot (relative to the final value)"), `${fmt(m2.overshoot, 3)} %`) + factRow(T("Peak time"), m2.overshoot > 0 ? `${fmt(m2.peakTime, 3)} s` : "—") + factRow(T("Settling time (2 %)"), `${fmt(m2.settling, 3)} s`) : "") + `</table>` + (m2 ? "" : `<p class="note">${esc(T("The measures of the step response are shown for a stable system with a nonzero final value."))}</p>`) + (cancel ? `<p class="note">${esc(T("A pole and a zero are at the same place: a part of the system is not moved by this input or not seen in this output (Chapter 6)."))}</p>` : "") + (sys.m * sys.p > 1 ? tfMatrixHtml(sys) : "");
   }
   function tfMatrixHtml(sys) {
     const gs = sys.outputs.map((_, i) => sys.inputs.map((_2, j) => transferFunction(sys, i, j))), clean = (p) => {
@@ -6103,7 +6325,7 @@ dialog.manual::backdrop {
   }
   function drawCo(sys, eigs) {
     const Co = ctrbMatrix(sys.A, sys.B), Ob = obsvMatrix(sys.A, sys.C), rc = rank(Co), ro = rank(Ob), n = sys.n, yes = (ok) => `<span class="${ok ? "yes" : "no"}">${ok ? "○" : "×"}</span>`, verdict = (ok, good, bad, r) => `<span class="${ok ? "yes" : "no"}">${esc(ok ? good : bad)}</span> (${esc(T("rank {r} of {n}", { r, n }))})`;
-    let html = `<table class="facts">${row(T("Controllability"), verdict(rc === n, T("Controllable"), T("Not controllable"), rc))}${row(T("Observability"), verdict(ro === n, T("Observable"), T("Not observable"), ro))}</table><table class="eig"><tr><th>λ</th><th>${esc(T("Controllable"))}</th><th>${esc(T("Observable"))}</th></tr>` + modes(sys, eigs).map(
+    let html = `<table class="facts">${factRow(T("Controllability"), verdict(rc === n, T("Controllable"), T("Not controllable"), rc))}${factRow(T("Observability"), verdict(ro === n, T("Observable"), T("Not observable"), ro))}</table><table class="eig"><tr><th>λ</th><th>${esc(T("Controllable"))}</th><th>${esc(T("Observable"))}</th></tr>` + modes(sys, eigs).map(
       (o) => `<tr><td>${esc(fmtComplex(o.lam.re, o.lam.im).replace(/ \+ /, " ± "))}</td><td>${yes(o.controllable)}</td><td>${yes(o.observable)}</td></tr>`
     ).join("") + `</table><div class="mats" style="margin-top:10px">${matHtml(T("Controllability matrix"), Co)}${matHtml(T("Observability matrix"), Ob)}</div>`;
     const forms = [
@@ -6128,82 +6350,9 @@ dialog.manual::backdrop {
         (f) => `<div><h3>${esc(f.title)}</h3><div class="mats">${matHtml("A", f.r.A)}${matHtml("B", f.r.B)}${matHtml("C", f.r.C)}${matHtml("D", f.r.D)}</div><p class="note">${esc(f.ok ? f.note : f.not)}</p><button type="button" data-form="${f.key}">${esc(T("Use these matrices"))}</button></div>`
       ).join("") + `</div>`;
       $("coInfo").innerHTML = html;
-      $("coInfo").querySelectorAll("button[data-form]").forEach((b) => b.addEventListener("click", () => useMatrices(made.find((f) => f.key === b.dataset.form).r)));
+      $("coInfo").querySelectorAll("button[data-form]").forEach((b) => b.addEventListener("click", () => editMatrices(made.find((f) => f.key === b.dataset.form).r)));
     } else
       $("coInfo").innerHTML = html + `<p class="note">${esc(T("The canonical forms are shown for a system of one input and one output."))}</p>`;
-  }
-  function drawFeedback(sys, K, closedEigs, maxU, maxUnl, servo = false, lqr = null, sampled = false) {
-    const p = servo ? fromRoots(closedEigs) : charPoly(sub(sys.A, mul(sys.B, K))), big = Math.max(...p.map(Math.abs)), clean = p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c), rowsU = sys.inputs.map(
-      (u, i) => `<tr><th>max |${esc(u)}|</th><td>${fmt(maxU[i])}</td>${maxUnl ? `<td>${fmt(maxUnl[i])}</td>` : ""}</tr>`
-    ).join("");
-    const lqrRows = lqr ? `<tr><th>${esc(T("Least cost J = x(0)ᵀP x(0)"))}</th><td colspan="2">${fmt(lqr.J)}</td></tr>` + (lqr.rd ? `<tr><th>${esc(T("Smallest |1 + K(jωI − A)⁻¹B|"))}</th><td colspan="2">${fmt(lqr.rd.min)}${Number.isFinite(lqr.rd.w) ? ` (ω = ${fmt(lqr.rd.w)})` : " (ω → ∞)"}</td></tr>` : "") : "";
-    $("fbInfo").innerHTML = `<div class="mats">${lqr ? matHtml("P", lqr.P) : ""}${matHtml("K", K)}</div><table class="facts">` + lqrRows + (sampled ? `<tr><th></th><td colspan="2">${esc(T("The poles are in the panel of the digital control."))}</td></tr>` : `<tr><th>${esc(T("Poles of the closed loop"))}</th><td colspan="2">${list(closedEigs)}</td></tr><tr><th>${servo ? esc(T("Characteristic polynomial")) : "det(sI − A + BK)"}</th><td colspan="2">${polyHtml(clean)}</td></tr>`) + (maxUnl ? `<tr><th></th><td>${esc(T("linear model"))}</td><td>${esc(T("before linearization"))}</td></tr>` : "") + rowsU + `</table>`;
-  }
-  function drawServo(sys, s, m2, st, nl, others = null) {
-    const many = sys.m > 1 || s.tracks.length > 1, out = s.tracks.length > 1 ? s.tracks.map((i) => sys.outputs[i]).join(", ") : sys.outputs[s.track], gain = many ? `<tr><th></th><td colspan="2"><div class="mats">${s.mode === "precomp" ? matHtml("N", s.Nm) : matHtml(
-      "K<sub>I</sub> = −K<sub>z</sub>",
-      s.Kz.map((r) => r.map((x) => -x))
-    )}</div></td></tr>` : s.mode === "precomp" ? `<tr><th>N</th><td colspan="2">${fmt(s.N)}</td></tr>` : `<tr><th>k<sub>I</sub> = −k<sub>z</sub></th><td colspan="2">${fmt(-s.kz)}</td></tr>`, cell = (v, unit = "") => Number.isFinite(v) ? `${fmt(v)}${unit}` : "—", check = (v, lim) => Number.isFinite(lim) ? Number.isFinite(v) && v <= lim ? ' <b class="ok">✓</b>' : ' <b class="ng">✗</b>' : "", row2 = (name, f, lim = NaN, unit = "") => `<tr><th>${name}</th><td>${cell(f(m2), unit)}${check(f(m2), lim)}</td>${nl ? `<td>${cell(f(nl), unit)}${check(f(nl), lim)}</td>` : ""}</tr>`;
-    $("fbInfo").insertAdjacentHTML(
-      "beforeend",
-      `<table class="facts servo">` + gain + `<tr><th>${esc(T("Output followed"))}</th><td colspan="2">${esc(out)}${s.tracks.length > 1 ? ` (${esc(T("the reference to {name}", { name: sys.outputs[s.track] }))})` : ""}</td></tr>` + (nl ? `<tr><th></th><td>${esc(T("linear model"))}</td><td>${esc(T("before linearization"))}</td></tr>` : "") + row2(esc(T("Final value")), (x) => x.final) + (others ?? []).map(
-        (o) => `<tr><th>${esc(T("Final value of {name}", { name: o.name }))}</th><td>${fmt(o.v)}</td>${o.nl !== null ? `<td>${fmt(o.nl)}</td>` : ""}</tr>`
-      ).join("") + // an error below the accuracy of the response is shown as 0
-      row2(
-        esc(T("Error r − y at the end")),
-        (x) => Math.abs(x.error) < 1e-6 * Math.max(1, Math.abs(x.final)) ? 0 : x.error
-      ) + row2(esc(T("Overshoot (%)")), (x) => x.overshoot, st.spec.overshoot) + row2(esc(T("Rise time (s)")), (x) => x.rise) + row2(esc(T("Settling time (s)")), (x) => x.settling, st.spec.settling) + sys.inputs.map((u, j) => row2(`max |${esc(u)}|`, (x) => x.maxU[j], st.spec.umax)).join("") + `</table><p class="note">${esc(T("Measured over the response shown, before the disturbance starts: the overshoot and the settling time against its value at the end (— : not settled by then)."))}</p>`
-    );
-  }
-  function drawObserver(sys, o, s, loop, r) {
-    const p = fromRoots(eig(o.Ao)), big = Math.max(...p.map(Math.abs)), clean = p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c), err = sys.states.map((_, i) => {
-      const e = Math.abs(r.x.at(-1)[i] - r.xhat.at(-1)[i]), size = Math.max(1, ...r.x.map((x) => Math.abs(x[i])));
-      return e < 1e-6 * size ? 0 : e;
-    }), rowsTf = s && s.K ? (() => {
-      const c = controllerSystem(sys, s, o);
-      return sys.outputs.map((y, j) => {
-        const tf = transferFunction(c, 0, j);
-        return `<tr><th>${esc(T("Controller from {y} to {u}", { y, u: sys.inputs[0] }))}</th><td colspan="2"><span class="frac"><span>${polyHtml(tf.num)}</span><span>${polyHtml(tf.den)}</span></span></td></tr>`;
-      }).join("");
-    })() : "";
-    $("obsInfo").innerHTML = `<div class="mats">${matHtml("L", o.L)}</div><table class="facts"><tr><th>${esc(T("Kind"))}</th><td colspan="2">${esc(o.kind === "full" ? T("Full-order observer") : T("Reduced-order observer"))} (${esc(T("{n} states", { n: o.no }))})</td></tr>` + (o.g.length > 1 ? `<tr><th>${esc(T("Weights of the outputs"))}</th><td colspan="2">[${o.g.map((v) => fmt(v)).join(", ")}]</td></tr>` : "") + `<tr><th>${esc(T("Poles of the observer"))}</th><td colspan="2">${list(eig(o.Ao))}</td></tr><tr><th>${esc(T("Characteristic polynomial"))}</th><td colspan="2">${polyHtml(clean)}</td></tr><tr><th>${esc(T("|x − x̂| at the end"))}</th><td colspan="2">${err.map((e, i) => `${esc(sys.states[i])}: ${fmt(e)}`).join(", ")}</td></tr>` + (loop ? `<tr><th>${esc(T("Poles of the whole loop"))}</th><td colspan="2">${list(loop)}</td></tr>` : "") + rowsTf + `</table>`;
-  }
-  function drawDigital(sys, dig, loop, withPlant, st) {
-    const open = eig(dig.sysd.A), control = !!dig.K, marks = [
-      ...open.map((e) => ({ x: e.re, y: e.im, color: loop ? OPEN_COLOR : COLORS[1] })),
-      ...(loop ?? []).map((e) => ({ x: e.re, y: e.im, color: COLORS[1] })),
-      ...(dig.obsPoles ?? []).map((e) => ({ x: e.re, y: e.im, color: OBS_COLOR }))
-    ];
-    drawPlot($("zPlot"), {
-      marks,
-      xLabel: T("Real part"),
-      yLabel: T("Imaginary part"),
-      plane: true,
-      unit: true
-    });
-    $("zNote").textContent = loop ? T(
-      "Grey ×: the eigenvalues of A_d (e^(λT) of those of A). Red ×: the poles of the digital control system. Blue ×: the poles of the observer. Stable when every pole is inside the unit circle."
-    ) : T("Red ×: the eigenvalues of A_d (e^(λT) of those of A). Stable when every one is inside the unit circle.");
-    const i = Math.min(st.io.out, sys.p - 1), j = Math.min(st.io.in, sys.m - 1), g = transferFunction(dig.sysd, i, j), name = sys.m * sys.p > 1 ? `G<sub>${i + 1}${j + 1}</sub>(z)` : "G(z)", clean = (p) => {
-      const big = Math.max(...p.map(Math.abs));
-      return p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c);
-    }, radiusRow = (zs) => {
-      const rho = radius(zs);
-      return `${fmt(rho)} <b class="${rho < 1 ? "ok" : "ng"}">${rho < 1 ? "✓" : "✗"}</b>`;
-    }, rowsHtml = row(T("Sampling period T (s)"), fmt(dig.T)) + row(T("Eigenvalues of A_d"), list(open)) + row(
-      T("Pulse transfer function"),
-      `${name} = <span class="frac"><span>${polyHtml(clean(g.num), "z")}</span><span>${polyHtml(clean(g.den), "z")}</span></span>`
-    ) + (control ? row(
-      T("Design"),
-      esc(
-        T(
-          dig.design === "continuous" ? "In continuous time, then sampled" : "For the discrete-time model (poles as z)"
-        )
-      )
-    ) + (dig.poles ? row(T("Poles of the design (z)"), list(dig.poles)) : "") : "") + (loop ? row(T("Poles of the digital control system"), list(loop)) + row(T("Largest |z| (stable below 1)"), radiusRow(loop)) : row(T("Largest |z| (stable below 1)"), radiusRow(open))) + (withPlant ? row(T("Poles with the plant simulated"), list(withPlant)) + row(T("Largest |z| with the plant"), radiusRow(withPlant)) : "");
-    $("dtInfo").innerHTML = `<div class="mats">${matHtml("<span>A<sub>d</sub></span>", dig.sysd.A)}${matHtml("<span>B<sub>d</sub></span>", dig.sysd.B)}${dig.L ? matHtml("L", dig.L) : ""}</div><table class="facts">${rowsHtml}</table>`;
-    $("codeBox").hidden = !control;
-    if (control) $("code").textContent = controllerCode(dig, codeLangOf($("codeLang").value), sys);
   }
 
   // src/ts/440-update.ts
@@ -6214,7 +6363,6 @@ dialog.manual::backdrop {
   });
   var lastResult = null;
   function showNothing() {
-    lastResult = null;
     clearViews();
     setMotion(S.model, {}, null);
     $("phasePanel").hidden = true;
@@ -6222,99 +6370,28 @@ dialog.manual::backdrop {
     $("coPanel").hidden = true;
     drawTask();
   }
-  function lqrInfoOf(run, sys, x0) {
-    const { fb } = run, { dig, servo } = run.sim;
-    if (dig?.lqr) return { P: dig.lqr.P, J: lqrCost(dig.lqr.P, dig.mode === "integral" ? [...x0, 0] : x0), rd: null };
-    if (dig || !fb?.lqr || !servo) return null;
-    const design = servo.mode === "integral" ? augmented(sys, servo.tracks) : sys, xs = servo.mode === "integral" ? [...x0, ...servo.tracks.map(() => 0)] : x0;
-    return {
-      P: fb.lqr.P,
-      J: lqrCost(fb.lqr.P, xs),
-      rd: sys.m === 1 ? returnDifference(design.A, design.B, fb.lqr.K) : null
-    };
-  }
-  function drawControl(run, r) {
-    const { fb } = run, { dig, act, actServo, until } = run.sim, { sys, closedEigs, maxU, nonlinear, response, measures: measures2, lqr } = r;
-    if (!(act?.K && (dig || closedEigs))) {
-      const e = fb?.errors.poles ?? fb?.errors.K;
-      $("fbInfo").innerHTML = e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : "";
-      return;
-    }
-    drawFeedback(sys, act.K, closedEigs ?? [], maxU, nonlinear ? maxInput(nonlinear) : null, actServo, lqr, !!dig);
-    if (actServo)
-      drawServo(
-        sys,
-        act,
-        measures2,
-        S,
-        nonlinear ? servoMeasures(nonlinear, act.track, until) : null,
-        act.tracks.length > 1 ? act.tracks.filter((i) => i !== act.track).map((i) => ({
-          name: sys.outputs[i],
-          v: response.y.at(-1)[i],
-          nl: nonlinear && nonlinear.y.length ? nonlinear.y.at(-1)[i] : null
-        })) : null
-      );
-    const g = !dig ? fb?.g : null;
-    if (g)
-      $("fbInfo").insertAdjacentHTML(
-        "beforeend",
-        `<p class="note">${esc(T("Weights of the inputs"))}: g = [${g.map((v) => fmt(v, 4)).join(" ")}]</p>`
-      );
-  }
-  function resultOf(run, sys, x0) {
-    const { plant } = run, { servo, K, closed, obs, dig, response, nonlinear, measures: measures2 } = run.sim, dPoles = dig && (dig.K || dig.L) ? digitalPoles(dig) : null;
-    return {
-      sys,
-      lqr: lqrInfoOf(run, sys, x0),
-      plant,
-      eigs: eigenvalues(sys),
-      K,
-      servo,
-      closed,
-      closedEigs: servo ? servoPoles(sys, servo) : null,
-      obs,
-      obsEigs: obs ? observerPoles(obs) : null,
-      loopEigs: obs && servo && K ? eig(loopMatrix(sys, servo, obs)) : null,
-      response,
-      nonlinear,
-      maxU: maxInput(response),
-      measures: measures2,
-      dig,
-      dPoles,
-      dPlant: dig && dPoles && plant !== sys ? digitalPoles(dig, plant) : null
-    };
-  }
   function update() {
-    const run = runSettings(S), { errors, sys, x0, fb, dg, ob } = run;
+    const run = runSettings(S), { errors, fb, dg, ob } = run;
     showErrors(errors);
     $("fbPanel").hidden = !fb;
     $("obsPanel").hidden = !ob || !!dg;
     $("dtPanel").hidden = !dg;
-    if (!sys || !x0 || !run.sim) return showNothing();
-    const r = lastResult = resultOf(run, sys, x0), { servo, K, closed, obs, joined, contResponse, dig, response, nonlinear } = run.sim, { eigs, closedEigs, obsEigs, loopEigs, dPoles, dPlant } = r;
+    const r = lastResult = resultOf(run, S);
+    if (!r || !run.sim) return showNothing();
+    const { sys, eigs, closed, closedEigs, obs, obsEigs, loopEigs, servo, K, dig, dPoles, dPlant, response, nonlinear } = r, { act, actServo, joined } = run.sim;
     drawSystem(sys);
     if (dig) drawEigs(eigs);
     else drawEigs(eigs, closedEigs, obsEigs, loopEigs);
     if (dig) drawDigital(sys, dig, dPoles, dPlant, S);
     else if (obs) drawObserver(sys, obs, servo && K ? servo : null, loopEigs, response);
-    else {
-      const e = ob?.errors.obsPoles ?? ob?.errors.xhat0;
-      $("obsInfo").innerHTML = e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : "";
-    }
-    drawTime(
-      sys,
-      response,
-      S,
-      nonlinear,
-      joined || dig ? response : null,
-      run.sim.actServo,
-      dig ? response.ks : null,
-      dig && S.sample.design === "continuous" && (servo || obs) ? contResponse : null
-    );
+    else observerError(ob?.errors.obsPoles ?? ob?.errors.xhat0);
+    drawTime(sys, response, S, nonlinear, r.time.servo, actServo, r.time.ks, r.time.continuous);
     $("phasePanel").hidden = sys.n < 2;
     if (sys.n >= 2)
       drawPhase(dig ? sys : closed ?? sys, dig ? eigs : closedEigs ?? eigs, response, S, nonlinear, joined || !!dig);
-    drawControl(run, r);
+    if (act?.K && (dig || closedEigs))
+      drawControl(r, act, actServo, !!dig, S);
+    else feedbackError(fb?.errors.poles ?? fb?.errors.K);
     setMotion(S.model, S.params[S.model] ?? {}, response, nonlinear ?? void 0);
     drawTask();
     $("tfPanel").hidden = false;
@@ -6389,7 +6466,7 @@ dialog.manual::backdrop {
         p.im = Math.sign(p.im) * Math.max(step, Math.abs(im));
         if (drag.pair >= 0) drag.poles[drag.pair] = { re: p.re, im: -p.im };
       }
-      S[drag.field] = polesText(drag.poles, 6);
+      setText(drag.field, polesText(drag.poles, 6));
       $(drag.field).value = S[drag.field];
       update();
     });
@@ -6404,8 +6481,7 @@ dialog.manual::backdrop {
   var files_exports = {};
   __export(files_exports, {
     initFiles: () => initFiles,
-    loadScenarioFromURL: () => loadScenarioFromURL,
-    openScenario: () => openScenario
+    loadScenarioFromURL: () => loadScenarioFromURL
   });
   function loadScenarioFromURL(hash = location.hash) {
     const d = scenarioInHash(hash);
@@ -6481,7 +6557,7 @@ dialog.manual::backdrop {
       }
     });
     $("reset").addEventListener("click", () => {
-      Object.assign(S, defaultSettings());
+      resetSettings();
       fillSettings();
       update();
     });
@@ -6515,9 +6591,7 @@ dialog.manual::backdrop {
   // src/ts/470-link-tab.ts
   var link_tab_exports = {};
   __export(link_tab_exports, {
-    LINK_TAB: () => LINK_TAB,
-    listenForLinks: () => listenForLinks,
-    openLinkHash: () => openLinkHash
+    listenForLinks: () => listenForLinks
   });
   var LINK_TAB = "lambdaphi";
   var TAB_ID = Math.random().toString(36).slice(2);
@@ -6563,7 +6637,7 @@ dialog.manual::backdrop {
     initManual: () => initManual,
     openManual: () => openManual
   });
-  var MANUAL = {"en":"<h1 id=\"lambdaphi-user-manual\">LambdaPhi User Manual</h1>\n<p>State-Space Control Simulator</p>\n<p><b>Version 1.1.2</b> (2026-12-15)</p>\n<p>Masanobu Koga, Kyushu Institute of Technology</p>\n<p>日本語 | English</p>\n<blockquote><p>This manual is the one the button <b>Manual</b> of the simulator opens. The names of the screen are those of the English page. The screenshots are only in the version shown on GitHub.</p></blockquote>\n<h2 id=\"contents\">Contents</h2>\n<ul><li><a href=\"#1-introduction\">1. Introduction</a></li><li><a href=\"#11-what-lambdaphi-is\">1.1 What LambdaPhi is</a></li><li><a href=\"#12-what-it-runs-on\">1.2 What it runs on</a></li><li><a href=\"#13-how-names-are-written\">1.3 How names are written</a></li><li><a href=\"#2-quick-start\">2. Quick start</a></li><li><a href=\"#3-the-screen\">3. The screen</a></li><li><a href=\"#31-the-header-and-the-toolbar\">3.1 The header and the toolbar</a></li><li><a href=\"#32-the-settings\">3.2 The settings</a></li><li><a href=\"#33-the-panels\">3.3 The panels</a></li><li><a href=\"#4-setting-up-the-system\">4. Setting up the system</a></li><li><a href=\"#41-the-example-systems\">4.1 The example systems</a></li><li><a href=\"#42-writing-matrices\">4.2 Writing matrices</a></li><li><a href=\"#43-entering-a-transfer-function\">4.3 Entering a transfer function</a></li><li><a href=\"#44-initial-state-input-and-time\">4.4 Initial state, input and time</a></li><li><a href=\"#5-reading-the-panels\">5. Reading the panels</a></li><li><a href=\"#51-time-response-and-motion\">5.1 Time response and motion</a></li><li><a href=\"#52-phase-plane\">5.2 Phase plane</a></li><li><a href=\"#53-eigenvalues-and-stability\">5.3 Eigenvalues and stability</a></li><li><a href=\"#54-transfer-function\">5.4 Transfer function</a></li><li><a href=\"#55-controllability-and-observability\">5.5 Controllability and observability</a></li><li><a href=\"#6-designing-control\">6. Designing control</a></li><li><a href=\"#61-state-feedback-and-pole-placement\">6.1 State feedback and pole placement</a></li><li><a href=\"#62-optimal-control-lqr\">6.2 Optimal control (LQR)</a></li><li><a href=\"#63-servo-systems\">6.3 Servo systems</a></li><li><a href=\"#64-disturbances-and-model-errors\">6.4 Disturbances and model errors</a></li><li><a href=\"#65-observers\">6.5 Observers</a></li><li><a href=\"#66-digital-control\">6.6 Digital control</a></li><li><a href=\"#67-several-inputs-and-outputs\">6.7 Several inputs and outputs</a></li><li><a href=\"#7-writing-the-inputs-a-summary\">7. Writing the inputs: a summary</a></li><li><a href=\"#8-design-tasks\">8. Design tasks</a></li><li><a href=\"#81-the-kinds-of-task\">8.1 The kinds of task</a></li><li><a href=\"#82-working-on-a-task\">8.2 Working on a task</a></li><li><a href=\"#83-the-reference-design\">8.3 The reference design</a></li><li><a href=\"#84-in-a-class\">8.4 In a class</a></li><li><a href=\"#9-saving-and-sharing\">9. Saving and sharing</a></li><li><a href=\"#10-the-textbook\">10. The textbook</a></li></ul>\n<h2 id=\"1-introduction\">1. Introduction</h2>\n<h3 id=\"11-what-lambdaphi-is\">1.1 What LambdaPhi is</h3>\n<p>LambdaPhi (λΦ: the eigenvalues λ and the transition matrix Φ) is a simulator of state equations that runs in the browser. You pick a system</p>\n<p>dx/dt = A x + B u,   y = C x + D u</p>\n<p>from the examples (a DC motor, a mass-spring-damper, a cart inverted pendulum, a four-tank system) or write its matrices A, B, C, D, and see its response, its eigenvalues, its transfer function, its controllability and observability. You can design a state feedback (pole placement and LQR), a servo system, an observer, digital control and the control of systems with several inputs and outputs, and see the response at once. The design tasks give a different task for each number and grade whether a design meets its specifications.</p>\n<p>It was made for a course of modern control and the textbook <i>Hands-On Modern Control</i>. It is the sister app of SigmaOmega, the simulator of classical control.</p>\n<h3 id=\"12-what-it-runs-on\">1.2 What it runs on</h3>\n<p>It is one HTML file and runs in a recent Chrome, Edge, Firefox or Safari, with nothing to install. Everything is computed in the browser; the settings are sent nowhere. A link of the Web edition of the textbook opens it with the settings of its example or problem.</p>\n<h3 id=\"13-how-names-are-written\">1.3 How names are written</h3>\n<p>The names shown on the screen are written in <b>bold</b>. An item under a heading of the settings is written “heading › item” (for example <b>Control › Control</b>).</p>\n<h2 id=\"2-quick-start\">2. Quick start</h2>\n<ol><li>Choose <b>Cart inverted pendulum</b> in <b>System › Model</b> and write <code>[0; 0.1; 0; 0]</code> in <b>Initial state › x(0)</b>, and choose <b>None (zero-input response)</b> in <b>Input › Kind</b>: the pendulum starts tilted by 0.1 rad.</li><li>Look at <b>Time response</b> and <b>Motion</b>: the upright position is unstable and the pendulum falls. <b>Eigenvalues of A</b> has an eigenvalue with a positive real part.</li><li>Choose <b>State feedback u = −Kx + v</b> in <b>Control › Control</b> and write <code>-2, -3, -2±1j</code> in <b>Poles</b>. The gain K that puts the poles of the closed loop there is found, and the pendulum comes back upright.</li><li>Tick <b>System › Compare with the model before linearization</b> to draw the response of the equations of motion themselves, dotted. Tilt the pendulum more to see them part from the linearized model.</li><li><b>Copy link</b> gives a link that opens these settings.</li></ol>\n<p></p>\n<h2 id=\"3-the-screen\">3. The screen</h2>\n<h3 id=\"31-the-header-and-the-toolbar\">3.1 The header and the toolbar</h3>\n<p>The header has the name, the choice of the language (日本語, English) and the version. The buttons of the toolbar:</p>\n<table><tr><th>Button</th><th>What it does</th></tr><tr><td><b>Copy link</b></td><td>copies a link holding the settings in its address</td></tr><tr><td><b>Save</b></td><td>saves the settings in a JSON file</td></tr><tr><td><b>Open</b></td><td>opens the settings of a saved file</td></tr><tr><td><b>Reset</b></td><td>puts every setting back to its first value</td></tr><tr><td><b>Manual</b></td><td>opens this manual</td></tr></table>\n<h3 id=\"32-the-settings\">3.2 The settings</h3>\n<p>The settings on the left are, from the top, <b>Design task</b>, <b>System</b>, <b>Initial state</b>, <b>Input</b>, <b>Control</b>, <b>Observer</b>, <b>Disturbance</b>, <b>Plant</b>, <b>Digital control</b> and <b>Time</b>. Everything is computed again at each change. When an expression or a matrix cannot be read, the reason is shown under it in red.</p>\n<h3 id=\"33-the-panels\">3.3 The panels</h3>\n<p>The panels on the right; some appear with the features that use them.</p>\n<table><tr><th>Panel</th><th>What it shows</th></tr><tr><td><b>Design task n: …</b></td><td>the statement of a design task, its requirements and specifications, graded (Chapter 8)</td></tr><tr><td><b>Time response</b></td><td>the states, outputs and inputs against time; the boxes above choose which are drawn</td></tr><tr><td><b>Motion</b></td><td>a picture of the example system moving; <b>Play</b> and the slider move the time</td></tr><tr><td><b>Phase plane</b></td><td>the trajectory of two states (chosen in <b>Horizontal</b> and <b>Vertical</b>)</td></tr><tr><td><b>Eigenvalues of A</b></td><td>the eigenvalues in the complex plane and in a table, and the stability; with a control, the poles of the closed loop</td></tr><tr><td><b>State feedback</b></td><td>the gain K, the characteristic polynomial of the closed loop, the largest |u|, the measures of a servo system, P and the cost of LQR</td></tr><tr><td><b>Observer</b></td><td>the gain L of the observer, its poles, the error of the estimate</td></tr><tr><td><b>Digital control</b></td><td>A_d, B_d, the z-plane, the pulse transfer function, the controller as a program</td></tr><tr><td><b>Transfer function</b></td><td>the transfer function from an input to an output, its poles and zeros, the measures of the step response; with several inputs and outputs, the transfer function matrix</td></tr><tr><td><b>Controllability and observability</b></td><td>the ranks of the controllability and observability matrices, the test of each eigenvalue, the canonical forms</td></tr><tr><td><b>State equation</b></td><td>the A, B, C, D in use</td></tr></table>\n<h2 id=\"4-setting-up-the-system\">4. Setting up the system</h2>\n<h3 id=\"41-the-example-systems\">4.1 The example systems</h3>\n<p>Choose one in <b>System › Model</b>. The parameters start at the values of the table and can be changed below it.</p>\n<table><tr><th>Model</th><th>States</th><th>Inputs</th><th>Outputs</th><th>Parameters</th></tr><tr><td>DC motor</td><td>ω, i</td><td>v</td><td>ω</td><td>J, b, K, R, L</td></tr><tr><td>Mass-spring-damper</td><td>x, v</td><td>f</td><td>x</td><td>m, c, k</td></tr><tr><td>Cart inverted pendulum</td><td>x, θ, ẋ, θ̇</td><td>f</td><td>x, θ</td><td>M, m, l, g</td></tr><tr><td>Four-tank system</td><td>h1 … h4</td><td>v1, v2</td><td>h1, h2</td><td>S, a, k, γ1, γ2, v0, g</td></tr></table>\n<p>The cart inverted pendulum is linearized about the upright position, the four-tank system about its operating point. For these two, <b>Compare with the model before linearization</b> draws the response of the equations of motion before linearization (Runge–Kutta), dotted. With a state feedback or a servo system, the same controller acts on that model too. The states and outputs of the four-tank system are the deviations from the operating point, and its <b>End time</b> starts at 300 s.</p>\n<p><b>Edit as matrices</b> switches to the system <b>Matrices (enter A, B, C, D)</b> with the matrices of the example copied, to be edited.</p>\n<h3 id=\"42-writing-matrices\">4.2 Writing matrices</h3>\n<p>With <b>Matrices (enter A, B, C, D)</b> you write A, B, C, D:</p>\n<ul><li>spaces or commas between the elements of a row, semicolons between rows: <code>[0 1; -2 -3]</code> (the outer <code>[ ]</code> may be left out);</li><li>elements may be expressions (<code>2*pi</code>, <code>sqrt(2)</code>, <code>1e-3</code>), but not the symbols of parameters;</li><li>an empty D is a zero matrix. Up to 20 states.</li></ul>\n<h3 id=\"43-entering-a-transfer-function\">4.3 Entering a transfer function</h3>\n<p>With <b>Transfer function N(s)/D(s)</b> you write the coefficients of the numerator and the denominator in descending powers of s, as <code>[1 3 2]</code>. <b>Realization</b> chooses <b>Controllable canonical form</b> or <b>Observable canonical form</b> for A, B, C, D.</p>\n<h3 id=\"44-initial-state-input-and-time\">4.4 Initial state, input and time</h3>\n<ul><li><b>Initial state › x(0)</b>: as <code>[1; 0]</code> (a row or a column). Empty: zero.</li><li><b>Input › Kind</b>: <b>None (zero-input response)</b>, <b>Step</b>, <b>Impulse</b>, <b>Sine</b>, <b>Ramp</b>. With several inputs, <b>Applied to</b> chooses one. In a servo system the input is the reference r.</li><li><b>Time › End time</b>: how long the response is computed.</li></ul>\n<p>The response at the sampling times is exact: it is computed with the matrix exponential of the system joined with the system that makes the input.</p>\n<h2 id=\"5-reading-the-panels\">5. Reading the panels</h2>\n<h3 id=\"51-time-response-and-motion\">5.1 Time response and motion</h3>\n<p><b>Time response</b> draws the quantities chosen (<b>States</b>, <b>Outputs</b>, <b>Inputs</b>) against time. The response of the model before linearization and the estimate of an observer are drawn over them; the legend gives the kind of each line. <b>Motion</b> draws the example system in the state at the time of the slider.</p>\n<h3 id=\"52-phase-plane\">5.2 Phase plane</h3>\n<p>The trajectory with two states as axes. For a system of two states, arrows show the direction of dx/dt and lines the directions of the eigenvectors: starting on the eigenvector of a real eigenvalue, the state moves towards the origin (or away from it) along that direction.</p>\n<h3 id=\"53-eigenvalues-and-stability\">5.3 Eigenvalues and stability</h3>\n<p><b>Eigenvalues of A</b> draws the eigenvalues as × in the complex plane and gives their real and imaginary parts in a table. The system is asymptotically stable when every real part is negative. With a control, the poles of the closed loop are the red ×, and the eigenvalues of A are kept in another colour. With an observer its poles are the blue ×, and the table gives the poles of the whole loop.</p>\n<h3 id=\"54-transfer-function\">5.4 Transfer function</h3>\n<p><b>Transfer function</b> gives the transfer function from the input to the output chosen, with its poles (×), zeros (○) and gain at s = 0. For a stable system with a nonzero final value it gives the measures of the step response: rise time (10–90 %), overshoot relative to the final value, peak time and settling time (2 %). When a pole and a zero are at the same place it says that a part of the system is not moved by this input or not seen in this output (Chapter 6 of the textbook).</p>\n<h3 id=\"55-controllability-and-observability\">5.5 Controllability and observability</h3>\n<p>The controllability and observability matrices, their ranks and the conclusions, and the test of each eigenvalue (the PBH test). For one input and one output it also gives the controllable and observable canonical forms; <b>Use these matrices</b> switches to that form.</p>\n<h2 id=\"6-designing-control\">6. Designing control</h2>\n<h3 id=\"61-state-feedback-and-pole-placement\">6.1 State feedback and pole placement</h3>\n<p>Choose <b>State feedback u = −Kx + v</b> in <b>Control › Control</b>. <b>Gain K</b> is found in one of three ways:</p>\n<ul><li><b>Pole placement</b>: write the poles of the closed loop in <b>Poles</b> as <code>-2, -3, -1±2j</code> (± gives a conjugate pair). For one input K is found by Ackermann's formula. The poles can also be dragged: the red × in the plot of the eigenvalues.</li><li><b>Enter K</b>: write K as a matrix.</li><li><b>LQR (weights Q, R)</b>: section 6.2.</li></ul>\n<p>The input set above becomes v, added to −Kx. The panel <b>State feedback</b> gives K, the characteristic polynomial det(sI − A + BK) of the closed loop and the largest \\|u\\|.</p>\n<p>With several inputs, <b>Several inputs</b> chooses <b>The smallest gain found</b> (of the gains found by several methods, the one of the smallest Frobenius norm) or <b>Join the inputs by weights g</b> (u = g w joins the inputs into one, and K = g k: the method of the textbook).</p>\n<p></p>\n<h3 id=\"62-optimal-control-lqr\">6.2 Optimal control (LQR)</h3>\n<p>Choose <b>LQR (weights Q, R)</b> in <b>Gain K</b> and write the weights of the cost J = ∫(xᵀQx + uᵀRu)dt: Q of the states and R of the inputs, as matrices or as the rows of their diagonals (<code>[1 10 1 1]</code>). The panel gives the solution P of the Riccati equation, the least cost J = x(0)ᵀP x(0) from x(0) and, for one input, the smallest return difference |1 + K(jωI − A)⁻¹B| (at least 1: the circle condition). In a servo system with an integrator Q has n + 1 rows, the last for the integral of the error.</p>\n<h3 id=\"63-servo-systems\">6.3 Servo systems</h3>\n<p>Choose <b>Servo: precompensation</b> or <b>Servo: integrator</b> in <b>Control › Control</b>. The <b>Input</b> becomes the reference r, followed by the output chosen in <b>Output followed</b>.</p>\n<ul><li>Precompensation: u = −Kx + N r, with N for a DC gain of 1. An error of the model or a disturbance leaves a steady-state error.</li><li>Integrator: u = −Kx + kI∫(r − y)dt, with K and kI from the n + 1 poles of the augmented system (or from LQR). A step disturbance or an error of the model leaves no steady-state error.</li></ul>\n<p>The panel gives the final value, the error at the end, the overshoot (relative to the final value), the rise time, the settling time and the largest \\|u\\|, measured before a disturbance starts. Limits written in <b>Specifications (blank: not checked)</b> are marked ✓ when met and ✗ when not.</p>\n<p>With several outputs, <b>All outputs</b> in <b>Output followed</b> makes each output follow a reference of its own (precompensation by the inverse of the DC gain, or an integrator for each output).</p>\n<h3 id=\"64-disturbances-and-model-errors\">6.4 Disturbances and model errors</h3>\n<ul><li><b>Disturbance</b>: d is added to the input of the plant (the plant receives u + d): its <b>Kind</b> (step, sine), <b>Amplitude</b>, start time (<b>From the time</b>) and, for a sine, <b>Angular frequency</b>.</li><li><b>Plant › The plant differs from the model used in the design</b>: the plant simulated gets parameters of its own, while the design keeps the model, to test how robust a design is.</li></ul>\n<h3 id=\"65-observers\">6.5 Observers</h3>\n<p>Choose <b>Full-order observer</b> (n poles) or <b>Reduced-order observer</b> (n − p poles, p the number of outputs) in <b>Observer › Observer</b> and write its <b>Poles</b>. The observer estimates the state from the outputs y and the input u; with a control, the controller uses the estimate x̂ in place of x. <b>x̂(0)</b> is the initial estimate (empty: zero). <b>Measurement noise (standard deviation)</b> adds normal noise to the measured outputs (the same settings give the same noise).</p>\n<p>The time response draws the estimate too. The table of the poles gives those of the whole loop: the poles of the control and of the observer together (the separation theorem). The panel <b>Observer</b> gives the gain L, the poles, the error of the estimate at the end and the transfer function of the controller with the estimate. The poles of the observer can be dragged: the blue ×.</p>\n<p></p>\n<h3 id=\"66-digital-control\">6.6 Digital control</h3>\n<p>Tick <b>Digital control › Sample with a zero-order hold</b>: the controller measures at the sampling times t = kT, computes the input and holds it until the next sample, while the plant moves in continuous time.</p>\n<ul><li><b>Sampling period T</b>.</li><li><b>Design</b>: <b>In continuous time, then sampled</b> (the poles or K of the continuous-time design as they are) or <b>For the discrete-time model (poles as z)</b> (the poles written as z, 0 for deadbeat control; LQR with the cost Σ(xᵀQx + uᵀRu); a full-order prediction observer). Changing the design rewrites the poles between s and z by z = e^{sT}.</li><li><b>Delay of one sample</b>: the input computed is applied at the next sample.</li><li><b>Resolution of the A/D conversion</b>: the measured outputs are rounded to its steps.</li></ul>\n<p>The panel <b>Digital control</b> gives A_d, B_d, the z-plane with the unit circle (the eigenvalues of A_d and the poles of the sampled loop) and the pulse transfer function; the loop is stable when every pole is inside the unit circle. With the continuous-time design the time response also draws the response of the continuous-time control. <b>Update equations of the controller</b> writes the controller as a program in C or Python (<b>Copy</b>).</p>\n<p></p>\n<h3 id=\"67-several-inputs-and-outputs\">6.7 Several inputs and outputs</h3>\n<p>For a system with several inputs or outputs (the four-tank system, or matrices), the panel <b>Transfer function</b> gives the transfer function matrix G(s), its DC gain G(0) and the relative gain array Λ: a diagonal close to 1 means little interaction, elements off the diagonal far from 0 and 1 mean strong interaction. Pole placement is as in section 6.1, servo systems as in section 6.3.</p>\n<p></p>\n<h2 id=\"7-writing-the-inputs-a-summary\">7. Writing the inputs: a summary</h2>\n<table><tr><th>Field</th><th>How</th><th>Example</th></tr><tr><td>Matrices A, B, C, D, K</td><td>spaces or commas in a row, semicolons between rows</td><td><code>[0 1; -2 -3]</code></td></tr><tr><td>Vectors x(0), x̂(0)</td><td>a row or a column</td><td><code>[1; 0]</code>, <code>[1 0]</code></td></tr><tr><td>Poles</td><td>separated by commas; ± for a conjugate pair; z with the discrete-time design</td><td><code>-2, -3, -1±2j</code>, <code>0.5, 0</code></td></tr><tr><td>Weights Q, R</td><td>a matrix, or the row of its diagonal</td><td><code>[1 10 1 1]</code>, <code>[0.1]</code></td></tr><tr><td>Weights g</td><td>one element for each input</td><td><code>[1 2]</code></td></tr><tr><td>Numbers</td><td>expressions too</td><td><code>2*pi</code>, <code>sqrt(2)</code>, <code>1e-3</code></td></tr></table>\n<h2 id=\"8-design-tasks\">8. Design tasks</h2>\n<h3 id=\"81-the-kinds-of-task\">8.1 The kinds of task</h3>\n<p>Choose the kind in <b>Design task › Task</b> and enter a <b>Number</b>. Each number draws the parameters of the plant and the conditions (reference, disturbance, initial state, noise, sampling period) at random, and the same number always gives the same task: with a number for each student, each gets a task of their own.</p>\n<table><tr><th>Task</th><th>Goal</th><th>Requirements</th><th>Textbook</th></tr><tr><td>Integral servo of a DC motor</td><td>the angular velocity follows a step reference; a step disturbance is rejected</td><td>an integral servo system</td><td>Chapter 8</td></tr><tr><td>State feedback with an observer</td><td>a mass-spring-damper, only its position measured with noise, brought back to 0</td><td>a state feedback and an observer</td><td>Chapters 9, 10</td></tr><tr><td>Cart inverted pendulum (integral servo)</td><td>the cart moved to a position, the pendulum kept upright; the specifications also met by the model before linearization</td><td>an integral servo system following x</td><td>Chapters 8, 11</td></tr><tr><td>Digital control of a DC motor</td><td>the first task by a digital controller with a delay of one sample</td><td>an integral servo system, digital control</td><td>Chapter 13</td></tr></table>\n<h3 id=\"82-working-on-a-task\">8.2 Working on a task</h3>\n<ol><li>Choose the <b>Task</b> and the <b>Number</b>, then press <b>Start the task</b>: the plant and the conditions are set, and the control is removed.</li><li>The panel <b>Design task n: …</b> gives the statement, the parameters of the plant, and the table of the requirements and specifications.</li><li>Design the controller with the features of Chapter 6. Each change is graded again: ✓ for what is met, ✗ for what is not. When everything is met the panel says “All the requirements and specifications are met.”</li></ol>\n<p>Every specification is an upper limit:</p>\n<table><tr><th>Specification</th><th>How it is measured</th></tr><tr><td>Overshoot (%)</td><td>the overshoot of the output followed, relative to its final value (before the disturbance starts)</td></tr><tr><td>Settling time (2 %) (s)</td><td>the time after which it stays within ±2 % of the final value (before the disturbance starts)</td></tr><tr><td>Largest |u|</td><td>the largest absolute value of the input over the whole response</td></tr><tr><td>Error |r − y| at the end</td><td>the difference of the reference and the output at the end time</td></tr><tr><td>Largest |θ| (rad)</td><td>the largest absolute value of the angle of the pendulum</td></tr><tr><td>Time until |x| stays within 5 % of x(0) (s)</td><td>the time after which |x| ≤ 0.05 |x(0)| holds</td></tr></table>\n<p>If the parameters of the plant or the conditions of the task (input, disturbance, initial state, noise, end time, sampling) are changed, the panel says so and the task is not met; <b>Start the task</b> sets them again.</p>\n<h3 id=\"83-the-reference-design\">8.3 The reference design</h3>\n<p><b>Reference design</b> replaces your design by one that meets the task (pole placement or LQR, with an observer or sampling when the task needs one). The specifications are the performance of this reference design with some slack, so every task can be met. It is only one answer: change the poles or the weights to find designs that meet the specifications with more margin, or with a smaller \\|u\\|.</p>\n<p></p>\n<h3 id=\"84-in-a-class\">8.4 In a class</h3>\n<ul><li>Give the kind and the number of a task. Students hand in their design by <b>Copy link</b> or <b>Save</b>: the link or the file holds the task (kind and number) and the whole design, and opening it shows the same grading.</li><li>The grading is done in the browser; no marks are recorded or sent anywhere.</li></ul>\n<h2 id=\"9-saving-and-sharing\">9. Saving and sharing</h2>\n<ul><li><b>Copy link</b>: a link with the settings in its address, as <code>#lang=…&amp;s=…</code>; opening it starts with the same settings. The links of the Web edition of the textbook have the same form.</li><li><b>Save</b>, <b>Open</b>: the settings in a JSON file.</li><li>The language is chosen in the header; the settings stay as they are.</li></ul>\n<h2 id=\"10-the-textbook\">10. The textbook</h2>\n<p>Each chapter of <i>Hands-On Modern Control</i> has boxes “Try it in LambdaPhi”; in the Web edition they have links that open LambdaPhi with their settings.</p>\n<table><tr><th>Textbook</th><th>Features of LambdaPhi</th></tr><tr><td>Chapters 1–3</td><td>example systems, matrices, time response, phase plane, eigenvalues</td></tr><tr><td>Chapter 4</td><td>transfer functions, realizations in canonical forms</td></tr><tr><td>Chapters 5, 6</td><td>controllability and observability, canonical forms</td></tr><tr><td>Chapter 7</td><td>state feedback, pole placement</td></tr><tr><td>Chapter 8</td><td>servo systems, disturbances, model errors, design tasks</td></tr><tr><td>Chapters 9, 10</td><td>observers, the joined system, measurement noise</td></tr><tr><td>Chapter 11</td><td>LQR</td></tr><tr><td>Chapters 12, 13</td><td>sampling, digital control</td></tr><tr><td>Chapter 14</td><td>several inputs and outputs</td></tr></table>","ja":"<h1 id=\"lambdaphi-利用者マニュアル\">LambdaPhi 利用者マニュアル</h1>\n<p>状態空間 制御シミュレーター</p>\n<p><b>版 1.1.2</b>（2026-12-15）</p>\n<p>古賀 雅伸（Masanobu Koga）、九州工業大学（Kyushu Institute of Technology）</p>\n<p>日本語 | English</p>\n<blockquote><p>このマニュアルは、シミュレーターのボタン <b>マニュアル</b> で開くものと同じです。画面の名前は日本語表示のときのものです。スクリーンショットは GitHub で見る版にだけ入っています。</p></blockquote>\n<h2 id=\"目次\">目次</h2>\n<ul><li><a href=\"#1-はじめに\">1. はじめに</a></li><li><a href=\"#11-lambdaphi-とは\">1.1 LambdaPhi とは</a></li><li><a href=\"#12-動作環境と開き方\">1.2 動作環境と開き方</a></li><li><a href=\"#13-画面の名前の表記\">1.3 画面の名前の表記</a></li><li><a href=\"#2-クイックスタート\">2. クイックスタート</a></li><li><a href=\"#3-画面の構成\">3. 画面の構成</a></li><li><a href=\"#31-ヘッダーとツールバー\">3.1 ヘッダーとツールバー</a></li><li><a href=\"#32-設定パネル\">3.2 設定パネル</a></li><li><a href=\"#33-図とパネル\">3.3 図とパネル</a></li><li><a href=\"#4-系を設定する\">4. 系を設定する</a></li><li><a href=\"#41-例の系\">4.1 例の系</a></li><li><a href=\"#42-行列の書き方\">4.2 行列の書き方</a></li><li><a href=\"#43-伝達関数で入れる\">4.3 伝達関数で入れる</a></li><li><a href=\"#44-初期状態入力時間\">4.4 初期状態、入力、時間</a></li><li><a href=\"#5-図を読む\">5. 図を読む</a></li><li><a href=\"#51-時間応答と動き\">5.1 時間応答と動き</a></li><li><a href=\"#52-位相面\">5.2 位相面</a></li><li><a href=\"#53-固有値と安定性\">5.3 固有値と安定性</a></li><li><a href=\"#54-伝達関数\">5.4 伝達関数</a></li><li><a href=\"#55-可制御性と可観測性\">5.5 可制御性と可観測性</a></li><li><a href=\"#6-制御系を設計する\">6. 制御系を設計する</a></li><li><a href=\"#61-状態フィードバックと極配置\">6.1 状態フィードバックと極配置</a></li><li><a href=\"#62-最適制御lqr\">6.2 最適制御（LQR）</a></li><li><a href=\"#63-サーボ系\">6.3 サーボ系</a></li><li><a href=\"#64-外乱とモデルの誤差\">6.4 外乱とモデルの誤差</a></li><li><a href=\"#65-オブザーバ\">6.5 オブザーバ</a></li><li><a href=\"#66-ディジタル制御\">6.6 ディジタル制御</a></li><li><a href=\"#67-多入出力系\">6.7 多入出力系</a></li><li><a href=\"#7-入力の書き方のまとめ\">7. 入力の書き方のまとめ</a></li><li><a href=\"#8-設計課題\">8. 設計課題</a></li><li><a href=\"#81-課題の種類\">8.1 課題の種類</a></li><li><a href=\"#82-課題を解く\">8.2 課題を解く</a></li><li><a href=\"#83-参考の設計\">8.3 参考の設計</a></li><li><a href=\"#84-授業での使い方\">8.4 授業での使い方</a></li><li><a href=\"#9-保存と共有\">9. 保存と共有</a></li><li><a href=\"#10-教科書との関係\">10. 教科書との関係</a></li></ul>\n<h2 id=\"1-はじめに\">1. はじめに</h2>\n<h3 id=\"11-lambdaphi-とは\">1.1 LambdaPhi とは</h3>\n<p>LambdaPhi（λΦ：固有値 λ と遷移行列 Φ）は、ブラウザで動く状態方程式のシミュレーターです。</p>\n<p>dx/dt = A x + B u、　y = C x + D u</p>\n<p>の系を、例の系（DC モーター、ばね・質量・ダンパ、台車型倒立振子、4 タンク系）から選ぶか、行列 A、B、C、D を書いて入れ、その応答、固有値、伝達関数、可制御性と可観測性を見ます。状態フィードバック（極配置と LQR）、サーボ系、オブザーバ、ディジタル制御、多入出力系の制御を設計して、その応答をすぐに確かめられます。設計課題は、番号ごとに違う課題を出し、設計が仕様を満たすかを採点します。</p>\n<p>現代制御の講義と教科書『動かしてわかる現代制御』（Hands-On Modern Control）のために作りました。古典制御のシミュレーター SigmaOmega の姉妹のアプリです。</p>\n<h3 id=\"12-動作環境と開き方\">1.2 動作環境と開き方</h3>\n<p>1 つの HTML ファイルで、最近の Chrome、Edge、Firefox、Safari で動きます。インストールは要りません。計算はすべてブラウザの中で行い、設定をどこかへ送ることはありません。教科書の Web 版のリンクを押すと、その例や問題の設定で開きます。</p>\n<h3 id=\"13-画面の名前の表記\">1.3 画面の名前の表記</h3>\n<p>このマニュアルでは、画面に表示される名前を <b>太字</b> で書きます。設定パネルの見出しの下の項目は「見出し › 項目」と書きます（例：<b>制御 › 制御</b>）。</p>\n<h2 id=\"2-クイックスタート\">2. クイックスタート</h2>\n<ol><li><b>系 › モデル</b> で <b>台車型倒立振子</b> を選び、<b>初期状態 › x(0)</b> に <code>[0; 0.1; 0; 0]</code> と書き、<b>入力 › 種類</b> を <b>なし（零入力応答）</b> にします。振子が 0.1 rad 傾いた状態から始まります。</li><li><b>時間応答</b> と <b>動き</b> を見ます。直立の位置は不安定なので、振子は倒れます。<b>A の固有値</b> に正の実部の固有値があります。</li><li><b>制御 › 制御</b> で <b>状態フィードバック u = −Kx + v</b> を選び、<b>極</b> に <code>-2, -3, -2±1j</code> と書きます。閉ループの極がその位置になるゲイン K が求まり、振子は立ったまま戻ります。</li><li><b>系 › 線形化する前のモデルと比べる</b> に印を付けると、運動方程式そのものの応答を点線で重ねます。初期の傾きを大きくすると、線形化したモデルとの違いが見えます。</li><li><b>リンクをコピー</b> で、この設定を開くリンクを得ます。</li></ol>\n<p></p>\n<h2 id=\"3-画面の構成\">3. 画面の構成</h2>\n<h3 id=\"31-ヘッダーとツールバー\">3.1 ヘッダーとツールバー</h3>\n<p>ヘッダーには名前、言語の選択（日本語・English）、版番号があります。ツールバーのボタンは次のとおりです。</p>\n<table><tr><th>ボタン</th><th>働き</th></tr><tr><td><b>リンクをコピー</b></td><td>設定をアドレスに入れたリンクをクリップボードにコピーする</td></tr><tr><td><b>ファイルに保存</b></td><td>設定を JSON ファイルに保存する</td></tr><tr><td><b>ファイルを開く</b></td><td>保存したファイルの設定を開く</td></tr><tr><td><b>初期値に戻す</b></td><td>すべての設定を初めの値に戻す</td></tr><tr><td><b>マニュアル</b></td><td>このマニュアルを開く</td></tr></table>\n<h3 id=\"32-設定パネル\">3.2 設定パネル</h3>\n<p>左の設定パネルは上から <b>設計課題</b>、<b>系</b>、<b>初期状態</b>、<b>入力</b>、<b>制御</b>、<b>オブザーバ</b>、<b>外乱</b>、<b>制御対象</b>、<b>ディジタル制御</b>、<b>時間</b> の順に並びます。値を変えるとすぐに計算し直します。書いた式や行列が読めないときは、その下に赤い文字で理由を示します。</p>\n<h3 id=\"33-図とパネル\">3.3 図とパネル</h3>\n<p>右には次のパネルが並びます。使う機能に応じて現れるパネルもあります。</p>\n<table><tr><th>パネル</th><th>内容</th></tr><tr><td><b>設計課題 n：…</b></td><td>設計課題の文、求める構成、仕様と採点（第 8 章）</td></tr><tr><td><b>時間応答</b></td><td>状態、出力、入力の時間応答。凡例の上の印で、どれを描くかを選ぶ</td></tr><tr><td><b>動き</b></td><td>例の系の動きの絵。<b>再生</b> とスライダーで時刻を動かす</td></tr><tr><td><b>位相面</b></td><td>2 つの状態の軌道（<b>横軸</b>、<b>縦軸</b> で選ぶ）</td></tr><tr><td><b>A の固有値</b></td><td>複素平面の固有値と表、安定性の判定。制御があれば閉ループの極</td></tr><tr><td><b>状態フィードバック</b></td><td>ゲイン K、閉ループの特性多項式、|u| の最大値、サーボ系の指標、LQR の P と評価関数</td></tr><tr><td><b>オブザーバ</b></td><td>オブザーバのゲイン L、極、推定の誤差</td></tr><tr><td><b>ディジタル制御</b></td><td>A_d、B_d、z 平面、パルス伝達関数、制御器の更新式のプログラム</td></tr><tr><td><b>伝達関数</b></td><td>入力から出力までの伝達関数、極と零点、ステップ応答の指標。多入出力系では伝達関数行列</td></tr><tr><td><b>可制御性と可観測性</b></td><td>可制御行列と可観測行列のランク、固有値ごとの判定、正準形</td></tr><tr><td><b>状態方程式</b></td><td>いま使っている A、B、C、D</td></tr></table>\n<h2 id=\"4-系を設定する\">4. 系を設定する</h2>\n<h3 id=\"41-例の系\">4.1 例の系</h3>\n<p><b>系 › モデル</b> で選びます。パラメータは表の値を初めの値とし、その下の欄で変えられます。</p>\n<table><tr><th>モデル</th><th>状態</th><th>入力</th><th>出力</th><th>パラメータ</th></tr><tr><td>DC モーター</td><td>ω、i</td><td>v</td><td>ω</td><td>J、b、K、R、L</td></tr><tr><td>ばね・質量・ダンパ</td><td>x、v</td><td>f</td><td>x</td><td>m、c、k</td></tr><tr><td>台車型倒立振子</td><td>x、θ、ẋ、θ̇</td><td>f</td><td>x、θ</td><td>M、m、l、g</td></tr><tr><td>4 タンク系</td><td>h1〜h4</td><td>v1、v2</td><td>h1、h2</td><td>S、a、k、γ1、γ2、v0、g</td></tr></table>\n<p>台車型倒立振子は直立の位置で、4 タンク系は動作点で線形化したモデルです。この 2 つは <b>線形化する前のモデルと比べる</b> で、線形化する前の運動方程式の応答（ルンゲ・クッタ法）を点線で重ねられます。状態フィードバックやサーボ系を設計したときは、同じ制御器を線形化する前のモデルにもかけます。4 タンク系の状態と出力は動作点からのずれで、<b>終了時刻</b> の初めの値は 300 s です。</p>\n<p><b>行列として編集</b> を押すと、例の系の行列をそのまま写した <b>行列（A・B・C・D を入れる）</b> の系に切り替わり、要素を書き換えられます。</p>\n<h3 id=\"42-行列の書き方\">4.2 行列の書き方</h3>\n<p><b>行列（A・B・C・D を入れる）</b> を選ぶと A、B、C、D を書けます。</p>\n<ul><li>行の中は空白かコンマ、行の区切りはセミコロン：<code>[0 1; -2 -3]</code>。外側の <code>[ ]</code> は省いてもかまいません。</li><li>要素には式が使えます（<code>2*pi</code>、<code>sqrt(2)</code>、<code>1e-3</code>）。パラメータの記号は使えません。</li><li>D を空欄にすると零行列です。状態は 20 個まで使えます。</li></ul>\n<h3 id=\"43-伝達関数で入れる\">4.3 伝達関数で入れる</h3>\n<p><b>伝達関数 N(s)/D(s)</b> を選ぶと、分子と分母の係数を降べきの順に <code>[1 3 2]</code> の形で書きます。<b>実現</b> で <b>可制御正準形</b> か <b>可観測正準形</b> を選ぶと、その形の A、B、C、D になります。</p>\n<h3 id=\"44-初期状態入力時間\">4.4 初期状態、入力、時間</h3>\n<ul><li><b>初期状態 › x(0)</b>：<code>[1; 0]</code> の形（行でも列でもよい）。空欄なら零です。</li><li><b>入力 › 種類</b>：<b>なし（零入力応答）</b>、<b>ステップ</b>、<b>インパルス</b>、<b>正弦波</b>、<b>ランプ</b>。入力が複数ある系では <b>加える入力</b> で 1 つを選びます。サーボ系ではこれが目標値 r になります。</li><li><b>時間 › 終了時刻</b>：応答を計算する時間の長さです。</li></ul>\n<p>サンプル時刻での応答は、入力を作る系と結合した系の行列指数関数で厳密に計算します。</p>\n<h2 id=\"5-図を読む\">5. 図を読む</h2>\n<h3 id=\"51-時間応答と動き\">5.1 時間応答と動き</h3>\n<p><b>時間応答</b> は、選んだ量（<b>状態</b>、<b>出力</b>、<b>入力</b>）を時間に対して描きます。線形化する前のモデルの応答やオブザーバの推定値も重ねて描き、凡例に線の種類を示します。<b>動き</b> は、スライダーの時刻の状態で例の系を描きます。</p>\n<h3 id=\"52-位相面\">5.2 位相面</h3>\n<p>2 つの状態を軸にした軌道です。状態が 2 つの系では、dx/dt の向きの矢印と固有ベクトルの向きも描きます。実数の固有値の固有ベクトルに沿って始めると、その方向のまま原点に近づく（または離れる）ことが分かります。</p>\n<h3 id=\"53-固有値と安定性\">5.3 固有値と安定性</h3>\n<p><b>A の固有値</b> は固有値を複素平面に × で描き、表に実部と虚部を示します。すべての実部が負なら漸近安定です。制御があると閉ループの極を赤い × で描き、元の固有値も別の色で残します。オブザーバがあると、その極を青い × で描き、表は閉ループ全体の極になります。</p>\n<h3 id=\"54-伝達関数\">5.4 伝達関数</h3>\n<p><b>伝達関数</b> は、選んだ入力から出力までの伝達関数を、極（×）と零点（○）、s = 0 のゲインとともに示します。安定で最終値が 0 でなければ、ステップ応答の指標（立ち上がり時間（10〜90 %）、最終値に対する行き過ぎ量、行き過ぎ時間、整定時間（2 %））も示します。極と零点が同じ位置にあるときは、その入力で動かない部分か、その出力に見えない部分があることを注意します（教科書の第 6 章）。</p>\n<h3 id=\"55-可制御性と可観測性\">5.5 可制御性と可観測性</h3>\n<p>可制御行列と可観測行列、それらのランクと判定、固有値ごとの判定（PBH の判定）を示します。1 入力 1 出力の系では可制御正準形と可観測正準形を示し、<b>この行列を使う</b> でその形の系に切り替えられます。</p>\n<h2 id=\"6-制御系を設計する\">6. 制御系を設計する</h2>\n<h3 id=\"61-状態フィードバックと極配置\">6.1 状態フィードバックと極配置</h3>\n<p><b>制御 › 制御</b> で <b>状態フィードバック u = −Kx + v</b> を選びます。<b>ゲイン K</b> の求め方は次の 3 つです。</p>\n<ul><li><b>極配置</b>：<b>極</b> に閉ループの極を <code>-2, -3, -1±2j</code> の形で書きます（± は共役な対）。1 入力の系ではアッカーマンの式で K を求めます。極は固有値の図の赤い × をドラッグしても動かせます。</li><li><b>直接入れる</b>：K を行列で書きます。</li><li><b>LQR（重み Q，R）</b>：6.2 節。</li></ul>\n<p>上で設定した入力は v になり、−Kx に加わります。<b>状態フィードバック</b> のパネルに K、閉ループの特性多項式 det(sI − A + BK)、\\|u\\| の最大値を示します。</p>\n<p>入力が複数の系では、<b>入力が複数のとき</b> で <b>見つかった最小のゲイン</b>（いくつかの方法で求めた K のうちフロベニウスノルムが最小のもの）か <b>入力を重み g でまとめる</b>（u = g w として 1 入力にまとめ、K = g k。教科書の方法）を選びます。</p>\n<p></p>\n<h3 id=\"62-最適制御lqr\">6.2 最適制御（LQR）</h3>\n<p><b>ゲイン K</b> で <b>LQR（重み Q，R）</b> を選び、評価関数 J = ∫(xᵀQx + uᵀRu)dt の重み Q（状態）と R（入力）を書きます。行列で書くか、対角要素の行 <code>[1 10 1 1]</code> で書きます。リッカチ方程式の解 P、x(0) からの最小の評価関数 J = x(0)ᵀP x(0)、1 入力の系では還送差 |1 + K(jωI − A)⁻¹B| の最小値（1 以上になる円条件）を示します。積分器のサーボ系では Q は n + 1 行で、最後の行が偏差の積分の重みです。</p>\n<h3 id=\"63-サーボ系\">6.3 サーボ系</h3>\n<p><b>制御 › 制御</b> で <b>サーボ系（前置補償）</b> か <b>サーボ系（積分器）</b> を選びます。<b>入力</b> が目標値 r になり、<b>追従させる出力</b> の出力を r に追従させます。</p>\n<ul><li>前置補償：u = −Kx + N r。N は直流ゲインが 1 になるように決めます。モデルの誤差や外乱があると定常偏差が残ります。</li><li>積分器：u = −Kx + kI∫(r − y)dt。拡大系の n + 1 個の極（または LQR）で K と kI を決めます。ステップ状の外乱やモデルの誤差があっても定常偏差が 0 になります。</li></ul>\n<p>パネルには最終値、終端の偏差、行き過ぎ量（最終値に対する）、立ち上がり時間、整定時間、\\|u\\| の最大値を示します。外乱があるときは、外乱が始まる前の応答で測ります。<b>仕様（空欄なら調べない）</b> に上限を書くと、満たせば ✓、満たさなければ ✗ を付けます。</p>\n<p>多出力の系では <b>追従させる出力</b> で <b>すべての出力</b> を選ぶと、出力ごとに目標値を与えるサーボ系（直流ゲインの逆行列による前置補償、または出力ごとの積分器）になります。</p>\n<h3 id=\"64-外乱とモデルの誤差\">6.4 外乱とモデルの誤差</h3>\n<ul><li><b>外乱</b>：制御対象の入力に d を加えます（制御対象は u + d を受け取る）。<b>種類</b>（ステップ、正弦波）、<b>振幅</b>、<b>加え始める時刻</b>、正弦波の <b>角周波数</b> を設定します。</li><li><b>制御対象 › 制御対象を設計に使うモデルと別にする</b>：シミュレーションする制御対象のパラメータを、設計に使うモデルとは別に変えられます。設計の頑健さを確かめるのに使います。</li></ul>\n<h3 id=\"65-オブザーバ\">6.5 オブザーバ</h3>\n<p><b>オブザーバ › オブザーバ</b> で <b>同一次元オブザーバ</b>（n 個の極）か <b>最小次元オブザーバ</b>（n − p 個の極、p は出力の数）を選び、<b>極</b> を書きます。オブザーバは出力 y と入力 u から状態を推定し、制御があれば制御器は x の代わりに推定値 x̂ を使います。<b>x̂(0)</b> は推定値の初期値です（空欄なら零）。<b>測定ノイズ（標準偏差）</b> で、測る出力に正規分布の雑音を加えます（同じ設定なら同じ雑音）。</p>\n<p>時間応答には推定値を細い線で重ねます。<b>A の固有値</b> の表は閉ループ全体の極（制御の極とオブザーバの極を合わせたもの、分離定理）になります。<b>オブザーバ</b> のパネルにゲイン L、極、終端の推定の誤差、推定値を使った制御器の伝達関数を示します。オブザーバの極は青い × をドラッグして動かせます。</p>\n<p></p>\n<h3 id=\"66-ディジタル制御\">6.6 ディジタル制御</h3>\n<p><b>ディジタル制御 › 零次ホールドでサンプリングする</b> に印を付けると、制御器はサンプリング時刻 t = kT に測って入力を計算し、次のサンプルまで保ちます。制御対象は連続時間で動きます。</p>\n<ul><li><b>サンプリング周期 T</b>。</li><li><b>設計</b>：<b>連続時間で設計してサンプリング</b>（連続時間の極や K をそのまま使う）か、<b>離散時間のモデルで設計（極は z）</b>（極を z で書く。0 を並べると有限整定。LQR は Σ(xᵀQx + uᵀRu) の評価関数。オブザーバは予測型の同一次元オブザーバ）。設計を切り替えると、極を s と z の間で z = e^{sT} により書き換えます。</li><li><b>1 サンプルの遅れ</b>：計算した入力を次のサンプルで加えます。</li><li><b>A/D 変換の分解能</b>：測る出力をその刻みに丸めます。</li></ul>\n<p><b>ディジタル制御</b> のパネルに A_d、B_d、単位円を描いた z 平面（A_d の固有値と、サンプリングした閉ループの極）、パルス伝達関数を示します。すべての極が単位円の中にあれば安定です。連続時間で設計したときは、連続時間の制御の応答を時間応答に重ねます。<b>制御器の更新式</b> は、この制御器を C か Python のプログラムとして書き出します（<b>コピー</b>）。</p>\n<p></p>\n<h3 id=\"67-多入出力系\">6.7 多入出力系</h3>\n<p>入力や出力が複数の系（4 タンク系、または行列で入れた系）では、<b>伝達関数</b> のパネルが伝達関数行列 G(s)、その直流ゲイン G(0)、相対ゲイン行列 Λ を示します。Λ の対角要素が 1 に近ければ干渉は小さく、対角以外の要素が 0 と 1 から離れていれば干渉が強いことを表します。極配置は 6.1 節、サーボ系は 6.3 節のとおりです。</p>\n<p></p>\n<h2 id=\"7-入力の書き方のまとめ\">7. 入力の書き方のまとめ</h2>\n<table><tr><th>欄</th><th>書き方</th><th>例</th></tr><tr><td>行列 A、B、C、D、K</td><td>行は空白かコンマ、行の区切りはセミコロン</td><td><code>[0 1; -2 -3]</code></td></tr><tr><td>ベクトル x(0)、x̂(0)</td><td>行でも列でもよい</td><td><code>[1; 0]</code>、<code>[1 0]</code></td></tr><tr><td>極</td><td>コンマで区切る。± は共役な対。離散時間の設計では z</td><td><code>-2, -3, -1±2j</code>、<code>0.5, 0</code></td></tr><tr><td>重み Q、R</td><td>行列か、対角要素の行</td><td><code>[1 10 1 1]</code>、<code>[0.1]</code></td></tr><tr><td>重み g</td><td>入力の数の要素</td><td><code>[1 2]</code></td></tr><tr><td>数</td><td>式も使える</td><td><code>2*pi</code>、<code>sqrt(2)</code>、<code>1e-3</code></td></tr></table>\n<h2 id=\"8-設計課題\">8. 設計課題</h2>\n<h3 id=\"81-課題の種類\">8.1 課題の種類</h3>\n<p><b>設計課題 › 課題</b> で種類を選び、<b>番号</b> を入れます。番号ごとに制御対象のパラメータと条件（目標値、外乱、初期状態、雑音、サンプリング周期）が乱数で変わり、同じ番号はいつも同じ課題になります。学生ごとに番号を割り当てれば、それぞれ違う課題を出せます。</p>\n<table><tr><th>課題</th><th>内容</th><th>求める構成</th><th>教科書</th></tr><tr><td>DC モーターの積分型サーボ系</td><td>角速度をステップ状の目標値に追従させ、ステップ状の外乱を除去する</td><td>積分型サーボ系</td><td>第 8 章</td></tr><tr><td>オブザーバを使う状態フィードバック</td><td>位置だけを雑音つきで測るばね・質量・ダンパ系を、初期状態から 0 に戻す</td><td>状態フィードバックとオブザーバ</td><td>第 9、10 章</td></tr><tr><td>台車型倒立振子（積分型サーボ系）</td><td>振子を倒さずに台車を目標の位置まで動かす。線形化する前のモデルでも仕様を満たす</td><td>積分型サーボ系、追従させる出力は x</td><td>第 8、11 章</td></tr><tr><td>DC モーターのディジタル制御</td><td>1 サンプルの遅れがあるディジタル制御器で、1 番目の課題と同じことをする</td><td>積分型サーボ系とディジタル制御</td><td>第 13 章</td></tr></table>\n<h3 id=\"82-課題を解く\">8.2 課題を解く</h3>\n<ol><li><b>課題</b> と <b>番号</b> を選び、<b>課題を始める</b> を押します。制御対象と条件が設定され、制御は外れます。</li><li><b>設計課題 n：…</b> のパネルに課題の文、制御対象のパラメータ、求める構成と仕様の表が出ます。</li><li>第 6 章の機能で制御器を設計します。設定を変えるたびに採点し直し、満たした項目に ✓、満たしていない項目に ✗ を付けます。すべて満たすと「構成と仕様をすべて満たしている．」と表示します。</li></ol>\n<p>仕様はすべて上限です。</p>\n<table><tr><th>仕様</th><th>測り方</th></tr><tr><td>行き過ぎ量（%）</td><td>追従させる出力の最終値に対する行き過ぎ量（外乱が始まる前の応答）</td></tr><tr><td>整定時間（2 %）（s）</td><td>最終値の ±2 % に収まるまでの時間（外乱が始まる前の応答）</td></tr><tr><td>|u| の最大値</td><td>応答の全体での入力の絶対値の最大値</td></tr><tr><td>終端の偏差 |r − y|</td><td>終了時刻での目標値と出力の差</td></tr><tr><td>|θ| の最大値（rad）</td><td>振子の角度の絶対値の最大値</td></tr><tr><td>|x| が x(0) の 5 % 以内に収まるまでの時間（s）</td><td>それ以後ずっと |x| ≤ 0.05|x(0)| となる時刻</td></tr></table>\n<p>制御対象のパラメータや課題の条件（入力、外乱、初期状態、雑音、終了時刻、サンプリング）を変えると、パネルに「制御対象または課題の条件が変わっている」と表示し、合格になりません。<b>課題を始める</b> で設定し直せます。</p>\n<h3 id=\"83-参考の設計\">8.3 参考の設計</h3>\n<p><b>参考の設計</b> を押すと、設計を課題を満たす 1 つの設計（極配置か LQR、必要ならオブザーバやサンプリング）に置き換えます。仕様は、この参考の設計の応答に余裕を持たせて決めているので、どの課題も満たす設計があります。参考の設計は答えの 1 つにすぎません。極や重みを変えて、仕様をより余裕を持って満たす設計や、\\|u\\| がより小さい設計を探してください。</p>\n<p></p>\n<h3 id=\"84-授業での使い方\">8.4 授業での使い方</h3>\n<ul><li>課題の種類と番号を指定して出題します。設計したら <b>リンクをコピー</b> か <b>ファイルに保存</b> で提出させます。リンクやファイルには課題（種類と番号）と設計がすべて入っているので、開けば同じ採点が表示されます。</li><li>採点はブラウザの中で行い、成績を記録したり送ったりはしません。</li></ul>\n<h2 id=\"9-保存と共有\">9. 保存と共有</h2>\n<ul><li><b>リンクをコピー</b>：設定を <code>#lang=…&amp;s=…</code> の形でアドレスに入れたリンクを作ります。そのリンクを開くと同じ設定で始まります。教科書の Web 版のリンクも同じ形です。</li><li><b>ファイルに保存</b>、<b>ファイルを開く</b>：設定を JSON ファイルに保存し、また開きます。</li><li>言語はヘッダーで切り替えます。設定はそのまま残ります。</li></ul>\n<h2 id=\"10-教科書との関係\">10. 教科書との関係</h2>\n<p>教科書『動かしてわかる現代制御』の各章には「LambdaPhi で試す」の枠があり、Web 版ではその設定で LambdaPhi を開くリンクが付きます。</p>\n<table><tr><th>教科書</th><th>LambdaPhi の機能</th></tr><tr><td>第 1〜3 章</td><td>例の系、行列の入力、時間応答、位相面、固有値</td></tr><tr><td>第 4 章</td><td>伝達関数、正準形での実現</td></tr><tr><td>第 5、6 章</td><td>可制御性と可観測性、正準形</td></tr><tr><td>第 7 章</td><td>状態フィードバック、極配置</td></tr><tr><td>第 8 章</td><td>サーボ系、外乱、モデルの誤差、設計課題</td></tr><tr><td>第 9、10 章</td><td>オブザーバ、併合系、測定ノイズ</td></tr><tr><td>第 11 章</td><td>LQR</td></tr><tr><td>第 12、13 章</td><td>サンプリング、ディジタル制御</td></tr><tr><td>第 14 章</td><td>多入出力系</td></tr></table>"};
+  var MANUAL = {"en":"<h1 id=\"lambdaphi-user-manual\">LambdaPhi User Manual</h1>\n<p>State-Space Control Simulator</p>\n<p><b>Version 1.1.3</b> (2026-12-15)</p>\n<p>Masanobu Koga, Kyushu Institute of Technology</p>\n<p>日本語 | English</p>\n<blockquote><p>This manual is the one the button <b>Manual</b> of the simulator opens. The names of the screen are those of the English page. The screenshots are only in the version shown on GitHub.</p></blockquote>\n<h2 id=\"contents\">Contents</h2>\n<ul><li><a href=\"#1-introduction\">1. Introduction</a></li><li><a href=\"#11-what-lambdaphi-is\">1.1 What LambdaPhi is</a></li><li><a href=\"#12-what-it-runs-on\">1.2 What it runs on</a></li><li><a href=\"#13-how-names-are-written\">1.3 How names are written</a></li><li><a href=\"#2-quick-start\">2. Quick start</a></li><li><a href=\"#3-the-screen\">3. The screen</a></li><li><a href=\"#31-the-header-and-the-toolbar\">3.1 The header and the toolbar</a></li><li><a href=\"#32-the-settings\">3.2 The settings</a></li><li><a href=\"#33-the-panels\">3.3 The panels</a></li><li><a href=\"#4-setting-up-the-system\">4. Setting up the system</a></li><li><a href=\"#41-the-example-systems\">4.1 The example systems</a></li><li><a href=\"#42-writing-matrices\">4.2 Writing matrices</a></li><li><a href=\"#43-entering-a-transfer-function\">4.3 Entering a transfer function</a></li><li><a href=\"#44-initial-state-input-and-time\">4.4 Initial state, input and time</a></li><li><a href=\"#5-reading-the-panels\">5. Reading the panels</a></li><li><a href=\"#51-time-response-and-motion\">5.1 Time response and motion</a></li><li><a href=\"#52-phase-plane\">5.2 Phase plane</a></li><li><a href=\"#53-eigenvalues-and-stability\">5.3 Eigenvalues and stability</a></li><li><a href=\"#54-transfer-function\">5.4 Transfer function</a></li><li><a href=\"#55-controllability-and-observability\">5.5 Controllability and observability</a></li><li><a href=\"#6-designing-control\">6. Designing control</a></li><li><a href=\"#61-state-feedback-and-pole-placement\">6.1 State feedback and pole placement</a></li><li><a href=\"#62-optimal-control-lqr\">6.2 Optimal control (LQR)</a></li><li><a href=\"#63-servo-systems\">6.3 Servo systems</a></li><li><a href=\"#64-disturbances-and-model-errors\">6.4 Disturbances and model errors</a></li><li><a href=\"#65-observers\">6.5 Observers</a></li><li><a href=\"#66-digital-control\">6.6 Digital control</a></li><li><a href=\"#67-several-inputs-and-outputs\">6.7 Several inputs and outputs</a></li><li><a href=\"#7-writing-the-inputs-a-summary\">7. Writing the inputs: a summary</a></li><li><a href=\"#8-design-tasks\">8. Design tasks</a></li><li><a href=\"#81-the-kinds-of-task\">8.1 The kinds of task</a></li><li><a href=\"#82-working-on-a-task\">8.2 Working on a task</a></li><li><a href=\"#83-the-reference-design\">8.3 The reference design</a></li><li><a href=\"#84-in-a-class\">8.4 In a class</a></li><li><a href=\"#9-saving-and-sharing\">9. Saving and sharing</a></li><li><a href=\"#10-the-textbook\">10. The textbook</a></li></ul>\n<h2 id=\"1-introduction\">1. Introduction</h2>\n<h3 id=\"11-what-lambdaphi-is\">1.1 What LambdaPhi is</h3>\n<p>LambdaPhi (λΦ: the eigenvalues λ and the transition matrix Φ) is a simulator of state equations that runs in the browser. You pick a system</p>\n<p>dx/dt = A x + B u,   y = C x + D u</p>\n<p>from the examples (a DC motor, a mass-spring-damper, a cart inverted pendulum, a four-tank system) or write its matrices A, B, C, D, and see its response, its eigenvalues, its transfer function, its controllability and observability. You can design a state feedback (pole placement and LQR), a servo system, an observer, digital control and the control of systems with several inputs and outputs, and see the response at once. The design tasks give a different task for each number and grade whether a design meets its specifications.</p>\n<p>It was made for a course of modern control and the textbook <i>Hands-On Modern Control</i>. It is the sister app of SigmaOmega, the simulator of classical control.</p>\n<h3 id=\"12-what-it-runs-on\">1.2 What it runs on</h3>\n<p>It is one HTML file and runs in a recent Chrome, Edge, Firefox or Safari, with nothing to install. Everything is computed in the browser; the settings are sent nowhere. A link of the Web edition of the textbook opens it with the settings of its example or problem.</p>\n<h3 id=\"13-how-names-are-written\">1.3 How names are written</h3>\n<p>The names shown on the screen are written in <b>bold</b>. An item under a heading of the settings is written “heading › item” (for example <b>Control › Control</b>).</p>\n<h2 id=\"2-quick-start\">2. Quick start</h2>\n<ol><li>Choose <b>Cart inverted pendulum</b> in <b>System › Model</b> and write <code>[0; 0.1; 0; 0]</code> in <b>Initial state › x(0)</b>, and choose <b>None (zero-input response)</b> in <b>Input › Kind</b>: the pendulum starts tilted by 0.1 rad.</li><li>Look at <b>Time response</b> and <b>Motion</b>: the upright position is unstable and the pendulum falls. <b>Eigenvalues of A</b> has an eigenvalue with a positive real part.</li><li>Choose <b>State feedback u = −Kx + v</b> in <b>Control › Control</b> and write <code>-2, -3, -2±1j</code> in <b>Poles</b>. The gain K that puts the poles of the closed loop there is found, and the pendulum comes back upright.</li><li>Tick <b>System › Compare with the model before linearization</b> to draw the response of the equations of motion themselves, dotted. Tilt the pendulum more to see them part from the linearized model.</li><li><b>Copy link</b> gives a link that opens these settings.</li></ol>\n<p></p>\n<h2 id=\"3-the-screen\">3. The screen</h2>\n<h3 id=\"31-the-header-and-the-toolbar\">3.1 The header and the toolbar</h3>\n<p>The header has the name, the choice of the language (日本語, English) and the version. The buttons of the toolbar:</p>\n<table><tr><th>Button</th><th>What it does</th></tr><tr><td><b>Copy link</b></td><td>copies a link holding the settings in its address</td></tr><tr><td><b>Save</b></td><td>saves the settings in a JSON file</td></tr><tr><td><b>Open</b></td><td>opens the settings of a saved file</td></tr><tr><td><b>Reset</b></td><td>puts every setting back to its first value</td></tr><tr><td><b>Manual</b></td><td>opens this manual</td></tr></table>\n<h3 id=\"32-the-settings\">3.2 The settings</h3>\n<p>The settings on the left are, from the top, <b>Design task</b>, <b>System</b>, <b>Initial state</b>, <b>Input</b>, <b>Control</b>, <b>Observer</b>, <b>Disturbance</b>, <b>Plant</b>, <b>Digital control</b> and <b>Time</b>. Everything is computed again at each change. When an expression or a matrix cannot be read, the reason is shown under it in red.</p>\n<h3 id=\"33-the-panels\">3.3 The panels</h3>\n<p>The panels on the right; some appear with the features that use them.</p>\n<table><tr><th>Panel</th><th>What it shows</th></tr><tr><td><b>Design task n: …</b></td><td>the statement of a design task, its requirements and specifications, graded (Chapter 8)</td></tr><tr><td><b>Time response</b></td><td>the states, outputs and inputs against time; the boxes above choose which are drawn</td></tr><tr><td><b>Motion</b></td><td>a picture of the example system moving; <b>Play</b> and the slider move the time</td></tr><tr><td><b>Phase plane</b></td><td>the trajectory of two states (chosen in <b>Horizontal</b> and <b>Vertical</b>)</td></tr><tr><td><b>Eigenvalues of A</b></td><td>the eigenvalues in the complex plane and in a table, and the stability; with a control, the poles of the closed loop</td></tr><tr><td><b>State feedback</b></td><td>the gain K, the characteristic polynomial of the closed loop, the largest |u|, the measures of a servo system, P and the cost of LQR</td></tr><tr><td><b>Observer</b></td><td>the gain L of the observer, its poles, the error of the estimate</td></tr><tr><td><b>Digital control</b></td><td>A_d, B_d, the z-plane, the pulse transfer function, the controller as a program</td></tr><tr><td><b>Transfer function</b></td><td>the transfer function from an input to an output, its poles and zeros, the measures of the step response; with several inputs and outputs, the transfer function matrix</td></tr><tr><td><b>Controllability and observability</b></td><td>the ranks of the controllability and observability matrices, the test of each eigenvalue, the canonical forms</td></tr><tr><td><b>State equation</b></td><td>the A, B, C, D in use</td></tr></table>\n<h2 id=\"4-setting-up-the-system\">4. Setting up the system</h2>\n<h3 id=\"41-the-example-systems\">4.1 The example systems</h3>\n<p>Choose one in <b>System › Model</b>. The parameters start at the values of the table and can be changed below it.</p>\n<table><tr><th>Model</th><th>States</th><th>Inputs</th><th>Outputs</th><th>Parameters</th></tr><tr><td>DC motor</td><td>ω, i</td><td>v</td><td>ω</td><td>J, b, K, R, L</td></tr><tr><td>Mass-spring-damper</td><td>x, v</td><td>f</td><td>x</td><td>m, c, k</td></tr><tr><td>Cart inverted pendulum</td><td>x, θ, ẋ, θ̇</td><td>f</td><td>x, θ</td><td>M, m, l, g</td></tr><tr><td>Four-tank system</td><td>h1 … h4</td><td>v1, v2</td><td>h1, h2</td><td>S, a, k, γ1, γ2, v0, g</td></tr></table>\n<p>The cart inverted pendulum is linearized about the upright position, the four-tank system about its operating point. For these two, <b>Compare with the model before linearization</b> draws the response of the equations of motion before linearization (Runge–Kutta), dotted. With a state feedback or a servo system, the same controller acts on that model too. The states and outputs of the four-tank system are the deviations from the operating point, and its <b>End time</b> starts at 300 s.</p>\n<p><b>Edit as matrices</b> switches to the system <b>Matrices (enter A, B, C, D)</b> with the matrices of the example copied, to be edited.</p>\n<h3 id=\"42-writing-matrices\">4.2 Writing matrices</h3>\n<p>With <b>Matrices (enter A, B, C, D)</b> you write A, B, C, D:</p>\n<ul><li>spaces or commas between the elements of a row, semicolons between rows: <code>[0 1; -2 -3]</code> (the outer <code>[ ]</code> may be left out);</li><li>elements may be expressions (<code>2*pi</code>, <code>sqrt(2)</code>, <code>1e-3</code>), but not the symbols of parameters;</li><li>an empty D is a zero matrix. Up to 20 states.</li></ul>\n<h3 id=\"43-entering-a-transfer-function\">4.3 Entering a transfer function</h3>\n<p>With <b>Transfer function N(s)/D(s)</b> you write the coefficients of the numerator and the denominator in descending powers of s, as <code>[1 3 2]</code>. <b>Realization</b> chooses <b>Controllable canonical form</b> or <b>Observable canonical form</b> for A, B, C, D.</p>\n<h3 id=\"44-initial-state-input-and-time\">4.4 Initial state, input and time</h3>\n<ul><li><b>Initial state › x(0)</b>: as <code>[1; 0]</code> (a row or a column). Empty: zero.</li><li><b>Input › Kind</b>: <b>None (zero-input response)</b>, <b>Step</b>, <b>Impulse</b>, <b>Sine</b>, <b>Ramp</b>. With several inputs, <b>Applied to</b> chooses one. In a servo system the input is the reference r.</li><li><b>Time › End time</b>: how long the response is computed.</li></ul>\n<p>The response at the sampling times is exact: it is computed with the matrix exponential of the system joined with the system that makes the input.</p>\n<h2 id=\"5-reading-the-panels\">5. Reading the panels</h2>\n<h3 id=\"51-time-response-and-motion\">5.1 Time response and motion</h3>\n<p><b>Time response</b> draws the quantities chosen (<b>States</b>, <b>Outputs</b>, <b>Inputs</b>) against time. The response of the model before linearization and the estimate of an observer are drawn over them; the legend gives the kind of each line. <b>Motion</b> draws the example system in the state at the time of the slider.</p>\n<h3 id=\"52-phase-plane\">5.2 Phase plane</h3>\n<p>The trajectory with two states as axes. For a system of two states, arrows show the direction of dx/dt and lines the directions of the eigenvectors: starting on the eigenvector of a real eigenvalue, the state moves towards the origin (or away from it) along that direction.</p>\n<h3 id=\"53-eigenvalues-and-stability\">5.3 Eigenvalues and stability</h3>\n<p><b>Eigenvalues of A</b> draws the eigenvalues as × in the complex plane and gives their real and imaginary parts in a table. The system is asymptotically stable when every real part is negative. With a control, the poles of the closed loop are the red ×, and the eigenvalues of A are kept in another colour. With an observer its poles are the blue ×, and the table gives the poles of the whole loop.</p>\n<h3 id=\"54-transfer-function\">5.4 Transfer function</h3>\n<p><b>Transfer function</b> gives the transfer function from the input to the output chosen, with its poles (×), zeros (○) and gain at s = 0. For a stable system with a nonzero final value it gives the measures of the step response: rise time (10–90 %), overshoot relative to the final value, peak time and settling time (2 %). When a pole and a zero are at the same place it says that a part of the system is not moved by this input or not seen in this output (Chapter 6 of the textbook).</p>\n<h3 id=\"55-controllability-and-observability\">5.5 Controllability and observability</h3>\n<p>The controllability and observability matrices, their ranks and the conclusions, and the test of each eigenvalue (the PBH test). For one input and one output it also gives the controllable and observable canonical forms; <b>Use these matrices</b> switches to that form.</p>\n<h2 id=\"6-designing-control\">6. Designing control</h2>\n<h3 id=\"61-state-feedback-and-pole-placement\">6.1 State feedback and pole placement</h3>\n<p>Choose <b>State feedback u = −Kx + v</b> in <b>Control › Control</b>. <b>Gain K</b> is found in one of three ways:</p>\n<ul><li><b>Pole placement</b>: write the poles of the closed loop in <b>Poles</b> as <code>-2, -3, -1±2j</code> (± gives a conjugate pair). For one input K is found by Ackermann's formula. The poles can also be dragged: the red × in the plot of the eigenvalues.</li><li><b>Enter K</b>: write K as a matrix.</li><li><b>LQR (weights Q, R)</b>: section 6.2.</li></ul>\n<p>The input set above becomes v, added to −Kx. The panel <b>State feedback</b> gives K, the characteristic polynomial det(sI − A + BK) of the closed loop and the largest \\|u\\|.</p>\n<p>With several inputs, <b>Several inputs</b> chooses <b>The smallest gain found</b> (of the gains found by several methods, the one of the smallest Frobenius norm) or <b>Join the inputs by weights g</b> (u = g w joins the inputs into one, and K = g k: the method of the textbook).</p>\n<p></p>\n<h3 id=\"62-optimal-control-lqr\">6.2 Optimal control (LQR)</h3>\n<p>Choose <b>LQR (weights Q, R)</b> in <b>Gain K</b> and write the weights of the cost J = ∫(xᵀQx + uᵀRu)dt: Q of the states and R of the inputs, as matrices or as the rows of their diagonals (<code>[1 10 1 1]</code>). The panel gives the solution P of the Riccati equation, the least cost J = x(0)ᵀP x(0) from x(0) and, for one input, the smallest return difference |1 + K(jωI − A)⁻¹B| (at least 1: the circle condition). In a servo system with an integrator Q has n + 1 rows, the last for the integral of the error.</p>\n<h3 id=\"63-servo-systems\">6.3 Servo systems</h3>\n<p>Choose <b>Servo: precompensation</b> or <b>Servo: integrator</b> in <b>Control › Control</b>. The <b>Input</b> becomes the reference r, followed by the output chosen in <b>Output followed</b>.</p>\n<ul><li>Precompensation: u = −Kx + N r, with N for a DC gain of 1. An error of the model or a disturbance leaves a steady-state error.</li><li>Integrator: u = −Kx + kI∫(r − y)dt, with K and kI from the n + 1 poles of the augmented system (or from LQR). A step disturbance or an error of the model leaves no steady-state error.</li></ul>\n<p>The panel gives the final value, the error at the end, the overshoot (relative to the final value), the rise time, the settling time and the largest \\|u\\|, measured before a disturbance starts. Limits written in <b>Specifications (blank: not checked)</b> are marked ✓ when met and ✗ when not.</p>\n<p>With several outputs, <b>All outputs</b> in <b>Output followed</b> makes each output follow a reference of its own (precompensation by the inverse of the DC gain, or an integrator for each output).</p>\n<h3 id=\"64-disturbances-and-model-errors\">6.4 Disturbances and model errors</h3>\n<ul><li><b>Disturbance</b>: d is added to the input of the plant (the plant receives u + d): its <b>Kind</b> (step, sine), <b>Amplitude</b>, start time (<b>From the time</b>) and, for a sine, <b>Angular frequency</b>.</li><li><b>Plant › The plant differs from the model used in the design</b>: the plant simulated gets parameters of its own, while the design keeps the model, to test how robust a design is.</li></ul>\n<h3 id=\"65-observers\">6.5 Observers</h3>\n<p>Choose <b>Full-order observer</b> (n poles) or <b>Reduced-order observer</b> (n − p poles, p the number of outputs) in <b>Observer › Observer</b> and write its <b>Poles</b>. The observer estimates the state from the outputs y and the input u; with a control, the controller uses the estimate x̂ in place of x. <b>x̂(0)</b> is the initial estimate (empty: zero). <b>Measurement noise (standard deviation)</b> adds normal noise to the measured outputs (the same settings give the same noise).</p>\n<p>The time response draws the estimate too. The table of the poles gives those of the whole loop: the poles of the control and of the observer together (the separation theorem). The panel <b>Observer</b> gives the gain L, the poles, the error of the estimate at the end and the transfer function of the controller with the estimate. The poles of the observer can be dragged: the blue ×.</p>\n<p></p>\n<h3 id=\"66-digital-control\">6.6 Digital control</h3>\n<p>Tick <b>Digital control › Sample with a zero-order hold</b>: the controller measures at the sampling times t = kT, computes the input and holds it until the next sample, while the plant moves in continuous time.</p>\n<ul><li><b>Sampling period T</b>.</li><li><b>Design</b>: <b>In continuous time, then sampled</b> (the poles or K of the continuous-time design as they are) or <b>For the discrete-time model (poles as z)</b> (the poles written as z, 0 for deadbeat control; LQR with the cost Σ(xᵀQx + uᵀRu); a full-order prediction observer). Changing the design rewrites the poles between s and z by z = e^{sT}.</li><li><b>Delay of one sample</b>: the input computed is applied at the next sample.</li><li><b>Resolution of the A/D conversion</b>: the measured outputs are rounded to its steps.</li></ul>\n<p>The panel <b>Digital control</b> gives A_d, B_d, the z-plane with the unit circle (the eigenvalues of A_d and the poles of the sampled loop) and the pulse transfer function; the loop is stable when every pole is inside the unit circle. With the continuous-time design the time response also draws the response of the continuous-time control. <b>Update equations of the controller</b> writes the controller as a program in C or Python (<b>Copy</b>).</p>\n<p></p>\n<h3 id=\"67-several-inputs-and-outputs\">6.7 Several inputs and outputs</h3>\n<p>For a system with several inputs or outputs (the four-tank system, or matrices), the panel <b>Transfer function</b> gives the transfer function matrix G(s), its DC gain G(0) and the relative gain array Λ: a diagonal close to 1 means little interaction, elements off the diagonal far from 0 and 1 mean strong interaction. Pole placement is as in section 6.1, servo systems as in section 6.3.</p>\n<p></p>\n<h2 id=\"7-writing-the-inputs-a-summary\">7. Writing the inputs: a summary</h2>\n<table><tr><th>Field</th><th>How</th><th>Example</th></tr><tr><td>Matrices A, B, C, D, K</td><td>spaces or commas in a row, semicolons between rows</td><td><code>[0 1; -2 -3]</code></td></tr><tr><td>Vectors x(0), x̂(0)</td><td>a row or a column</td><td><code>[1; 0]</code>, <code>[1 0]</code></td></tr><tr><td>Poles</td><td>separated by commas; ± for a conjugate pair; z with the discrete-time design</td><td><code>-2, -3, -1±2j</code>, <code>0.5, 0</code></td></tr><tr><td>Weights Q, R</td><td>a matrix, or the row of its diagonal</td><td><code>[1 10 1 1]</code>, <code>[0.1]</code></td></tr><tr><td>Weights g</td><td>one element for each input</td><td><code>[1 2]</code></td></tr><tr><td>Numbers</td><td>expressions too</td><td><code>2*pi</code>, <code>sqrt(2)</code>, <code>1e-3</code></td></tr></table>\n<h2 id=\"8-design-tasks\">8. Design tasks</h2>\n<h3 id=\"81-the-kinds-of-task\">8.1 The kinds of task</h3>\n<p>Choose the kind in <b>Design task › Task</b> and enter a <b>Number</b>. Each number draws the parameters of the plant and the conditions (reference, disturbance, initial state, noise, sampling period) at random, and the same number always gives the same task: with a number for each student, each gets a task of their own.</p>\n<table><tr><th>Task</th><th>Goal</th><th>Requirements</th><th>Textbook</th></tr><tr><td>Integral servo of a DC motor</td><td>the angular velocity follows a step reference; a step disturbance is rejected</td><td>an integral servo system</td><td>Chapter 8</td></tr><tr><td>State feedback with an observer</td><td>a mass-spring-damper, only its position measured with noise, brought back to 0</td><td>a state feedback and an observer</td><td>Chapters 9, 10</td></tr><tr><td>Cart inverted pendulum (integral servo)</td><td>the cart moved to a position, the pendulum kept upright; the specifications also met by the model before linearization</td><td>an integral servo system following x</td><td>Chapters 8, 11</td></tr><tr><td>Digital control of a DC motor</td><td>the first task by a digital controller with a delay of one sample</td><td>an integral servo system, digital control</td><td>Chapter 13</td></tr></table>\n<h3 id=\"82-working-on-a-task\">8.2 Working on a task</h3>\n<ol><li>Choose the <b>Task</b> and the <b>Number</b>, then press <b>Start the task</b>: the plant and the conditions are set, and the control is removed.</li><li>The panel <b>Design task n: …</b> gives the statement, the parameters of the plant, and the table of the requirements and specifications.</li><li>Design the controller with the features of Chapter 6. Each change is graded again: ✓ for what is met, ✗ for what is not. When everything is met the panel says “All the requirements and specifications are met.”</li></ol>\n<p>Every specification is an upper limit:</p>\n<table><tr><th>Specification</th><th>How it is measured</th></tr><tr><td>Overshoot (%)</td><td>the overshoot of the output followed, relative to its final value (before the disturbance starts)</td></tr><tr><td>Settling time (2 %) (s)</td><td>the time after which it stays within ±2 % of the final value (before the disturbance starts)</td></tr><tr><td>Largest |u|</td><td>the largest absolute value of the input over the whole response</td></tr><tr><td>Error |r − y| at the end</td><td>the difference of the reference and the output at the end time</td></tr><tr><td>Largest |θ| (rad)</td><td>the largest absolute value of the angle of the pendulum</td></tr><tr><td>Time until |x| stays within 5 % of x(0) (s)</td><td>the time after which |x| ≤ 0.05 |x(0)| holds</td></tr></table>\n<p>If the parameters of the plant or the conditions of the task (input, disturbance, initial state, noise, end time, sampling) are changed, the panel says so and the task is not met; <b>Start the task</b> sets them again.</p>\n<h3 id=\"83-the-reference-design\">8.3 The reference design</h3>\n<p><b>Reference design</b> replaces your design by one that meets the task (pole placement or LQR, with an observer or sampling when the task needs one). The specifications are the performance of this reference design with some slack, so every task can be met. It is only one answer: change the poles or the weights to find designs that meet the specifications with more margin, or with a smaller \\|u\\|.</p>\n<p></p>\n<h3 id=\"84-in-a-class\">8.4 In a class</h3>\n<ul><li>Give the kind and the number of a task. Students hand in their design by <b>Copy link</b> or <b>Save</b>: the link or the file holds the task (kind and number) and the whole design, and opening it shows the same grading.</li><li>The grading is done in the browser; no marks are recorded or sent anywhere.</li></ul>\n<h2 id=\"9-saving-and-sharing\">9. Saving and sharing</h2>\n<ul><li><b>Copy link</b>: a link with the settings in its address, as <code>#lang=…&amp;s=…</code>; opening it starts with the same settings. The links of the Web edition of the textbook have the same form.</li><li><b>Save</b>, <b>Open</b>: the settings in a JSON file.</li><li>The language is chosen in the header; the settings stay as they are.</li></ul>\n<h2 id=\"10-the-textbook\">10. The textbook</h2>\n<p>Each chapter of <i>Hands-On Modern Control</i> has boxes “Try it in LambdaPhi”; in the Web edition they have links that open LambdaPhi with their settings.</p>\n<table><tr><th>Textbook</th><th>Features of LambdaPhi</th></tr><tr><td>Chapters 1–3</td><td>example systems, matrices, time response, phase plane, eigenvalues</td></tr><tr><td>Chapter 4</td><td>transfer functions, realizations in canonical forms</td></tr><tr><td>Chapters 5, 6</td><td>controllability and observability, canonical forms</td></tr><tr><td>Chapter 7</td><td>state feedback, pole placement</td></tr><tr><td>Chapter 8</td><td>servo systems, disturbances, model errors, design tasks</td></tr><tr><td>Chapters 9, 10</td><td>observers, the joined system, measurement noise</td></tr><tr><td>Chapter 11</td><td>LQR</td></tr><tr><td>Chapters 12, 13</td><td>sampling, digital control</td></tr><tr><td>Chapter 14</td><td>several inputs and outputs</td></tr></table>","ja":"<h1 id=\"lambdaphi-利用者マニュアル\">LambdaPhi 利用者マニュアル</h1>\n<p>状態空間 制御シミュレーター</p>\n<p><b>版 1.1.3</b>（2026-12-15）</p>\n<p>古賀 雅伸（Masanobu Koga）、九州工業大学（Kyushu Institute of Technology）</p>\n<p>日本語 | English</p>\n<blockquote><p>このマニュアルは、シミュレーターのボタン <b>マニュアル</b> で開くものと同じです。画面の名前は日本語表示のときのものです。スクリーンショットは GitHub で見る版にだけ入っています。</p></blockquote>\n<h2 id=\"目次\">目次</h2>\n<ul><li><a href=\"#1-はじめに\">1. はじめに</a></li><li><a href=\"#11-lambdaphi-とは\">1.1 LambdaPhi とは</a></li><li><a href=\"#12-動作環境と開き方\">1.2 動作環境と開き方</a></li><li><a href=\"#13-画面の名前の表記\">1.3 画面の名前の表記</a></li><li><a href=\"#2-クイックスタート\">2. クイックスタート</a></li><li><a href=\"#3-画面の構成\">3. 画面の構成</a></li><li><a href=\"#31-ヘッダーとツールバー\">3.1 ヘッダーとツールバー</a></li><li><a href=\"#32-設定パネル\">3.2 設定パネル</a></li><li><a href=\"#33-図とパネル\">3.3 図とパネル</a></li><li><a href=\"#4-系を設定する\">4. 系を設定する</a></li><li><a href=\"#41-例の系\">4.1 例の系</a></li><li><a href=\"#42-行列の書き方\">4.2 行列の書き方</a></li><li><a href=\"#43-伝達関数で入れる\">4.3 伝達関数で入れる</a></li><li><a href=\"#44-初期状態入力時間\">4.4 初期状態、入力、時間</a></li><li><a href=\"#5-図を読む\">5. 図を読む</a></li><li><a href=\"#51-時間応答と動き\">5.1 時間応答と動き</a></li><li><a href=\"#52-位相面\">5.2 位相面</a></li><li><a href=\"#53-固有値と安定性\">5.3 固有値と安定性</a></li><li><a href=\"#54-伝達関数\">5.4 伝達関数</a></li><li><a href=\"#55-可制御性と可観測性\">5.5 可制御性と可観測性</a></li><li><a href=\"#6-制御系を設計する\">6. 制御系を設計する</a></li><li><a href=\"#61-状態フィードバックと極配置\">6.1 状態フィードバックと極配置</a></li><li><a href=\"#62-最適制御lqr\">6.2 最適制御（LQR）</a></li><li><a href=\"#63-サーボ系\">6.3 サーボ系</a></li><li><a href=\"#64-外乱とモデルの誤差\">6.4 外乱とモデルの誤差</a></li><li><a href=\"#65-オブザーバ\">6.5 オブザーバ</a></li><li><a href=\"#66-ディジタル制御\">6.6 ディジタル制御</a></li><li><a href=\"#67-多入出力系\">6.7 多入出力系</a></li><li><a href=\"#7-入力の書き方のまとめ\">7. 入力の書き方のまとめ</a></li><li><a href=\"#8-設計課題\">8. 設計課題</a></li><li><a href=\"#81-課題の種類\">8.1 課題の種類</a></li><li><a href=\"#82-課題を解く\">8.2 課題を解く</a></li><li><a href=\"#83-参考の設計\">8.3 参考の設計</a></li><li><a href=\"#84-授業での使い方\">8.4 授業での使い方</a></li><li><a href=\"#9-保存と共有\">9. 保存と共有</a></li><li><a href=\"#10-教科書との関係\">10. 教科書との関係</a></li></ul>\n<h2 id=\"1-はじめに\">1. はじめに</h2>\n<h3 id=\"11-lambdaphi-とは\">1.1 LambdaPhi とは</h3>\n<p>LambdaPhi（λΦ：固有値 λ と遷移行列 Φ）は、ブラウザで動く状態方程式のシミュレーターです。</p>\n<p>dx/dt = A x + B u、　y = C x + D u</p>\n<p>の系を、例の系（DC モーター、ばね・質量・ダンパ、台車型倒立振子、4 タンク系）から選ぶか、行列 A、B、C、D を書いて入れ、その応答、固有値、伝達関数、可制御性と可観測性を見ます。状態フィードバック（極配置と LQR）、サーボ系、オブザーバ、ディジタル制御、多入出力系の制御を設計して、その応答をすぐに確かめられます。設計課題は、番号ごとに違う課題を出し、設計が仕様を満たすかを採点します。</p>\n<p>現代制御の講義と教科書『動かしてわかる現代制御』（Hands-On Modern Control）のために作りました。古典制御のシミュレーター SigmaOmega の姉妹のアプリです。</p>\n<h3 id=\"12-動作環境と開き方\">1.2 動作環境と開き方</h3>\n<p>1 つの HTML ファイルで、最近の Chrome、Edge、Firefox、Safari で動きます。インストールは要りません。計算はすべてブラウザの中で行い、設定をどこかへ送ることはありません。教科書の Web 版のリンクを押すと、その例や問題の設定で開きます。</p>\n<h3 id=\"13-画面の名前の表記\">1.3 画面の名前の表記</h3>\n<p>このマニュアルでは、画面に表示される名前を <b>太字</b> で書きます。設定パネルの見出しの下の項目は「見出し › 項目」と書きます（例：<b>制御 › 制御</b>）。</p>\n<h2 id=\"2-クイックスタート\">2. クイックスタート</h2>\n<ol><li><b>系 › モデル</b> で <b>台車型倒立振子</b> を選び、<b>初期状態 › x(0)</b> に <code>[0; 0.1; 0; 0]</code> と書き、<b>入力 › 種類</b> を <b>なし（零入力応答）</b> にします。振子が 0.1 rad 傾いた状態から始まります。</li><li><b>時間応答</b> と <b>動き</b> を見ます。直立の位置は不安定なので、振子は倒れます。<b>A の固有値</b> に正の実部の固有値があります。</li><li><b>制御 › 制御</b> で <b>状態フィードバック u = −Kx + v</b> を選び、<b>極</b> に <code>-2, -3, -2±1j</code> と書きます。閉ループの極がその位置になるゲイン K が求まり、振子は立ったまま戻ります。</li><li><b>系 › 線形化する前のモデルと比べる</b> に印を付けると、運動方程式そのものの応答を点線で重ねます。初期の傾きを大きくすると、線形化したモデルとの違いが見えます。</li><li><b>リンクをコピー</b> で、この設定を開くリンクを得ます。</li></ol>\n<p></p>\n<h2 id=\"3-画面の構成\">3. 画面の構成</h2>\n<h3 id=\"31-ヘッダーとツールバー\">3.1 ヘッダーとツールバー</h3>\n<p>ヘッダーには名前、言語の選択（日本語・English）、版番号があります。ツールバーのボタンは次のとおりです。</p>\n<table><tr><th>ボタン</th><th>働き</th></tr><tr><td><b>リンクをコピー</b></td><td>設定をアドレスに入れたリンクをクリップボードにコピーする</td></tr><tr><td><b>ファイルに保存</b></td><td>設定を JSON ファイルに保存する</td></tr><tr><td><b>ファイルを開く</b></td><td>保存したファイルの設定を開く</td></tr><tr><td><b>初期値に戻す</b></td><td>すべての設定を初めの値に戻す</td></tr><tr><td><b>マニュアル</b></td><td>このマニュアルを開く</td></tr></table>\n<h3 id=\"32-設定パネル\">3.2 設定パネル</h3>\n<p>左の設定パネルは上から <b>設計課題</b>、<b>系</b>、<b>初期状態</b>、<b>入力</b>、<b>制御</b>、<b>オブザーバ</b>、<b>外乱</b>、<b>制御対象</b>、<b>ディジタル制御</b>、<b>時間</b> の順に並びます。値を変えるとすぐに計算し直します。書いた式や行列が読めないときは、その下に赤い文字で理由を示します。</p>\n<h3 id=\"33-図とパネル\">3.3 図とパネル</h3>\n<p>右には次のパネルが並びます。使う機能に応じて現れるパネルもあります。</p>\n<table><tr><th>パネル</th><th>内容</th></tr><tr><td><b>設計課題 n：…</b></td><td>設計課題の文、求める構成、仕様と採点（第 8 章）</td></tr><tr><td><b>時間応答</b></td><td>状態、出力、入力の時間応答。凡例の上の印で、どれを描くかを選ぶ</td></tr><tr><td><b>動き</b></td><td>例の系の動きの絵。<b>再生</b> とスライダーで時刻を動かす</td></tr><tr><td><b>位相面</b></td><td>2 つの状態の軌道（<b>横軸</b>、<b>縦軸</b> で選ぶ）</td></tr><tr><td><b>A の固有値</b></td><td>複素平面の固有値と表、安定性の判定。制御があれば閉ループの極</td></tr><tr><td><b>状態フィードバック</b></td><td>ゲイン K、閉ループの特性多項式、|u| の最大値、サーボ系の指標、LQR の P と評価関数</td></tr><tr><td><b>オブザーバ</b></td><td>オブザーバのゲイン L、極、推定の誤差</td></tr><tr><td><b>ディジタル制御</b></td><td>A_d、B_d、z 平面、パルス伝達関数、制御器の更新式のプログラム</td></tr><tr><td><b>伝達関数</b></td><td>入力から出力までの伝達関数、極と零点、ステップ応答の指標。多入出力系では伝達関数行列</td></tr><tr><td><b>可制御性と可観測性</b></td><td>可制御行列と可観測行列のランク、固有値ごとの判定、正準形</td></tr><tr><td><b>状態方程式</b></td><td>いま使っている A、B、C、D</td></tr></table>\n<h2 id=\"4-系を設定する\">4. 系を設定する</h2>\n<h3 id=\"41-例の系\">4.1 例の系</h3>\n<p><b>系 › モデル</b> で選びます。パラメータは表の値を初めの値とし、その下の欄で変えられます。</p>\n<table><tr><th>モデル</th><th>状態</th><th>入力</th><th>出力</th><th>パラメータ</th></tr><tr><td>DC モーター</td><td>ω、i</td><td>v</td><td>ω</td><td>J、b、K、R、L</td></tr><tr><td>ばね・質量・ダンパ</td><td>x、v</td><td>f</td><td>x</td><td>m、c、k</td></tr><tr><td>台車型倒立振子</td><td>x、θ、ẋ、θ̇</td><td>f</td><td>x、θ</td><td>M、m、l、g</td></tr><tr><td>4 タンク系</td><td>h1〜h4</td><td>v1、v2</td><td>h1、h2</td><td>S、a、k、γ1、γ2、v0、g</td></tr></table>\n<p>台車型倒立振子は直立の位置で、4 タンク系は動作点で線形化したモデルです。この 2 つは <b>線形化する前のモデルと比べる</b> で、線形化する前の運動方程式の応答（ルンゲ・クッタ法）を点線で重ねられます。状態フィードバックやサーボ系を設計したときは、同じ制御器を線形化する前のモデルにもかけます。4 タンク系の状態と出力は動作点からのずれで、<b>終了時刻</b> の初めの値は 300 s です。</p>\n<p><b>行列として編集</b> を押すと、例の系の行列をそのまま写した <b>行列（A・B・C・D を入れる）</b> の系に切り替わり、要素を書き換えられます。</p>\n<h3 id=\"42-行列の書き方\">4.2 行列の書き方</h3>\n<p><b>行列（A・B・C・D を入れる）</b> を選ぶと A、B、C、D を書けます。</p>\n<ul><li>行の中は空白かコンマ、行の区切りはセミコロン：<code>[0 1; -2 -3]</code>。外側の <code>[ ]</code> は省いてもかまいません。</li><li>要素には式が使えます（<code>2*pi</code>、<code>sqrt(2)</code>、<code>1e-3</code>）。パラメータの記号は使えません。</li><li>D を空欄にすると零行列です。状態は 20 個まで使えます。</li></ul>\n<h3 id=\"43-伝達関数で入れる\">4.3 伝達関数で入れる</h3>\n<p><b>伝達関数 N(s)/D(s)</b> を選ぶと、分子と分母の係数を降べきの順に <code>[1 3 2]</code> の形で書きます。<b>実現</b> で <b>可制御正準形</b> か <b>可観測正準形</b> を選ぶと、その形の A、B、C、D になります。</p>\n<h3 id=\"44-初期状態入力時間\">4.4 初期状態、入力、時間</h3>\n<ul><li><b>初期状態 › x(0)</b>：<code>[1; 0]</code> の形（行でも列でもよい）。空欄なら零です。</li><li><b>入力 › 種類</b>：<b>なし（零入力応答）</b>、<b>ステップ</b>、<b>インパルス</b>、<b>正弦波</b>、<b>ランプ</b>。入力が複数ある系では <b>加える入力</b> で 1 つを選びます。サーボ系ではこれが目標値 r になります。</li><li><b>時間 › 終了時刻</b>：応答を計算する時間の長さです。</li></ul>\n<p>サンプル時刻での応答は、入力を作る系と結合した系の行列指数関数で厳密に計算します。</p>\n<h2 id=\"5-図を読む\">5. 図を読む</h2>\n<h3 id=\"51-時間応答と動き\">5.1 時間応答と動き</h3>\n<p><b>時間応答</b> は、選んだ量（<b>状態</b>、<b>出力</b>、<b>入力</b>）を時間に対して描きます。線形化する前のモデルの応答やオブザーバの推定値も重ねて描き、凡例に線の種類を示します。<b>動き</b> は、スライダーの時刻の状態で例の系を描きます。</p>\n<h3 id=\"52-位相面\">5.2 位相面</h3>\n<p>2 つの状態を軸にした軌道です。状態が 2 つの系では、dx/dt の向きの矢印と固有ベクトルの向きも描きます。実数の固有値の固有ベクトルに沿って始めると、その方向のまま原点に近づく（または離れる）ことが分かります。</p>\n<h3 id=\"53-固有値と安定性\">5.3 固有値と安定性</h3>\n<p><b>A の固有値</b> は固有値を複素平面に × で描き、表に実部と虚部を示します。すべての実部が負なら漸近安定です。制御があると閉ループの極を赤い × で描き、元の固有値も別の色で残します。オブザーバがあると、その極を青い × で描き、表は閉ループ全体の極になります。</p>\n<h3 id=\"54-伝達関数\">5.4 伝達関数</h3>\n<p><b>伝達関数</b> は、選んだ入力から出力までの伝達関数を、極（×）と零点（○）、s = 0 のゲインとともに示します。安定で最終値が 0 でなければ、ステップ応答の指標（立ち上がり時間（10〜90 %）、最終値に対する行き過ぎ量、行き過ぎ時間、整定時間（2 %））も示します。極と零点が同じ位置にあるときは、その入力で動かない部分か、その出力に見えない部分があることを注意します（教科書の第 6 章）。</p>\n<h3 id=\"55-可制御性と可観測性\">5.5 可制御性と可観測性</h3>\n<p>可制御行列と可観測行列、それらのランクと判定、固有値ごとの判定（PBH の判定）を示します。1 入力 1 出力の系では可制御正準形と可観測正準形を示し、<b>この行列を使う</b> でその形の系に切り替えられます。</p>\n<h2 id=\"6-制御系を設計する\">6. 制御系を設計する</h2>\n<h3 id=\"61-状態フィードバックと極配置\">6.1 状態フィードバックと極配置</h3>\n<p><b>制御 › 制御</b> で <b>状態フィードバック u = −Kx + v</b> を選びます。<b>ゲイン K</b> の求め方は次の 3 つです。</p>\n<ul><li><b>極配置</b>：<b>極</b> に閉ループの極を <code>-2, -3, -1±2j</code> の形で書きます（± は共役な対）。1 入力の系ではアッカーマンの式で K を求めます。極は固有値の図の赤い × をドラッグしても動かせます。</li><li><b>直接入れる</b>：K を行列で書きます。</li><li><b>LQR（重み Q，R）</b>：6.2 節。</li></ul>\n<p>上で設定した入力は v になり、−Kx に加わります。<b>状態フィードバック</b> のパネルに K、閉ループの特性多項式 det(sI − A + BK)、\\|u\\| の最大値を示します。</p>\n<p>入力が複数の系では、<b>入力が複数のとき</b> で <b>見つかった最小のゲイン</b>（いくつかの方法で求めた K のうちフロベニウスノルムが最小のもの）か <b>入力を重み g でまとめる</b>（u = g w として 1 入力にまとめ、K = g k。教科書の方法）を選びます。</p>\n<p></p>\n<h3 id=\"62-最適制御lqr\">6.2 最適制御（LQR）</h3>\n<p><b>ゲイン K</b> で <b>LQR（重み Q，R）</b> を選び、評価関数 J = ∫(xᵀQx + uᵀRu)dt の重み Q（状態）と R（入力）を書きます。行列で書くか、対角要素の行 <code>[1 10 1 1]</code> で書きます。リッカチ方程式の解 P、x(0) からの最小の評価関数 J = x(0)ᵀP x(0)、1 入力の系では還送差 |1 + K(jωI − A)⁻¹B| の最小値（1 以上になる円条件）を示します。積分器のサーボ系では Q は n + 1 行で、最後の行が偏差の積分の重みです。</p>\n<h3 id=\"63-サーボ系\">6.3 サーボ系</h3>\n<p><b>制御 › 制御</b> で <b>サーボ系（前置補償）</b> か <b>サーボ系（積分器）</b> を選びます。<b>入力</b> が目標値 r になり、<b>追従させる出力</b> の出力を r に追従させます。</p>\n<ul><li>前置補償：u = −Kx + N r。N は直流ゲインが 1 になるように決めます。モデルの誤差や外乱があると定常偏差が残ります。</li><li>積分器：u = −Kx + kI∫(r − y)dt。拡大系の n + 1 個の極（または LQR）で K と kI を決めます。ステップ状の外乱やモデルの誤差があっても定常偏差が 0 になります。</li></ul>\n<p>パネルには最終値、終端の偏差、行き過ぎ量（最終値に対する）、立ち上がり時間、整定時間、\\|u\\| の最大値を示します。外乱があるときは、外乱が始まる前の応答で測ります。<b>仕様（空欄なら調べない）</b> に上限を書くと、満たせば ✓、満たさなければ ✗ を付けます。</p>\n<p>多出力の系では <b>追従させる出力</b> で <b>すべての出力</b> を選ぶと、出力ごとに目標値を与えるサーボ系（直流ゲインの逆行列による前置補償、または出力ごとの積分器）になります。</p>\n<h3 id=\"64-外乱とモデルの誤差\">6.4 外乱とモデルの誤差</h3>\n<ul><li><b>外乱</b>：制御対象の入力に d を加えます（制御対象は u + d を受け取る）。<b>種類</b>（ステップ、正弦波）、<b>振幅</b>、<b>加え始める時刻</b>、正弦波の <b>角周波数</b> を設定します。</li><li><b>制御対象 › 制御対象を設計に使うモデルと別にする</b>：シミュレーションする制御対象のパラメータを、設計に使うモデルとは別に変えられます。設計の頑健さを確かめるのに使います。</li></ul>\n<h3 id=\"65-オブザーバ\">6.5 オブザーバ</h3>\n<p><b>オブザーバ › オブザーバ</b> で <b>同一次元オブザーバ</b>（n 個の極）か <b>最小次元オブザーバ</b>（n − p 個の極、p は出力の数）を選び、<b>極</b> を書きます。オブザーバは出力 y と入力 u から状態を推定し、制御があれば制御器は x の代わりに推定値 x̂ を使います。<b>x̂(0)</b> は推定値の初期値です（空欄なら零）。<b>測定ノイズ（標準偏差）</b> で、測る出力に正規分布の雑音を加えます（同じ設定なら同じ雑音）。</p>\n<p>時間応答には推定値を細い線で重ねます。<b>A の固有値</b> の表は閉ループ全体の極（制御の極とオブザーバの極を合わせたもの、分離定理）になります。<b>オブザーバ</b> のパネルにゲイン L、極、終端の推定の誤差、推定値を使った制御器の伝達関数を示します。オブザーバの極は青い × をドラッグして動かせます。</p>\n<p></p>\n<h3 id=\"66-ディジタル制御\">6.6 ディジタル制御</h3>\n<p><b>ディジタル制御 › 零次ホールドでサンプリングする</b> に印を付けると、制御器はサンプリング時刻 t = kT に測って入力を計算し、次のサンプルまで保ちます。制御対象は連続時間で動きます。</p>\n<ul><li><b>サンプリング周期 T</b>。</li><li><b>設計</b>：<b>連続時間で設計してサンプリング</b>（連続時間の極や K をそのまま使う）か、<b>離散時間のモデルで設計（極は z）</b>（極を z で書く。0 を並べると有限整定。LQR は Σ(xᵀQx + uᵀRu) の評価関数。オブザーバは予測型の同一次元オブザーバ）。設計を切り替えると、極を s と z の間で z = e^{sT} により書き換えます。</li><li><b>1 サンプルの遅れ</b>：計算した入力を次のサンプルで加えます。</li><li><b>A/D 変換の分解能</b>：測る出力をその刻みに丸めます。</li></ul>\n<p><b>ディジタル制御</b> のパネルに A_d、B_d、単位円を描いた z 平面（A_d の固有値と、サンプリングした閉ループの極）、パルス伝達関数を示します。すべての極が単位円の中にあれば安定です。連続時間で設計したときは、連続時間の制御の応答を時間応答に重ねます。<b>制御器の更新式</b> は、この制御器を C か Python のプログラムとして書き出します（<b>コピー</b>）。</p>\n<p></p>\n<h3 id=\"67-多入出力系\">6.7 多入出力系</h3>\n<p>入力や出力が複数の系（4 タンク系、または行列で入れた系）では、<b>伝達関数</b> のパネルが伝達関数行列 G(s)、その直流ゲイン G(0)、相対ゲイン行列 Λ を示します。Λ の対角要素が 1 に近ければ干渉は小さく、対角以外の要素が 0 と 1 から離れていれば干渉が強いことを表します。極配置は 6.1 節、サーボ系は 6.3 節のとおりです。</p>\n<p></p>\n<h2 id=\"7-入力の書き方のまとめ\">7. 入力の書き方のまとめ</h2>\n<table><tr><th>欄</th><th>書き方</th><th>例</th></tr><tr><td>行列 A、B、C、D、K</td><td>行は空白かコンマ、行の区切りはセミコロン</td><td><code>[0 1; -2 -3]</code></td></tr><tr><td>ベクトル x(0)、x̂(0)</td><td>行でも列でもよい</td><td><code>[1; 0]</code>、<code>[1 0]</code></td></tr><tr><td>極</td><td>コンマで区切る。± は共役な対。離散時間の設計では z</td><td><code>-2, -3, -1±2j</code>、<code>0.5, 0</code></td></tr><tr><td>重み Q、R</td><td>行列か、対角要素の行</td><td><code>[1 10 1 1]</code>、<code>[0.1]</code></td></tr><tr><td>重み g</td><td>入力の数の要素</td><td><code>[1 2]</code></td></tr><tr><td>数</td><td>式も使える</td><td><code>2*pi</code>、<code>sqrt(2)</code>、<code>1e-3</code></td></tr></table>\n<h2 id=\"8-設計課題\">8. 設計課題</h2>\n<h3 id=\"81-課題の種類\">8.1 課題の種類</h3>\n<p><b>設計課題 › 課題</b> で種類を選び、<b>番号</b> を入れます。番号ごとに制御対象のパラメータと条件（目標値、外乱、初期状態、雑音、サンプリング周期）が乱数で変わり、同じ番号はいつも同じ課題になります。学生ごとに番号を割り当てれば、それぞれ違う課題を出せます。</p>\n<table><tr><th>課題</th><th>内容</th><th>求める構成</th><th>教科書</th></tr><tr><td>DC モーターの積分型サーボ系</td><td>角速度をステップ状の目標値に追従させ、ステップ状の外乱を除去する</td><td>積分型サーボ系</td><td>第 8 章</td></tr><tr><td>オブザーバを使う状態フィードバック</td><td>位置だけを雑音つきで測るばね・質量・ダンパ系を、初期状態から 0 に戻す</td><td>状態フィードバックとオブザーバ</td><td>第 9、10 章</td></tr><tr><td>台車型倒立振子（積分型サーボ系）</td><td>振子を倒さずに台車を目標の位置まで動かす。線形化する前のモデルでも仕様を満たす</td><td>積分型サーボ系、追従させる出力は x</td><td>第 8、11 章</td></tr><tr><td>DC モーターのディジタル制御</td><td>1 サンプルの遅れがあるディジタル制御器で、1 番目の課題と同じことをする</td><td>積分型サーボ系とディジタル制御</td><td>第 13 章</td></tr></table>\n<h3 id=\"82-課題を解く\">8.2 課題を解く</h3>\n<ol><li><b>課題</b> と <b>番号</b> を選び、<b>課題を始める</b> を押します。制御対象と条件が設定され、制御は外れます。</li><li><b>設計課題 n：…</b> のパネルに課題の文、制御対象のパラメータ、求める構成と仕様の表が出ます。</li><li>第 6 章の機能で制御器を設計します。設定を変えるたびに採点し直し、満たした項目に ✓、満たしていない項目に ✗ を付けます。すべて満たすと「構成と仕様をすべて満たしている．」と表示します。</li></ol>\n<p>仕様はすべて上限です。</p>\n<table><tr><th>仕様</th><th>測り方</th></tr><tr><td>行き過ぎ量（%）</td><td>追従させる出力の最終値に対する行き過ぎ量（外乱が始まる前の応答）</td></tr><tr><td>整定時間（2 %）（s）</td><td>最終値の ±2 % に収まるまでの時間（外乱が始まる前の応答）</td></tr><tr><td>|u| の最大値</td><td>応答の全体での入力の絶対値の最大値</td></tr><tr><td>終端の偏差 |r − y|</td><td>終了時刻での目標値と出力の差</td></tr><tr><td>|θ| の最大値（rad）</td><td>振子の角度の絶対値の最大値</td></tr><tr><td>|x| が x(0) の 5 % 以内に収まるまでの時間（s）</td><td>それ以後ずっと |x| ≤ 0.05|x(0)| となる時刻</td></tr></table>\n<p>制御対象のパラメータや課題の条件（入力、外乱、初期状態、雑音、終了時刻、サンプリング）を変えると、パネルに「制御対象または課題の条件が変わっている」と表示し、合格になりません。<b>課題を始める</b> で設定し直せます。</p>\n<h3 id=\"83-参考の設計\">8.3 参考の設計</h3>\n<p><b>参考の設計</b> を押すと、設計を課題を満たす 1 つの設計（極配置か LQR、必要ならオブザーバやサンプリング）に置き換えます。仕様は、この参考の設計の応答に余裕を持たせて決めているので、どの課題も満たす設計があります。参考の設計は答えの 1 つにすぎません。極や重みを変えて、仕様をより余裕を持って満たす設計や、\\|u\\| がより小さい設計を探してください。</p>\n<p></p>\n<h3 id=\"84-授業での使い方\">8.4 授業での使い方</h3>\n<ul><li>課題の種類と番号を指定して出題します。設計したら <b>リンクをコピー</b> か <b>ファイルに保存</b> で提出させます。リンクやファイルには課題（種類と番号）と設計がすべて入っているので、開けば同じ採点が表示されます。</li><li>採点はブラウザの中で行い、成績を記録したり送ったりはしません。</li></ul>\n<h2 id=\"9-保存と共有\">9. 保存と共有</h2>\n<ul><li><b>リンクをコピー</b>：設定を <code>#lang=…&amp;s=…</code> の形でアドレスに入れたリンクを作ります。そのリンクを開くと同じ設定で始まります。教科書の Web 版のリンクも同じ形です。</li><li><b>ファイルに保存</b>、<b>ファイルを開く</b>：設定を JSON ファイルに保存し、また開きます。</li><li>言語はヘッダーで切り替えます。設定はそのまま残ります。</li></ul>\n<h2 id=\"10-教科書との関係\">10. 教科書との関係</h2>\n<p>教科書『動かしてわかる現代制御』の各章には「LambdaPhi で試す」の枠があり、Web 版ではその設定で LambdaPhi を開くリンクが付きます。</p>\n<table><tr><th>教科書</th><th>LambdaPhi の機能</th></tr><tr><td>第 1〜3 章</td><td>例の系、行列の入力、時間応答、位相面、固有値</td></tr><tr><td>第 4 章</td><td>伝達関数、正準形での実現</td></tr><tr><td>第 5、6 章</td><td>可制御性と可観測性、正準形</td></tr><tr><td>第 7 章</td><td>状態フィードバック、極配置</td></tr><tr><td>第 8 章</td><td>サーボ系、外乱、モデルの誤差、設計課題</td></tr><tr><td>第 9、10 章</td><td>オブザーバ、併合系、測定ノイズ</td></tr><tr><td>第 11 章</td><td>LQR</td></tr><tr><td>第 12、13 章</td><td>サンプリング、ディジタル制御</td></tr><tr><td>第 14 章</td><td>多入出力系</td></tr></table>"};
   function openManual(id = "") {
     const dlg = $("manualDlg"), body = $("manualBody");
     body.innerHTML = MANUAL[LANG] ?? MANUAL.en ?? "";
@@ -6607,7 +6681,7 @@ dialog.manual::backdrop {
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["055-poly.ts", poly_exports], ["058-signals.ts", signals_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["093-lqr.ts", lqr_exports], ["095-feedback.ts", feedback_exports], ["097-servo.ts", servo_exports], ["098-observer.ts", observer_exports], ["099-digital.ts", digital_exports], ["100-run.ts", run_exports], ["105-task.ts", task_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["422-settings-input.ts", settings_input_exports], ["425-motion.ts", motion_exports], ["430-views.ts", views_exports], ["435-animation.ts", animation_exports], ["437-task-view.ts", task_view_exports], ["438-analysis-views.ts", analysis_views_exports], ["440-update.ts", update_exports], ["445-pole-drag.ts", pole_drag_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["480-manual.ts", manual_exports], ["990-init.ts", init_exports]])
+  for (const [file, m2] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["050-models.ts", models_exports], ["055-poly.ts", poly_exports], ["058-signals.ts", signals_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["093-lqr.ts", lqr_exports], ["095-feedback.ts", feedback_exports], ["097-servo.ts", servo_exports], ["098-observer.ts", observer_exports], ["099-digital.ts", digital_exports], ["100-run.ts", run_exports], ["102-results.ts", results_exports], ["105-task.ts", task_exports], ["110-settings-changes.ts", settings_changes_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["422-settings-input.ts", settings_input_exports], ["425-motion.ts", motion_exports], ["430-views.ts", views_exports], ["432-control-views.ts", control_views_exports], ["433-digital-view.ts", digital_view_exports], ["435-animation.ts", animation_exports], ["437-task-view.ts", task_view_exports], ["438-analysis-views.ts", analysis_views_exports], ["440-update.ts", update_exports], ["445-pole-drag.ts", pole_drag_exports], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["480-manual.ts", manual_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m2)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

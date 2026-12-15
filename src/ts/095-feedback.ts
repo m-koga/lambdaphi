@@ -155,7 +155,7 @@ function ackermann(A: Mat, b: Mat, poles: Complex[]): Mat {
 
 /** The state feedback of the settings for a system: the gain K, the poles asked for (when K comes from them), and
  *  the errors of the texts (poles or K). null when there is no feedback. */
-export interface Feedback {
+interface Feedback {
   K: Mat | null;
   poles: Complex[] | null;
   /** the optimal regulator, when K comes from the weights */
@@ -255,7 +255,7 @@ export const maxInput = (r: Response): number[] =>
 
 /** K with eig(A − B K) at the poles by the Sylvester equation A X − X Λ = B G, K = G X⁻¹ (Λ real, block diagonal
  *  with the poles: a, or [a b; −b a] for a ± bj); null when X is singular or a pole is an eigenvalue of A */
-export function placeSylvester(A: Mat, B: Mat, poles: Complex[], G: Mat): Mat | null {
+function placeSylvester(A: Mat, B: Mat, poles: Complex[], G: Mat): Mat | null {
   const n = rows(A),
     Lam = zeros(n, n);
   let k = 0;

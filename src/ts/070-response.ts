@@ -61,7 +61,7 @@ export function simulate(sys: System, x0: number[], input: Input, tEnd: number, 
 }
 
 /** The value of the input at the time t (an impulse is not a value: see simulate) */
-export function inputAt(input: Input, m: number, t: number): number[] {
+function inputAt(input: Input, m: number, t: number): number[] {
   const u = new Array<number>(m).fill(0),
     ch = Math.min(Math.max(0, input.ch), m - 1);
   u[ch] = signalAt(input.kind, input.amp, input.freq, t);

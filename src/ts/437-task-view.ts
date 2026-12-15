@@ -6,11 +6,13 @@
    each met (✓) or not (✗) by the current settings, graded after every change (drawTask, called by update()). */
 import { T } from './020-i18n.ts';
 import { modelOf } from './050-models.ts';
-import { applySettings, S, TASK_KINDS, type TaskKind } from './060-state.ts';
+import { applySettings, S } from './060-state.ts';
+import { TASK_KINDS } from './059-kinds.ts';
 import { fmt } from './080-scenario.ts';
 import { gradeTask, referenceDesign, startTask, TASK_NAMES, type TaskType } from './105-task.ts';
 import { $, esc } from './400-dom.ts';
-import { fillSettings } from './420-settings.ts';
+import { setTask } from './110-settings-changes.ts';
+import { fillSettings } from './422-settings-input.ts';
 
 const kindSel = () => $<HTMLSelectElement>('taskKind'),
   numIn = () => $<HTMLInputElement>('taskN');
@@ -31,13 +33,13 @@ export function initTask(change: () => void) {
   }).join('');
   syncTask();
   kindSel().addEventListener('change', () => {
-    S.task.kind = kindSel().value as TaskKind;
+    setTask(kindSel().value, S.task.n);
     $('taskBox').hidden = S.task.kind === 'none';
     change();
   });
   numIn().addEventListener('change', () => {
     const n = Math.round(Number(numIn().value));
-    if (Number.isFinite(n) && n >= 1 && n <= 9999) S.task.n = n;
+    setTask(S.task.kind, n);
     numIn().value = String(S.task.n);
     change();
   });

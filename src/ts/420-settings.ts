@@ -1,18 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= The settings panel: its parts shown, the defaults filled in, S written into its inputs =================
-   The inputs (422-settings-input.ts) write S and call changed(), which calls the function set by setOnChange
-   (440-update.ts). fillSettings writes S back into the inputs (after a scenario is opened, a reset or a change of the
-   language); the functions here show the rows each setting needs and fill in the poles, gains and weights a new
-   choice needs. */
+/* ================= The settings panel: the rows each setting needs, and the errors of the texts =================
+   The inputs (422-settings-input.ts) change S through 110-settings-changes.ts and call changed(), which calls the
+   function set by setOnChange (440-update.ts); the functions here build the rows of the parameters and of the
+   inputs, outputs and states of the system, show the rows the settings need and the errors of the texts. */
 import { T } from './020-i18n.ts';
-import type { Mat } from './030-matrix.ts';
-import { matrixText, parseMatrix } from './040-parser.ts';
-import { MODEL_KEYS, MODELS, modelOf } from './050-models.ts';
+import { modelOf } from './050-models.ts';
 import { type Errors, S, systemOf } from './060-state.ts';
-import { parsePoles, polesText } from './095-feedback.ts';
-import { tracksOf } from './097-servo.ts';
-import { sOfZ, zOfS } from './099-digital.ts';
+import { setParam } from './110-settings-changes.ts';
 import { $, esc } from './400-dom.ts';
 
 let onChange: () => void = () => {};
@@ -45,7 +40,7 @@ export function renderParams() {
     const inp = row.querySelector('input')!;
     inp.value = String(S.params[S.model][p.sym]);
     inp.addEventListener('input', () => {
-      S.params[S.model][p.sym] = inp.value.trim() === '' ? NaN : Number(inp.value);
+      setParam(p.sym, inp.value);
       onChange();
     });
     box.append(row);
@@ -65,7 +60,7 @@ export function renderPlantParams() {
     const inp = row.querySelector('input')!;
     inp.value = String(S.plantParams[S.model][p.sym]);
     inp.addEventListener('input', () => {
-      S.plantParams[S.model][p.sym] = inp.value.trim() === '' ? NaN : Number(inp.value);
+      setParam(p.sym, inp.value, true);
       onChange();
     });
     box.append(row);
@@ -132,165 +127,6 @@ export function showInputFields() {
   $('obsBox').hidden = S.observer === 'none';
   $('sampleBox').hidden = !S.sample.on;
 }
-// the observer turned on with no poles written: three times the poles of the control (or -2, -4, …), as many as
-// the observer needs
-export function defaultObserver() {
-  const { sys } = systemOf();
-  if (!sys || S.observer === 'none') return;
-  const no = S.observer === 'full' ? sys.n : sys.n - sys.p;
-  let base: { re: number; im: number }[] = [];
-  try {
-    base = S.control !== 'none' && S.gainBy === 'poles' ? parsePoles(S.poles).filter(z => z.im === 0) : [];
-  } catch {
-    base = [];
-  }
-  let have: { re: number; im: number }[] | null = null;
-  try {
-    have = parsePoles(S.obsPoles);
-  } catch {
-    have = null;
-  }
-  if (have && have.length === no) return;
-  const poles = Array.from({ length: no }, (_, i) => ({
-    re: i < base.length ? (discreteDesign() ? base[i].re ** 3 : 3 * base[i].re) : -2 * (i + 1),
-    im: 0,
-  })).map((p, i) => (discreteDesign() && i >= base.length ? zOfS(p, S.sample.T) : p));
-  S.obsPoles = polesText(poles, discreteDesign() ? 4 : 6);
-  inputEl('obsPoles').value = S.obsPoles;
-}
-// the number of poles a control needs: n, or n + 1 with the integrator; a list of another length is made to fit
-// (a pole left of the others added, or the last ones dropped)
-export function fitPoles() {
-  const { sys } = systemOf();
-  if (!sys || S.control === 'none') return;
-  const want = sys.n + (S.control === 'integral' ? tracksOf(sys, S).length : 0);
-  let poles: { re: number; im: number }[];
-  try {
-    poles = parsePoles(S.poles);
-  } catch {
-    return;
-  }
-  if (poles.length === want - 1) {
-    const left = Math.min(...poles.map(p => p.re));
-    poles.push({ re: Math.round(left) - 1, im: 0 });
-  } else if (poles.length === want + 1 && poles.at(-1)!.im === 0) poles.pop();
-  else return;
-  S.poles = polesText(poles, 6);
-  inputEl('poles').value = S.poles;
-}
-// when the feedback is turned on with nothing written: the poles -1, -2, …, -n, or K = 0
-export function defaultFeedback() {
-  const { sys } = systemOf();
-  if (!sys) return;
-  const n = sys.n + (S.control === 'integral' ? tracksOf(sys, S).length : 0);
-  if (S.gainBy === 'poles' && !S.poles.trim())
-    S.poles = discreteDesign()
-      ? polesText(
-          Array.from({ length: n }, (_, i) => zOfS({ re: -(i + 1), im: 0 }, S.sample.T)),
-          4,
-        )
-      : Array.from({ length: n }, (_, i) => String(-(i + 1))).join(', ');
-  if (S.gainBy === 'gain' && !S.K.trim())
-    S.K = '[' + Array.from({ length: sys.m }, () => new Array(n).fill(0).join(' ')).join('; ') + ']';
-  // the weights: Q = I and R = I, as the rows of their diagonals; a Q of the wrong size (the integrator turned on
-  // or off) is made to fit
-  if (S.gainBy === 'lqr') {
-    const ones = (k: number) => (k === 1 ? '1' : '[' + new Array(k).fill(1).join(' ') + ']');
-    let rowsQ = -1;
-    try {
-      const q = parseMatrix(S.Q);
-      rowsQ = q.length === 1 ? q[0].length : q.length;
-    } catch {
-      rowsQ = -1;
-    }
-    if (!S.Q.trim() || (rowsQ !== n && Math.abs(rowsQ - n) === 1)) S.Q = ones(n);
-    if (!S.R.trim()) S.R = ones(sys.m);
-  }
-  inputEl('poles').value = S.poles;
-  inputEl('gainK').value = S.K;
-  inputEl('lqrQ').value = S.Q;
-  inputEl('lqrR').value = S.R;
-}
-
-// the poles are written as z (digital control designed for the discrete-time model)
-export const discreteDesign = () => S.sample.on && S.sample.design === 'discrete';
-// the poles written moved between s and z (z = e^{sT}) when the way of the design changes; a list that cannot be
-// read or moved is left as it is
-export function convertPoles(toZ: boolean) {
-  const T = S.sample.T;
-  for (const [f, id] of [
-    ['poles', 'poles'],
-    ['obsPoles', 'obsPoles'],
-  ] as const) {
-    try {
-      const ps = parsePoles(S[f]),
-        moved = ps.map(p => (toZ ? zOfS(p, T) : sOfZ(p, T)));
-      if (moved.some(p => !p)) continue;
-      S[f] = polesText(moved as { re: number; im: number }[], 4);
-      inputEl(id).value = S[f];
-    } catch {
-      // left as it is
-    }
-  }
-}
-
-/** Writes S into every input of the panel */
-export function fillSettings() {
-  const sel = $<HTMLSelectElement>('model');
-  sel.innerHTML = MODEL_KEYS.map(
-    k =>
-      `<option value="${k}">${esc(
-        k === 'custom'
-          ? T('Matrices (enter A, B, C, D)')
-          : k === 'tf'
-            ? T('Transfer function N(s)/D(s)')
-            : T(MODELS[k].name),
-      )}</option>`,
-  ).join('');
-  sel.value = S.model;
-  for (const f of ['A', 'B', 'C', 'D'] as const) areaEl(`mat${f}`).value = S[f];
-  inputEl('tfNum').value = S.num;
-  inputEl('tfDen').value = S.den;
-  $<HTMLSelectElement>('realization').value = S.realization;
-  inputEl('x0').value = S.x0;
-  $<HTMLSelectElement>('inputKind').value = S.input;
-  inputEl('amp').value = String(S.amp);
-  inputEl('freq').value = String(S.freq);
-  inputEl('tEnd').value = String(S.tEnd);
-  inputEl('showX').checked = S.plot.x;
-  inputEl('showY').checked = S.plot.y;
-  inputEl('showU').checked = S.plot.u;
-  inputEl('compare').checked = S.compare;
-  $<HTMLSelectElement>('control').value = S.control;
-  $<HTMLSelectElement>('gainBy').value = S.gainBy;
-  inputEl('poles').value = S.poles;
-  inputEl('gainK').value = S.K;
-  inputEl('lqrQ').value = S.Q;
-  inputEl('lqrR').value = S.R;
-  $<HTMLSelectElement>('placeBy').value = S.placeBy;
-  inputEl('weights').value = S.weights;
-  $<HTMLSelectElement>('distKind').value = S.dist.kind;
-  inputEl('distAmp').value = String(S.dist.amp);
-  inputEl('distT0').value = String(S.dist.t0);
-  inputEl('distFreq').value = String(S.dist.freq);
-  inputEl('mismatch').checked = S.mismatch;
-  $<HTMLSelectElement>('observer').value = S.observer;
-  inputEl('obsPoles').value = S.obsPoles;
-  inputEl('xhat0').value = S.xhat0;
-  inputEl('noise').value = String(S.noise);
-  inputEl('sampleOn').checked = S.sample.on;
-  inputEl('sampleT').value = String(S.sample.T);
-  $<HTMLSelectElement>('sampleDesign').value = S.sample.design;
-  inputEl('sampleDelay').checked = S.sample.delay;
-  inputEl('sampleQuant').value = String(S.sample.quant);
-  inputEl('specOs').value = Number.isFinite(S.spec.overshoot) ? String(S.spec.overshoot) : '';
-  inputEl('specTs').value = Number.isFinite(S.spec.settling) ? String(S.spec.settling) : '';
-  inputEl('specU').value = Number.isFinite(S.spec.umax) ? String(S.spec.umax) : '';
-  renderParams();
-  renderChannels();
-  showInputFields();
-}
-
 /** Shows the errors of the texts next to their inputs */
 export function showErrors(errors: Errors) {
   const fields = [
@@ -316,16 +152,4 @@ export function showErrors(errors: Errors) {
     $(errId).textContent = e ? T(e.message, e.vars) : '';
     if (inId) $(inId).classList.toggle('bad', !!e);
   }
-}
-
-/** Makes matrices the user's own system ('custom'), to edit them */
-export function useMatrices(m: { A: Mat; B: Mat; C: Mat; D: Mat }) {
-  const num12 = (x: number) => String(Number(x.toPrecision(12)) + 0);
-  S.A = matrixText(m.A, num12);
-  S.B = matrixText(m.B, num12);
-  S.C = matrixText(m.C, num12);
-  S.D = matrixText(m.D, num12);
-  S.model = 'custom';
-  fillSettings();
-  onChange();
 }

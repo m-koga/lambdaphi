@@ -18,7 +18,8 @@
      input held just before the sample. */
 import { type Complex, eig, expm, eye, type Mat, mul, mulVec, rows, solve, sub, zeros } from './030-matrix.ts';
 import { asError, InputError, parseMatrix } from './040-parser.ts';
-import type { Control, Design, Settings, System } from './060-state.ts';
+import type { Settings, System } from './060-state.ts';
+import type { Control, Design } from './059-kinds.ts';
 import { generatorOf, signalAt } from './058-signals.ts';
 import { type Input, STEPS, SUBSTEPS } from './070-response.ts';
 import { type Lqr, dlqrOf, parseWeight } from './093-lqr.ts';
@@ -39,7 +40,7 @@ export function c2d(A: Mat, B: Mat, T: number): { Ad: Mat; Bd: Mat } {
   return { Ad: E.slice(0, n).map(r => r.slice(0, n)), Bd: E.slice(0, n).map(r => r.slice(n)) };
 }
 /** The discrete-time model of a system (the same C and D) */
-export function discreteOf(sys: System, T: number): System {
+function discreteOf(sys: System, T: number): System {
   const { nonlinear: _f, ...rest } = sys,
     { Ad, Bd } = c2d(sys.A, sys.B, T);
   return { ...rest, A: Ad, B: Bd };
@@ -76,10 +77,10 @@ export interface Digital {
   poles: Complex[] | null;
   obsPoles: Complex[] | null;
 }
-export type DigitalErrors = GainErrors & { obsPoles?: InputError };
+type DigitalErrors = GainErrors & { obsPoles?: InputError };
 
 /** The augmented discrete-time system of the integrator: [x; z], z[k + 1] = z[k] − T y_track[k] (r left out) */
-export function augmentedD(sysd: System, track: number, T: number): System {
+function augmentedD(sysd: System, track: number, T: number): System {
   const { A, B, C, D, n, m } = sysd,
     Aa = zeros(n + 1, n + 1),
     Ba = zeros(n + 1, m);
@@ -253,7 +254,7 @@ function loopStep(dig: Digital, plantD: System, s: number[]): number[] {
 }
 /** The matrix of the sampled loop (its eigenvalues are the poles of the digital control system), with the plant
  *  plantD (the discretized plant; the model by default) */
-export function loopMatrixD(dig: Digital, plantD: System = dig.sysd): Mat {
+function loopMatrixD(dig: Digital, plantD: System = dig.sysd): Mat {
   const { N } = loopParts(dig),
     cols = Array.from({ length: N }, (_, j) =>
       loopStep(
@@ -539,7 +540,7 @@ export const CODE_LANGS = {
   c: { name: 'C', write: cCode },
   python: { name: 'Python', write: pythonCode },
 };
-export type CodeLang = keyof typeof CODE_LANGS;
+type CodeLang = keyof typeof CODE_LANGS;
 /** The language of a name, or the first one (C) */
 export const codeLangOf = (k: string): CodeLang =>
   Object.hasOwn(CODE_LANGS, k) ? (k as CodeLang) : (Object.keys(CODE_LANGS)[0] as CodeLang);

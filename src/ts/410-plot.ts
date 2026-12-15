@@ -18,14 +18,14 @@ export interface Curve {
   /** only a dot at each point, no line (the values at the samples) */
   dots?: boolean;
 }
-export interface Mark {
+interface Mark {
   x: number;
   y: number;
   color: string;
   /** a circle (a zero) instead of a cross */
   ring?: boolean;
 }
-export interface PlotSpec {
+interface PlotSpec {
   curves?: Curve[];
   /** marks drawn as × (the eigenvalues) */
   marks?: Mark[];
@@ -43,7 +43,7 @@ export interface PlotSpec {
   lines?: { dx: number; dy: number; color: string }[];
 }
 /** The place of the last plot drawn on each canvas: from the values to the pixels (CSS) and back */
-export interface Frame {
+interface Frame {
   X: (x: number) => number;
   Y: (y: number) => number;
   x: (px: number) => number;

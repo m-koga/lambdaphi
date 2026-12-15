@@ -4,7 +4,7 @@
 import { LANGUAGES } from './015-languages.ts';
 import { isLang, LANG, LANG_KEY, type Lang, setLangCode } from './020-i18n.ts';
 import { $, applyI18n } from './400-dom.ts';
-import { fillSettings } from './420-settings.ts';
+import { fillSettings } from './422-settings-input.ts';
 import { update } from './440-update.ts';
 
 /** Shows the page in a language */
