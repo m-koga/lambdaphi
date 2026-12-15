@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.13',
+    d: '2026-12-15',
+    en: [
+      'A design task chosen in the menu Controller design, or a new number of the task, is started at once: the plant and the conditions of the task (reference, disturbance, initial state, noise, sampling, end time) are set and the control is removed. Start the task sets them again.',
+    ],
+    ja: [
+      'メニュー「制御器の設計」で設計課題を選ぶか，課題の番号を変えると，すぐにその課題を始めるようにした：課題の制御対象と条件（目標値，外乱，初期状態，雑音，サンプリング，終了時刻）を設定し，制御を外す。「課題を始める」はそれらを設定し直す。',
+    ],
+  },
+  {
     v: '1.1.12',
     d: '2026-12-15',
     en: [

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= The menu "Controller design" and the controls of the design task =================
-   The menu chooses the design task (its kinds, or none): a task chosen shows the panel Design task, where its number
-   is written and the buttons start the task and show its reference design (the panel itself: 437-task-view.ts).
+   The menu chooses the design task (its kinds, or none): a task chosen (or another number) is started at once (its
+   plant and conditions set) and shows the panel Design task, where its number is written and the buttons start the
+   task again and show its reference design (the panel itself: 437-task-view.ts).
    syncTask writes the task of the settings into the menu and the panel (after every change: a scenario, a file or a
    reset may change it). */
 import { TASK_KINDS, type TaskKind } from './059-kinds.ts';
@@ -26,6 +27,28 @@ export function syncTask() {
 // T: the names of the items of the menu
 const ITEM_NAMES: Record<TaskKind, string> = { ...TASK_NAMES, none: 'None (no design task)' };
 
+// the settings of the task (its plant and conditions, or its reference design), with the panels and the section shown
+// kept, and the panel of the task shown
+function put(f: (k: TaskType, n: number) => typeof S, change: () => void) {
+  if (S.task.kind === 'none') return;
+  const { panels, card } = S;
+  applySettings({ ...f(S.task.kind, S.task.n), panels, card }, S);
+  setPanel('taskPanel', true);
+  fillSettings();
+  change();
+}
+
+// a task chosen (another kind or number) is started at once: its plant and conditions set, the control removed
+function choose(kind: TaskKind, n: number, change: () => void) {
+  if (kind === S.task.kind && n === S.task.n) return change();
+  setTask(kind, n);
+  if (S.task.kind === 'none') {
+    setPanel('taskPanel', false);
+    return change();
+  }
+  put(startTask, change);
+}
+
 // the menu: under the heading Design task, the kinds of task, then none (no task: its panel hidden)
 function buildMenu(change: () => void) {
   const list = $('designMenuList'),
@@ -41,11 +64,7 @@ function buildMenu(change: () => void) {
     b.dataset.task = k;
     b.dataset.i18n = '';
     b.textContent = ITEM_NAMES[k];
-    b.addEventListener('click', () => {
-      setTask(k, S.task.n);
-      setPanel('taskPanel', k !== 'none');
-      change();
-    });
+    b.addEventListener('click', () => choose(k, S.task.n, change));
     list.append(b);
   }
   applyI18n(list);
@@ -60,19 +79,9 @@ export function initTask(change: () => void) {
   buildMenu(change);
   syncTask();
   numIn().addEventListener('change', () => {
-    setTask(S.task.kind, Math.round(Number(numIn().value)));
+    choose(S.task.kind, Math.round(Number(numIn().value)), change);
     numIn().value = String(S.task.n);
-    change();
   });
-  // the settings of the task, with the panels and the section shown kept, and the panel of the task shown
-  const put = (f: (k: TaskType, n: number) => typeof S) => {
-    if (S.task.kind === 'none') return;
-    const { panels, card } = S;
-    applySettings({ ...f(S.task.kind, S.task.n), panels, card }, S);
-    setPanel('taskPanel', true);
-    fillSettings();
-    change();
-  };
-  $('taskStart').addEventListener('click', () => put(startTask));
-  $('taskRef').addEventListener('click', () => put(referenceDesign));
+  $('taskStart').addEventListener('click', () => put(startTask, change));
+  $('taskRef').addEventListener('click', () => put(referenceDesign, change));
 }

@@ -17,6 +17,7 @@ const settings = (page: import('@playwright/test').Page) => page.evaluate(() => 
 test('a task of the integral servo: start, design by hand, the reference design', async ({ page }) => {
   await open(page);
   await expect(page.locator('#taskPanel')).toBeHidden();
+  await page.selectOption('#control', 'statefb');
   await page.click('#designMenuBtn');
   await expect(page.locator('#designMenuList')).toContainText('設計課題');
   await expect(page.locator('#designMenuList [role="menuitemradio"]')).toHaveText([
@@ -26,14 +27,22 @@ test('a task of the integral servo: start, design by hand, the reference design'
     'DC モーターのディジタル制御',
     'なし（設計課題を解かない）',
   ]);
+  // a task chosen is started at once: the plant and the conditions of task 1 set, the control removed
   await page.click('#designMenuList [data-task="servo"]');
-  // the panel of the task with its number and buttons, before the task is started
   await expect(page.locator('#taskPanel')).toBeVisible();
   await expect(page.locator('#taskTitle')).toHaveText('設計課題 1：DC モーターの積分型サーボ系');
+  await expect(page.locator('#taskInfo .err')).toHaveCount(0);
   await expect(page.locator('#designMenuList [data-task="servo"]')).toHaveAttribute('aria-checked', 'true');
+  const first = await page.evaluate(() => JSON.stringify((globalThis as unknown as { S: object }).S));
+  expect(JSON.parse(first).control).toBe('none');
+  // another number sets the plant and the conditions of its own
   await page.fill('#taskN', '2');
   await page.press('#taskN', 'Enter');
-  await page.click('#taskStart');
+  await expect(page.locator('#taskInfo .err')).toHaveCount(0);
+  const second = await page.evaluate(() =>
+    JSON.stringify((globalThis as unknown as { S: { params: object } }).S.params),
+  );
+  expect(second).not.toBe(JSON.stringify(JSON.parse(first).params));
   await expect(page.locator('#taskTitle')).toHaveText('設計課題 2：DC モーターの積分型サーボ系');
   await expect(page.locator('#taskVerdict')).toHaveText('まだ満たしていない項目がある．');
   const s = await settings(page);
@@ -58,6 +67,7 @@ test('a task of the integral servo: start, design by hand, the reference design'
 test('the pendulum is graded on the model before linearization too; the task is kept in a link', async ({ page }) => {
   await open(page);
   await chooseTask(page, 'pendulum');
+  expect((await settings(page)).model).toBe('pendulum');
   await page.click('#taskRef');
   await expect(page.locator('#taskInfo')).toContainText('線形化する前');
   await expect(page.locator('#taskVerdict')).toHaveText('構成と仕様をすべて満たしている．');

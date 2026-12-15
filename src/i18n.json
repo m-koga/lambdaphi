@@ -899,13 +899,13 @@
   "Plots to show": {
     "ja": "表示する図"
   },
-  "Each number gives a plant and conditions of its own. “Start the task” sets them (and removes the control); then design the controller in the settings. Every change is graded below. “Reference design” replaces your design by one that meets the task.": {
-    "ja": "番号ごとに制御対象と条件が変わる．「課題を始める」でそれらを設定し（制御は外れる），設定パネルで制御器を設計する．変更のたびに下で採点する．「参考の設計」は，設計を課題を満たす一つの設計に置き換える．"
-  },
   "Controller design": {
     "ja": "制御器の設計"
   },
   "None (no design task)": {
     "ja": "なし（設計課題を解かない）"
+  },
+  "Each number gives a plant and conditions of its own, set when the task or its number is chosen (the control is removed); then design the controller in the settings. Every change is graded below. “Start the task” sets the plant and conditions again; “Reference design” replaces your design by one that meets the task.": {
+    "ja": "番号ごとに制御対象と条件が変わり，課題か番号を選ぶとそれらが設定される（制御は外れる）．設定パネルで制御器を設計する．変更のたびに下で採点する．「課題を始める」は制御対象と条件を設定し直す．「参考の設計」は，設計を課題を満たす一つの設計に置き換える．"
   }
 }
