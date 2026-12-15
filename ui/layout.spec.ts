@@ -107,8 +107,11 @@ test('the height of a drawing, the widths side by side and the width of the sett
   expect(await rows(page)).toBe(kept);
   expect(Math.abs((await box(page, '#settings')).width - s0 - 50)).toBeLessThan(2);
   expect(Math.abs((await box(page, '#timePlot')).height - h0 - 90)).toBeLessThan(2);
-  // reset: the first layout and sizes
+  // reset in the menu View settings: the first layout and sizes, the menu closed
+  await page.click('#viewMenuBtn');
+  await expect(page.locator('#viewMenuList [role="menuitem"]')).toHaveText(['配置を元に戻す']);
   await page.click('#resetLayout');
+  await expect(page.locator('#viewMenuList')).toBeHidden();
   expect(await rows(page)).toMatch(
     /^taskPanel \| timePanel \| motionPanel \| blockPanel \| phasePanel eigPanel \| fbPanel/,
   );

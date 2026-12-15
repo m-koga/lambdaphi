@@ -98,7 +98,7 @@ flowchart TD
 | `433-digital-view.ts` | The view of the digital control | 020 030 055 060 080 090 099 400 410 422 430 | 1 | 440 |
 | `434-block-view.ts` | The panel of the block diagram | 020 060 120 400 424 | 1 | 440 |
 | `435-animation.ts` | The motion panel: the scene of the example system, played along its response | 020 050 070 080 400 425 | 2 | 440 990 |
-| `436-task-settings.ts` | The menu "Controller design" and the controls of the design task | 059 060 103 107 110 400 405 422 | 2 | 440 990 |
+| `436-task-settings.ts` | The menu "Exercises" and the controls of the design task | 059 060 103 107 110 400 405 422 | 2 | 440 990 |
 | `437-task-view.ts` | The panel of the design task | 020 050 060 080 107 108 400 | 1 | 440 |
 | `438-analysis-views.ts` | The views of the analysis: the transfer functions, controllability and observability | 020 030 055 060 080 090 400 410 422 430 | 2 | 440 |
 | `440-update.ts` | update(): from the settings to the views | 060 100 102 400 420 426 430 432 433 434 435 436 437 438 | 2 | 445 450 460 990 |

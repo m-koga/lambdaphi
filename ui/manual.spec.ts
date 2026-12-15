@@ -6,6 +6,7 @@ import { test, expect, open } from './fixtures.ts';
 
 test('the manual opens in the language of the page and its links stay inside it', async ({ page }) => {
   await open(page);
+  await expect(page.locator('#openManual')).toHaveText('使い方');
   await page.click('#openManual');
   const dlg = page.locator('#manualDlg');
   await expect(dlg).toBeVisible();

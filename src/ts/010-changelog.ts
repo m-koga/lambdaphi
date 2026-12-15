@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.15',
+    d: '2026-12-15',
+    en: [
+      'The menu Controller design is named Exercises, and the button Manual is named Help, as in SigmaOmega. Reset the layout is in the new menu View settings.',
+    ],
+    ja: [
+      'SigmaOmega と同じように，メニュー「制御器の設計」の名前を「演習」に，ボタン「マニュアル」の名前を「使い方」にした。「配置を元に戻す」は新しいメニュー「表示の設定」に入れた。',
+    ],
+  },
+  {
     v: '1.1.14',
     d: '2026-12-15',
     en: [

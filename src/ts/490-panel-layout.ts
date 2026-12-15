@@ -375,5 +375,8 @@ export function initLayout(draw: () => void) {
     PANEL_NAMES,
   );
   panelMenu('analysisMenu', ANALYSIS_PANELS, ANALYSIS_NAMES);
+  dropdown('viewMenu', 'viewMenuBtn', 'viewMenuList', () => [
+    ...$('viewMenuList').querySelectorAll<HTMLElement>('[role="menuitem"]'),
+  ]);
   $('resetLayout').addEventListener('click', () => commit(defaultLayout(), true));
 }

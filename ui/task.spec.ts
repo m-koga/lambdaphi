@@ -18,6 +18,7 @@ test('a task of the integral servo: start, design by hand, the reference design'
   await open(page);
   await expect(page.locator('#taskPanel')).toBeHidden();
   await page.selectOption('#control', 'statefb');
+  await expect(page.locator('#designMenuBtn')).toHaveText('演習 ▾');
   await page.click('#designMenuBtn');
   await expect(page.locator('#designMenuList')).toContainText('設計課題');
   await expect(page.locator('#designMenuList [role="menuitemradio"]')).toHaveText([

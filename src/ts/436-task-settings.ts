@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= The menu "Controller design" and the controls of the design task =================
+/* ================= The menu "Exercises" and the controls of the design task =================
    The menu chooses the design task (its kinds, or none): a task chosen (or another number) is started at once (its
    plant and conditions set) and shows the panel Design task, where its number is written and the buttons start the
    task again and show its reference design (the panel itself: 437-task-view.ts).
@@ -73,7 +73,7 @@ function buildMenu(change: () => void) {
   );
 }
 
-/** Sets up the menu Controller design and the controls of the panel of the task; change: what to do after the
+/** Sets up the menu Exercises and the controls of the panel of the task; change: what to do after the
  *  settings change */
 export function initTask(change: () => void) {
   buildMenu(change);

@@ -809,9 +809,6 @@
   "Plant: {name} ({params})": {
     "ja": "制御対象：{name}（{params}）"
   },
-  "Manual": {
-    "ja": "マニュアル"
-  },
   "User manual": {
     "ja": "利用者マニュアル"
   },
@@ -899,9 +896,6 @@
   "Plots to show": {
     "ja": "表示する図"
   },
-  "Controller design": {
-    "ja": "制御器の設計"
-  },
   "None (no design task)": {
     "ja": "なし（設計課題を解かない）"
   },
@@ -913,5 +907,14 @@
   },
   "Stability (eigenvalues of A)": {
     "ja": "安定性（A の固有値）"
+  },
+  "Exercises": {
+    "ja": "演習"
+  },
+  "View settings": {
+    "ja": "表示の設定"
+  },
+  "Help": {
+    "ja": "使い方"
   }
 }

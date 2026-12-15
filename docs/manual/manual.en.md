@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.1.14** (2026-12-15)
+**Version 1.1.15** (2026-12-15)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -14,7 +14,7 @@ Masanobu Koga, Kyushu Institute of Technology
 [日本語](manual.ja.md) | English
 <!-- END:langs -->
 
-> This manual is the one the button **Manual** of the simulator opens. The names of the screen are those of the English page. The screenshots are only in the version shown on GitHub.
+> This manual is the one the button **Help** of the simulator opens. The names of the screen are those of the English page. The screenshots are only in the version shown on GitHub.
 
 ## Contents
 
@@ -99,11 +99,11 @@ The header has the name, the choice of the language (日本語, English) and the
 |---|---|
 | **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Reset to defaults** (puts every setting back to its first value) |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation) (3.2) |
-| **Controller design** | a menu: chooses a kind of **Design task** (four) or **None (no design task)**; a kind chosen sets the plant and the conditions of the task (the control is removed) and shows the panel **Design task** (Chapter 8) |
+| **Exercises** | a menu: chooses a kind of **Design task** (four) or **None (no design task)**; a kind chosen sets the plant and the conditions of the task (the control is removed) and shows the panel **Design task** (Chapter 8) |
 | **Analysis and design** | chooses the panels of analysis and design: **Stability (eigenvalues of A)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
-| **Plots to show** | chooses the other panels shown (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones; a design task chosen in **Controller design** shows **Design task** too |
-| **Reset the layout** | puts the arrangement and the sizes of the panels and the width of the settings back as they were at first (3.4) |
-| **Manual** | opens this manual |
+| **Plots to show** | chooses the other panels shown (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones; a design task chosen in **Exercises** shows **Design task** too |
+| **View settings** | a menu: **Reset the layout** (puts the arrangement and the sizes of the panels and the width of the settings back as they were at first) (3.4) |
+| **Help** | opens this manual |
 
 ### 3.2 The settings
 
@@ -136,7 +136,7 @@ As in SigmaOmega, the panels can be moved and their sizes changed. They are in r
 - **Height**: in a panel with a drawing, drag its bottom edge to change the height of the drawing.
 - **Width**: drag the border between two panels side by side to share their width; the right edge of the settings sets their width.
 
-The edges and borders move with the arrow keys too, and a double-click puts them back to their first size. Esc during a drag puts everything back. The layout is kept in the browser for the next visit; **Reset the layout** brings back the first one. On a narrow screen the panels are in one column.
+The edges and borders move with the arrow keys too, and a double-click puts them back to their first size. Esc during a drag puts everything back. The layout is kept in the browser for the next visit; **View settings › Reset the layout** brings back the first one. On a narrow screen the panels are in one column.
 
 ## 4. Setting up the system
 
@@ -280,7 +280,7 @@ For a system with several inputs or outputs (the four-tank system, or matrices),
 
 ### 8.1 The kinds of task
 
-Choose a kind of **Design task** in **Controller design** in the toolbar: the plant and the conditions of the task are set at once, and the panel **Design task** appears. Its **Number** changes the number, and a new number sets the task of that number. Each number draws the parameters of the plant and the conditions (reference, disturbance, initial state, noise, sampling period) at random, and the same number always gives the same task: with a number for each student, each gets a task of their own.
+Choose a kind of **Design task** in **Exercises** in the toolbar: the plant and the conditions of the task are set at once, and the panel **Design task** appears. Its **Number** changes the number, and a new number sets the task of that number. Each number draws the parameters of the plant and the conditions (reference, disturbance, initial state, noise, sampling period) at random, and the same number always gives the same task: with a number for each student, each gets a task of their own.
 
 | Task | Goal | Requirements | Textbook |
 |---|---|---|---|
@@ -291,7 +291,7 @@ Choose a kind of **Design task** in **Controller design** in the toolbar: the pl
 
 ### 8.2 Working on a task
 
-1. Choose the task in **Controller design**, and change the **Number** in the panel **Design task** if need be: the plant and the conditions are set, and the control is removed.
+1. Choose the task in **Exercises**, and change the **Number** in the panel **Design task** if need be: the plant and the conditions are set, and the control is removed.
 2. The panel **Design task n: …** gives the statement, the parameters of the plant, and the table of the requirements and specifications.
 3. Design the controller in the settings with the features of Chapter 6. Each change is graded again: ✓ for what is met, ✗ for what is not. When everything is met the panel says “All the requirements and specifications are met.”
 
@@ -306,7 +306,7 @@ Every specification is an upper limit:
 | Largest \|θ\| (rad) | the largest absolute value of the angle of the pendulum |
 | Time until \|x\| stays within 5 % of x(0) (s) | the time after which \|x\| ≤ 0.05 \|x(0)\| holds |
 
-If the parameters of the plant or the conditions of the task (input, disturbance, initial state, noise, end time, sampling) are changed, the panel says so and the task is not met; **Start the task** sets them again (and removes the control). To leave the task, choose **None (no design task)** in **Controller design**.
+If the parameters of the plant or the conditions of the task (input, disturbance, initial state, noise, end time, sampling) are changed, the panel says so and the task is not met; **Start the task** sets them again (and removes the control). To leave the task, choose **None (no design task)** in **Exercises**.
 
 ### 8.3 The reference design
 
