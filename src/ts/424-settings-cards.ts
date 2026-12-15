@@ -10,6 +10,8 @@ import { setChoice } from './110-settings-changes.ts';
 import { $, applyI18n } from './400-dom.ts';
 import { dropdown } from './405-menu.ts';
 
+// what to do when a section is chosen: the settings panel shown when it is folded (490-panel-layout.ts)
+let reveal = () => {};
 const cards = () => [...document.querySelectorAll<HTMLElement>('#settings .scard')],
   items = () => [...$('sysMenuList').querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')];
 
@@ -21,6 +23,7 @@ export function showCard() {
 /** Shows the section `key` of the settings */
 function openCard(key: string) {
   if (setChoice('card', key)) showCard();
+  reveal();
 }
 /** Shows the section of the settings an element is in (as a part of the block diagram does) */
 export function openCardOf(el: Element) {
@@ -28,8 +31,10 @@ export function openCardOf(el: Element) {
   if (c?.dataset.card) openCard(c.dataset.card);
 }
 
-/** Builds the menu "System setup" from the sections (once, at start-up) and shows the section of S.card */
-export function initCards() {
+/** Builds the menu "System setup" from the sections (once, at start-up) and shows the section of S.card; show: what
+ *  shows the settings panel when it is folded */
+export function initCards(show: () => void) {
+  reveal = show;
   const list = $('sysMenuList');
   for (const key of Object.keys(CARD_NAMES) as CardKey[]) {
     const b = document.createElement('button');

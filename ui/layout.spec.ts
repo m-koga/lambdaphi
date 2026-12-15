@@ -170,3 +170,41 @@ test('the menus Plots to show and Analysis and design: the time response, the bl
   await page.click('#reset');
   expect(await shown()).toEqual(['timePanel', 'blockPanel', 'sysPanel']);
 });
+
+test('the settings panel as in SigmaOmega: folded by ≪, shown by ≫ or a section chosen, widened by ⇔; kept', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await open(page, '', 'one');
+  const w0 = (await box(page, '#settings')).width;
+  // folded: only the narrow button, the views wider
+  const views0 = (await box(page, 'main > .views')).width;
+  await page.click('#sideHide');
+  await expect(page.locator('#settings')).toBeHidden();
+  await expect(page.locator('#sideOpen')).toBeVisible();
+  expect((await box(page, 'main > .views')).width).toBeGreaterThan(views0 + 200);
+  // kept in the browser
+  await page.reload();
+  await expect(page.locator('#settings')).toBeHidden();
+  // ≫ shows it again
+  await page.click('#sideOpen');
+  await expect(page.locator('#settings')).toBeVisible();
+  // a section chosen in the menu System setup shows the folded panel
+  await page.click('#sideHide');
+  await page.click('#sysMenuBtn');
+  await page.click('#sysMenuList [data-card="controller"]');
+  await expect(page.locator('#settings')).toBeVisible();
+  await expect(page.locator('#control')).toBeVisible();
+  // ⇔: half the window, pressed; again: the first width
+  await page.click('#sideWide');
+  await expect(page.locator('#sideWide')).toHaveAttribute('aria-pressed', 'true');
+  expect(Math.abs((await box(page, '#settings')).width - 700)).toBeLessThan(2);
+  await page.click('#sideWide');
+  await expect(page.locator('#sideWide')).toHaveAttribute('aria-pressed', 'false');
+  expect(Math.abs((await box(page, '#settings')).width - w0)).toBeLessThan(2);
+  // reset the layout: unfolded, at the first width
+  await page.click('#sideHide');
+  await page.click('#viewMenuBtn');
+  await page.click('#resetLayout');
+  await expect(page.locator('#settings')).toBeVisible();
+});

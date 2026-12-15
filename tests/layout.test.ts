@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 // The layout of the panels (115-layout.ts): the first layout, a saved layout read back, moving a panel (to a row, to a
-// new row, one step with the arrow keys), the widths in a row, the heights and the width of the settings
+// new row, one step with the arrow keys), the widths in a row, the heights, the width of the settings and its folding
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PANEL_IDS } from '../src/ts/057-panels.ts';
@@ -10,6 +10,8 @@ import {
   HEIGHT,
   layoutOf,
   MAX_IN_ROW,
+  setFolded,
+  wideSide,
   movePanel,
   resetBorder,
   resizeBorder,
@@ -123,4 +125,19 @@ test('the widths in a row, the heights and the width of the settings, within the
   assert.equal(setSide(l, 800, 500).side, 500);
   assert.equal(setSide(setSide(l, 500), 0).side, 0);
   assert.deepEqual(l, defaultLayout(), 'the functions return a new layout');
+});
+
+test('the settings panel folded and unfolded, kept in a saved layout; the widened width', () => {
+  const l = defaultLayout();
+  assert.equal(l.folded, false);
+  const f = setFolded(l, true);
+  assert.equal(f.folded, true);
+  assert.equal(setFolded(f, true), f, 'no change: the same layout');
+  assert.equal(layoutOf(JSON.parse(JSON.stringify(f))).folded, true);
+  assert.equal(layoutOf({ rows: [], folded: 'yes' }).folded, false);
+  assert.equal(l.folded, false);
+  // half the window, at least 480 px, leaving room for the views
+  assert.equal(wideSide(1600, 420), 800);
+  assert.equal(wideSide(800, 420), 380);
+  assert.equal(wideSide(1100, 420), 550);
 });

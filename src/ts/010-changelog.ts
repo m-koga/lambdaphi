@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.16',
+    d: '2026-12-15',
+    en: [
+      'The settings panel as in SigmaOmega: the section chosen in System setup is shown in it under a bar where ≪ folds the panel into a narrow button (≫ Settings shows it again) and ⇔ widens it to half the width of the page (pressed again: the first width). A section chosen, or a part of the block diagram clicked, shows the folded panel. The folding is kept in the browser with the layout.',
+      'Development: the test of the translations reads the titles (data-i18n-title) of the page too.',
+    ],
+    ja: [
+      'SigmaOmega と同じ設定パネルにした：「系の設定」で選んだ区画をその中に表示し，上の帯の ≪ でパネルを細いボタンにたたみ（「≫ 設定」で戻す），⇔ で窓の半分の幅に広げる（もう一度押すと初めの幅）。たたんだまま区画を選ぶか，ブロック線図の部分をクリックするとパネルが開く。たたんだ状態は配置とともにブラウザに保存する。',
+      '開発：翻訳のテストがページの title（data-i18n-title）も読むようにした。',
+    ],
+  },
+  {
     v: '1.1.15',
     d: '2026-12-15',
     en: [

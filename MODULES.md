@@ -73,7 +73,7 @@ flowchart TD
 | `107-task.ts` | Design tasks: the kinds, and a task made from its kind and number | 060 103 104 105 106 | 5 | 108 436 437 |
 | `108-task-grade.ts` | Grading a design task | 060 100 103 107 | 2 | 437 |
 | `110-settings-changes.ts` | The changes of the settings: the one way the page changes S | 030 040 050 057 058 059 060 095 097 099 | 17 | 420 422 424 436 445 450 490 |
-| `115-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 12 | 490 |
+| `115-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 14 | 490 |
 | `120-block-diagram.ts` | The block diagram of the whole system | 020 059 060 | 3 | 434 |
 
 ## page basics (400–419, the page)
@@ -107,7 +107,7 @@ flowchart TD
 | `460-language.ts` | The language of the page | 015 020 400 422 440 | 2 | 470 990 |
 | `470-link-tab.ts` | A running page opened by links (the textbook's “open in LambdaPhi”) | 020 450 460 | 1 | 990 |
 | `480-manual.ts` | The user manual | 020 400 | 3 | 990 |
-| `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 060 110 115 400 405 | 1 | 990 |
+| `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 060 110 115 400 405 | 2 | 990 |
 
 ## start-up (990–999, the page)
 

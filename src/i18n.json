@@ -916,5 +916,17 @@
   },
   "Help": {
     "ja": "使い方"
+  },
+  "Settings": {
+    "ja": "設定"
+  },
+  "Show the settings panel": {
+    "ja": "設定パネルを表示する"
+  },
+  "Hide the settings panel": {
+    "ja": "設定パネルを隠す"
+  },
+  "Widen the settings panel (press again for the first width; its right edge can also be dragged)": {
+    "ja": "設定パネルを広げる（もう一度押すと初めの幅に戻る。右の縁をドラッグしても変えられる）"
   }
 }

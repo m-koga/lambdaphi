@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.1.15** (2026-12-15)
+**Version 1.1.16** (2026-12-15)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -107,7 +107,7 @@ The header has the name, the choice of the language (日本語, English) and the
 
 ### 3.2 The settings
 
-The settings on the left show one of the sections of the parts of a control system. As in SigmaOmega, **System setup** in the toolbar chooses it: **Plant** (with the subheadings **System**, **Initial state** and **Plant simulated**), **Controller** (**Control**, **Observer**, **Digital control**), **Reference (input)**, **Disturbance**, **Measurement noise** and **Actuator saturation**. **Plant** is shown at first. The section shown is kept in links and files too, and a click on a part of the block diagram shows the section of its settings. How long the response is computed (the end time) is set in the panel **Time response**. Everything is computed again at each change. When an expression or a matrix cannot be read, the reason is shown under it in red.
+As in SigmaOmega, **≪** in the bar above the settings folds them into a narrow button **≫ Settings** (the panels get wider), and that button shows them again; **⇔** widens them to half the window, and pressed again brings back the first width. With the settings folded, a section chosen in **System setup** or a click on a part of the block diagram shows them. The settings on the left show one of the sections of the parts of a control system. As in SigmaOmega, **System setup** in the toolbar chooses it: **Plant** (with the subheadings **System**, **Initial state** and **Plant simulated**), **Controller** (**Control**, **Observer**, **Digital control**), **Reference (input)**, **Disturbance**, **Measurement noise** and **Actuator saturation**. **Plant** is shown at first. The section shown is kept in links and files too, and a click on a part of the block diagram shows the section of its settings. How long the response is computed (the end time) is set in the panel **Time response**. Everything is computed again at each change. When an expression or a matrix cannot be read, the reason is shown under it in red.
 
 ### 3.3 The panels
 
@@ -134,7 +134,7 @@ As in SigmaOmega, the panels can be moved and their sizes changed. They are in r
 
 - **Moving**: drag the ⠿ at the top left of a panel. Dropped beside another panel, it joins that row; dropped between two rows (near the top or bottom edge of a panel), it gets a row of its own. A blue line shows where it goes. With ⠿ chosen, the arrow keys move it too (← → within its row, ↑ ↓ to the row above or below).
 - **Height**: in a panel with a drawing, drag its bottom edge to change the height of the drawing.
-- **Width**: drag the border between two panels side by side to share their width; the right edge of the settings sets their width.
+- **Width**: drag the border between two panels side by side to share their width; the right edge of the settings, or **⇔** above them, sets their width.
 
 The edges and borders move with the arrow keys too, and a double-click puts them back to their first size. Esc during a drag puts everything back. The layout is kept in the browser for the next visit; **View settings › Reset the layout** brings back the first one. On a narrow screen the panels are in one column.
 

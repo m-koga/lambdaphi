@@ -23,6 +23,8 @@ export interface Layout {
   weights: Partial<Record<PanelId, number>>;
   heights: Partial<Record<PanelId, number>>;
   side: number;
+  /** The settings panel folded into a narrow button (as in SigmaOmega) */
+  folded: boolean;
 }
 
 /** The first layout: one panel in a row, but the phase plane and the eigenvalues side by side */
@@ -34,6 +36,7 @@ export function defaultLayout(): Layout {
     weights: { phasePanel: 1, eigPanel: 1.4 },
     heights: {},
     side: 0,
+    folded: false,
   };
 }
 /** The share of a panel in the width of its row */
@@ -43,6 +46,7 @@ const copy = (l: Layout): Layout => ({
   weights: { ...l.weights },
   heights: { ...l.heights },
   side: l.side,
+  folded: l.folded,
 });
 const isPanel = (x: unknown): x is PanelId => (PANEL_IDS as readonly unknown[]).includes(x);
 const within = (x: unknown, lim: { min: number; max: number }) =>
@@ -78,6 +82,7 @@ export function layoutOf(saved: unknown): Layout {
       for (const [id, x] of Object.entries(v)) if (isPanel(id) && within(x, lim)) l[f][id] = x as number;
   }
   if (within(o.side, SIDE)) l.side = o.side as number;
+  l.folded = o.folded === true;
   return l;
 }
 
@@ -152,6 +157,16 @@ export function setHeight(l: Layout, id: PanelId, h: number | null): Layout {
   else n.heights[id] = Math.round(Math.min(Math.max(h, HEIGHT.min), HEIGHT.max));
   return n;
 }
+/** Folds the settings panel into a narrow button, or unfolds it */
+export function setFolded(l: Layout, on: boolean): Layout {
+  if (l.folded === on) return l;
+  const n = copy(l);
+  n.folded = on;
+  return n;
+}
+/** The width of the widened settings panel: half the window (at least 480 px), leaving `room` px for the views */
+export const wideSide = (win: number, room: number) =>
+  Math.round(Math.max(SIDE.min, Math.min(win - room, SIDE.max, Math.max(480, win / 2))));
 /** Sets the width of the settings (0: back to the first width), within SIDE and leaving `room` px for the views */
 export function setSide(l: Layout, w: number, room = Infinity): Layout {
   const n = copy(l);

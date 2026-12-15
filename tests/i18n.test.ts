@@ -12,12 +12,13 @@ const SRC = path.join(import.meta.dirname, '..', 'src');
 const dict = JSON.parse(fs.readFileSync(path.join(SRC, 'i18n.json'), 'utf8')) as Record<string, Record<string, string>>;
 const unq = (s: string) => s.replace(/\\(.)/g, '$1');
 
-/** The English texts of the page: data-i18n of the template, the first argument of T() and InputError, the names of
+/** The English texts of the page: data-i18n and data-i18n-title of the template, the first argument of T() and InputError, the names of
  *  the models and their parameters, and the texts passed to T() through a table (marked in the source with T_) */
 export function texts(): Set<string> {
   const out = new Set<string>();
   const html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
-  for (const m of html.matchAll(/<[^>]*\bdata-i18n\b[^>]*>([^<]+)</g)) out.add(m[1].trim());
+  for (const m of html.matchAll(/<[^>]*\bdata-i18n(?![-\w])[^>]*>([^<]+)</g)) out.add(m[1].trim());
+  for (const m of html.matchAll(/\bdata-i18n-title="([^"]+)"/g)) out.add(m[1]);
   for (const f of fs.readdirSync(path.join(SRC, 'ts')).filter(f => f.endsWith('.ts'))) {
     const src = fs.readFileSync(path.join(SRC, 'ts', f), 'utf8');
     for (const m of src.matchAll(/\b(?:T|new InputError)\(\s*'((?:[^'\\]|\\.)*)'/g)) out.add(unq(m[1]));

@@ -4,7 +4,8 @@
    As SigmaOmega: the handle ⠿ at the top left of a panel moves it (drag it to another row, beside another panel, or
    between two rows for a row of its own; or the arrow keys), the border between two panels side by side shares their
    widths, the bottom edge of a panel with a drawing sets its height, and the right edge of the settings their width
-   (drag, the arrow keys; a double-click goes back to the first size; Esc stops a drag). The layout (115-layout.ts) is
+   (drag, the arrow keys; a double-click goes back to the first size; Esc stops a drag). Above the settings, as in
+   SigmaOmega, ≪ folds them into a narrow button (≫ shows them again) and ⇔ widens them. The layout (115-layout.ts) is
    kept in the browser, and "Reset the layout" brings back the first one. The menu Plots to show chooses the panels
    shown, a setting (S.panels: kept in links and files; shown by 426-shown-panels.ts). */
 import {
@@ -15,8 +16,10 @@ import {
   resetBorder,
   resizeBorder,
   setHeight,
+  setFolded,
   setSide,
   stepPanel,
+  wideSide,
   weightOf,
 } from './115-layout.ts';
 import { ANALYSIS_NAMES, ANALYSIS_PANELS, PANEL_IDS, PANEL_NAMES, type PanelId } from './057-panels.ts';
@@ -74,7 +77,11 @@ function applySizes() {
   }
   if (layout.side) mainEl().style.setProperty('--side', `${layout.side}px`);
   else mainEl().style.removeProperty('--side');
+  mainEl().classList.toggle('side-folded', layout.folded);
+  $('sideWide').setAttribute('aria-pressed', String(!!layout.side && layout.side >= wideNow() - 1));
 }
+// the width of the widened settings at the size of the window now
+const wideNow = () => wideSide(window.innerWidth, VIEWS_MIN);
 // the layout written into the page: the rows, each a flex box of its panels
 function apply() {
   viewsEl().replaceChildren(
@@ -304,6 +311,21 @@ function addBorder(id: PanelId) {
   });
 }
 // the right edge of the settings: their width, leaving room for the views
+// the bar above the settings: ≪ folds them, ⇔ widens them (or back to the first width); ≫ of the folded panel unfolds
+function addSideTools() {
+  $('sideHide').addEventListener('click', () => commit(setFolded(layout, true)));
+  $('sideOpen').addEventListener('click', () => commit(setFolded(layout, false)));
+  $('sideWide').addEventListener('click', () => {
+    const w = wideNow();
+    commit(setSide(layout, layout.side && layout.side >= w - 1 ? 0 : w));
+  });
+}
+/** Shows the settings panel when it is folded (a section of the settings chosen or a part of the block diagram
+ *  clicked) */
+export function showSide() {
+  commit(setFolded(layout, false));
+}
+
 function addSide() {
   const edge = handleEl('sgrip', 'side'),
     settings = $('settings'),
@@ -329,7 +351,6 @@ function addSide() {
   });
 }
 
-// the menu Plots to show: an item for each panel, checked when shown; the list stays open while panels are chosen
 // a menu of panels to show (Plots to show, Analysis and design): an item checked for each panel shown; the list stays
 // open while several are chosen
 function panelMenu(menu: 'plotMenu' | 'analysisMenu', ids: PanelId[], names: Partial<Record<PanelId, string>>) {
@@ -368,6 +389,7 @@ export function initLayout(draw: () => void) {
     addBorder(id);
   }
   addSide();
+  addSideTools();
   apply();
   panelMenu(
     'plotMenu',

@@ -57,6 +57,9 @@
   <button type="button" id="openManual" data-i18n>Help</button>
 </nav>
 <main>
+  <div class="side" id="side">
+  <button type="button" class="side-open" id="sideOpen" title="Show the settings panel" data-i18n-title="Show the settings panel"><span class="so-arrow">≫</span><span class="so-label" data-i18n>Settings</span></button>
+  <div class="side-tools"><span class="st-left"><button type="button" class="tool" id="sideHide" title="Hide the settings panel" data-i18n-title="Hide the settings panel">≪</button><span data-i18n>Settings</span></span><button type="button" class="tool" id="sideWide" aria-pressed="false" title="Widen the settings panel (press again for the first width; its right edge can also be dragged)" data-i18n-title="Widen the settings panel (press again for the first width; its right edge can also be dragged)">⇔</button></div>
   <section class="card settings" id="settings" aria-label="Settings">
     <div class="scard" data-card="plant">
       <h2 data-i18n>Plant</h2>
@@ -181,6 +184,7 @@
       <p class="note" data-i18n>The input the controller computes is limited before it enters the plant, on every input; the observer and the response use the limited input. There is no anti-windup: an integrator goes on integrating while the input is limited.</p>
     </div>
   </section>
+  </div>
   <div class="views">
     <section class="card" id="taskPanel" hidden>
       <h2 id="taskTitle"></h2>
