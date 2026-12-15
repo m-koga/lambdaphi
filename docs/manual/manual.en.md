@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.0.1** (2026-12-15)
+**Version 1.1.0** (2026-12-15)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology

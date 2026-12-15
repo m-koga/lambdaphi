@@ -164,6 +164,12 @@
   "This file cannot be opened": {
     "ja": "このファイルは開けません"
   },
+  "Files cannot be saved here": {
+    "ja": "ここではファイルを保存できません"
+  },
+  "The file could not be saved": {
+    "ja": "ファイルを保存できませんでした"
+  },
   "Cannot read \"{text}\"": {
     "ja": "「{text}」を読めません"
   },

@@ -96,3 +96,52 @@ test.describe('a browser in a language the page does not have', () => {
     await expect(page.locator('#eigPanel h2')).toHaveText('Eigenvalues of A');
   });
 });
+
+test.describe('in the artifact viewer of claude.ai (window.claude)', () => {
+  // a stand-in for the viewer: its capability 'downloads' records the file, declines it, or is not offered
+  const viewer = (page: import('@playwright/test').Page, how: 'save' | 'decline' | 'none') =>
+    page.addInitScript(h => {
+      const w = globalThis as unknown as { claude: unknown; saved: unknown[] };
+      w.saved = [];
+      w.claude = {
+        use: async (name: string) =>
+          name !== 'downloads' || h === 'none'
+            ? null
+            : {
+                save: async (r: { filename: string; data: string }) => {
+                  if (h === 'decline') throw { code: 'declined', message: 'no' };
+                  w.saved.push(r);
+                  return { status: 'saved' };
+                },
+              },
+      };
+    }, how);
+  const saved = (page: import('@playwright/test').Page) =>
+    page.evaluate(() => (globalThis as unknown as { saved: { filename: string; data: string }[] }).saved);
+
+  test('the settings are saved through the viewer, not downloaded by the page', async ({ page }) => {
+    await viewer(page, 'save');
+    await open(page);
+    await page.selectOption('#model', 'msd');
+    let downloaded = false;
+    page.on('download', () => (downloaded = true));
+    await page.click('#saveFile');
+    await expect.poll(async () => (await saved(page)).length).toBe(1);
+    const [file] = await saved(page);
+    expect(file.filename).toBe('lambdaphi.json');
+    expect(JSON.parse(file.data).model).toBe('msd');
+    expect(downloaded).toBe(false);
+  });
+
+  test('a save the viewer declines says nothing; a viewer with no saving says so', async ({ page }) => {
+    await viewer(page, 'decline');
+    await open(page);
+    await page.click('#saveFile');
+    await page.waitForTimeout(300);
+    await expect(page.locator('#toast')).not.toHaveClass(/on/);
+    await viewer(page, 'none');
+    await open(page);
+    await page.click('#saveFile');
+    await expect(page.locator('#toast')).toHaveText('ここではファイルを保存できません');
+  });
+});

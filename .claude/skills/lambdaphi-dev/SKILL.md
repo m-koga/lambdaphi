@@ -10,7 +10,7 @@ description: Use when changing, testing or releasing the LambdaPhi (State-Space 
 - リポジトリ：`m-koga/lambdaphi`（作業場所 `/home/claude/lambdaphi`）。教科書は `m-koga/lambdaphi-textbook`。
 - 公開先：アーティファクト slug `55fb916a-a1cb-43d4-b6db-462bf21181fc`（開発中。組織への共有は開発者が claude.ai で行う）。その後 GitHub Pages。
 - 開発者は Claude の複数のアカウントから作業する。別のアカウントの会話・記憶・文書は見えないので、要るものはこのリポジトリにある：計画と進み具合は `PLAN.md`、手順はこのファイル。アーティファクトの所有者でないアカウントは `publish_files` で公開できないので、3. の `edit_version` の手順を使う。
-- アーティファクトの中ではファイルの保存（ダウンロード）とアドレスの `#lang=…&s=…` が使えない（ビューアーの制限）。リンクを試すのは手元か GitHub Pages で行う。
+- アーティファクトの中ではアドレスの `#lang=…&s=…` が使えない（ビューアーの制限）。リンクを試すのは手元か GitHub Pages で行う。ファイルの保存は、アーティファクトに宣言した機能 `downloads`（2026-12-15 に宣言済み）を通して行う（`450-files.ts` の `saveText`。`window.claude` がないところでは普通のダウンロード）。アーティファクトを作り直したら `declare_capabilities` で `{downloads: true}` を宣言し直す。
 - 返答はすべて日本語。UI の文字列・コメント・テスト名は英語。
 
 ## 0. 準備

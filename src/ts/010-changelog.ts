@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.0',
+    d: '2026-12-15',
+    en: [
+      '"Save" works in the artifact viewer of claude.ai too: the file is saved through the viewer, which asks first. A viewer that cannot save says so. Elsewhere the file is downloaded as before.',
+    ],
+    ja: [
+      'claude.ai のアーティファクトの中でも「ファイルに保存」が使えるようにした：ファイルはビューアーを通して、確かめてから保存される。保存できないビューアーでは、そのことを知らせる。ほかのところでは、これまでどおりダウンロードする。',
+    ],
+  },
+  {
     v: '1.0.1',
     d: '2026-12-15',
     en: [
