@@ -9,7 +9,7 @@ import { TASK_KINDS } from './059-kinds.ts';
 import { applySettings, S } from './060-state.ts';
 import type { TaskType } from './103-task-base.ts';
 import { referenceDesign, startTask, TASK_NAMES } from './107-task.ts';
-import { setTask } from './110-settings-changes.ts';
+import { setPanel, setTask } from './110-settings-changes.ts';
 import { $, esc } from './400-dom.ts';
 import { fillSettings } from './422-settings-input.ts';
 
@@ -42,9 +42,12 @@ export function initTask(change: () => void) {
     numIn().value = String(S.task.n);
     change();
   });
+  // the settings of the task, with the panels and the section shown kept, and the panel of the task shown
   const put = (f: (k: TaskType, n: number) => typeof S) => {
     if (S.task.kind === 'none') return;
-    applySettings(f(S.task.kind, S.task.n), S);
+    const { panels, card } = S;
+    applySettings({ ...f(S.task.kind, S.task.n), panels, card }, S);
+    setPanel('taskPanel', true);
     fillSettings();
     change();
   };

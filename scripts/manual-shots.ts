@@ -85,8 +85,11 @@ export async function takeShots(only: string[] = []) {
           referenceDesign: (k: string, n: number) => unknown;
         };
         const task = (st as { task?: { kind: string; n: number } }).task;
+        // every panel shown, so that the panel taken is on the page
         g.applyScenario(
-          task ? { format: 1, ...(g.referenceDesign(task.kind, task.n) as object) } : { format: 1, ...st },
+          task
+            ? { format: 1, ...(g.referenceDesign(task.kind, task.n) as object), panels: 'all' }
+            : { format: 1, panels: 'all', ...st },
         );
         g.fillSettings();
         g.update();

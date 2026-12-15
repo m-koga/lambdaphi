@@ -10,6 +10,7 @@ import { asError, InputError, parseMatrix } from './040-parser.ts';
 import { defaultParams, isModelKey, type ModelKey, modelOf } from './050-models.ts';
 import { type Realization, realize } from './055-poly.ts';
 import { DIST_KINDS, type DistKind, INPUT_KINDS, type InputKind } from './058-signals.ts';
+import { FIRST_PANELS, PANEL_IDS, type PanelId } from './057-panels.ts';
 import {
   type Control,
   type Design,
@@ -103,6 +104,8 @@ export interface Settings {
   task: { kind: TaskKind; n: number };
   /** the section of the settings shown (the menu System setup) */
   card: CardKey;
+  /** the panels shown (the menu Plots to show), in the order of the page */
+  panels: PanelId[];
 }
 /** The largest number of states */
 const MAX_STATES = 20;
@@ -148,6 +151,7 @@ export const defaultSettings = (): Settings => ({
   sample: { on: false, T: 0.1, design: 'continuous', delay: false, quant: 0 },
   task: { kind: 'none', n: 1 },
   card: 'plant',
+  panels: [...FIRST_PANELS],
 });
 /** The current settings (changed in place by the page and by applySettings) */
 export const S: Settings = defaultSettings();
@@ -390,6 +394,9 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
     if (typeof v.max === 'number' && Number.isFinite(v.max) && v.max > 0) next.sat.max = v.max;
   }
   if (typeof o.card === 'string' && Object.hasOwn(CARD_NAMES, o.card)) next.card = o.card as CardKey;
+  // the panels shown: a list of them, or 'all' (as the links of the textbook give)
+  if (o.panels === 'all') next.panels = [...PANEL_IDS];
+  else if (Array.isArray(o.panels)) next.panels = PANEL_IDS.filter(id => (o.panels as unknown[]).includes(id));
   if (typeof o.track === 'number' && Number.isInteger(o.track) && o.track >= -1) next.track = o.track;
   applyGroups(o, next);
   Object.assign(st, next);

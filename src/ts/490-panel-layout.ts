@@ -6,22 +6,22 @@
    widths, the bottom edge of a panel with a drawing sets its height, and the right edge of the settings their width
    (drag, the arrow keys; a double-click goes back to the first size; Esc stops a drag). The layout (115-layout.ts) is
    kept in the browser, and "Reset the layout" brings back the first one. The menu Plots to show chooses the panels
-   shown (a panel not shown has the class off; one shown appears when the settings use it). */
+   shown, a setting (S.panels: kept in links and files; shown by 426-shown-panels.ts). */
 import {
   defaultLayout,
   type Layout,
   layoutOf,
   movePanel,
-  PANEL_IDS,
-  type PanelId,
   resetBorder,
   resizeBorder,
   setHeight,
-  setShown,
   setSide,
   stepPanel,
   weightOf,
 } from './115-layout.ts';
+import { PANEL_IDS, PANEL_NAMES, type PanelId } from './057-panels.ts';
+import { S } from './060-state.ts';
+import { setPanel } from './110-settings-changes.ts';
 import { $, applyI18n } from './400-dom.ts';
 import { dropdown } from './405-menu.ts';
 
@@ -32,21 +32,6 @@ const HANDLES = {
   height: 'Height of the drawing (drag, or the arrow keys; double-click: back)',
   width: 'Widths of the panels side by side (drag, or the arrow keys; double-click: back)',
   side: 'Width of the settings (drag, or the arrow keys; double-click: back)',
-};
-// T: the names of the panels in the menu Plots to show (as their headings)
-const PANEL_NAMES: Record<PanelId, string> = {
-  taskPanel: 'Design task',
-  timePanel: 'Time response',
-  motionPanel: 'Motion',
-  blockPanel: 'Block diagram',
-  phasePanel: 'Phase plane',
-  eigPanel: 'Eigenvalues of A',
-  fbPanel: 'State feedback',
-  obsPanel: 'Observer',
-  dtPanel: 'Digital control',
-  tfPanel: 'Transfer function',
-  coPanel: 'Controllability and observability',
-  sysPanel: 'State equation',
 };
 /** The room the views keep beside the settings (px) */
 const VIEWS_MIN = 420;
@@ -76,12 +61,11 @@ const panelEl = (id: PanelId) => $(id),
   isShown = (el: HTMLElement) => !el.hidden && !el.classList.contains('off');
 
 // the sizes of the layout written into the page: the share of each panel in its row, the height of its drawing, the
-// width of the settings; and the panels not shown, unchecked in the menu Plots to show
+// width of the settings
 function applySizes() {
   for (const id of PANEL_IDS) {
     const el = panelEl(id),
       h = layout.heights[id];
-    el.classList.toggle('off', layout.off.includes(id));
     // a basis in proportion to the share makes the widths those shares of the row, paddings included (as the
     // columns of a grid), whether the row grows or shrinks
     el.style.flex = `${weightOf(layout, id)} 1 ${300 * weightOf(layout, id)}px`;
@@ -350,7 +334,7 @@ function plotMenu() {
   const list = $('plotMenuList'),
     items = () => [...list.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')],
     check = () =>
-      items().forEach(b => b.setAttribute('aria-checked', String(!layout.off.includes(b.dataset.panel as PanelId))));
+      items().forEach(b => b.setAttribute('aria-checked', String(S.panels.includes(b.dataset.panel as PanelId))));
   for (const id of PANEL_IDS) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -359,8 +343,9 @@ function plotMenu() {
     b.dataset.i18n = '';
     b.textContent = PANEL_NAMES[id];
     b.addEventListener('click', () => {
-      commit(setShown(layout, id, layout.off.includes(id)));
+      setPanel(id, !S.panels.includes(id));
       check();
+      redraw();
     });
     list.append(b);
   }

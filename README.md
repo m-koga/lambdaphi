@@ -55,7 +55,7 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 - **System setup**: a menu as in SigmaOmega shows one section of the settings at a time (plant, controller, reference (input), disturbance, measurement noise, actuator saturation).
 - **Actuator saturation**: each input the controller computes is limited to ±u_max, in every simulation (no anti-windup).
 - **Block diagram**: the whole system (plant, controller with state feedback and observer, reference, disturbance, noise, zero-order hold), drawn with the parts the settings use; a click on a part shows its settings.
-- **Plots to show**: a menu as in SigmaOmega chooses the panels shown (all at first).
+- **Plots to show**: a menu as in SigmaOmega chooses the panels shown (at first the time response, the block diagram and the state equation; kept in links and files).
 - **Layout**: as in SigmaOmega, the panels are moved by ⠿ (up to three side by side in a row), the bottom edge of a panel sets the height of its drawing, the border between two panels their widths, and the right edge of the settings their width; the layout is kept in the browser, and "Reset the layout" brings back the first one.
 - **Links and files**: in the menu File (as in SigmaOmega), "Copy link" puts the settings in the address
   (`#lang=…&s=…`); "Save to file" and "Open file" use a JSON file; "Reset to defaults". Japanese and English.

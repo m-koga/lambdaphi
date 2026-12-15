@@ -135,6 +135,7 @@ test(`no file imports from more than ${MAX_IMPORTS} files`, () => {
 const MAX_EXPORTS = 16;
 const MANY_EXPORTS: Record<string, string> = {
   '030-matrix.ts': 'the matrices and complex numbers that every computation uses',
+  '110-settings-changes.ts': 'the one way the page changes the settings: a function or a table for each kind of change',
 };
 test(`no file exports more than ${MAX_EXPORTS} names, but the shared toolkits`, () => {
   assert.deepEqual(

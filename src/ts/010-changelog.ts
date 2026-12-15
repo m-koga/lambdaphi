@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.11',
+    d: '2026-12-15',
+    en: [
+      'At first only the panels Time response, Block diagram and State equation are shown (the menu Plots to show adds the others). The panels shown are a setting now (S.panels), as the section of the settings: kept in links and files, and brought back by Reset to defaults; a link may show every panel (panels: all, as the links of the textbook). A design task started shows its panel and keeps the others.',
+    ],
+    ja: [
+      '初めは「時間応答」「ブロック線図」「状態方程式」の区画だけを表示するようにした（ほかはメニュー「表示する図」で足す）。表示する図は、設定の区画と同じく設定にした（S.panels）：リンクとファイルに保存し、「初期値に戻す」で初めに戻る。リンクはすべての区画を表示することもできる（panels: all。教科書のリンク）。設計課題を始めると、課題の区画を表示し、ほかの表示は保つ。',
+    ],
+  },
+  {
     v: '1.1.10',
     d: '2026-12-15',
     en: [

@@ -77,3 +77,15 @@ test('the saturation of the input: each |u| at most u_max', async ({ page }) => 
   await page.fill('#satMax', '0');
   await expect(page.locator('#satMax')).toHaveClass(/bad/);
 });
+
+test('a design task started: its panel shown, the other panels and the section kept', async ({ page }) => {
+  await open(page, '', 'one');
+  await expect(page.locator('#taskPanel')).toBeHidden();
+  await page.selectOption('#taskKind', 'servo');
+  await page.click('#taskStart');
+  await expect(page.locator('#taskPanel')).toBeVisible();
+  await expect(page.locator('#timePanel')).toBeVisible();
+  await expect(page.locator('#blockPanel')).toBeVisible();
+  await expect(page.locator('#eigPanel')).toBeHidden();
+  await expect(page.locator('#model')).toBeVisible();
+});

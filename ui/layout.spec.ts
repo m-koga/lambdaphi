@@ -117,36 +117,41 @@ test('the height of a drawing, the widths side by side and the width of the sett
   await page.dblclick('#timePanel .hgrip');
 });
 
-test('the menu Plots to show: every panel checked at first, one unchecked hidden, kept, and reset', async ({
+test('the menu Plots to show: the time response, the block diagram and the state equation at first; kept in a link', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1400, height: 2600 });
-  await open(page);
-  await expect(page.locator('#blockPanel')).toBeVisible();
+  await open(page, '', 'one');
+  const shown = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('main > .views section.card')]
+        .filter(c => c.offsetParent !== null)
+        .map(c => c.id),
+    );
+  expect(await shown()).toEqual(['timePanel', 'blockPanel', 'sysPanel']);
   await page.click('#plotMenuBtn');
   const items = page.locator('#plotMenuList [role="menuitemcheckbox"]');
   await expect(items).toHaveCount(12);
   await expect(items.nth(3)).toHaveText('ブロック線図');
-  for (let i = 0; i < 12; i++) await expect(items.nth(i)).toHaveAttribute('aria-checked', 'true');
-  // the time response and the eigenvalues unchecked: hidden, the list still open; the phase plane alone in its row
-  await page.click('#plotMenuList [data-panel="timePanel"]');
+  await expect(page.locator('#plotMenuList [aria-checked="true"]')).toHaveCount(3);
+  // the eigenvalues and the motion checked: shown and drawn, the list still open
   await page.click('#plotMenuList [data-panel="eigPanel"]');
+  await page.click('#plotMenuList [data-panel="motionPanel"]');
   await expect(page.locator('#plotMenuList')).toBeVisible();
+  expect(await shown()).toEqual(['timePanel', 'motionPanel', 'blockPanel', 'eigPanel', 'sysPanel']);
+  expect((await box(page, '#eigPlot')).width).toBeGreaterThan(100);
+  // the time response unchecked: hidden; the eigenvalues alone in their row (no border beside them)
+  await page.click('#plotMenuList [data-panel="timePanel"]');
   await expect(page.locator('#timePanel')).toBeHidden();
-  await expect(page.locator('#eigPanel')).toBeHidden();
-  await expect(page.locator('#plotMenuList [data-panel="timePanel"]')).toHaveAttribute('aria-checked', 'false');
-  await expect(page.locator('#phasePanel .wgrip')).toBeHidden();
+  await expect(page.locator('#eigPanel .wgrip')).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(page.locator('#plotMenuList')).toBeHidden();
-  // kept after a reload; checked again, shown and drawn
-  await page.reload();
-  await page.waitForFunction(() => (globalThis as unknown as { lastResult: unknown }).lastResult !== null);
-  await expect(page.locator('#timePanel')).toBeHidden();
-  await page.click('#plotMenuBtn');
-  await page.click('#plotMenuList [data-panel="timePanel"]');
-  await expect(page.locator('#timePanel')).toBeVisible();
-  expect((await box(page, '#timePlot')).height).toBeGreaterThan(200);
-  // reset the layout: every panel shown
-  await page.click('#resetLayout');
-  await expect(page.locator('#eigPanel')).toBeVisible();
+  // in a link: the same panels
+  const hash = await page.evaluate(() => (globalThis as unknown as { linkHash: (l: string) => string }).linkHash('ja'));
+  await open(page, hash.startsWith('#') ? hash : '#' + hash, 'one');
+  expect(await shown()).toEqual(['motionPanel', 'blockPanel', 'eigPanel', 'sysPanel']);
+  // reset to defaults: the first panels
+  await page.click('#fileMenuBtn');
+  await page.click('#reset');
+  expect(await shown()).toEqual(['timePanel', 'blockPanel', 'sysPanel']);
 });

@@ -25,12 +25,18 @@ export const test = base.extend<{ page: Page }>({
   },
 });
 export { expect };
-/** Opens the page (with an address after '#', if given) and waits for the first results. The tests of the settings
- *  reach every input: unless sections is 'one' (the tests of the menu "System setup", ui/cards.spec.ts), every section
- *  of the settings is shown, not only the one chosen */
+/** Opens the page (with an address after '#', if given) and waits for the first results. The tests reach every input
+ *  and every panel: unless sections is 'one' (the page as it opens: the tests of the menus System setup and Plots to
+ *  show), every section of the settings is shown, not only the one chosen, and every panel */
 export async function open(page: Page, hash = '', sections: 'all' | 'one' = 'all') {
   await page.goto(PAGE + hash);
   await page.waitForFunction(() => (globalThis as unknown as { lastResult: unknown }).lastResult !== null);
-  if (sections === 'all')
+  if (sections === 'all') {
     await page.addStyleTag({ content: '#settings .scard[hidden] { display: block !important; }' });
+    await page.evaluate(() => {
+      const g = globalThis as unknown as { S: { panels: string[] }; PANEL_IDS: string[]; update: () => void };
+      g.S.panels = [...g.PANEL_IDS];
+      g.update();
+    });
+  }
 }

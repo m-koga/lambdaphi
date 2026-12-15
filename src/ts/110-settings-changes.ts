@@ -10,6 +10,7 @@
 import type { Mat } from './030-matrix.ts';
 import { matrixText, parseMatrix } from './040-parser.ts';
 import { isModelKey, modelOf } from './050-models.ts';
+import { PANEL_IDS, type PanelId } from './057-panels.ts';
 import { DIST_NAMES, INPUT_NAMES } from './058-signals.ts';
 import {
   CARD_NAMES,
@@ -397,6 +398,10 @@ export function setTask(kind: string, n: number, st: Settings = S): boolean {
   if (!(TASK_KINDS as readonly string[]).includes(kind) || !Number.isInteger(n) || n < 1 || n > 9999) return false;
   st.task = { kind: kind as Settings['task']['kind'], n };
   return true;
+}
+/** Shows a panel or not (the menu Plots to show); the panels stay in the order of the page */
+export function setPanel(id: PanelId, on: boolean, st: Settings = S) {
+  st.panels = PANEL_IDS.filter(p => (p === id ? on : st.panels.includes(p)));
 }
 /** Puts every setting back to its default */
 export function resetSettings(st: Settings = S) {

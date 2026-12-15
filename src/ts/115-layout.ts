@@ -7,23 +7,8 @@
    its drawing (setHeight), and the right edge of the settings sets their width (setSide). Every function returns a new
    layout; layoutOf takes a saved one, keeping what is valid (the page keeps it in the browser, 490-panel-layout.ts).
    The first layout is the page as it has always been. */
+import { PANEL_IDS, type PanelId } from './057-panels.ts';
 
-/** The panels of the views, in the order of the page */
-export const PANEL_IDS = [
-  'taskPanel',
-  'timePanel',
-  'motionPanel',
-  'blockPanel',
-  'phasePanel',
-  'eigPanel',
-  'fbPanel',
-  'obsPanel',
-  'dtPanel',
-  'tfPanel',
-  'coPanel',
-  'sysPanel',
-] as const;
-export type PanelId = (typeof PANEL_IDS)[number];
 /** The most panels side by side in a row */
 export const MAX_IN_ROW = 3;
 /** The limits of the height of a drawing, of the width of the settings (px), and of the width of a panel in its row */
@@ -32,11 +17,9 @@ export const HEIGHT = { min: 120, max: 1200 },
 const WEIGHT = { min: 0.15, max: 6 };
 
 /** A layout: the rows of panels, the share of each panel in the width of its row (relative), the heights of the
- *  drawings set by hand (px), the width of the settings set by hand (0: the first width), and the panels not shown
- *  (the menu Plots to show; a panel shown appears when the settings use it) */
+ *  drawings set by hand (px), and the width of the settings set by hand (0: the first width) */
 export interface Layout {
   rows: PanelId[][];
-  off: PanelId[];
   weights: Partial<Record<PanelId, number>>;
   heights: Partial<Record<PanelId, number>>;
   side: number;
@@ -48,7 +31,6 @@ export function defaultLayout(): Layout {
     rows: PANEL_IDS.flatMap(id =>
       id === 'eigPanel' ? [] : [id === 'phasePanel' ? [id, 'eigPanel' as PanelId] : [id]],
     ),
-    off: [],
     weights: { phasePanel: 1, eigPanel: 1.4 },
     heights: {},
     side: 0,
@@ -58,7 +40,6 @@ export function defaultLayout(): Layout {
 export const weightOf = (l: Layout, id: PanelId) => l.weights[id] ?? 1;
 const copy = (l: Layout): Layout => ({
   rows: l.rows.map(r => [...r]),
-  off: [...l.off],
   weights: { ...l.weights },
   heights: { ...l.heights },
   side: l.side,
@@ -97,7 +78,6 @@ export function layoutOf(saved: unknown): Layout {
       for (const [id, x] of Object.entries(v)) if (isPanel(id) && within(x, lim)) l[f][id] = x as number;
   }
   if (within(o.side, SIDE)) l.side = o.side as number;
-  if (Array.isArray(o.off)) l.off = PANEL_IDS.filter(id => (o.off as unknown[]).includes(id));
   return l;
 }
 
@@ -163,12 +143,6 @@ export function resetBorder(l: Layout, a: PanelId, b: PanelId): Layout {
     if (first[id]) n.weights[id] = first[id];
     else delete n.weights[id];
   }
-  return n;
-}
-/** Shows a panel or not (the menu Plots to show) */
-export function setShown(l: Layout, id: PanelId, on: boolean): Layout {
-  const n = copy(l);
-  n.off = PANEL_IDS.filter(p => (p === id ? !on : n.off.includes(p)));
   return n;
 }
 /** Sets the height of the drawing of a panel (null: back to its first height), within HEIGHT */
