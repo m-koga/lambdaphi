@@ -117,7 +117,7 @@ test('the height of a drawing, the widths side by side and the width of the sett
   await page.dblclick('#timePanel .hgrip');
 });
 
-test('the menu Plots to show: the time response, the block diagram and the state equation at first; kept in a link', async ({
+test('the menus Plots to show and Analysis and design: the time response, the block diagram and the state equation at first; kept in a link', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1400, height: 2600 });
@@ -131,16 +131,28 @@ test('the menu Plots to show: the time response, the block diagram and the state
   expect(await shown()).toEqual(['timePanel', 'blockPanel', 'sysPanel']);
   await page.click('#plotMenuBtn');
   const items = page.locator('#plotMenuList [role="menuitemcheckbox"]');
-  await expect(items).toHaveCount(12);
-  await expect(items.nth(3)).toHaveText('ブロック線図');
+  await expect(items).toHaveText(['設計課題', '時間応答', '動き', 'ブロック線図', '位相面', '伝達関数', '状態方程式']);
   await expect(page.locator('#plotMenuList [aria-checked="true"]')).toHaveCount(3);
-  // the eigenvalues and the motion checked: shown and drawn, the list still open
-  await page.click('#plotMenuList [data-panel="eigPanel"]');
+  // the motion checked: shown, the list still open
   await page.click('#plotMenuList [data-panel="motionPanel"]');
   await expect(page.locator('#plotMenuList')).toBeVisible();
+  await page.keyboard.press('Escape');
+  // the panels of analysis and design are chosen in their own menu
+  await page.click('#analysisMenuBtn');
+  await expect(page.locator('#analysisMenuList [role="menuitemcheckbox"]')).toHaveText([
+    '安定性（A の固有値）',
+    '可制御性と可観測性',
+    '状態フィードバック',
+    'オブザーバ',
+    'ディジタル制御',
+  ]);
+  await page.click('#analysisMenuList [data-panel="eigPanel"]');
+  await expect(page.locator('#analysisMenuList [data-panel="eigPanel"]')).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Escape');
   expect(await shown()).toEqual(['timePanel', 'motionPanel', 'blockPanel', 'eigPanel', 'sysPanel']);
   expect((await box(page, '#eigPlot')).width).toBeGreaterThan(100);
   // the time response unchecked: hidden; the eigenvalues alone in their row (no border beside them)
+  await page.click('#plotMenuBtn');
   await page.click('#plotMenuList [data-panel="timePanel"]');
   await expect(page.locator('#timePanel')).toBeHidden();
   await expect(page.locator('#eigPanel .wgrip')).toBeHidden();

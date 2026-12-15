@@ -19,7 +19,7 @@ import {
   stepPanel,
   weightOf,
 } from './115-layout.ts';
-import { PANEL_IDS, PANEL_NAMES, type PanelId } from './057-panels.ts';
+import { ANALYSIS_NAMES, ANALYSIS_PANELS, PANEL_IDS, PANEL_NAMES, type PanelId } from './057-panels.ts';
 import { S } from './060-state.ts';
 import { setPanel } from './110-settings-changes.ts';
 import { $, applyI18n } from './400-dom.ts';
@@ -330,18 +330,20 @@ function addSide() {
 }
 
 // the menu Plots to show: an item for each panel, checked when shown; the list stays open while panels are chosen
-function plotMenu() {
-  const list = $('plotMenuList'),
+// a menu of panels to show (Plots to show, Analysis and design): an item checked for each panel shown; the list stays
+// open while several are chosen
+function panelMenu(menu: 'plotMenu' | 'analysisMenu', ids: PanelId[], names: Partial<Record<PanelId, string>>) {
+  const list = $(`${menu}List`),
     items = () => [...list.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')],
     check = () =>
       items().forEach(b => b.setAttribute('aria-checked', String(S.panels.includes(b.dataset.panel as PanelId))));
-  for (const id of PANEL_IDS) {
+  for (const id of ids) {
     const b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('role', 'menuitemcheckbox');
     b.dataset.panel = id;
     b.dataset.i18n = '';
-    b.textContent = PANEL_NAMES[id];
+    b.textContent = names[id] ?? id;
     b.addEventListener('click', () => {
       setPanel(id, !S.panels.includes(id));
       check();
@@ -350,8 +352,8 @@ function plotMenu() {
     list.append(b);
   }
   applyI18n(list);
-  dropdown('plotMenu', 'plotMenuBtn', 'plotMenuList', items, undefined, true);
-  $('plotMenuBtn').addEventListener('click', check);
+  dropdown(menu, `${menu}Btn`, `${menu}List`, items, undefined, true);
+  $(`${menu}Btn`).addEventListener('click', check);
   check();
 }
 
@@ -367,6 +369,11 @@ export function initLayout(draw: () => void) {
   }
   addSide();
   apply();
-  plotMenu();
+  panelMenu(
+    'plotMenu',
+    PANEL_IDS.filter(id => !ANALYSIS_PANELS.includes(id)),
+    PANEL_NAMES,
+  );
+  panelMenu('analysisMenu', ANALYSIS_PANELS, ANALYSIS_NAMES);
   $('resetLayout').addEventListener('click', () => commit(defaultLayout(), true));
 }

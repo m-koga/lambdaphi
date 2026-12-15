@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.1.13** (2026-12-15)
+**Version 1.1.14** (2026-12-15)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -100,7 +100,8 @@ The header has the name, the choice of the language (日本語, English) and the
 | **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Reset to defaults** (puts every setting back to its first value) |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation) (3.2) |
 | **Controller design** | a menu: chooses a kind of **Design task** (four) or **None (no design task)**; a kind chosen sets the plant and the conditions of the task (the control is removed) and shows the panel **Design task** (Chapter 8) |
-| **Plots to show** | chooses the panels shown (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones; a design task chosen in **Controller design** shows **Design task** too |
+| **Analysis and design** | chooses the panels of analysis and design: **Stability (eigenvalues of A)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
+| **Plots to show** | chooses the other panels shown (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones; a design task chosen in **Controller design** shows **Design task** too |
 | **Reset the layout** | puts the arrangement and the sizes of the panels and the width of the settings back as they were at first (3.4) |
 | **Manual** | opens this manual |
 

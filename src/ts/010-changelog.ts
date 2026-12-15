@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.14',
+    d: '2026-12-15',
+    en: [
+      'The menu Analysis and design, as in SigmaOmega: it chooses the panels Stability (eigenvalues of A), Controllability and observability, State feedback, Observer and Digital control, which are no longer in the menu Plots to show.',
+    ],
+    ja: [
+      'SigmaOmega と同じように，メニュー「解析・設計」を作った：「安定性（A の固有値）」「可制御性と可観測性」「状態フィードバック」「オブザーバ」「ディジタル制御」の区画を選ぶ。これらはメニュー「表示する図」からなくした。',
+    ],
+  },
+  {
     v: '1.1.13',
     d: '2026-12-15',
     en: [

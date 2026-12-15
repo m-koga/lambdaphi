@@ -2,8 +2,9 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The panels of the views and their names =================
    The panels of the page (their ids, in the order of the page), the names the menu Plots to show gives them (as their
-   headings), and those shown at first (S.panels, 060-state.ts). A new panel is an entry of PANEL_IDS and of
-   PANEL_NAMES, with its section in src/index.html. */
+   headings), the panels of analysis and design chosen in the menu Analysis and design instead (with the names it
+   gives them), and those shown at first (S.panels, 060-state.ts). A new panel is an entry of PANEL_IDS and of
+   PANEL_NAMES (and of ANALYSIS_NAMES for one of analysis or design), with its section in src/index.html. */
 
 /** The panels of the views, in the order of the page */
 export const PANEL_IDS = [
@@ -36,5 +37,15 @@ export const PANEL_NAMES: Record<PanelId, string> = {
   coPanel: 'Controllability and observability',
   sysPanel: 'State equation',
 };
+// T: the panels of analysis and design, in the order of the menu Analysis and design, with the names it gives them
+export const ANALYSIS_NAMES: Partial<Record<PanelId, string>> = {
+  eigPanel: 'Stability (eigenvalues of A)',
+  coPanel: 'Controllability and observability',
+  fbPanel: 'State feedback',
+  obsPanel: 'Observer',
+  dtPanel: 'Digital control',
+};
+/** The panels chosen in the menu Analysis and design (the others in Plots to show) */
+export const ANALYSIS_PANELS = Object.keys(ANALYSIS_NAMES) as PanelId[];
 /** The panels shown at first */
 export const FIRST_PANELS: PanelId[] = ['timePanel', 'blockPanel', 'sysPanel'];
