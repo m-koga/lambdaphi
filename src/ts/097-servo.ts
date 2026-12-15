@@ -27,7 +27,7 @@ import {
   transpose,
   zeros,
 } from './030-matrix.ts';
-import { InputError, parseMatrix } from './040-parser.ts';
+import { asError, InputError, parseMatrix } from './040-parser.ts';
 import type { Control, DistKind, Settings, System } from './060-state.ts';
 import { generatorOf, type Input, type Response, STEPS, SUBSTEPS } from './070-response.ts';
 import type { Lqr } from './093-lqr.ts';
@@ -145,7 +145,7 @@ export function servoOf(
       servo: null,
       poles: null,
       lqr: null,
-      errors: { [field]: e instanceof InputError ? e : new InputError(String(e)) },
+      errors: { [field]: asError(e) },
     });
   if (st.control !== 'statefb' && (sys.m > 1 || q > 1) && (st.observer !== 'none' || st.sample.on))
     return fail(
@@ -234,20 +234,19 @@ const refAt = (r: Input, t: number) =>
 const distAt = (d: Disturbance, t: number) =>
   t < d.t0 - 1e-12 ? 0 : d.kind === 'step' ? d.amp : d.kind === 'sine' ? d.amp * Math.sin(d.freq * (t - d.t0)) : 0;
 
-/** The response of the plant with the controller (null: none) from the initial state x0, to the reference r (the
- *  input v without a servo) and the disturbance d, over 0 ≤ t ≤ tEnd at N + 1 times; with nonlinear, the model
- *  before linearization of the plant */
-export function simulateServo(
+// what the two simulations of simulateServo share: the plant and the controller, the times, how the reference
+// enters, the controller u = −K x − Kz z + (that) r, the record of each time, and the jump of an impulse
+function servoSim(
   plant: System,
   s: Servo | null,
   x0: number[],
   r: Input,
   d: Disturbance,
   tEnd: number,
-  N: number = STEPS,
-  nonlinear = false,
-): ServoResponse {
-  const { A, B, C, D, n, m } = plant,
+  N: number,
+  nonlinear: boolean,
+) {
+  const { B, C, D, n, m } = plant,
     h = tEnd / N,
     mode = s?.mode ?? 'none',
     tracks = s ? s.tracks.map(t => Math.min(t, plant.p - 1)) : [0],
@@ -293,35 +292,43 @@ export function simulateServo(
     }
     return [x.map((v, i) => v + B[i].reduce((acc, bb, j) => acc + bb * b[j], 0)), z];
   };
-  if (nonlinear && plant.nonlinear) {
-    const f = plant.nonlinear,
-      hs = h / SUBSTEPS,
-      deriv = (x: number[], z: number[], t: number): [number[], number[]] => {
-        const rv = refAt(r, t),
-          dv = distAt(dist, t),
-          w = ctrl(x, z, rv).map((v, i) => v + (i === dch ? dv : 0)),
-          y = (i: number) =>
-            C[i].reduce((acc, c, j) => acc + c * x[j], 0) + D[i].reduce((acc, dd, j) => acc + dd * w[j], 0);
-        return [f(x, w), Array.from({ length: q }, (_, l) => (l === ref ? rv : 0) - y(tracks[l]))];
-      };
-    let [x, z] = jump(x0.slice(), new Array<number>(q).fill(0));
-    const step = (v: number[], dv: number[], c: number) => v.map((a, i) => a + c * dv[i]);
-    for (let k = 0; k <= N; k++) {
-      const t = k * h;
-      if (!x.every(Number.isFinite) || !z.every(Number.isFinite)) break;
-      record(t, x, z, refAt(r, t), distAt(dist, t));
-      for (let j = 0; j < SUBSTEPS && k < N; j++) {
-        const ts = t + j * hs,
-          [a1, b1] = deriv(x, z, ts),
-          [a2, b2] = deriv(step(x, a1, hs / 2), step(z, b1, hs / 2), ts + hs / 2),
-          [a3, b3] = deriv(step(x, a2, hs / 2), step(z, b2, hs / 2), ts + hs / 2),
-          [a4, b4] = deriv(step(x, a3, hs), step(z, b3, hs), ts + hs);
-        x = x.map((v, i) => v + (hs / 6) * (a1[i] + 2 * a2[i] + 2 * a3[i] + a4[i]));
-        z = z.map((v, i) => v + (hs / 6) * (b1[i] + 2 * b2[i] + 2 * b3[i] + b4[i]));
-      }
+  return { plant, x0, r, d, N, h, q, ref, tracks, dch, K, Kz, k0, dist, rIn, ctrl, record, jump, out };
+}
+type ServoSim = ReturnType<typeof servoSim>;
+// the model before linearization: the classical Runge–Kutta method, SUBSTEPS steps between the times recorded
+function servoNonlinear({ plant, x0, r, N, h, q, ref, tracks, dch, dist, ctrl, record, jump, out }: ServoSim) {
+  const { C, D } = plant;
+  const f = plant.nonlinear!,
+    hs = h / SUBSTEPS,
+    deriv = (x: number[], z: number[], t: number): [number[], number[]] => {
+      const rv = refAt(r, t),
+        dv = distAt(dist, t),
+        w = ctrl(x, z, rv).map((v, i) => v + (i === dch ? dv : 0)),
+        y = (i: number) =>
+          C[i].reduce((acc, c, j) => acc + c * x[j], 0) + D[i].reduce((acc, dd, j) => acc + dd * w[j], 0);
+      return [f(x, w), Array.from({ length: q }, (_, l) => (l === ref ? rv : 0) - y(tracks[l]))];
+    };
+  let [x, z] = jump(x0.slice(), new Array<number>(q).fill(0));
+  const step = (v: number[], dv: number[], c: number) => v.map((a, i) => a + c * dv[i]);
+  for (let k = 0; k <= N; k++) {
+    const t = k * h;
+    if (!x.every(Number.isFinite) || !z.every(Number.isFinite)) break;
+    record(t, x, z, refAt(r, t), distAt(dist, t));
+    for (let j = 0; j < SUBSTEPS && k < N; j++) {
+      const ts = t + j * hs,
+        [a1, b1] = deriv(x, z, ts),
+        [a2, b2] = deriv(step(x, a1, hs / 2), step(z, b1, hs / 2), ts + hs / 2),
+        [a3, b3] = deriv(step(x, a2, hs / 2), step(z, b2, hs / 2), ts + hs / 2),
+        [a4, b4] = deriv(step(x, a3, hs), step(z, b3, hs), ts + hs);
+      x = x.map((v, i) => v + (hs / 6) * (a1[i] + 2 * a2[i] + 2 * a3[i] + a4[i]));
+      z = z.map((v, i) => v + (hs / 6) * (b1[i] + 2 * b2[i] + 2 * b3[i] + b4[i]));
     }
-    return out;
   }
+  return out;
+}
+// the linear plant: the joined system with the generators of r and d, stepped exactly by e^{F h}
+function servoLinear({ plant, x0, r, d, N, h, q, ref, tracks, dch, K, Kz, k0, rIn, record, jump, out }: ServoSim) {
+  const { A, B, C, D, n, m } = plant;
   // the joined linear system: X = [x; z; generator of r; generator of d]
   const gr = r.kind === 'impulse' ? { G: [], g0: [] } : generatorOf(r),
     gd = d.kind === 'none' ? { G: [], g0: [] } : generatorOf({ kind: d.kind, freq: d.freq }),
@@ -364,6 +371,23 @@ export function simulateServo(
     X = mulVec(E, X);
   }
   return out;
+}
+
+/** The response of the plant with the controller (null: none) from the initial state x0, to the reference r (the
+ *  input v without a servo) and the disturbance d, over 0 ≤ t ≤ tEnd at N + 1 times; with nonlinear, the model
+ *  before linearization of the plant */
+export function simulateServo(
+  plant: System,
+  s: Servo | null,
+  x0: number[],
+  r: Input,
+  d: Disturbance,
+  tEnd: number,
+  N: number = STEPS,
+  nonlinear = false,
+): ServoResponse {
+  const c = servoSim(plant, s, x0, r, d, tEnd, N, nonlinear);
+  return nonlinear && plant.nonlinear ? servoNonlinear(c) : servoLinear(c);
 }
 
 /** Measures of the response of the output i in a servo system, before the time until (a disturbance): its final

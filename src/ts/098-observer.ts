@@ -33,7 +33,7 @@ import {
   transpose,
   zeros,
 } from './030-matrix.ts';
-import { InputError, parseMatrix } from './040-parser.ts';
+import { asError, InputError, parseMatrix } from './040-parser.ts';
 import type { Settings, System } from './060-state.ts';
 import { generatorOf, type Input, STEPS, SUBSTEPS } from './070-response.ts';
 import { ctrbMatrix, modes, rank } from './090-analysis.ts';
@@ -113,7 +113,7 @@ export function observerOf(
   const { A, B, C, D, n, p } = sys,
     fail = (e: unknown) => ({
       obs: null,
-      errors: { obsPoles: e instanceof InputError ? e : new InputError(String(e)) },
+      errors: { obsPoles: asError(e) },
     });
   try {
     const poles = parsePoles(st.obsPoles);
@@ -232,6 +232,28 @@ interface Loop {
   Ym: Mat;
   Xh: Mat;
 }
+// the estimate as rows of coefficients of the joined state [x; z; ξ; generators] and the noise: x̂ = Co ξ + Dy y_m,
+// with the measured output without the term D w (the reduced observer has D = 0; the full one does not need y_m in
+// x̂); without an observer, x̂ = x
+function estimateRows(plant: System, o: Observer | null, io: number, NX: number, W: number): Mat {
+  const { C, n, p } = plant,
+    no = o?.no ?? 0,
+    Ymx = zeros(p, W),
+    Xh = zeros(n, W);
+  for (let i = 0; i < p; i++) {
+    for (let j = 0; j < n; j++) Ymx[i][j] = C[i][j];
+    Ymx[i][NX + i] = 1;
+  }
+  if (o) {
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < no; j++) Xh[i][io + j] = o.Co[i][j];
+      for (let k = 0; k < p; k++) for (let j = 0; j < W; j++) Xh[i][j] += o.Dy[i][k] * Ymx[k][j];
+    }
+  } else for (let i = 0; i < n; i++) Xh[i][i] = 1;
+  return Xh;
+}
+// the plant, the controller and the observer joined into one linear system (Loop), with the initial values of the
+// generators of r and d
 function loopOf(
   plant: System,
   s: Servo | null,
@@ -260,20 +282,7 @@ function loopOf(
   const rIn = new Array<number>(m).fill(0);
   if (mode === 'none' || mode === 'statefb') rIn[ch] = 1;
   if (mode === 'precomp') rIn[0] = s!.N!;
-  // the measured output without the term D w (the reduced observer has D = 0; the full one does not need y_m in x̂)
-  const Ymx = zeros(p, W);
-  for (let i = 0; i < p; i++) {
-    for (let j = 0; j < n; j++) Ymx[i][j] = C[i][j];
-    Ymx[i][NX + i] = 1;
-  }
-  // the estimate: x̂ = Co ξ + Dy y_m (without an observer: x̂ = x)
-  const Xh = zeros(n, W);
-  if (o) {
-    for (let i = 0; i < n; i++) {
-      for (let j = 0; j < no; j++) Xh[i][io + j] = o.Co[i][j];
-      for (let k = 0; k < p; k++) for (let j = 0; j < W; j++) Xh[i][j] += o.Dy[i][k] * Ymx[k][j];
-    }
-  } else for (let i = 0; i < n; i++) Xh[i][i] = 1;
+  const Xh = estimateRows(plant, o, io, NX, W);
   // the input: u = −K x̂ − kz z + rIn · r
   const U = zeros(m, W);
   for (let i = 0; i < m; i++) {
@@ -364,6 +373,70 @@ export function controllerSystem(sys: System, s: Servo, o: Observer): System {
   };
 }
 
+// the initial state of the joined loop: the plant, the integrator, the observer — x̂(0), or for the reduced order
+// v(0) = R x̂(0) − L y(0) with y(0) measured with the noise nu0 — and the generators; an impulse on r makes the state
+// of the plant (and the observer, which knows u) jump, or the integrator
+function initialLoop(
+  plant: System,
+  s: Servo | null,
+  o: Observer | null,
+  lp: ReturnType<typeof loopOf>,
+  x0: number[],
+  xh0: number[],
+  r: Input,
+  nu0: number[],
+): number[] {
+  const { n, m } = plant,
+    { iz, io } = lp,
+    q = s?.mode === 'integral' ? 1 : 0,
+    no = o?.no ?? 0,
+    nd = lp.gd.length;
+  const xi0 = !o
+    ? []
+    : o.kind === 'full'
+      ? xh0.slice()
+      : (() => {
+          const y0 = mulVec(plant.C, x0).map((v, i) => v + nu0[i]);
+          return mulVec(o.R!, xh0).map((v, i) => v - o.L[i].reduce((acc, l, j) => acc + l * y0[j], 0));
+        })();
+  const X = [...x0, ...(q ? [0] : []), ...xi0, ...lp.gr, ...new Array<number>(nd).fill(0)];
+  // an impulse on r: the state of the plant (and the observer, which knows u) jump, or the integrator
+  if (r.kind === 'impulse') {
+    if (q) X[iz] += r.amp;
+    else {
+      const rIn = new Array<number>(m).fill(0);
+      if (!s || s.mode === 'statefb') rIn[Math.min(Math.max(0, r.ch), m - 1)] = 1;
+      else if (s.mode === 'precomp') rIn[0] = s.N!;
+      for (let i = 0; i < n; i++) X[i] += plant.B[i].reduce((acc, b, j) => acc + b * rIn[j] * r.amp, 0);
+      for (let i = 0; i < no; i++) X[io + i] += o!.Bu[i].reduce((acc, b, j) => acc + b * rIn[j] * r.amp, 0);
+    }
+  }
+  return X;
+}
+// the derivative of the joined loop with the plant before linearization: dx/dt = f(x, w); the integrator, the
+// observer and the generators as in F (val: a signal of the loop, a row of coefficients of X and the noise v)
+function loopDeriv(
+  plant: System,
+  lp: ReturnType<typeof loopOf>,
+  d: Disturbance,
+  val: (row: number[], Xv: number[], v: number[]) => number,
+) {
+  const { n, m } = plant,
+    f = plant.nonlinear!,
+    nd = lp.gd.length,
+    Wp = lp.U.map((row, i) =>
+      row.map((c, k) => c + (nd && i === Math.min(Math.max(0, d.ch), m - 1) && k === lp.id ? d.amp : 0)),
+    );
+  return (Xv: number[], v: number[]) => {
+    const dX = lp.F.map((row, i) =>
+      i < n ? 0 : row.reduce((acc, c, k) => acc + c * Xv[k], 0) + lp.G[i].reduce((acc, g, j) => acc + g * v[j], 0),
+    );
+    const w = Wp.map(row => val(row, Xv, v)),
+      fx = f(Xv.slice(0, n), w);
+    for (let i = 0; i < n; i++) dX[i] = fx[i];
+    return dX;
+  };
+}
 /** The response of the plant with the controller (null: none) using the estimate of the observer (null: the state
  *  itself), from x0 and the estimate xh0, to the reference r and the disturbance d, with noise of standard
  *  deviation sd on every measured output; with nonlinear, the model before linearization of the plant */
@@ -380,37 +453,15 @@ export function simulateObserver(
   N: number = STEPS,
   nonlinear = false,
 ): ObserverResponse {
-  const { n, m, p } = plant,
+  const { n, p } = plant,
     h = tEnd / N,
     lp = loopOf(plant, s, o, r, d),
-    { NX, iz, io, ir, id } = lp,
-    q = s?.mode === 'integral' ? 1 : 0,
-    no = o?.no ?? 0,
+    { NX, ir, id } = lp,
     nr = lp.gr.length,
     nd = lp.gd.length,
     k0 = d.kind === 'none' ? Infinity : Math.round(d.t0 / h),
     nu = noiseSequence(N, p, sd);
-  // the initial state of the observer: x̂(0), or for the reduced order v(0) = R x̂(0) − L y(0)
-  const xi0 = !o
-    ? []
-    : o.kind === 'full'
-      ? xh0.slice()
-      : (() => {
-          const y0 = mulVec(plant.C, x0).map((v, i) => v + nu[0][i]);
-          return mulVec(o.R!, xh0).map((v, i) => v - o.L[i].reduce((acc, l, j) => acc + l * y0[j], 0));
-        })();
-  let X = [...x0, ...(q ? [0] : []), ...xi0, ...lp.gr, ...new Array<number>(nd).fill(0)];
-  // an impulse on r: the state of the plant (and the observer, which knows u) jump, or the integrator
-  if (r.kind === 'impulse') {
-    if (q) X[iz] += r.amp;
-    else {
-      const rIn = new Array<number>(m).fill(0);
-      if (!s || s.mode === 'statefb') rIn[Math.min(Math.max(0, r.ch), m - 1)] = 1;
-      else if (s.mode === 'precomp') rIn[0] = s.N!;
-      for (let i = 0; i < n; i++) X[i] += plant.B[i].reduce((acc, b, j) => acc + b * rIn[j] * r.amp, 0);
-      for (let i = 0; i < no; i++) X[io + i] += o!.Bu[i].reduce((acc, b, j) => acc + b * rIn[j] * r.amp, 0);
-    }
-  }
+  let X = initialLoop(plant, s, o, lp, x0, xh0, r, nu[0]);
   const out: ObserverResponse = { t: [], x: [], y: [], u: [], r: [], d: [], xhat: [], ym: [] };
   const val = (row: number[], Xv: number[], v: number[]) =>
     row.reduce((acc, c, k) => acc + c * (k < NX ? Xv[k] : v[k - NX]), 0);
@@ -427,20 +478,8 @@ export function simulateObserver(
   };
   if (nonlinear && plant.nonlinear) {
     // the plant before linearization: dx/dt = f(x, w); the integrator, observer and generators as in F
-    const f = plant.nonlinear,
-      hs = h / SUBSTEPS,
-      Wp = lp.U.map((row, i) =>
-        row.map((c, k) => c + (nd && i === Math.min(Math.max(0, d.ch), m - 1) && k === id ? d.amp : 0)),
-      ),
-      deriv = (Xv: number[], v: number[]) => {
-        const dX = lp.F.map((row, i) =>
-          i < n ? 0 : row.reduce((acc, c, k) => acc + c * Xv[k], 0) + lp.G[i].reduce((acc, g, j) => acc + g * v[j], 0),
-        );
-        const w = Wp.map(row => val(row, Xv, v)),
-          fx = f(Xv.slice(0, n), w);
-        for (let i = 0; i < n; i++) dX[i] = fx[i];
-        return dX;
-      };
+    const hs = h / SUBSTEPS,
+      deriv = loopDeriv(plant, lp, d, val);
     for (let k = 0; k <= N; k++) {
       if (k === k0) for (let i = 0; i < nd; i++) X[id + i] = lp.gd[i];
       if (!X.every(Number.isFinite)) break;

@@ -162,111 +162,113 @@ function motor(rnd: () => number) {
 const SEEDS: Record<TaskType, number> = { servo: 1, observer: 2, pendulum: 3, digital: 4 };
 const cache = new Map<string, TaskDef>();
 
-/** The task of a kind and a number (1, 2, …) */
-export function taskOf(kind: TaskType, n: number): TaskDef {
-  const key = `${kind}:${n}`;
-  const hit = cache.get(key);
-  if (hit) return hit;
-  const rnd = random(SEEDS[kind] * 100003 + n * 7919);
-  let def: TaskDef;
-  if (kind === 'servo' || kind === 'digital') {
-    const { p, r, d, s } = motor(rnd),
-      setup = base('dcmotor', p);
-    setup.input = 'step';
-    setup.amp = r;
-    setup.tEnd = sig2Up(30 / s);
-    const ref: Partial<Settings> = {
-      control: 'integral',
-      gainBy: 'poles',
-      poles: poles([-s, -1.5 * s, -2 * s]),
-    };
-    // the time to settle, without the disturbance, sets when it starts and the end time
-    const ts = measures(withRef(setup, ref))!.settling;
-    let T = 0;
-    // digital control: the sampling period, shorter until the reference design settles well with the delay
-    for (let div = 20; kind === 'digital' && div <= 320; div *= 2) {
-      T = sig2(ts / div);
-      setup.sample = { on: true, T, design: 'continuous', delay: true, quant: 0 };
-      const md = measures(withRef(setup, ref))!;
-      if (md.settling < 1.3 * ts && md.overshoot < 5) break;
-    }
-    const t0 = sig2Up(2 * ts);
-    setup.dist = { kind: 'step', amp: d, t0, freq: 1, ch: 0 };
-    setup.tEnd = 2 * t0;
-    def = {
-      kind,
-      n,
-      setup,
-      reference: withRef(setup, ref),
-      goal: GOALS[kind],
-      vars: { r, d, t0, T },
-      require: kind === 'digital' ? ['integral', 'sampled'] : ['integral'],
-      specs: [],
-      nonlinear: false,
-    };
-  } else if (kind === 'observer') {
-    const p = { m: sig2(0.5 + 1.5 * rnd()), c: sig2(0.1 + 0.5 * rnd()), k: sig2(1 + 3 * rnd()) },
-      x0 = [0.5, 1, 2][Math.floor(3 * rnd())],
-      s = sig2(1 + 2 * rnd()),
-      sd = sig2(0.005 * x0),
-      setup = base('msd', p);
-    setup.input = 'none';
-    setup.x0 = vec([x0, 0]);
-    setup.noise = sd;
-    setup.tEnd = sig2Up(20 / s);
-    const ref: Partial<Settings> = {
-      control: 'statefb',
-      gainBy: 'poles',
-      poles: poles([-s, -1.5 * s]),
-      observer: 'full',
-      obsPoles: poles([-3 * s, -4 * s]),
-    };
-    setup.tEnd = sig2Up(3 * measures(withRef(setup, ref))!.settle5);
-    def = {
-      kind,
-      n,
-      setup,
-      reference: withRef(setup, ref),
-      goal: GOALS.observer,
-      vars: { x0, sd },
-      require: ['statefb', 'observer'],
-      specs: [],
-      nonlinear: false,
-    };
-  } else {
-    const p = { M: sig2(0.5 + 1.5 * rnd()), m: sig2(0.05 + 0.25 * rnd()), l: sig2(0.3 + 0.7 * rnd()) },
-      r = [0.2, 0.5, 1][Math.floor(3 * rnd())],
-      setup = base('pendulum', p);
-    setup.input = 'step';
-    setup.amp = r;
-    setup.track = 0;
-    setup.compare = true;
-    setup.tEnd = 20;
-    const ref: Partial<Settings> = { control: 'integral', gainBy: 'lqr', Q: '[1 10 0 0 10]', R: '[0.1]' };
-    setup.tEnd = sig2Up(2.5 * measures(withRef(setup, ref))!.settling);
-    def = {
-      kind,
-      n,
-      setup,
-      reference: withRef(setup, ref),
-      goal: GOALS.pendulum,
-      vars: { r },
-      require: ['integral', 'trackX'],
-      specs: [],
-      nonlinear: true,
-    };
+// a task on the DC motor: an integral servo against a step disturbance (servo), or the same with sampling and a
+// delay of one sample (digital)
+function motorTask(kind: 'servo' | 'digital', n: number, rnd: () => number): TaskDef {
+  const { p, r, d, s } = motor(rnd),
+    setup = base('dcmotor', p);
+  setup.input = 'step';
+  setup.amp = r;
+  setup.tEnd = sig2Up(30 / s);
+  const ref: Partial<Settings> = {
+    control: 'integral',
+    gainBy: 'poles',
+    poles: poles([-s, -1.5 * s, -2 * s]),
+  };
+  // the time to settle, without the disturbance, sets when it starts and the end time
+  const ts = measures(withRef(setup, ref))!.settling;
+  let T = 0;
+  // digital control: the sampling period, shorter until the reference design settles well with the delay
+  for (let div = 20; kind === 'digital' && div <= 320; div *= 2) {
+    T = sig2(ts / div);
+    setup.sample = { on: true, T, design: 'continuous', delay: true, quant: 0 };
+    const md = measures(withRef(setup, ref))!;
+    if (md.settling < 1.3 * ts && md.overshoot < 5) break;
   }
-  // the specifications: the performance of the reference design with some slack
+  const t0 = sig2Up(2 * ts);
+  setup.dist = { kind: 'step', amp: d, t0, freq: 1, ch: 0 };
+  setup.tEnd = 2 * t0;
+  return {
+    kind,
+    n,
+    setup,
+    reference: withRef(setup, ref),
+    goal: GOALS[kind],
+    vars: { r, d, t0, T },
+    require: kind === 'digital' ? ['integral', 'sampled'] : ['integral'],
+    specs: [],
+    nonlinear: false,
+  };
+}
+// a task on the mass-spring-damper: a state feedback with a full observer, only the position measured, with noise
+function observerTask(n: number, rnd: () => number): TaskDef {
+  const kind = 'observer';
+  const p = { m: sig2(0.5 + 1.5 * rnd()), c: sig2(0.1 + 0.5 * rnd()), k: sig2(1 + 3 * rnd()) },
+    x0 = [0.5, 1, 2][Math.floor(3 * rnd())],
+    s = sig2(1 + 2 * rnd()),
+    sd = sig2(0.005 * x0),
+    setup = base('msd', p);
+  setup.input = 'none';
+  setup.x0 = vec([x0, 0]);
+  setup.noise = sd;
+  setup.tEnd = sig2Up(20 / s);
+  const ref: Partial<Settings> = {
+    control: 'statefb',
+    gainBy: 'poles',
+    poles: poles([-s, -1.5 * s]),
+    observer: 'full',
+    obsPoles: poles([-3 * s, -4 * s]),
+  };
+  setup.tEnd = sig2Up(3 * measures(withRef(setup, ref))!.settle5);
+  return {
+    kind,
+    n,
+    setup,
+    reference: withRef(setup, ref),
+    goal: GOALS.observer,
+    vars: { x0, sd },
+    require: ['statefb', 'observer'],
+    specs: [],
+    nonlinear: false,
+  };
+}
+// a task on the cart inverted pendulum: the cart moved to a position by an integral servo (also before linearization)
+function pendulumTask(n: number, rnd: () => number): TaskDef {
+  const kind = 'pendulum';
+  const p = { M: sig2(0.5 + 1.5 * rnd()), m: sig2(0.05 + 0.25 * rnd()), l: sig2(0.3 + 0.7 * rnd()) },
+    r = [0.2, 0.5, 1][Math.floor(3 * rnd())],
+    setup = base('pendulum', p);
+  setup.input = 'step';
+  setup.amp = r;
+  setup.track = 0;
+  setup.compare = true;
+  setup.tEnd = 20;
+  const ref: Partial<Settings> = { control: 'integral', gainBy: 'lqr', Q: '[1 10 0 0 10]', R: '[0.1]' };
+  setup.tEnd = sig2Up(2.5 * measures(withRef(setup, ref))!.settling);
+  return {
+    kind,
+    n,
+    setup,
+    reference: withRef(setup, ref),
+    goal: GOALS.pendulum,
+    vars: { r },
+    require: ['integral', 'trackX'],
+    specs: [],
+    nonlinear: true,
+  };
+}
+// the specifications of a task: the performance of its reference design with some slack
+function specsOf(def: TaskDef): TaskDef['specs'] {
   const m = measures(def.reference)!,
     nl = def.nonlinear ? measures(def.reference, true)! : null,
     worst = (k: SpecKey) => Math.max(m[k], nl ? nl[k] : -Infinity),
     keys: SpecKey[] =
-      kind === 'observer'
+      def.kind === 'observer'
         ? ['settle5', 'umax']
-        : kind === 'pendulum'
+        : def.kind === 'pendulum'
           ? ['overshoot', 'settling', 'theta', 'umax', 'error']
           : ['overshoot', 'settling', 'umax', 'error'];
-  def.specs = keys.map(k => ({
+  return keys.map(k => ({
     key: k,
     limit:
       k === 'overshoot'
@@ -275,6 +277,20 @@ export function taskOf(kind: TaskType, n: number): TaskDef {
           ? sig2(0.01 * Math.abs(def.setup.amp))
           : sig2Up((k === 'umax' ? 1.25 : 1.3) * worst(k)),
   }));
+}
+/** The task of a kind and a number (1, 2, …) */
+export function taskOf(kind: TaskType, n: number): TaskDef {
+  const key = `${kind}:${n}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const rnd = random(SEEDS[kind] * 100003 + n * 7919),
+    def =
+      kind === 'servo' || kind === 'digital'
+        ? motorTask(kind, n, rnd)
+        : kind === 'observer'
+          ? observerTask(n, rnd)
+          : pendulumTask(n, rnd);
+  def.specs = specsOf(def);
   cache.set(key, def);
   return def;
 }

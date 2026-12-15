@@ -16,6 +16,8 @@ export class InputError extends Error {
     this.vars = vars;
   }
 }
+/** An error caught while reading a text, as an InputError (an unexpected one keeps its message) */
+export const asError = (e: unknown): InputError => (e instanceof InputError ? e : new InputError(String(e)));
 
 const FUNCS: Record<string, (x: number) => number> = {
   sqrt: Math.sqrt,

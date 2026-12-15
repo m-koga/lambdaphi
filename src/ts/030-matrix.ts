@@ -191,6 +191,81 @@ function hessenberg(a: number[][], n: number) {
 
 const sign = (a: number, b: number) => (b >= 0 ? Math.abs(a) : -Math.abs(a));
 
+// one double QR step with the Francis shifts x, y, w (the trailing 2 × 2 block) on rows l…nn of an upper Hessenberg
+// matrix: first look for two consecutive small subdiagonal elements (the start m of the step)
+function francisStep(a: number[][], l: number, nn: number, x: number, y: number, w: number) {
+  let m: number,
+    p = 0,
+    q = 0,
+    r = 0,
+    z: number;
+  for (m = nn - 2; m >= l; m--) {
+    z = a[m][m];
+    r = x - z;
+    const s0 = y - z;
+    p = (r * s0 - w) / a[m + 1][m] + a[m][m + 1];
+    q = a[m + 1][m + 1] - z - r - s0;
+    r = a[m + 2][m + 1];
+    const s = Math.abs(p) + Math.abs(q) + Math.abs(r);
+    p /= s;
+    q /= s;
+    r /= s;
+    if (m === l) break;
+    const u = Math.abs(a[m][m - 1]) * (Math.abs(q) + Math.abs(r)),
+      v = Math.abs(p) * (Math.abs(a[m - 1][m - 1]) + Math.abs(z) + Math.abs(a[m + 1][m + 1]));
+    if (u + v === v) break;
+  }
+  for (let i = m + 2; i <= nn; i++) {
+    a[i][i - 2] = 0;
+    if (i !== m + 2) a[i][i - 3] = 0;
+  }
+  // the double QR step on rows l…nn and columns m…nn
+  for (let k = m; k <= nn - 1; k++) {
+    if (k !== m) {
+      p = a[k][k - 1];
+      q = a[k + 1][k - 1];
+      r = 0;
+      if (k !== nn - 1) r = a[k + 2][k - 1];
+      if ((x = Math.abs(p) + Math.abs(q) + Math.abs(r)) !== 0) {
+        p /= x;
+        q /= x;
+        r /= x;
+      }
+    }
+    const s = sign(Math.sqrt(p * p + q * q + r * r), p);
+    if (s !== 0) {
+      if (k === m) {
+        if (l !== m) a[k][k - 1] = -a[k][k - 1];
+      } else a[k][k - 1] = -s * x;
+      p += s;
+      x = p / s;
+      y = q / s;
+      z = r / s;
+      q /= p;
+      r /= p;
+      for (let j = k; j <= nn; j++) {
+        p = a[k][j] + q * a[k + 1][j];
+        if (k !== nn - 1) {
+          p += r * a[k + 2][j];
+          a[k + 2][j] -= p * z;
+        }
+        a[k + 1][j] -= p * y;
+        a[k][j] -= p * x;
+      }
+      const mmin = nn < k + 3 ? nn : k + 3;
+      for (let i = l; i <= mmin; i++) {
+        p = x * a[i][k] + y * a[i][k + 1];
+        if (k !== nn - 1) {
+          p += z * a[i][k + 2];
+          a[i][k + 2] -= p * r;
+        }
+        a[i][k + 1] -= p * q;
+        a[i][k] -= p;
+      }
+    }
+  }
+}
+
 // the eigenvalues of an upper Hessenberg matrix by the QR algorithm with Francis double shifts
 function hqr(a: number[][], n: number, wr: number[], wi: number[]) {
   let anorm = 0;
@@ -246,77 +321,7 @@ function hqr(a: number[][], n: number, wr: number[], wi: number[]) {
             w = -0.4375 * s * s;
           }
           ++its;
-          let m: number,
-            p = 0,
-            q = 0,
-            r = 0,
-            z: number;
-          // look for two consecutive small subdiagonal elements
-          for (m = nn - 2; m >= l; m--) {
-            z = a[m][m];
-            r = x - z;
-            const s0 = y - z;
-            p = (r * s0 - w) / a[m + 1][m] + a[m][m + 1];
-            q = a[m + 1][m + 1] - z - r - s0;
-            r = a[m + 2][m + 1];
-            const s = Math.abs(p) + Math.abs(q) + Math.abs(r);
-            p /= s;
-            q /= s;
-            r /= s;
-            if (m === l) break;
-            const u = Math.abs(a[m][m - 1]) * (Math.abs(q) + Math.abs(r)),
-              v = Math.abs(p) * (Math.abs(a[m - 1][m - 1]) + Math.abs(z) + Math.abs(a[m + 1][m + 1]));
-            if (u + v === v) break;
-          }
-          for (let i = m + 2; i <= nn; i++) {
-            a[i][i - 2] = 0;
-            if (i !== m + 2) a[i][i - 3] = 0;
-          }
-          // the double QR step on rows l…nn and columns m…nn
-          for (let k = m; k <= nn - 1; k++) {
-            if (k !== m) {
-              p = a[k][k - 1];
-              q = a[k + 1][k - 1];
-              r = 0;
-              if (k !== nn - 1) r = a[k + 2][k - 1];
-              if ((x = Math.abs(p) + Math.abs(q) + Math.abs(r)) !== 0) {
-                p /= x;
-                q /= x;
-                r /= x;
-              }
-            }
-            const s = sign(Math.sqrt(p * p + q * q + r * r), p);
-            if (s !== 0) {
-              if (k === m) {
-                if (l !== m) a[k][k - 1] = -a[k][k - 1];
-              } else a[k][k - 1] = -s * x;
-              p += s;
-              x = p / s;
-              y = q / s;
-              z = r / s;
-              q /= p;
-              r /= p;
-              for (let j = k; j <= nn; j++) {
-                p = a[k][j] + q * a[k + 1][j];
-                if (k !== nn - 1) {
-                  p += r * a[k + 2][j];
-                  a[k + 2][j] -= p * z;
-                }
-                a[k + 1][j] -= p * y;
-                a[k][j] -= p * x;
-              }
-              const mmin = nn < k + 3 ? nn : k + 3;
-              for (let i = l; i <= mmin; i++) {
-                p = x * a[i][k] + y * a[i][k + 1];
-                if (k !== nn - 1) {
-                  p += z * a[i][k + 2];
-                  a[i][k + 2] -= p * r;
-                }
-                a[i][k + 1] -= p * q;
-                a[i][k] -= p;
-              }
-            }
-          }
+          francisStep(a, l, nn, x, y, w);
         }
       }
     } while (l < nn - 1);

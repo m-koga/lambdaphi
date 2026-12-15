@@ -29,7 +29,7 @@ description: Use when changing, testing or releasing the LambdaPhi (State-Space 
   - ページの層：400 要素と翻訳の適用、410 図、420 設定パネル、425 動きの絵、430 表示、435 動きの再生、438 伝達関数と可制御性の表示、440 `update()`、450 リンクとファイル、460 言語、470 教科書のリンクのチャンネル（`lambdaphi`）、990 起動。
 - 例の系を足すときは `MODELS`（050）に 1 項目を足し、名前とパラメータ名の訳を `src/i18n.json` に足す（`tests/i18n.test.ts` と `tests/state.test.ts` が確かめる）。
 - UI の文字列は英語で `T('…')`（HTML は `data-i18n`）。表に置いて後で `T()` に渡す文字列は、その表の前の行に `// T: …` と書く（`tests/i18n.test.ts` がそこから拾う）。
-- 新しいソースファイルの先頭には `SPDX-License-Identifier: Apache-2.0` と `Copyright 2026 Masanobu Koga` の 2 行を入れる。
+- 新しいソースファイルの先頭には `SPDX-License-Identifier: Apache-2.0` と `Copyright 2026 Masanobu Koga` の 2 行を入れる。3 行目にファイルの題（`/* ===== 題 ===== */`）を書く。1 ファイルに 1 つの話題で 600 行以内（更新履歴を除く）、関数は 80 行以内（`tests/modules.test.ts`）。長くなったら、何をするかをコメントに書いた名前付きの部分に分ける。入力の誤りは `asError`（040）で `InputError` にする。
 
 ## 2. 進め方
 

@@ -84,8 +84,26 @@ const label = (v: number) =>
         .replace('e+', 'e')
     : String(Number(v.toPrecision(6)));
 
-/** Draws a plot on a canvas (sized to its box on the page) */
-export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
+// the place of a plot on its canvas: the context, the frame (left, top, width, height of the area of the curves),
+// the ranges of the axes, and the pixel of a value
+interface Box {
+  g: CanvasRenderingContext2D;
+  W: number;
+  H: number;
+  L: number;
+  Tp: number;
+  pw: number;
+  ph: number;
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+  X: (x: number) => number;
+  Y: (y: number) => number;
+  font: string;
+}
+// sizes the canvas to its box, clears it, and finds the ranges of the axes (the same scale on both in a plane)
+function plotBox(canvas: HTMLCanvasElement, spec: PlotSpec): Box {
   const dpr = window.devicePixelRatio || 1,
     W = canvas.clientWidth || 600,
     H = canvas.clientHeight || 300;
@@ -121,6 +139,10 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
   const X = (x: number) => L + ((x - x0) / (x1 - x0)) * pw,
     Y = (y: number) => Tp + ((y1 - y) / (y1 - y0)) * ph;
   frames.set(canvas, { X, Y, x: px => x0 + ((px - L) / pw) * (x1 - x0), y: py => y1 - ((py - Tp) / ph) * (y1 - y0) });
+  return { g, W, H, L, Tp, pw, ph, x0, x1, y0, y1, X, Y, font };
+}
+// the shaded region of stability: the unit disc (z-plane) or the left half-plane (s-plane)
+function drawStableRegion({ g, L, Tp, pw, ph, x0, X, Y }: Box, spec: PlotSpec) {
   if (spec.plane && spec.unit) {
     g.fillStyle = 'rgba(46,125,50,0.07)';
     g.beginPath();
@@ -130,6 +152,9 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
     g.fillStyle = 'rgba(46,125,50,0.07)';
     g.fillRect(L, Tp, Math.min(X(0), L + pw) - L, ph);
   }
+}
+// the grid and its ticks, the axes through the origin, the frame and the labels of the axes
+function drawFrame({ g, H, L, Tp, pw, ph, x0, x1, y0, y1, X, Y, font }: Box, spec: PlotSpec) {
   // grid and ticks
   g.font = `11px ${font}`;
   g.fillStyle = '#666b75';
@@ -181,40 +206,38 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
   g.textBaseline = 'middle';
   g.fillText(spec.yLabel, 0, 0);
   g.restore();
-  // curves and marks, clipped to the frame
-  g.save();
-  g.beginPath();
-  g.rect(L, Tp, pw, ph);
-  g.clip();
-  if (spec.field) {
-    // arrows of the same length on a grid, pale, under the curves
-    g.strokeStyle = '#b8bcc4';
-    g.lineWidth = 1;
-    const nx = 17,
-      ny = Math.max(5, Math.round((nx * ph) / pw)),
-      len = Math.min(pw / nx, ph / ny) * 0.38;
-    for (let i = 0; i < nx; i++)
-      for (let j = 0; j < ny; j++) {
-        const px = L + ((i + 0.5) / nx) * pw,
-          py = Tp + ((j + 0.5) / ny) * ph,
-          [dx, dy] = spec.field(x0 + ((px - L) / pw) * (x1 - x0), y1 - ((py - Tp) / ph) * (y1 - y0)),
-          // the direction on the screen (y grows downwards)
-          sx = (dx / (x1 - x0)) * pw,
-          sy = (-dy / (y1 - y0)) * ph,
-          n = Math.hypot(sx, sy);
-        if (!(n > 0)) continue;
-        const ux = (sx / n) * len,
-          uy = (sy / n) * len;
-        g.beginPath();
-        g.moveTo(px - ux, py - uy);
-        g.lineTo(px + ux, py + uy);
-        g.moveTo(px + ux, py + uy);
-        g.lineTo(px + ux - 0.45 * ux + 0.3 * uy, py + uy - 0.45 * uy - 0.3 * ux);
-        g.moveTo(px + ux, py + uy);
-        g.lineTo(px + ux - 0.45 * ux - 0.3 * uy, py + uy - 0.45 * uy + 0.3 * ux);
-        g.stroke();
-      }
-  }
+}
+// a field of directions: arrows of the same length on a grid, pale, under the curves
+function drawField({ g, L, Tp, pw, ph, x0, x1, y0, y1 }: Box, field: NonNullable<PlotSpec['field']>) {
+  g.strokeStyle = '#b8bcc4';
+  g.lineWidth = 1;
+  const nx = 17,
+    ny = Math.max(5, Math.round((nx * ph) / pw)),
+    len = Math.min(pw / nx, ph / ny) * 0.38;
+  for (let i = 0; i < nx; i++)
+    for (let j = 0; j < ny; j++) {
+      const px = L + ((i + 0.5) / nx) * pw,
+        py = Tp + ((j + 0.5) / ny) * ph,
+        [dx, dy] = field(x0 + ((px - L) / pw) * (x1 - x0), y1 - ((py - Tp) / ph) * (y1 - y0)),
+        // the direction on the screen (y grows downwards)
+        sx = (dx / (x1 - x0)) * pw,
+        sy = (-dy / (y1 - y0)) * ph,
+        n = Math.hypot(sx, sy);
+      if (!(n > 0)) continue;
+      const ux = (sx / n) * len,
+        uy = (sy / n) * len;
+      g.beginPath();
+      g.moveTo(px - ux, py - uy);
+      g.lineTo(px + ux, py + uy);
+      g.moveTo(px + ux, py + uy);
+      g.lineTo(px + ux - 0.45 * ux + 0.3 * uy, py + uy - 0.45 * uy - 0.3 * ux);
+      g.moveTo(px + ux, py + uy);
+      g.lineTo(px + ux - 0.45 * ux - 0.3 * uy, py + uy - 0.45 * uy + 0.3 * ux);
+      g.stroke();
+    }
+}
+// straight lines through the origin (eigenvectors), and the unit circle of the z-plane
+function drawLines({ g, x0, x1, y0, y1, X, Y }: Box, spec: PlotSpec) {
   for (const l of spec.lines ?? []) {
     const far = (1e3 * (Math.abs(x1 - x0) + Math.abs(y1 - y0))) / (Math.hypot(l.dx, l.dy) || 1);
     g.strokeStyle = l.color;
@@ -232,7 +255,10 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
     g.arc(X(0), Y(0), X(1) - X(0), 0, 2 * Math.PI);
     g.stroke();
   }
-  for (const c of spec.curves ?? []) {
+}
+// the curves: lines (solid, dashed, dotted, faint) or dots
+function drawCurves({ g, X, Y }: Box, curves: NonNullable<PlotSpec['curves']>) {
+  for (const c of curves) {
     if (c.dots) {
       g.fillStyle = c.color;
       c.x.forEach((x, i) => {
@@ -252,9 +278,11 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
     g.globalAlpha = 1;
   }
   g.setLineDash([]);
+}
+// the marks: crosses or rings; marks at the same place (repeated eigenvalues) are drawn once, with their number
+function drawMarks({ g, X, Y, font }: Box, marks: NonNullable<PlotSpec['marks']>) {
   const seen = new Map<string, number>();
-  for (const m of spec.marks ?? []) {
-    // marks at the same place (repeated eigenvalues) are drawn once, with their number
+  for (const m of marks) {
     const key = `${m.ring ? 'o' : 'x'}${m.color}${Math.round(X(m.x))},${Math.round(Y(m.y))}`,
       count = (seen.get(key) ?? 0) + 1;
     seen.set(key, count);
@@ -284,5 +312,22 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
     g.lineTo(px + r, py - r);
     g.stroke();
   }
+}
+
+/** Draws a plot on a canvas (sized to its box on the page) */
+export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
+  const b = plotBox(canvas, spec),
+    { g, L, Tp, pw, ph } = b;
+  drawStableRegion(b, spec);
+  drawFrame(b, spec);
+  // curves and marks, clipped to the frame
+  g.save();
+  g.beginPath();
+  g.rect(L, Tp, pw, ph);
+  g.clip();
+  if (spec.field) drawField(b, spec.field);
+  drawLines(b, spec);
+  drawCurves(b, spec.curves ?? []);
+  drawMarks(b, spec.marks ?? []);
   g.restore();
 }

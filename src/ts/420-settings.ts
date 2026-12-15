@@ -335,8 +335,8 @@ export function useMatrices(m: { A: Mat; B: Mat; C: Mat; D: Mat }) {
   onChange();
 }
 
-/** Connects the inputs of the panel to S (once, at start-up) */
-export function initSettings() {
+// the system: the model, its matrices or transfer function, the input and output of the transfer function shown
+function bindSystem() {
   $<HTMLSelectElement>('model').addEventListener('change', e => {
     S.model = (e.target as HTMLSelectElement).value as ModelKey;
     // a model with an end time of its own (the slow four-tank system)
@@ -376,6 +376,14 @@ export function initSettings() {
       S.io[k] = Number((e.target as HTMLSelectElement).value);
       onChange();
     });
+  // the matrices of the example, to edit them as the user's own system
+  $('toMatrices').addEventListener('click', () => {
+    const { sys } = systemOf();
+    if (sys) useMatrices(sys);
+  });
+}
+// the initial state, the input, the end time, what the plots show and the comparison before linearization
+function bindInput() {
   input('x0').addEventListener('input', () => {
     S.x0 = input('x0').value;
     onChange();
@@ -415,6 +423,14 @@ export function initSettings() {
     S.compare = input('compare').checked;
     onChange();
   });
+  for (const k of ['x', 'y'] as const)
+    $<HTMLSelectElement>(k === 'x' ? 'phaseX' : 'phaseY').addEventListener('change', e => {
+      S.phase[k] = Number((e.target as HTMLSelectElement).value);
+      onChange();
+    });
+}
+// the control: its kind, the way of the gain and its texts, the inputs and outputs of a servo, its specifications
+function bindControl() {
   for (const [id, k] of [
     ['control', 'control'],
     ['gainBy', 'gainBy'],
@@ -450,6 +466,56 @@ export function initSettings() {
     renderChannels();
     onChange();
   });
+  for (const [id, k] of [
+    ['poles', 'poles'],
+    ['gainK', 'K'],
+    ['lqrQ', 'Q'],
+    ['lqrR', 'R'],
+  ] as const)
+    input(id).addEventListener('input', () => {
+      S[k] = input(id).value;
+      onChange();
+    });
+  for (const [id, k] of [
+    ['specOs', 'overshoot'],
+    ['specTs', 'settling'],
+    ['specU', 'umax'],
+  ] as const)
+    input(id).addEventListener('input', () => {
+      const v = Number(input(id).value);
+      S.spec[k] = input(id).value.trim() !== '' && v > 0 ? v : NaN;
+      onChange();
+    });
+}
+// the observer and its noise, the disturbance, and the plant different from the model
+function bindObserverAndPlant() {
+  $<HTMLSelectElement>('observer').addEventListener('change', e => {
+    S.observer = (e.target as HTMLSelectElement).value as ObserverKind;
+    defaultObserver();
+    showInputFields();
+    onChange();
+  });
+  for (const [id, k] of [
+    ['obsPoles', 'obsPoles'],
+    ['xhat0', 'xhat0'],
+  ] as const)
+    input(id).addEventListener('input', () => {
+      S[k] = input(id).value;
+      onChange();
+    });
+  input('noise').addEventListener('input', () => {
+    const v = Number(input('noise').value);
+    S.noise = input('noise').value.trim() !== '' && v >= 0 ? v : 0;
+    onChange();
+  });
+  input('mismatch').addEventListener('change', () => {
+    S.mismatch = input('mismatch').checked;
+    // the plant starts equal to the model, to be changed from there
+    if (S.mismatch) S.plantParams[S.model] = { ...S.params[S.model] };
+    renderPlantParams();
+    showInputFields();
+    onChange();
+  });
   $<HTMLSelectElement>('distCh').addEventListener('change', e => {
     S.dist.ch = Number((e.target as HTMLSelectElement).value);
     onChange();
@@ -471,31 +537,9 @@ export function initSettings() {
         onChange();
       }
     });
-  for (const [id, k] of [
-    ['specOs', 'overshoot'],
-    ['specTs', 'settling'],
-    ['specU', 'umax'],
-  ] as const)
-    input(id).addEventListener('input', () => {
-      const v = Number(input(id).value);
-      S.spec[k] = input(id).value.trim() !== '' && v > 0 ? v : NaN;
-      onChange();
-    });
-  $<HTMLSelectElement>('observer').addEventListener('change', e => {
-    S.observer = (e.target as HTMLSelectElement).value as ObserverKind;
-    defaultObserver();
-    showInputFields();
-    onChange();
-  });
-  for (const [id, k] of [
-    ['obsPoles', 'obsPoles'],
-    ['xhat0', 'xhat0'],
-  ] as const)
-    input(id).addEventListener('input', () => {
-      S[k] = input(id).value;
-      onChange();
-    });
-  // digital control: a change between the continuous and the discrete-time design moves the poles written
+}
+// digital control: a change between the continuous and the discrete-time design moves the poles written
+function bindDigital() {
   input('sampleOn').addEventListener('change', () => {
     const was = discreteDesign();
     S.sample.on = input('sampleOn').checked;
@@ -533,37 +577,13 @@ export function initSettings() {
       // the page may not be allowed to write to the clipboard: the text can still be selected
     }
   });
-  input('noise').addEventListener('input', () => {
-    const v = Number(input('noise').value);
-    S.noise = input('noise').value.trim() !== '' && v >= 0 ? v : 0;
-    onChange();
-  });
-  input('mismatch').addEventListener('change', () => {
-    S.mismatch = input('mismatch').checked;
-    // the plant starts equal to the model, to be changed from there
-    if (S.mismatch) S.plantParams[S.model] = { ...S.params[S.model] };
-    renderPlantParams();
-    showInputFields();
-    onChange();
-  });
-  for (const [id, k] of [
-    ['poles', 'poles'],
-    ['gainK', 'K'],
-    ['lqrQ', 'Q'],
-    ['lqrR', 'R'],
-  ] as const)
-    input(id).addEventListener('input', () => {
-      S[k] = input(id).value;
-      onChange();
-    });
-  for (const k of ['x', 'y'] as const)
-    $<HTMLSelectElement>(k === 'x' ? 'phaseX' : 'phaseY').addEventListener('change', e => {
-      S.phase[k] = Number((e.target as HTMLSelectElement).value);
-      onChange();
-    });
-  // the matrices of the example, to edit them as the user's own system
-  $('toMatrices').addEventListener('click', () => {
-    const { sys } = systemOf();
-    if (sys) useMatrices(sys);
-  });
+}
+
+/** Connects the inputs of the panel to S (once, at start-up) */
+export function initSettings() {
+  bindSystem();
+  bindInput();
+  bindControl();
+  bindObserverAndPlant();
+  bindDigital();
 }

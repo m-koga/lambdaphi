@@ -9,7 +9,7 @@
      a servo, a disturbance or a plant of its own   the joined simulation (Chapter 8)
      otherwise                 the response of Chapters 1–7
    The design tasks grade with it, so that a task is graded by the very response the page shows. */
-import { InputError } from './040-parser.ts';
+import { asError } from './040-parser.ts';
 import { modelOf } from './050-models.ts';
 import { type Errors, initialState, type Settings, type System, systemOf } from './060-state.ts';
 import { type Response, simulate, simulateNonlinear, STEPS } from './070-response.ts';
@@ -59,14 +59,16 @@ export interface Run {
   } | null;
 }
 
-export function runSettings(st: Settings): Run {
+// the parts of the run: the system, the initial state, the controller, the digital controller, the observer and its
+// initial estimate, and the plant simulated, with the errors of their texts (no response yet)
+function partsOf(st: Settings): Run {
   const { sys, errors } = systemOf(st);
   let x0: number[] | null = null;
   if (sys)
     try {
       x0 = initialState(sys.n, st);
     } catch (e) {
-      (errors as Errors).x0 = e instanceof InputError ? e : new InputError(String(e));
+      (errors as Errors).x0 = asError(e);
     }
   const fb = sys ? servoOf(sys, st) : null;
   if (fb) Object.assign(errors, fb.errors);
@@ -84,7 +86,7 @@ export function runSettings(st: Settings): Run {
     try {
       xh0 = initialEstimate(sys.n, st);
     } catch (e) {
-      (errors as Errors).xhat0 = e instanceof InputError ? e : new InputError(String(e));
+      (errors as Errors).xhat0 = asError(e);
     }
   // the plant simulated: the model, or the same model with parameters of its own
   let plant = sys;
@@ -93,8 +95,11 @@ export function runSettings(st: Settings): Run {
     if (p.sys) plant = p.sys;
     else if (p.errors.param) (errors as Errors).plant = p.errors.param;
   }
-  const run: Run = { errors, sys, x0, fb, dg, ob, xh0, plant, sim: null };
-  if (!sys || !x0 || !plant || (dg && !dg.dig)) return run;
+  return { errors, sys, x0, fb, dg, ob, xh0, plant, sim: null };
+}
+// the response of the parts, with the path that fits the settings, and the controller acting with its measures
+function simulationOf(run: Run, st: Settings): NonNullable<Run['sim']> {
+  const { sys, x0, fb, dg, ob, xh0, plant } = run as Run & { sys: System; x0: number[]; plant: System };
   const input = { kind: st.input, amp: st.amp, freq: st.freq, ch: st.ch },
     servo = fb?.servo ?? null,
     K = servo?.K ?? null,
@@ -151,7 +156,7 @@ export function runSettings(st: Settings): Run {
     // the measures of a servo: before a disturbance starts, if it does within the time shown
     until = st.dist.kind !== 'none' ? st.dist.t0 : Infinity,
     measures = actServo ? servoMeasures(response as ServoResponse, act!.track, until) : null;
-  run.sim = {
+  return {
     servo,
     K,
     isServo,
@@ -169,5 +174,12 @@ export function runSettings(st: Settings): Run {
     until,
     measures,
   };
+}
+
+export function runSettings(st: Settings): Run {
+  const run = partsOf(st),
+    { sys, x0, plant, dg } = run;
+  if (!sys || !x0 || !plant || (dg && !dg.dig)) return run;
+  run.sim = simulationOf(run, st);
   return run;
 }

@@ -6,7 +6,7 @@
    from the settings: the matrices with their sizes and the names of the states, inputs and outputs, or the errors of
    the texts, by field. */
 import { eye, type Mat, rows, cols, zeros } from './030-matrix.ts';
-import { InputError, parseMatrix } from './040-parser.ts';
+import { asError, InputError, parseMatrix } from './040-parser.ts';
 import { defaultParams, isModelKey, type ModelKey, modelOf } from './050-models.ts';
 import { type Realization, realize } from './055-poly.ts';
 
@@ -186,61 +186,66 @@ export type Field =
   | 'xhat0';
 export type Errors = Partial<Record<Field, InputError>>;
 
-/** The system of the settings, or the errors of its texts */
-export function systemOf(st: Settings = S): { sys: System | null; errors: Errors } {
-  const errors: Errors = {},
-    model = modelOf(st.model);
-  if (model) {
-    const p = { ...Object.fromEntries(model.params.map(q => [q.sym, q.def])), ...st.params[st.model] };
-    const bad = model.params.find(q => !Number.isFinite(p[q.sym]) || (q.positive && !(p[q.sym] > 0)));
-    if (bad) {
-      errors.param = new InputError('{sym} must be a number greater than 0', { sym: bad.sym });
-      return { sys: null, errors };
+type SystemOf = { sys: System | null; errors: Errors };
+// the names x1, x2, … of k signals (x alone for one)
+const names = (s: string, k: number) => Array.from({ length: k }, (_, i) => `${s}${k > 1 ? i + 1 : ''}`);
+// an example system with the parameters of the settings
+function modelSystem(model: NonNullable<ReturnType<typeof modelOf>>, st: Settings): SystemOf {
+  const errors: Errors = {};
+  const p = { ...Object.fromEntries(model.params.map(q => [q.sym, q.def])), ...st.params[st.model] };
+  const bad = model.params.find(q => !Number.isFinite(p[q.sym]) || (q.positive && !(p[q.sym] > 0)));
+  if (bad) {
+    errors.param = new InputError('{sym} must be a number greater than 0', { sym: bad.sym });
+    return { sys: null, errors };
+  }
+  const { A, B, C, D } = model.matrices(p);
+  const sys = { A, B, C, D, n: A.length, m: cols(B), p: C.length };
+  return {
+    sys: {
+      ...sys,
+      states: [...model.states],
+      inputs: [...model.inputs],
+      outputs: [...model.outputs],
+      ...(model.nonlinear ? { nonlinear: model.nonlinear(p) } : {}),
+    },
+    errors,
+  };
+}
+// a transfer function N(s)/D(s) written as two rows of coefficients, realized in the canonical form chosen
+function tfSystem(st: Settings): SystemOf {
+  const errors: Errors = {};
+  const poly = (f: 'num' | 'den'): number[] | null => {
+    try {
+      const M = parseMatrix(st[f]);
+      if (rows(M) !== 1) throw new InputError('Write the coefficients in one row, as [1 3 2]');
+      return M[0];
+    } catch (e) {
+      errors[f] = asError(e);
+      return null;
     }
-    const { A, B, C, D } = model.matrices(p);
-    const sys = { A, B, C, D, n: A.length, m: cols(B), p: C.length };
-    return {
-      sys: {
-        ...sys,
-        states: [...model.states],
-        inputs: [...model.inputs],
-        outputs: [...model.outputs],
-        ...(model.nonlinear ? { nonlinear: model.nonlinear(p) } : {}),
-      },
-      errors,
-    };
-  }
-  const names = (s: string, k: number) => Array.from({ length: k }, (_, i) => `${s}${k > 1 ? i + 1 : ''}`);
-  if (st.model === 'tf') {
-    const poly = (f: 'num' | 'den'): number[] | null => {
-      try {
-        const M = parseMatrix(st[f]);
-        if (rows(M) !== 1) throw new InputError('Write the coefficients in one row, as [1 3 2]');
-        return M[0];
-      } catch (e) {
-        errors[f] = e instanceof InputError ? e : new InputError(String(e));
-        return null;
-      }
-    };
-    const num = poly('num'),
-      den = poly('den');
-    if (!num || !den) return { sys: null, errors };
-    const dd = den.findIndex(c => c !== 0),
-      nd = num.findIndex(c => c !== 0);
-    if (dd < 0 || den.length - dd < 2) errors.den = new InputError('The denominator must be of degree 1 or more');
-    else if (den.length - dd - 1 > MAX_STATES) errors.den = new InputError('At most {max} states', { max: MAX_STATES });
-    else if (nd >= 0 && num.length - nd > den.length - dd)
-      errors.num = new InputError('The numerator must not be of higher degree than the denominator');
-    if (errors.den || errors.num) return { sys: null, errors };
-    const r = realize(nd < 0 ? [0] : num, den, st.realization),
-      n = r.A.length;
-    return { sys: { ...r, n, m: 1, p: 1, states: names('x', n), inputs: ['u'], outputs: ['y'] }, errors };
-  }
+  };
+  const num = poly('num'),
+    den = poly('den');
+  if (!num || !den) return { sys: null, errors };
+  const dd = den.findIndex(c => c !== 0),
+    nd = num.findIndex(c => c !== 0);
+  if (dd < 0 || den.length - dd < 2) errors.den = new InputError('The denominator must be of degree 1 or more');
+  else if (den.length - dd - 1 > MAX_STATES) errors.den = new InputError('At most {max} states', { max: MAX_STATES });
+  else if (nd >= 0 && num.length - nd > den.length - dd)
+    errors.num = new InputError('The numerator must not be of higher degree than the denominator');
+  if (errors.den || errors.num) return { sys: null, errors };
+  const r = realize(nd < 0 ? [0] : num, den, st.realization),
+    n = r.A.length;
+  return { sys: { ...r, n, m: 1, p: 1, states: names('x', n), inputs: ['u'], outputs: ['y'] }, errors };
+}
+// the matrices A, B, C, D written by the user
+function matrixSystem(st: Settings): SystemOf {
+  const errors: Errors = {};
   const read = (f: 'A' | 'B' | 'C' | 'D'): Mat | null => {
     try {
       return parseMatrix(st[f]);
     } catch (e) {
-      errors[f] = e instanceof InputError ? e : new InputError(String(e));
+      errors[f] = asError(e);
       return null;
     }
   };
@@ -270,6 +275,12 @@ export function systemOf(st: Settings = S): { sys: System | null; errors: Errors
   };
 }
 
+/** The system of the settings, or the errors of its texts */
+export function systemOf(st: Settings = S): SystemOf {
+  const model = modelOf(st.model);
+  return model ? modelSystem(model, st) : st.model === 'tf' ? tfSystem(st) : matrixSystem(st);
+}
+
 /** The initial state x(0) of a system of n states (an empty text is zero) */
 export function initialState(n: number, st: Settings = S): number[] {
   if (!st.x0.trim()) return new Array<number>(n).fill(0);
@@ -278,6 +289,46 @@ export function initialState(n: number, st: Settings = S): number[] {
   if (v.length !== n || v.some(x => Number.isNaN(x)))
     throw new InputError('x(0) must have {n} elements (the number of states)', { n });
   return v;
+}
+
+// the settings kept as objects of their own: the disturbance, the specifications, the design task, the sampling, the
+// input and output of the transfer function shown and the states of the phase plane
+function applyGroups(o: Record<string, unknown>, next: Settings) {
+  if (o.dist && typeof o.dist === 'object') {
+    const d = o.dist as Record<string, unknown>;
+    if ((DIST_KINDS as readonly unknown[]).includes(d.kind)) next.dist.kind = d.kind as DistKind;
+    for (const k of ['amp', 't0', 'freq', 'ch'] as const)
+      if (typeof d[k] === 'number' && Number.isFinite(d[k]) && (k === 'amp' || (d[k] as number) >= 0))
+        next.dist[k] = d[k] as number;
+  }
+  if (o.spec && typeof o.spec === 'object')
+    for (const k of ['overshoot', 'settling', 'umax'] as const) {
+      const v = (o.spec as Record<string, unknown>)[k];
+      if (typeof v === 'number' && v > 0) next.spec[k] = v;
+    }
+  if (o.task && typeof o.task === 'object') {
+    const t = o.task as Record<string, unknown>;
+    if ((TASK_KINDS as readonly unknown[]).includes(t.kind)) next.task.kind = t.kind as TaskKind;
+    if (typeof t.n === 'number' && Number.isInteger(t.n) && t.n >= 1 && t.n <= 9999) next.task.n = t.n;
+  }
+  if (o.sample && typeof o.sample === 'object') {
+    const v = o.sample as Record<string, unknown>;
+    if (typeof v.on === 'boolean') next.sample.on = v.on;
+    if (typeof v.delay === 'boolean') next.sample.delay = v.delay;
+    if ((DESIGNS as readonly unknown[]).includes(v.design)) next.sample.design = v.design as Design;
+    if (typeof v.T === 'number' && v.T > 0 && v.T <= 1e3) next.sample.T = v.T;
+    if (typeof v.quant === 'number' && v.quant >= 0 && Number.isFinite(v.quant)) next.sample.quant = v.quant;
+  }
+  if (o.io && typeof o.io === 'object')
+    for (const k of ['in', 'out'] as const) {
+      const v = (o.io as Record<string, unknown>)[k];
+      if (typeof v === 'number' && Number.isInteger(v) && v >= 0) next.io[k] = v;
+    }
+  if (o.phase && typeof o.phase === 'object')
+    for (const k of ['x', 'y'] as const) {
+      const v = (o.phase as Record<string, unknown>)[k];
+      if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < MAX_STATES) next.phase[k] = v;
+    }
 }
 
 /** Puts the values of a scenario (or any object) into the settings: the fields of the right kind are taken, the
@@ -331,40 +382,6 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
   if ((OBSERVERS as readonly unknown[]).includes(o.observer)) next.observer = o.observer as ObserverKind;
   if (typeof o.noise === 'number' && Number.isFinite(o.noise) && o.noise >= 0) next.noise = o.noise;
   if (typeof o.track === 'number' && Number.isInteger(o.track) && o.track >= -1) next.track = o.track;
-  if (o.dist && typeof o.dist === 'object') {
-    const d = o.dist as Record<string, unknown>;
-    if ((DIST_KINDS as readonly unknown[]).includes(d.kind)) next.dist.kind = d.kind as DistKind;
-    for (const k of ['amp', 't0', 'freq', 'ch'] as const)
-      if (typeof d[k] === 'number' && Number.isFinite(d[k]) && (k === 'amp' || (d[k] as number) >= 0))
-        next.dist[k] = d[k] as number;
-  }
-  if (o.spec && typeof o.spec === 'object')
-    for (const k of ['overshoot', 'settling', 'umax'] as const) {
-      const v = (o.spec as Record<string, unknown>)[k];
-      if (typeof v === 'number' && v > 0) next.spec[k] = v;
-    }
-  if (o.task && typeof o.task === 'object') {
-    const t = o.task as Record<string, unknown>;
-    if ((TASK_KINDS as readonly unknown[]).includes(t.kind)) next.task.kind = t.kind as TaskKind;
-    if (typeof t.n === 'number' && Number.isInteger(t.n) && t.n >= 1 && t.n <= 9999) next.task.n = t.n;
-  }
-  if (o.sample && typeof o.sample === 'object') {
-    const v = o.sample as Record<string, unknown>;
-    if (typeof v.on === 'boolean') next.sample.on = v.on;
-    if (typeof v.delay === 'boolean') next.sample.delay = v.delay;
-    if ((DESIGNS as readonly unknown[]).includes(v.design)) next.sample.design = v.design as Design;
-    if (typeof v.T === 'number' && v.T > 0 && v.T <= 1e3) next.sample.T = v.T;
-    if (typeof v.quant === 'number' && v.quant >= 0 && Number.isFinite(v.quant)) next.sample.quant = v.quant;
-  }
-  if (o.io && typeof o.io === 'object')
-    for (const k of ['in', 'out'] as const) {
-      const v = (o.io as Record<string, unknown>)[k];
-      if (typeof v === 'number' && Number.isInteger(v) && v >= 0) next.io[k] = v;
-    }
-  if (o.phase && typeof o.phase === 'object')
-    for (const k of ['x', 'y'] as const) {
-      const v = (o.phase as Record<string, unknown>)[k];
-      if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < MAX_STATES) next.phase[k] = v;
-    }
+  applyGroups(o, next);
   Object.assign(st, next);
 }

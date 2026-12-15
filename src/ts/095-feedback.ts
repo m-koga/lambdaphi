@@ -25,7 +25,7 @@ import {
   transpose,
   zeros,
 } from './030-matrix.ts';
-import { evalExpr, InputError, parseMatrix } from './040-parser.ts';
+import { asError, evalExpr, InputError, parseMatrix } from './040-parser.ts';
 import { fromRoots } from './055-poly.ts';
 import type { Settings, System } from './060-state.ts';
 import { type Input, type Response, simulate, simulateNonlinear } from './070-response.ts';
@@ -165,7 +165,6 @@ export interface Feedback {
   errors: GainErrors;
 }
 export type GainErrors = { poles?: InputError; K?: InputError; Q?: InputError; R?: InputError };
-const asError = (e: unknown) => (e instanceof InputError ? e : new InputError(String(e)));
 
 /** The optimal regulator of a system (the model, or the augmented system of a servo) for the weights of the
  *  settings, with the errors of the texts Q and R */
@@ -204,7 +203,7 @@ export function feedbackOf(sys: System, st: Settings): Feedback | null {
       fb.K = r.K;
       fb.g = r.g;
     } catch (e) {
-      fb.errors.poles = e instanceof InputError ? e : new InputError(String(e));
+      fb.errors.poles = asError(e);
     }
     return fb;
   }
@@ -214,7 +213,7 @@ export function feedbackOf(sys: System, st: Settings): Feedback | null {
       throw new InputError('K must be {m} × {n} (inputs × states)', { m: sys.m, n: sys.n });
     fb.K = K;
   } catch (e) {
-    fb.errors.K = e instanceof InputError ? e : new InputError(String(e));
+    fb.errors.K = asError(e);
   }
   return fb;
 }

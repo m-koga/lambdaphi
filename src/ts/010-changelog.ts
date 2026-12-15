@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.1',
+    d: '2026-12-15',
+    en: [
+      'Development: easier to maintain. No function is longer than 80 lines (the 13 longer ones split into named parts: the settings panel, the plots, update(), the eigenvalues, the simulations of the servo, the observer and the digital control, the program of the controller, the design tasks, the run of the settings, the system and the scenario of the settings), each file has a title and at most 600 lines (tests/modules.test.ts checks, as in SigmaOmega), and code written twice is written once (the error of a text, the linear solve of the digital DC gain). The pages and every number of the textbook are unchanged.',
+    ],
+    ja: [
+      '開発：保守しやすくした。80 行を超える関数をなくし（13 個を名前の付いた部分に分けた：設定パネル、図、update()、固有値、サーボ系・オブザーバ・ディジタル制御のシミュレーション、制御器のプログラム、設計課題、設定の実行、設定の系とシナリオ）、各ファイルに題を付けて 600 行以内にし（tests/modules.test.ts が確かめる。SigmaOmega と同じ）、二度書いていたコード（入力の誤りの扱い、ディジタルの直流ゲインの連立方程式）を一つにした。画面と教科書のすべての数値は変わらない。',
+    ],
+  },
+  {
     v: '1.1.0',
     d: '2026-12-15',
     en: [

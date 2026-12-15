@@ -16,8 +16,8 @@
      the model before linearization), with the disturbance on its input. The measurements get the noise of the
      settings and are rounded to the step of the A/D conversion; with a feedthrough D, the measurement uses the
      input held just before the sample. */
-import { type Complex, eig, expm, eye, type Mat, mul, mulVec, rows, sub, zeros } from './030-matrix.ts';
-import { InputError, parseMatrix } from './040-parser.ts';
+import { type Complex, eig, expm, eye, type Mat, mul, mulVec, rows, solve, sub, zeros } from './030-matrix.ts';
+import { asError, InputError, parseMatrix } from './040-parser.ts';
 import type { Control, Design, Settings, System } from './060-state.ts';
 import { type Input, STEPS, SUBSTEPS, generatorOf } from './070-response.ts';
 import { type Lqr, dlqrOf, parseWeight } from './093-lqr.ts';
@@ -76,7 +76,6 @@ export interface Digital {
   obsPoles: Complex[] | null;
 }
 export type DigitalErrors = GainErrors & { obsPoles?: InputError };
-const asError = (e: unknown) => (e instanceof InputError ? e : new InputError(String(e)));
 
 /** The augmented discrete-time system of the integrator: [x; z], z[k + 1] = z[k] − T y_track[k] (r left out) */
 export function augmentedD(sysd: System, track: number, T: number): System {
@@ -198,41 +197,18 @@ export function digitalOf(sys: System, st: Settings): { dig: Digital | null; err
  *  (C − DK)(I − A + BK)⁻¹B + D */
 function dcGainD(sysd: System, K: Mat, i: number): number {
   const { A, B, C, D, n } = sysd,
-    M = sub(eye(n), sub(A, mul(B, K))),
-    b = B.map(r => [r[0]]);
+    M = sub(eye(n), sub(A, mul(B, K)));
   let x: number[];
   try {
-    x = solveVec(
+    x = solve(
       M,
-      b.map(r => r[0]),
-    );
+      B.map(r => [r[0]]),
+    ).map(r => r[0]);
   } catch {
     return NaN;
   }
   const c = C[i].map((cj, j) => cj - D[i].reduce((s, d, k) => s + d * K[k][j], 0));
   return c.reduce((s, cj, j) => s + cj * x[j], 0) + D[i][0];
-}
-function solveVec(M: Mat, b: number[]): number[] {
-  // Gaussian elimination with partial pivoting
-  const n = rows(M),
-    a = M.map((r, i) => [...r, b[i]]);
-  for (let k = 0; k < n; k++) {
-    let p = k;
-    for (let i = k + 1; i < n; i++) if (Math.abs(a[i][k]) > Math.abs(a[p][k])) p = i;
-    if (Math.abs(a[p][k]) < 1e-14) throw new Error('singular');
-    [a[k], a[p]] = [a[p], a[k]];
-    for (let i = k + 1; i < n; i++) {
-      const f = a[i][k] / a[k][k];
-      for (let j = k; j <= n; j++) a[i][j] -= f * a[k][j];
-    }
-  }
-  const x = new Array<number>(n).fill(0);
-  for (let i = n - 1; i >= 0; i--) {
-    let s = a[i][n];
-    for (let j = i + 1; j < n; j++) s -= a[i][j] * x[j];
-    x[i] = s / a[i][i];
-  }
-  return x;
 }
 
 /** The parts of the state of the sampled loop with no input: [x; x̂ (observer); z (integrator); u[k − 1] (delay)] */
@@ -288,6 +264,70 @@ export function loopMatrixD(dig: Digital, plantD: System = dig.sysd): Mat {
   return Array.from({ length: N }, (_, i) => cols.map(c => c[i]));
 }
 
+// the joined plant over one substep h of the sampled loop: [x; w (the input held); generator of d] → e^{F h}
+function heldStep(plant: System, d: Disturbance, dch: number, h: number) {
+  const { A, B, n, m } = plant,
+    gd = d.kind === 'none' ? { G: [] as Mat, g0: [] as number[] } : generatorOf({ kind: d.kind, freq: d.freq }),
+    nd = gd.g0.length,
+    NX = n + m + nd,
+    F = zeros(NX, NX);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) F[i][j] = A[i][j];
+    for (let j = 0; j < m; j++) F[i][n + j] = B[i][j];
+    if (nd) F[i][n + m] = B[i][dch] * d.amp;
+  }
+  for (let i = 0; i < nd; i++) for (let j = 0; j < nd; j++) F[n + m + i][n + m + j] = gd.G[i][j];
+  return { E: expm(F.map(row => row.map(v => v * h))), gd, nd };
+}
+// one substep h of the model before linearization f with the input w held (and the disturbance distAt on the input
+// dch): the classical Runge–Kutta method in SUBSTEPS steps
+function rk4Held(
+  f: NonNullable<System['nonlinear']>,
+  x0: number[],
+  w: number[],
+  distAt: (t: number) => number,
+  dch: number,
+  t: number,
+  h: number,
+): number[] {
+  let x = x0;
+  const hs = h / SUBSTEPS,
+    fx = (xx: number[], tt: number) =>
+      f(
+        xx,
+        w.map((v, j) => v + (j === dch ? distAt(tt) : 0)),
+      );
+  for (let s = 0; s < SUBSTEPS; s++) {
+    const ts = t + s * hs,
+      a1 = fx(x, ts),
+      a2 = fx(
+        x.map((v, j) => v + (hs / 2) * a1[j]),
+        ts + hs / 2,
+      ),
+      a3 = fx(
+        x.map((v, j) => v + (hs / 2) * a2[j]),
+        ts + hs / 2,
+      ),
+      a4 = fx(
+        x.map((v, j) => v + hs * a3[j]),
+        ts + hs,
+      );
+    x = x.map((v, j) => v + (hs / 6) * (a1[j] + 2 * a2[j] + 2 * a3[j] + a4[j]));
+  }
+  return x;
+}
+
+// the observer of the digital controller over one sample: x̂[k + 1] = A_d x̂ + B_d u + L (y − C x̂ − D u), with the
+// input u applied and the output ym measured (C and D: those of the plant simulated)
+function observerStep(dig: Digital, C: Mat, D: Mat, xh: number[], u: number[], ym: number[]): number[] {
+  const { A: Ad, B: Bd } = dig.sysd,
+    L = dig.L!,
+    yh = mulVec(C, xh).map((v, j) => v + D[j].reduce((acc, dd, l) => acc + dd * u[l], 0));
+  return mulVec(Ad, xh).map(
+    (v, j) =>
+      v + Bd[j].reduce((acc, b, l) => acc + b * u[l], 0) + L[j].reduce((acc, ll, l) => acc + ll * (ym[l] - yh[l]), 0),
+  );
+}
 /** The response of the sampled loop: the plant in continuous time (with nonlinear, the model before linearization),
  *  the controller at the samples. xhat holds the estimate of the last sample; ks lists the indices of the samples. */
 export interface DigitalResponse extends ServoResponse {
@@ -307,7 +347,7 @@ export function simulateDigital(
   tEnd: number,
   nonlinear = false,
 ): DigitalResponse {
-  const { A, B, C, D, n, m, p } = plant,
+  const { B, C, D, n, m, p } = plant,
     T = dig.T,
     samples = Math.max(1, Math.floor(tEnd / T + 1e-9)),
     nsub = Math.max(1, Math.min(40, Math.ceil(STEPS / samples))),
@@ -326,18 +366,7 @@ export function simulateDigital(
       t < t0 - 1e-12 ? 0 : d.kind === 'step' ? d.amp : d.kind === 'sine' ? d.amp * Math.sin(d.freq * (t - t0)) : 0;
   if (dig.mode === 'none' || dig.mode === 'statefb') rIn[ch] = 1;
   if (dig.mode === 'precomp') rIn[0] = dig.N!;
-  // the joined plant over one substep: [x; w (held input); generator of d]
-  const gd = d.kind === 'none' ? { G: [] as Mat, g0: [] as number[] } : generatorOf({ kind: d.kind, freq: d.freq }),
-    nd = gd.g0.length,
-    NX = n + m + nd,
-    F = zeros(NX, NX);
-  for (let i = 0; i < n; i++) {
-    for (let j = 0; j < n; j++) F[i][j] = A[i][j];
-    for (let j = 0; j < m; j++) F[i][n + j] = B[i][j];
-    if (nd) F[i][n + m] = B[i][dch] * d.amp;
-  }
-  for (let i = 0; i < nd; i++) for (let j = 0; j < nd; j++) F[n + m + i][n + m + j] = gd.G[i][j];
-  const E = expm(F.map(row => row.map(v => v * h))),
+  const { E, gd, nd } = heldStep(plant, d, dch, h),
     f = plant.nonlinear;
   let x = x0.slice(),
     w = new Array<number>(m).fill(0),
@@ -361,15 +390,7 @@ export function simulateDigital(
         uc = K.map((row, j) => -row.reduce((acc, kk, l) => acc + kk * e[l], 0) - (q ? dig.kz! * z : 0) + rIn[j] * rk),
         ua = dig.delay ? up : uc;
       if (xh) {
-        const { A: Ad, B: Bd } = dig.sysd,
-          L = dig.L!,
-          yh = mulVec(C, xh).map((v, j) => v + D[j].reduce((acc, dd, l) => acc + dd * ua[l], 0));
-        xh = mulVec(Ad, xh).map(
-          (v, j) =>
-            v +
-            Bd[j].reduce((acc, b, l) => acc + b * ua[l], 0) +
-            L[j].reduce((acc, ll, l) => acc + ll * (ym[l] - yh[l]), 0),
-        );
+        xh = observerStep(dig, C, D, xh, ua, ym);
         out.xhat!.push(e.slice());
       }
       if (q) z += T * (rk - ym[dig.track]);
@@ -386,31 +407,8 @@ export function simulateDigital(
     out.r.push(r.kind === 'impulse' ? 0 : refAt(r, t));
     out.d.push(dv);
     if (i === total) break;
-    if (nonlinear && f) {
-      const hs = h / SUBSTEPS,
-        fx = (xx: number[], tt: number) =>
-          f(
-            xx,
-            w.map((v, j) => v + (j === dch ? distAt(tt) : 0)),
-          );
-      for (let s = 0; s < SUBSTEPS; s++) {
-        const ts = t + s * hs,
-          a1 = fx(x, ts),
-          a2 = fx(
-            x.map((v, j) => v + (hs / 2) * a1[j]),
-            ts + hs / 2,
-          ),
-          a3 = fx(
-            x.map((v, j) => v + (hs / 2) * a2[j]),
-            ts + hs / 2,
-          ),
-          a4 = fx(
-            x.map((v, j) => v + hs * a3[j]),
-            ts + hs,
-          );
-        x = x.map((v, j) => v + (hs / 6) * (a1[j] + 2 * a2[j] + 2 * a3[j] + a4[j]));
-      }
-    } else {
+    if (nonlinear && f) x = rk4Held(f, x, w, distAt, dch, t, h);
+    else {
       const X = mulVec(E, [...x, ...w, ...g]);
       x = X.slice(0, n);
       g = X.slice(n + m);
@@ -423,8 +421,8 @@ export function simulateDigital(
 export const digitalPoles = (dig: Digital, plant: System | null = null): Complex[] =>
   eig(loopMatrixD(dig, plant ? discreteOf(plant, dig.T) : dig.sysd));
 
-/** The update equations of the controller as a program, in C (for a microcontroller) or in Python (to check them) */
-export function controllerCode(dig: Digital, lang: 'c' | 'python', sys: System): string {
+// what the programs in both languages share: the sizes, the numbers as text, the matrices, how r enters, the header
+function codeParts(dig: Digital, lang: 'c' | 'python', sys: System) {
   const { n, m, p } = dig.sysd,
     num = (v: number) => {
       const s = Number(v.toPrecision(10)).toString();
@@ -446,38 +444,44 @@ export function controllerCode(dig: Digital, lang: 'c' | 'python', sys: System):
       `call step() once every T with the measurements ${ins} and the reference r;`,
       `it returns the input u[${m}] (${sys.inputs.join(', ')}) to hold until the next call`,
     ];
-  if (lang === 'python') {
-    const mat = (M: Mat) => '[' + M.map(r => '[' + r.map(num).join(', ') + ']').join(', ') + ']';
-    return [
-      ...head.map(l => `# ${l}`),
-      ...mats.map(([k, M]) => `${k} = ${mat(M)}`),
-      `N_REF = ${mat([rIn])}[0]  # how r enters each input`,
-      ...(q ? [`KZ = ${num(dig.kz!)}`, `T = ${num(dig.T)}`, `TRACK = ${dig.track}`] : []),
-      '',
-      '',
-      'class Controller:',
-      '    def __init__(self):',
-      `        self.xh = [0.0] * ${n}  # the estimate of the state`,
-      '        self.z = 0.0  # the integral of the error',
-      `        self.u_prev = [0.0] * ${m}  # the input computed at the last sample`,
-      '',
-      `    def step(self, ${obs ? 'y' : 'x'}, r):`,
-      `        e = ${obs ? 'self.xh' : 'x'}`,
-      `        uc = [-sum(K[i][j] * e[j] for j in range(${n}))${q ? ' - KZ * self.z' : ''} + N_REF[i] * r for i in range(${m})]`,
-      `        u = ${dig.delay ? 'self.u_prev' : 'uc'}`,
-      ...(obs
-        ? [
-            `        yh = [sum(C[i][j] * self.xh[j] for j in range(${n})) + sum(D[i][j] * u[j] for j in range(${m})) for i in range(${p})]`,
-            `        self.xh = [sum(Ad[i][j] * self.xh[j] for j in range(${n})) + sum(Bd[i][j] * u[j] for j in range(${m}))`,
-            `                   + sum(L[i][j] * (y[j] - yh[j]) for j in range(${p})) for i in range(${n})]`,
-          ]
-        : []),
-      ...(q ? [`        self.z += T * (r - ${obs ? 'y[TRACK]' : `(${C_row(dig, num)})`})`] : []),
-      '        self.u_prev = uc',
-      '        return u',
-      '',
-    ].join('\n');
-  }
+  return { n, m, p, num, obs, q, rIn, mats, head };
+}
+type CodeParts = ReturnType<typeof codeParts>;
+// the controller as a class in Python
+function pythonCode(dig: Digital, { n, m, p, num, obs, q, rIn, mats, head }: CodeParts): string {
+  const mat = (M: Mat) => '[' + M.map(r => '[' + r.map(num).join(', ') + ']').join(', ') + ']';
+  return [
+    ...head.map(l => `# ${l}`),
+    ...mats.map(([k, M]) => `${k} = ${mat(M)}`),
+    `N_REF = ${mat([rIn])}[0]  # how r enters each input`,
+    ...(q ? [`KZ = ${num(dig.kz!)}`, `T = ${num(dig.T)}`, `TRACK = ${dig.track}`] : []),
+    '',
+    '',
+    'class Controller:',
+    '    def __init__(self):',
+    `        self.xh = [0.0] * ${n}  # the estimate of the state`,
+    '        self.z = 0.0  # the integral of the error',
+    `        self.u_prev = [0.0] * ${m}  # the input computed at the last sample`,
+    '',
+    `    def step(self, ${obs ? 'y' : 'x'}, r):`,
+    `        e = ${obs ? 'self.xh' : 'x'}`,
+    `        uc = [-sum(K[i][j] * e[j] for j in range(${n}))${q ? ' - KZ * self.z' : ''} + N_REF[i] * r for i in range(${m})]`,
+    `        u = ${dig.delay ? 'self.u_prev' : 'uc'}`,
+    ...(obs
+      ? [
+          `        yh = [sum(C[i][j] * self.xh[j] for j in range(${n})) + sum(D[i][j] * u[j] for j in range(${m})) for i in range(${p})]`,
+          `        self.xh = [sum(Ad[i][j] * self.xh[j] for j in range(${n})) + sum(Bd[i][j] * u[j] for j in range(${m}))`,
+          `                   + sum(L[i][j] * (y[j] - yh[j]) for j in range(${p})) for i in range(${n})]`,
+        ]
+      : []),
+    ...(q ? [`        self.z += T * (r - ${obs ? 'y[TRACK]' : `(${C_row(dig, num)})`})`] : []),
+    '        self.u_prev = uc',
+    '        return u',
+    '',
+  ].join('\n');
+}
+// the controller as a function step() in C
+function cCode(dig: Digital, { n, m, p, num, obs, q, rIn, mats, head }: CodeParts): string {
   const arr = (k: string, M: Mat) =>
     `static const double ${k}[${M.length}][${M[0]?.length ?? 0}] = {${M.map(r => '{' + r.map(num).join(', ') + '}').join(', ')}};`;
   return [
@@ -529,6 +533,11 @@ export function controllerCode(dig: Digital, lang: 'c' | 'python', sys: System):
     '}',
     '',
   ].join('\n');
+}
+/** The update equations of the controller as a program, in C (for a microcontroller) or in Python (to check them) */
+export function controllerCode(dig: Digital, lang: 'c' | 'python', sys: System): string {
+  const parts = codeParts(dig, lang, sys);
+  return lang === 'python' ? pythonCode(dig, parts) : cCode(dig, parts);
 }
 // the output followed as a sum of the measured states (no observer, no feedthrough)
 const C_row = (dig: Digital, num: (v: number) => string) =>
