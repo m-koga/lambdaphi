@@ -5,7 +5,8 @@
    between two rows for a row of its own; or the arrow keys), the border between two panels side by side shares their
    widths, the bottom edge of a panel with a drawing sets its height, and the right edge of the settings their width
    (drag, the arrow keys; a double-click goes back to the first size; Esc stops a drag). The layout (115-layout.ts) is
-   kept in the browser, and "Reset the layout" brings back the first one. */
+   kept in the browser, and "Reset the layout" brings back the first one. The menu Plots to show chooses the panels
+   shown (a panel not shown has the class off; one shown appears when the settings use it). */
 import {
   defaultLayout,
   type Layout,
@@ -16,11 +17,13 @@ import {
   resetBorder,
   resizeBorder,
   setHeight,
+  setShown,
   setSide,
   stepPanel,
   weightOf,
 } from './115-layout.ts';
-import { $ } from './400-dom.ts';
+import { $, applyI18n } from './400-dom.ts';
+import { dropdown } from './405-menu.ts';
 
 const KEY = 'lambdaphi-layout-v1';
 // T: the names of the handles (the title and the label of each)
@@ -29,6 +32,21 @@ const HANDLES = {
   height: 'Height of the drawing (drag, or the arrow keys; double-click: back)',
   width: 'Widths of the panels side by side (drag, or the arrow keys; double-click: back)',
   side: 'Width of the settings (drag, or the arrow keys; double-click: back)',
+};
+// T: the names of the panels in the menu Plots to show (as their headings)
+const PANEL_NAMES: Record<PanelId, string> = {
+  taskPanel: 'Design task',
+  timePanel: 'Time response',
+  motionPanel: 'Motion',
+  blockPanel: 'Block diagram',
+  phasePanel: 'Phase plane',
+  eigPanel: 'Eigenvalues of A',
+  fbPanel: 'State feedback',
+  obsPanel: 'Observer',
+  dtPanel: 'Digital control',
+  tfPanel: 'Transfer function',
+  coPanel: 'Controllability and observability',
+  sysPanel: 'State equation',
 };
 /** The room the views keep beside the settings (px) */
 const VIEWS_MIN = 420;
@@ -53,14 +71,17 @@ const panelEl = (id: PanelId) => $(id),
   viewsEl = () => document.querySelector<HTMLElement>('main > .views')!,
   mainEl = () => document.querySelector<HTMLElement>('main')!,
   // the drawing whose height a panel's bottom edge sets
-  drawingOf = (id: PanelId) => panelEl(id).querySelector<HTMLCanvasElement>('canvas.plot, canvas.scene');
+  drawingOf = (id: PanelId) => panelEl(id).querySelector<HTMLCanvasElement>('canvas.plot, canvas.scene'),
+  // a panel on the page: shown in the menu Plots to show, and used by the settings
+  isShown = (el: HTMLElement) => !el.hidden && !el.classList.contains('off');
 
 // the sizes of the layout written into the page: the share of each panel in its row, the height of its drawing, the
-// width of the settings
+// width of the settings; and the panels not shown, unchecked in the menu Plots to show
 function applySizes() {
   for (const id of PANEL_IDS) {
     const el = panelEl(id),
       h = layout.heights[id];
+    el.classList.toggle('off', layout.off.includes(id));
     // a basis in proportion to the share makes the widths those shares of the row, paddings included (as the
     // columns of a grid), whether the row grows or shrinks
     el.style.flex = `${weightOf(layout, id)} 1 ${300 * weightOf(layout, id)}px`;
@@ -173,7 +194,7 @@ function dropAt(x: number, y: number): { row: number; at?: number; newRow?: bool
     const edge = Math.min(24, r.height / 4);
     if (y < r.top + edge) return { row: i, newRow: true };
     if (y > r.bottom - edge) return { row: i + 1, newRow: true };
-    const shown = ([...rows[i].children] as HTMLElement[]).filter(c => !c.hidden),
+    const shown = ([...rows[i].children] as HTMLElement[]).filter(isShown),
       before = shown.find(c => x < c.getBoundingClientRect().left + c.getBoundingClientRect().width / 2);
     return { row: i, at: before ? layout.rows[i].indexOf(before.id as PanelId) : layout.rows[i].length };
   }
@@ -198,7 +219,7 @@ function showMark(to: ReturnType<typeof dropAt>) {
   } else {
     const row = rows[to.row].getBoundingClientRect(),
       id = layout.rows[to.row][to.at!],
-      at = id && !panelEl(id).hidden ? panelEl(id).getBoundingClientRect().left - 7 : row.right + 7;
+      at = id && isShown(panelEl(id)) ? panelEl(id).getBoundingClientRect().left - 7 : row.right + 7;
     box = { left: at - 2, top: row.top, width: 4, height: row.height };
   }
   Object.assign(mark.style, {
@@ -259,7 +280,7 @@ function addHeight(id: PanelId) {
 // the next panel shown in the row of a panel
 const nextShown = (el: HTMLElement) => {
   let n = el.nextElementSibling as HTMLElement | null;
-  while (n && n.hidden) n = n.nextElementSibling as HTMLElement | null;
+  while (n && !isShown(n)) n = n.nextElementSibling as HTMLElement | null;
   return n;
 };
 // the border at the right of a panel (shown when another panel is beside it): the shares of the two panels
@@ -324,6 +345,31 @@ function addSide() {
   });
 }
 
+// the menu Plots to show: an item for each panel, checked when shown; the list stays open while panels are chosen
+function plotMenu() {
+  const list = $('plotMenuList'),
+    items = () => [...list.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')],
+    check = () =>
+      items().forEach(b => b.setAttribute('aria-checked', String(!layout.off.includes(b.dataset.panel as PanelId))));
+  for (const id of PANEL_IDS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('role', 'menuitemcheckbox');
+    b.dataset.panel = id;
+    b.dataset.i18n = '';
+    b.textContent = PANEL_NAMES[id];
+    b.addEventListener('click', () => {
+      commit(setShown(layout, id, layout.off.includes(id)));
+      check();
+    });
+    list.append(b);
+  }
+  applyI18n(list);
+  dropdown('plotMenu', 'plotMenuBtn', 'plotMenuList', items, undefined, true);
+  $('plotMenuBtn').addEventListener('click', check);
+  check();
+}
+
 /** Sets up the layout of the page (once, at start-up, before the first drawing): the saved layout, the handles of the
  *  panels and of the settings, and the button "Reset the layout"; redraw draws the views again after a change */
 export function initLayout(draw: () => void) {
@@ -336,5 +382,6 @@ export function initLayout(draw: () => void) {
   }
   addSide();
   apply();
+  plotMenu();
   $('resetLayout').addEventListener('click', () => commit(defaultLayout(), true));
 }

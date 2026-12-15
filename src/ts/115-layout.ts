@@ -32,9 +32,11 @@ export const HEIGHT = { min: 120, max: 1200 },
 const WEIGHT = { min: 0.15, max: 6 };
 
 /** A layout: the rows of panels, the share of each panel in the width of its row (relative), the heights of the
- *  drawings set by hand (px), and the width of the settings set by hand (0: the first width) */
+ *  drawings set by hand (px), the width of the settings set by hand (0: the first width), and the panels not shown
+ *  (the menu Plots to show; a panel shown appears when the settings use it) */
 export interface Layout {
   rows: PanelId[][];
+  off: PanelId[];
   weights: Partial<Record<PanelId, number>>;
   heights: Partial<Record<PanelId, number>>;
   side: number;
@@ -46,6 +48,7 @@ export function defaultLayout(): Layout {
     rows: PANEL_IDS.flatMap(id =>
       id === 'eigPanel' ? [] : [id === 'phasePanel' ? [id, 'eigPanel' as PanelId] : [id]],
     ),
+    off: [],
     weights: { phasePanel: 1, eigPanel: 1.4 },
     heights: {},
     side: 0,
@@ -55,6 +58,7 @@ export function defaultLayout(): Layout {
 export const weightOf = (l: Layout, id: PanelId) => l.weights[id] ?? 1;
 const copy = (l: Layout): Layout => ({
   rows: l.rows.map(r => [...r]),
+  off: [...l.off],
   weights: { ...l.weights },
   heights: { ...l.heights },
   side: l.side,
@@ -93,6 +97,7 @@ export function layoutOf(saved: unknown): Layout {
       for (const [id, x] of Object.entries(v)) if (isPanel(id) && within(x, lim)) l[f][id] = x as number;
   }
   if (within(o.side, SIDE)) l.side = o.side as number;
+  if (Array.isArray(o.off)) l.off = PANEL_IDS.filter(id => (o.off as unknown[]).includes(id));
   return l;
 }
 
@@ -158,6 +163,12 @@ export function resetBorder(l: Layout, a: PanelId, b: PanelId): Layout {
     if (first[id]) n.weights[id] = first[id];
     else delete n.weights[id];
   }
+  return n;
+}
+/** Shows a panel or not (the menu Plots to show) */
+export function setShown(l: Layout, id: PanelId, on: boolean): Layout {
+  const n = copy(l);
+  n.off = PANEL_IDS.filter(p => (p === id ? !on : n.off.includes(p)));
   return n;
 }
 /** Sets the height of the drawing of a panel (null: back to its first height), within HEIGHT */

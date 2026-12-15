@@ -14,6 +14,7 @@ import {
   resetBorder,
   resizeBorder,
   setHeight,
+  setShown,
   setSide,
   SIDE,
   stepPanel,
@@ -76,6 +77,18 @@ test('a panel moves into a row, into a new row, and a full row refuses it', () =
   // to a new row at the end
   assert.deepEqual(movePanel(l, 'taskPanel', { row: l.rows.length, newRow: true }).rows.at(-1), ['taskPanel']);
   assert.equal(movePanel(l, 'taskPanel', { row: 99 }), l);
+});
+
+test('the panels shown (the menu Plots to show): all at first, the block diagram among them', () => {
+  const l = defaultLayout();
+  assert.deepEqual(l.off, []);
+  const off = setShown(setShown(l, 'eigPanel', false), 'timePanel', false);
+  assert.deepEqual(off.off, ['timePanel', 'eigPanel'], 'in the order of the page');
+  assert.deepEqual(setShown(off, 'timePanel', true).off, ['eigPanel']);
+  assert.deepEqual(l.off, [], 'a new layout');
+  // saved: the known panels kept
+  assert.deepEqual(layoutOf({ rows: [], off: ['sysPanel', 'nonsense', 'blockPanel'] }).off, ['blockPanel', 'sysPanel']);
+  assert.deepEqual(layoutOf({ rows: [], off: 'x' }).off, []);
 });
 
 test('one step with the arrow keys', () => {

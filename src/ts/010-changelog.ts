@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.10',
+    d: '2026-12-15',
+    en: [
+      'The menu Plots to show, as in SigmaOmega: it chooses the panels shown (its list stays open while several are chosen); every panel, the block diagram among them, is shown at first. A panel the settings do not use still appears only when they use it. The choice is kept in the browser with the layout, and Reset the layout shows every panel again.',
+    ],
+    ja: [
+      'SigmaOmega と同じように、メニュー「表示する図」を作った：表示する図の区画を選ぶ（一覧は開いたままで、いくつでも選べる）。初めはブロック線図を含むすべての区画を表示する。設定が使わない区画は、これまでどおり使うときだけ現れる。選択は配置とともにブラウザに保存し、「配置を元に戻す」ですべて表示に戻る。',
+    ],
+  },
+  {
     v: '1.1.9',
     d: '2026-12-15',
     en: [

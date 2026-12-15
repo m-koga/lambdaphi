@@ -25,7 +25,7 @@ flowchart TD
   page -->|23| basics
   page -->|23| model
   page -->|35| computing
-  page -->|24| pagebasics
+  page -->|25| pagebasics
   startup -->|2| basics
   startup -->|1| pagebasics
   startup -->|11| page
@@ -72,7 +72,7 @@ flowchart TD
 | `107-task.ts` | Design tasks: the kinds, and a task made from its kind and number | 060 103 104 105 106 | 5 | 108 436 437 |
 | `108-task-grade.ts` | Grading a design task | 060 100 103 107 | 2 | 437 |
 | `110-settings-changes.ts` | The changes of the settings: the one way the page changes S | 030 040 050 058 059 060 095 097 099 | 16 | 420 422 424 436 445 450 |
-| `115-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings |  | 14 | 490 |
+| `115-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings |  | 15 | 490 |
 | `120-block-diagram.ts` | The block diagram of the whole system | 020 059 060 | 3 | 434 |
 
 ## page basics (400–419, the page)
@@ -80,7 +80,7 @@ flowchart TD
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
 | `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 3 | 19 files |
-| `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 1 | 424 450 |
+| `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 1 | 424 450 490 |
 | `410-plot.ts` | Plots on a canvas: axes with round ticks, curves and marks | 015 020 | 4 | 425 430 433 438 445 |
 
 ## page (420–989, the page)
@@ -105,7 +105,7 @@ flowchart TD
 | `460-language.ts` | The language of the page | 015 020 400 422 440 | 2 | 470 990 |
 | `470-link-tab.ts` | A running page opened by links (the textbook's “open in LambdaPhi”) | 020 450 460 | 1 | 990 |
 | `480-manual.ts` | The user manual | 020 400 | 3 | 990 |
-| `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 115 400 | 1 | 990 |
+| `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 115 400 405 | 1 | 990 |
 
 ## start-up (990–999, the page)
 

@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.1.9** (2026-12-15)
+**Version 1.1.10** (2026-12-15)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -99,6 +99,7 @@ The header has the name, the choice of the language (日本語, English) and the
 |---|---|
 | **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Reset to defaults** (puts every setting back to its first value) |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation) (3.2) |
+| **Plots to show** | chooses the panels shown (the list stays open while several are chosen; all at first; a panel the settings do not use appears only when they use it) |
 | **Reset the layout** | puts the arrangement and the sizes of the panels and the width of the settings back as they were at first (3.4) |
 | **Manual** | opens this manual |
 
@@ -133,7 +134,7 @@ As in SigmaOmega, the panels can be moved and their sizes changed. They are in r
 - **Height**: in a panel with a drawing, drag its bottom edge to change the height of the drawing.
 - **Width**: drag the border between two panels side by side to share their width; the right edge of the settings sets their width.
 
-The edges and borders move with the arrow keys too, and a double-click puts them back to their first size. Esc during a drag puts everything back. The layout is kept in the browser for the next visit; **Reset the layout** brings back the first one. On a narrow screen the panels are in one column.
+The edges and borders move with the arrow keys too, and a double-click puts them back to their first size. Esc during a drag puts everything back. The layout and the choice of **Plots to show** are kept in the browser for the next visit; **Reset the layout** brings back the first one. On a narrow screen the panels are in one column.
 
 ## 4. Setting up the system
 

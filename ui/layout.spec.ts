@@ -116,3 +116,37 @@ test('the height of a drawing, the widths side by side and the width of the sett
   expect(Math.abs((await box(page, '#timePlot')).height - h0)).toBeLessThan(2);
   await page.dblclick('#timePanel .hgrip');
 });
+
+test('the menu Plots to show: every panel checked at first, one unchecked hidden, kept, and reset', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1400, height: 2600 });
+  await open(page);
+  await expect(page.locator('#blockPanel')).toBeVisible();
+  await page.click('#plotMenuBtn');
+  const items = page.locator('#plotMenuList [role="menuitemcheckbox"]');
+  await expect(items).toHaveCount(12);
+  await expect(items.nth(3)).toHaveText('ブロック線図');
+  for (let i = 0; i < 12; i++) await expect(items.nth(i)).toHaveAttribute('aria-checked', 'true');
+  // the time response and the eigenvalues unchecked: hidden, the list still open; the phase plane alone in its row
+  await page.click('#plotMenuList [data-panel="timePanel"]');
+  await page.click('#plotMenuList [data-panel="eigPanel"]');
+  await expect(page.locator('#plotMenuList')).toBeVisible();
+  await expect(page.locator('#timePanel')).toBeHidden();
+  await expect(page.locator('#eigPanel')).toBeHidden();
+  await expect(page.locator('#plotMenuList [data-panel="timePanel"]')).toHaveAttribute('aria-checked', 'false');
+  await expect(page.locator('#phasePanel .wgrip')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#plotMenuList')).toBeHidden();
+  // kept after a reload; checked again, shown and drawn
+  await page.reload();
+  await page.waitForFunction(() => (globalThis as unknown as { lastResult: unknown }).lastResult !== null);
+  await expect(page.locator('#timePanel')).toBeHidden();
+  await page.click('#plotMenuBtn');
+  await page.click('#plotMenuList [data-panel="timePanel"]');
+  await expect(page.locator('#timePanel')).toBeVisible();
+  expect((await box(page, '#timePlot')).height).toBeGreaterThan(200);
+  // reset the layout: every panel shown
+  await page.click('#resetLayout');
+  await expect(page.locator('#eigPanel')).toBeVisible();
+});

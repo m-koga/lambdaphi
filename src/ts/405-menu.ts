@@ -1,19 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= A menu of the toolbar: a list opened under its button =================
-   As dropdown() of SigmaOmega, shared by the menus File (450-files.ts) and System setup (424-settings-cards.ts):
-   the button opens and closes the list; a choice of an item, a click elsewhere or Escape closes it, with the focus back
-   on the button; the arrow keys (and Home, End) move between its items. */
+   As dropdown() of SigmaOmega, shared by the menus File (450-files.ts), System setup (424-settings-cards.ts) and Plots
+   to show (490-panel-layout.ts): the button opens and closes the list; a choice of an item (but in a list that stays
+   open while several items are chosen, keepOpen), a click elsewhere or Escape closes it, with the focus back on the
+   button; the arrow keys (and Home, End) move between its items. */
 import { $ } from './400-dom.ts';
 
 /** Makes the element `menu` (its button `btnId` and list `listId`) a menu whose items are items(); focus() is the item
- *  focused when it opens (the first by default). Returns the function that opens or closes it */
+ *  focused when it opens (the first by default); with keepOpen a choice leaves it open. Returns the function that
+ *  opens or closes it */
 export function dropdown(
   menuId: string,
   btnId: string,
   listId: string,
   items: () => HTMLElement[],
   focus: () => HTMLElement | undefined = () => undefined,
+  keepOpen = false,
 ): (open: boolean) => void {
   const menu = $(menuId),
     btn = $(btnId),
@@ -26,7 +29,7 @@ export function dropdown(
   btn.addEventListener('click', () => setOpen(list.hidden === true));
   // an item chosen: the menu closes (the item does what it does), the focus back on the button
   list.addEventListener('click', e => {
-    if (!items().some(it => it.contains(e.target as Node))) return;
+    if (keepOpen || !items().some(it => it.contains(e.target as Node))) return;
     setOpen(false);
     btn.focus();
   });

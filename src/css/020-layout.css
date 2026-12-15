@@ -129,7 +129,10 @@ main {
 .prow > section {
   min-width: 0;
 }
-.prow:not(:has(> section:not([hidden]))) {
+.card.off {
+  display: none !important;
+}
+.prow:not(:has(> section:not([hidden]):not(.off))) {
   display: none;
 }
 .eig-wrap {
@@ -256,7 +259,7 @@ main {
 .wgrip {
   display: none;
 }
-.prow > section:not([hidden]):has(~ section:not([hidden])) > .wgrip {
+.prow > section:not([hidden]):not(.off):has(~ section:not([hidden]):not(.off)) > .wgrip {
   display: block;
 }
 .hgrip:hover,
