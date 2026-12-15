@@ -4,7 +4,7 @@
 import { CHANGELOG } from './010-changelog.ts';
 import { isLang, LANG } from './020-i18n.ts';
 import { $ } from './400-dom.ts';
-import { initSettings } from './420-settings.ts';
+import { initSettings } from './422-settings-input.ts';
 import { initMotion } from './435-animation.ts';
 import { initTask } from './437-task-view.ts';
 import { initPoleDrag } from './445-pole-drag.ts';

@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.2',
+    d: '2026-12-15',
+    en: [
+      'Development: easier to extend. A new kind is a new entry of a table: the signals of the input and the disturbance (their value and generator, used by every simulation), the choices of the settings (control, gain, placement, observer, design, realization: the lists of the panel are built from them), the languages of the program of the controller, and the kinds of design task. The input bindings of the settings panel moved to a file of their own. tests/kinds.test.ts checks every table. The pages and every number of the textbook are unchanged.',
+    ],
+    ja: [
+      '開発：拡張しやすくした。新しい種類は表に 1 項目を足せばよい：入力と外乱の信号（値と生成器。すべてのシミュレーションが使う）、設定の選択肢（制御、ゲイン、極配置、オブザーバ、設計、実現。設定パネルのリストはこれから作る）、制御器のプログラムの言語、設計課題の種類。設定パネルの入力の結び付けを別のファイルにした。tests/kinds.test.ts がすべての表を確かめる。画面と教科書のすべての数値は変わらない。',
+    ],
+  },
+  {
     v: '1.1.1',
     d: '2026-12-15',
     en: [

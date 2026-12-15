@@ -35,7 +35,8 @@ import {
 } from './030-matrix.ts';
 import { asError, InputError, parseMatrix } from './040-parser.ts';
 import type { Settings, System } from './060-state.ts';
-import { generatorOf, type Input, STEPS, SUBSTEPS } from './070-response.ts';
+import { generatorOf } from './058-signals.ts';
+import { type Input, STEPS, SUBSTEPS } from './070-response.ts';
 import { ctrbMatrix, modes, rank } from './090-analysis.ts';
 import { parsePoles, placeMany } from './095-feedback.ts';
 import type { Disturbance, Servo, ServoResponse } from './097-servo.ts';

@@ -166,3 +166,38 @@ test('a pair of complex poles dragged in the plot moves together and stays off t
   expect(Math.abs(eigs[0][1])).toBeLessThan(2);
   expect((await S(page)).poles).toContain('±');
 });
+
+test('every list of the panel is built from its table of names, and follows the language', async ({ page }) => {
+  await open(page);
+  type Lists = { CHOICES: Record<string, Record<string, string>>; CODE_LANGS: Record<string, { name: string }> };
+  const lists = () =>
+    page.evaluate(() => {
+      const w = globalThis as unknown as Lists,
+        opts = (id: string) =>
+          [...(document.getElementById(id) as HTMLSelectElement).options].map(o => [o.value, o.textContent]);
+      return {
+        tables: w.CHOICES,
+        shown: Object.fromEntries(Object.keys(w.CHOICES).map(id => [id, opts(id)])),
+        code: opts('codeLang'),
+        langs: Object.entries(w.CODE_LANGS).map(([k, l]) => [k, l.name]),
+      };
+    });
+  let l = await lists();
+  expect(Object.keys(l.tables).length).toBeGreaterThan(5);
+  for (const [id, names] of Object.entries(l.tables)) {
+    expect(
+      l.shown[id].map(([v]) => v),
+      id,
+    ).toEqual(Object.keys(names));
+    // Japanese: every name translated (none left in English)
+    l.shown[id].forEach(([v, text]) => expect(text, `${id}: ${v}`).not.toBe(names[v as string]));
+  }
+  expect(l.code).toEqual(l.langs);
+  await page.selectOption('#langSel', 'en');
+  l = await lists();
+  for (const [id, names] of Object.entries(l.tables))
+    expect(
+      l.shown[id].map(([, t]) => t),
+      id,
+    ).toEqual(Object.values(names));
+});

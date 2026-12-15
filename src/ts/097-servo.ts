@@ -28,8 +28,9 @@ import {
   zeros,
 } from './030-matrix.ts';
 import { asError, InputError, parseMatrix } from './040-parser.ts';
-import type { Control, DistKind, Settings, System } from './060-state.ts';
-import { generatorOf, type Input, type Response, STEPS, SUBSTEPS } from './070-response.ts';
+import type { Control, Settings, System } from './060-state.ts';
+import { type DistKind, generatorOf, signalAt } from './058-signals.ts';
+import { type Input, type Response, STEPS, SUBSTEPS } from './070-response.ts';
 import type { Lqr } from './093-lqr.ts';
 import { feedbackOf, type GainErrors, lqrOfSettings, parsePoles, placeGain, weightsOf } from './095-feedback.ts';
 
@@ -229,10 +230,8 @@ export function servoPoles(sys: System, s: Servo): Complex[] {
 }
 
 // the value of the reference (or of the input v) and of the disturbance at the time t (t0 already rounded)
-const refAt = (r: Input, t: number) =>
-  r.kind === 'step' ? r.amp : r.kind === 'ramp' ? r.amp * t : r.kind === 'sine' ? r.amp * Math.sin(r.freq * t) : 0;
-const distAt = (d: Disturbance, t: number) =>
-  t < d.t0 - 1e-12 ? 0 : d.kind === 'step' ? d.amp : d.kind === 'sine' ? d.amp * Math.sin(d.freq * (t - d.t0)) : 0;
+const refAt = (r: Input, t: number) => (r.kind === 'impulse' ? 0 : signalAt(r.kind, r.amp, r.freq, t));
+const distAt = (d: Disturbance, t: number) => (t < d.t0 - 1e-12 ? 0 : signalAt(d.kind, d.amp, d.freq, t - d.t0));
 
 // what the two simulations of simulateServo share: the plant and the controller, the times, how the reference
 // enters, the controller u = −K x − Kz z + (that) r, the record of each time, and the jump of an impulse

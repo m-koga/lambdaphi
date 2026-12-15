@@ -25,9 +25,15 @@ description: Use when changing, testing or releasing the LambdaPhi (State-Space 
 
 - `src/index.html`（`@@VERSION@@`、`@@COPYRIGHT@@`、`/*@@CSS@@*/`、`//@@JS@@`）、`src/css/NNN-*.css`、`src/i18n.json`（英語をキーにした日本語の辞書）、`src/ts/NNN-*.ts`。
 - `src/ts` は ES モジュール。`scripts/build.ts` が esbuild でファイル名の順に 1 つのスクリプトにまとめ、`index.html` を作る。各ファイルは番号の小さいファイルだけを import する（`tests/modules.test.ts`）。
-  - 計算の層（400 未満、ページに触れない）：010 更新履歴、015 言語、020 翻訳 `T()`、030 行列（`solve`・`expm`・`eig`）、040 式と行列の構文解析、050 例の系 `MODELS`、055 多項式と正準形による実現、060 設定 `S` と `systemOf()`、070 時間応答と安定性、080 シナリオ・リンク・数の表記、090 解析（伝達関数、ステップ応答の指標、特異値とランク、可制御性・可観測性）。単体テストはこれらを直接 import する。`scripts/build-core.ts` がこれらを `LambdaPhiCore` にまとめ、教科書の数値の計算と Web 版で使う。
-  - ページの層：400 要素と翻訳の適用、410 図、420 設定パネル、425 動きの絵、430 表示、435 動きの再生、438 伝達関数と可制御性の表示、440 `update()`、450 リンクとファイル、460 言語、470 教科書のリンクのチャンネル（`lambdaphi`）、990 起動。
+  - 計算の層（400 未満、ページに触れない）：010 更新履歴、015 言語、020 翻訳 `T()`、030 行列（`solve`・`expm`・`eig`）、040 式と行列の構文解析、050 例の系 `MODELS`、055 多項式と正準形による実現、058 入力と外乱の信号（`SIGNALS`）、060 設定 `S` と `systemOf()`、070 時間応答と安定性、080 シナリオ・リンク・数の表記、090 解析（伝達関数、ステップ応答の指標、特異値とランク、可制御性・可観測性）。単体テストはこれらを直接 import する。`scripts/build-core.ts` がこれらを `LambdaPhiCore` にまとめ、教科書の数値の計算と Web 版で使う。
+  - ページの層：400 要素と翻訳の適用、410 図、420 設定パネル（欄の表示と初期値）、422 設定パネルのリストと入力（`CHOICES`）、425 動きの絵、430 表示、435 動きの再生、438 伝達関数と可制御性の表示、440 `update()`、450 リンクとファイル、460 言語、470 教科書のリンクのチャンネル（`lambdaphi`）、990 起動。
 - 例の系を足すときは `MODELS`（050）に 1 項目を足し、名前とパラメータ名の訳を `src/i18n.json` に足す（`tests/i18n.test.ts` と `tests/state.test.ts` が確かめる）。
+- 種類を足すときは表に 1 項目を足す（ページのリストは表から作る。訳は `src/i18n.json`。`tests/kinds.test.ts` と `ui/settings.spec.ts` が確かめる）：
+  - 入力の種類：`SIGNALS` と `INPUT_NAMES`（058。値と生成器）。外乱の種類：`DIST_NAMES`（058、生成器のある信号）
+  - 制御・ゲインの決め方・複数入力の配置・オブザーバ・ディジタル制御の設計・実現：`CONTROL_NAMES`、`GAIN_BY_NAMES`、`PLACE_BY_NAMES`、`OBSERVER_NAMES`、`DESIGN_NAMES`、`REALIZATION_NAMES`（060。計算の側はそれぞれの層で扱う）
+  - 設定パネルのリスト：`CHOICES`（422。新しいリストは HTML に空の `<select>` を置き、ここに足す）
+  - 制御器のプログラムの言語：`CODE_LANGS`（099。書き出す関数）
+  - 設計課題の種類：`TASKS`（105。種、仕様の量、作り方）と `TASK_NAMES`・`GOALS`（105）、`TASK_KINDS`（060）
 - UI の文字列は英語で `T('…')`（HTML は `data-i18n`）。表に置いて後で `T()` に渡す文字列は、その表の前の行に `// T: …` と書く（`tests/i18n.test.ts` がそこから拾う）。
 - 新しいソースファイルの先頭には `SPDX-License-Identifier: Apache-2.0` と `Copyright 2026 Masanobu Koga` の 2 行を入れる。3 行目にファイルの題（`/* ===== 題 ===== */`）を書く。1 ファイルに 1 つの話題で 600 行以内（更新履歴を除く）、関数は 80 行以内（`tests/modules.test.ts`）。長くなったら、何をするかをコメントに書いた名前付きの部分に分ける。入力の誤りは `asError`（040）で `InputError` にする。
 

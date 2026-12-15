@@ -159,7 +159,6 @@ function motor(rnd: () => number) {
   return { p, r, d, s };
 }
 
-const SEEDS: Record<TaskType, number> = { servo: 1, observer: 2, pendulum: 3, digital: 4 };
 const cache = new Map<string, TaskDef>();
 
 // a task on the DC motor: an integral servo against a step disturbance (servo), or the same with sampling and a
@@ -257,18 +256,27 @@ function pendulumTask(n: number, rnd: () => number): TaskDef {
     nonlinear: true,
   };
 }
+/** The kinds of task: the seed of their numbers, the quantities their specifications bound, and how a task is made
+ *  from its number (a new kind is a new entry here, in TASK_NAMES and GOALS, and in TASK_KINDS of 060-state.ts) */
+export const TASKS: Record<
+  TaskType,
+  { seed: number; specs: SpecKey[]; make: (n: number, rnd: () => number) => TaskDef }
+> = {
+  servo: { seed: 1, specs: ['overshoot', 'settling', 'umax', 'error'], make: (n, rnd) => motorTask('servo', n, rnd) },
+  observer: { seed: 2, specs: ['settle5', 'umax'], make: observerTask },
+  pendulum: { seed: 3, specs: ['overshoot', 'settling', 'theta', 'umax', 'error'], make: pendulumTask },
+  digital: {
+    seed: 4,
+    specs: ['overshoot', 'settling', 'umax', 'error'],
+    make: (n, rnd) => motorTask('digital', n, rnd),
+  },
+};
 // the specifications of a task: the performance of its reference design with some slack
 function specsOf(def: TaskDef): TaskDef['specs'] {
   const m = measures(def.reference)!,
     nl = def.nonlinear ? measures(def.reference, true)! : null,
-    worst = (k: SpecKey) => Math.max(m[k], nl ? nl[k] : -Infinity),
-    keys: SpecKey[] =
-      def.kind === 'observer'
-        ? ['settle5', 'umax']
-        : def.kind === 'pendulum'
-          ? ['overshoot', 'settling', 'theta', 'umax', 'error']
-          : ['overshoot', 'settling', 'umax', 'error'];
-  return keys.map(k => ({
+    worst = (k: SpecKey) => Math.max(m[k], nl ? nl[k] : -Infinity);
+  return TASKS[def.kind].specs.map(k => ({
     key: k,
     limit:
       k === 'overshoot'
@@ -283,13 +291,7 @@ export function taskOf(kind: TaskType, n: number): TaskDef {
   const key = `${kind}:${n}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const rnd = random(SEEDS[kind] * 100003 + n * 7919),
-    def =
-      kind === 'servo' || kind === 'digital'
-        ? motorTask(kind, n, rnd)
-        : kind === 'observer'
-          ? observerTask(n, rnd)
-          : pendulumTask(n, rnd);
+  const def = TASKS[kind].make(n, random(TASKS[kind].seed * 100003 + n * 7919));
   def.specs = specsOf(def);
   cache.set(key, def);
   return def;

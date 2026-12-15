@@ -6,7 +6,8 @@
    z(t + h) = e^{Fh} z(t), with the matrix exponential e^{Fh} computed once. An impulse of area a on the input j moves
    the initial state by a times the column j of B (the response from t = 0+). */
 import { type Complex, eig, expm, mulVec, scale, zeros } from './030-matrix.ts';
-import type { InputKind, System } from './060-state.ts';
+import { generatorOf, type InputKind, signalAt } from './058-signals.ts';
+import type { System } from './060-state.ts';
 
 export interface Input {
   kind: InputKind;
@@ -26,29 +27,6 @@ export interface Response {
 }
 /** The default number of intervals of a response */
 export const STEPS = 500;
-
-/** The generator of an input: g states with dg/dt = G g from g0, and the input amp · (first state) — a constant
- *  for a step, (sin ωt, cos ωt) for a sine, (t, 1) for a ramp of slope amp; none for no input or an impulse */
-export function generatorOf(input: { kind: string; freq: number }): { G: number[][]; g0: number[] } {
-  if (input.kind === 'step') return { G: [[0]], g0: [1] };
-  if (input.kind === 'sine')
-    return {
-      G: [
-        [0, input.freq],
-        [-input.freq, 0],
-      ],
-      g0: [0, 1],
-    };
-  if (input.kind === 'ramp')
-    return {
-      G: [
-        [0, 1],
-        [0, 0],
-      ],
-      g0: [0, 1],
-    };
-  return { G: [], g0: [] };
-}
 
 /** The response from the initial state x0 to the input over 0 ≤ t ≤ tEnd, at N + 1 equally spaced times */
 export function simulate(sys: System, x0: number[], input: Input, tEnd: number, N: number = STEPS): Response {
@@ -86,9 +64,7 @@ export function simulate(sys: System, x0: number[], input: Input, tEnd: number, 
 export function inputAt(input: Input, m: number, t: number): number[] {
   const u = new Array<number>(m).fill(0),
     ch = Math.min(Math.max(0, input.ch), m - 1);
-  if (input.kind === 'step') u[ch] = input.amp;
-  if (input.kind === 'sine') u[ch] = input.amp * Math.sin(input.freq * t);
-  if (input.kind === 'ramp') u[ch] = input.amp * t;
+  u[ch] = signalAt(input.kind, input.amp, input.freq, t);
   return u;
 }
 /** The number of Runge–Kutta steps in each interval of the response of a nonlinear model */

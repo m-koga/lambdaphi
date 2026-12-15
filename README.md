@@ -60,8 +60,8 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 | Path | What it is |
 |---|---|
 | `src/index.html`, `src/css/`, `src/i18n.json` | The page template, its style sheet and the Japanese texts |
-| `src/ts/010–105` | The computing layers (no page): change log, languages, translation, matrices (solve, `expm`, `eig`), parser, models, polynomials and realizations, settings, response, scenarios, analysis (transfer functions, step measures, ranks, controllability and observability), state feedback (poles as text, pole placement, the closed loop), servo systems (precompensation, the augmented system, disturbances, the joined simulation, measures), observers (full and reduced order, placement for several outputs, the loop with the estimate, noise), LQR, digital control, the run of the settings, design tasks and their grading |
-| `src/ts/400–990` | The page: elements, plots, settings panel, motion scenes, views, animation, `update()`, dragging the poles, links and files, language, the textbook's channel, start-up |
+| `src/ts/010–105` | The computing layers (no page): change log, languages, translation, matrices (solve, `expm`, `eig`), parser, models, polynomials and realizations, the signals of the input and disturbance, settings (with the tables of their choices), response, scenarios, analysis (transfer functions, step measures, ranks, controllability and observability), state feedback (poles as text, pole placement, the closed loop), servo systems (precompensation, the augmented system, disturbances, the joined simulation, measures), observers (full and reduced order, placement for several outputs, the loop with the estimate, noise), LQR, digital control, the run of the settings, design tasks and their grading |
+| `src/ts/400–990` | The page: elements, plots, settings panel (its lists built from the tables of choices), motion scenes, views, animation, `update()`, dragging the poles, links and files, language, the textbook's channel, start-up |
 | `scripts/build.ts` | Builds `index.html` (`npm run build`), with the manual as HTML |
 | `docs/manual/` | The user manual (`manual.ja.md`, `manual.en.md`) and its screenshots `img/` |
 | `scripts/manual*.ts` | Fills the generated blocks of the manual (version, table of contents) and takes its screenshots (`npm run manual`, `-- --shots`), and turns it into HTML |
@@ -69,7 +69,7 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 | `scripts/coverage.ts` | Test coverage of `src/ts` by the unit and browser tests, by file, with the lines and functions never run (`npm run coverage`, `-- --unit`; written to `coverage/`) |
 | `scripts/publish-edits.ts` | The edits that turn the published page into the new one, for publishing from an account that may edit the artifact but does not own it (`npm run edits -- <live version>`) |
 | `PLAN.md` | The plan of the app (in Japanese): functions by chapter, numerical methods, the order of the versions and the progress |
-| `tests/` | Unit tests (`node --test`): matrices, parser, response, settings and scenarios, analysis, state feedback, servo systems, observers, LQR, digital control, the run of the settings, four-tank system, design tasks, manual, dictionary, layers (and the length of files and functions), licenses, build, publishing edits |
+| `tests/` | Unit tests (`node --test`): matrices, parser, response, settings and scenarios, analysis, state feedback, servo systems, observers, LQR, digital control, the run of the settings, four-tank system, design tasks, manual, dictionary, tables of kinds, layers (and the length of files and functions), licenses, build, publishing edits |
 | `ui/` | Browser tests (Playwright): the page, toolbar, settings panel, state feedback, servo systems, observers, LQR, digital control, several inputs and outputs, design tasks, manual |
 
 ## Development

@@ -19,7 +19,8 @@
 import { type Complex, eig, expm, eye, type Mat, mul, mulVec, rows, solve, sub, zeros } from './030-matrix.ts';
 import { asError, InputError, parseMatrix } from './040-parser.ts';
 import type { Control, Design, Settings, System } from './060-state.ts';
-import { type Input, STEPS, SUBSTEPS, generatorOf } from './070-response.ts';
+import { generatorOf, signalAt } from './058-signals.ts';
+import { type Input, STEPS, SUBSTEPS } from './070-response.ts';
 import { type Lqr, dlqrOf, parseWeight } from './093-lqr.ts';
 import { type GainErrors, parsePoles, placePoles } from './095-feedback.ts';
 import { type Disturbance, type ServoResponse, servoOf, tracksOf } from './097-servo.ts';
@@ -334,8 +335,7 @@ export interface DigitalResponse extends ServoResponse {
   xhat: number[][] | null;
   ks: number[];
 }
-const refAt = (r: Input, t: number) =>
-  r.kind === 'step' ? r.amp : r.kind === 'ramp' ? r.amp * t : r.kind === 'sine' ? r.amp * Math.sin(r.freq * t) : 0;
+const refAt = (r: Input, t: number) => (r.kind === 'impulse' ? 0 : signalAt(r.kind, r.amp, r.freq, t));
 export function simulateDigital(
   plant: System,
   dig: Digital,
@@ -362,8 +362,7 @@ export function simulateDigital(
     round = (v: number) => (dig.quant > 0 ? dig.quant * Math.round(v / dig.quant) : v),
     k0 = d.kind === 'none' ? Infinity : Math.round(d.t0 / h),
     t0 = k0 * h,
-    distAt = (t: number) =>
-      t < t0 - 1e-12 ? 0 : d.kind === 'step' ? d.amp : d.kind === 'sine' ? d.amp * Math.sin(d.freq * (t - t0)) : 0;
+    distAt = (t: number) => (t < t0 - 1e-12 ? 0 : signalAt(d.kind, d.amp, d.freq, t - t0));
   if (dig.mode === 'none' || dig.mode === 'statefb') rIn[ch] = 1;
   if (dig.mode === 'precomp') rIn[0] = dig.N!;
   const { E, gd, nd } = heldStep(plant, d, dch, h),
@@ -422,7 +421,7 @@ export const digitalPoles = (dig: Digital, plant: System | null = null): Complex
   eig(loopMatrixD(dig, plant ? discreteOf(plant, dig.T) : dig.sysd));
 
 // what the programs in both languages share: the sizes, the numbers as text, the matrices, how r enters, the header
-function codeParts(dig: Digital, lang: 'c' | 'python', sys: System) {
+function codeParts(dig: Digital, lang: CodeLang, sys: System) {
   const { n, m, p } = dig.sysd,
     num = (v: number) => {
       const s = Number(v.toPrecision(10)).toString();
@@ -534,10 +533,19 @@ function cCode(dig: Digital, { n, m, p, num, obs, q, rIn, mats, head }: CodePart
     '',
   ].join('\n');
 }
+/** The languages of the program of the controller: the name on the page and the writer (a new language is a new
+ *  entry, with its writer from the parts of codeParts) */
+export const CODE_LANGS = {
+  c: { name: 'C', write: cCode },
+  python: { name: 'Python', write: pythonCode },
+};
+export type CodeLang = keyof typeof CODE_LANGS;
+/** The language of a name, or the first one (C) */
+export const codeLangOf = (k: string): CodeLang =>
+  Object.hasOwn(CODE_LANGS, k) ? (k as CodeLang) : (Object.keys(CODE_LANGS)[0] as CodeLang);
 /** The update equations of the controller as a program, in C (for a microcontroller) or in Python (to check them) */
-export function controllerCode(dig: Digital, lang: 'c' | 'python', sys: System): string {
-  const parts = codeParts(dig, lang, sys);
-  return lang === 'python' ? pythonCode(dig, parts) : cCode(dig, parts);
+export function controllerCode(dig: Digital, lang: CodeLang, sys: System): string {
+  return CODE_LANGS[lang].write(dig, codeParts(dig, lang, sys));
 }
 // the output followed as a sum of the measured states (no observer, no feedthrough)
 const C_row = (dig: Digital, num: (v: number) => string) =>

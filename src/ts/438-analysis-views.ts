@@ -18,7 +18,7 @@ import {
 } from './090-analysis.ts';
 import type { Servo, ServoMeasures } from './097-servo.ts';
 import { controllerSystem, type Observer, type ObserverResponse } from './098-observer.ts';
-import { controllerCode, type Digital, radius } from './099-digital.ts';
+import { codeLangOf, controllerCode, type Digital, radius } from './099-digital.ts';
 import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
 import { useMatrices } from './420-settings.ts';
@@ -417,10 +417,5 @@ export function drawDigital(
       dig.L ? matHtml('L', dig.L) : ''
     }</div>` + `<table class="facts">${rowsHtml}</table>`;
   $('codeBox').hidden = !control;
-  if (control)
-    $('code').textContent = controllerCode(
-      dig,
-      $<HTMLSelectElement>('codeLang').value === 'python' ? 'python' : 'c',
-      sys,
-    );
+  if (control) $('code').textContent = controllerCode(dig, codeLangOf($<HTMLSelectElement>('codeLang').value), sys);
 }
