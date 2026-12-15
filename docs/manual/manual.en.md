@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.1.11** (2026-12-15)
+**Version 1.1.12** (2026-12-15)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -99,13 +99,14 @@ The header has the name, the choice of the language (日本語, English) and the
 |---|---|
 | **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Reset to defaults** (puts every setting back to its first value) |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation) (3.2) |
-| **Plots to show** | chooses the panels shown (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones; a design task started shows **Design task** too |
+| **Controller design** | a menu: chooses a kind of **Design task** (four) or **None (no design task)**; a kind chosen shows the panel **Design task** (Chapter 8) |
+| **Plots to show** | chooses the panels shown (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones; a design task chosen in **Controller design** shows **Design task** too |
 | **Reset the layout** | puts the arrangement and the sizes of the panels and the width of the settings back as they were at first (3.4) |
 | **Manual** | opens this manual |
 
 ### 3.2 The settings
 
-The settings on the left show, under **Design task**, one of the sections of the parts of a control system. As in SigmaOmega, **System setup** in the toolbar chooses it: **Plant** (with the subheadings **System**, **Initial state** and **Plant simulated**), **Controller** (**Control**, **Observer**, **Digital control**), **Reference (input)**, **Disturbance**, **Measurement noise** and **Actuator saturation**. **Plant** is shown at first. The section shown is kept in links and files too, and a click on a part of the block diagram shows the section of its settings. How long the response is computed (the end time) is set in the panel **Time response**. Everything is computed again at each change. When an expression or a matrix cannot be read, the reason is shown under it in red.
+The settings on the left show one of the sections of the parts of a control system. As in SigmaOmega, **System setup** in the toolbar chooses it: **Plant** (with the subheadings **System**, **Initial state** and **Plant simulated**), **Controller** (**Control**, **Observer**, **Digital control**), **Reference (input)**, **Disturbance**, **Measurement noise** and **Actuator saturation**. **Plant** is shown at first. The section shown is kept in links and files too, and a click on a part of the block diagram shows the section of its settings. How long the response is computed (the end time) is set in the panel **Time response**. Everything is computed again at each change. When an expression or a matrix cannot be read, the reason is shown under it in red.
 
 ### 3.3 The panels
 
@@ -113,7 +114,7 @@ The panels on the right; some appear with the features that use them.
 
 | Panel | What it shows |
 |---|---|
-| **Design task n: …** | the statement of a design task, its requirements and specifications, graded (Chapter 8) |
+| **Design task n: …** | the number of a design task, the buttons **Start the task** and **Reference design**, its statement, its requirements and specifications, graded (Chapter 8) |
 | **Time response** | the states, outputs and inputs against time; the boxes above choose which are drawn |
 | **Motion** | a picture of the example system moving; **Play** and the slider move the time |
 | **Block diagram** | the block diagram of the whole system: the plant (A, B, C, D), the controller (state feedback, observer), the reference, the disturbance, the noise and the zero-order hold. Only the parts the settings use are drawn; with digital control the controller is in a dashed box. A click on a part shows its settings |
@@ -278,7 +279,7 @@ For a system with several inputs or outputs (the four-tank system, or matrices),
 
 ### 8.1 The kinds of task
 
-Choose the kind in **Design task › Task** and enter a **Number**. Each number draws the parameters of the plant and the conditions (reference, disturbance, initial state, noise, sampling period) at random, and the same number always gives the same task: with a number for each student, each gets a task of their own.
+Choose a kind of **Design task** in **Controller design** in the toolbar: the panel **Design task** appears; enter a **Number** in it. Each number draws the parameters of the plant and the conditions (reference, disturbance, initial state, noise, sampling period) at random, and the same number always gives the same task: with a number for each student, each gets a task of their own.
 
 | Task | Goal | Requirements | Textbook |
 |---|---|---|---|
@@ -289,9 +290,9 @@ Choose the kind in **Design task › Task** and enter a **Number**. Each number 
 
 ### 8.2 Working on a task
 
-1. Choose the **Task** and the **Number**, then press **Start the task**: the plant and the conditions are set, and the control is removed.
+1. Choose the task in **Controller design**, enter the **Number** in the panel **Design task**, then press **Start the task**: the plant and the conditions are set, and the control is removed.
 2. The panel **Design task n: …** gives the statement, the parameters of the plant, and the table of the requirements and specifications.
-3. Design the controller with the features of Chapter 6. Each change is graded again: ✓ for what is met, ✗ for what is not. When everything is met the panel says “All the requirements and specifications are met.”
+3. Design the controller in the settings with the features of Chapter 6. Each change is graded again: ✓ for what is met, ✗ for what is not. When everything is met the panel says “All the requirements and specifications are met.”
 
 Every specification is an upper limit:
 
@@ -304,11 +305,11 @@ Every specification is an upper limit:
 | Largest \|θ\| (rad) | the largest absolute value of the angle of the pendulum |
 | Time until \|x\| stays within 5 % of x(0) (s) | the time after which \|x\| ≤ 0.05 \|x(0)\| holds |
 
-If the parameters of the plant or the conditions of the task (input, disturbance, initial state, noise, end time, sampling) are changed, the panel says so and the task is not met; **Start the task** sets them again.
+If the parameters of the plant or the conditions of the task (input, disturbance, initial state, noise, end time, sampling) are changed, the panel says so and the task is not met; **Start the task** sets them again. To leave the task, choose **None (no design task)** in **Controller design**.
 
 ### 8.3 The reference design
 
-**Reference design** replaces your design by one that meets the task (pole placement or LQR, with an observer or sampling when the task needs one). The specifications are the performance of this reference design with some slack, so every task can be met. It is only one answer: change the poles or the weights to find designs that meet the specifications with more margin, or with a smaller \|u\|.
+**Reference design** in the panel **Design task** replaces your design by one that meets the task (pole placement or LQR, with an observer or sampling when the task needs one). The specifications are the performance of this reference design with some slack, so every task can be met. It is only one answer: change the poles or the weights to find designs that meet the specifications with more margin, or with a smaller \|u\|.
 
 <!-- shot: task -->
 ![The panel of a design task](img/task.en.png)

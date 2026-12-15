@@ -719,9 +719,6 @@
   "Design task": {
     "ja": "設計課題"
   },
-  "Task": {
-    "ja": "課題"
-  },
   "Number": {
     "ja": "番号"
   },
@@ -730,9 +727,6 @@
   },
   "Reference design": {
     "ja": "参考の設計"
-  },
-  "Each number gives a plant and conditions of its own. “Start the task” sets them (and removes the control); then design the controller below. The panel of the task grades every change. “Reference design” replaces your design by one that meets the task.": {
-    "ja": "番号ごとに制御対象と条件が変わる．「課題を始める」でそれらを設定し（制御は外れる），その下で制御器を設計する．課題のパネルが変更のたびに採点する．「参考の設計」は，設計を課題を満たす一つの設計に置き換える．"
   },
   "Integral servo of a DC motor": {
     "ja": "DC モーターの積分型サーボ系"
@@ -904,5 +898,14 @@
   },
   "Plots to show": {
     "ja": "表示する図"
+  },
+  "Each number gives a plant and conditions of its own. “Start the task” sets them (and removes the control); then design the controller in the settings. Every change is graded below. “Reference design” replaces your design by one that meets the task.": {
+    "ja": "番号ごとに制御対象と条件が変わる．「課題を始める」でそれらを設定し（制御は外れる），設定パネルで制御器を設計する．変更のたびに下で採点する．「参考の設計」は，設計を課題を満たす一つの設計に置き換える．"
+  },
+  "Controller design": {
+    "ja": "制御器の設計"
+  },
+  "None (no design task)": {
+    "ja": "なし（設計課題を解かない）"
   }
 }

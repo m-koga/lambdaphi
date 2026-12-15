@@ -3,6 +3,13 @@
 // Design tasks: starting a task sets the plant and the conditions, the panel grades every change, the reference
 // design meets the task, a changed plant is found, and the task is kept in a link
 import { test, expect, open } from './fixtures.ts';
+import type { Page } from '@playwright/test';
+
+// a design task chosen in the menu Controller design (none: no task)
+async function chooseTask(page: Page, kind: string) {
+  await page.click('#designMenuBtn');
+  await page.click(`#designMenuList [data-task="${kind}"]`);
+}
 
 type Win = { S: { model: string; control: string; task: { kind: string; n: number } } };
 const settings = (page: import('@playwright/test').Page) => page.evaluate(() => (globalThis as unknown as Win).S);
@@ -10,9 +17,20 @@ const settings = (page: import('@playwright/test').Page) => page.evaluate(() => 
 test('a task of the integral servo: start, design by hand, the reference design', async ({ page }) => {
   await open(page);
   await expect(page.locator('#taskPanel')).toBeHidden();
-  await expect(page.locator('#taskBox')).toBeHidden();
-  await page.selectOption('#taskKind', 'servo');
-  await expect(page.locator('#taskBox')).toBeVisible();
+  await page.click('#designMenuBtn');
+  await expect(page.locator('#designMenuList')).toContainText('設計課題');
+  await expect(page.locator('#designMenuList [role="menuitemradio"]')).toHaveText([
+    'DC モーターの積分型サーボ系',
+    'オブザーバを使う状態フィードバック',
+    '台車型倒立振子（積分型サーボ系）',
+    'DC モーターのディジタル制御',
+    'なし（設計課題を解かない）',
+  ]);
+  await page.click('#designMenuList [data-task="servo"]');
+  // the panel of the task with its number and buttons, before the task is started
+  await expect(page.locator('#taskPanel')).toBeVisible();
+  await expect(page.locator('#taskTitle')).toHaveText('設計課題 1：DC モーターの積分型サーボ系');
+  await expect(page.locator('#designMenuList [data-task="servo"]')).toHaveAttribute('aria-checked', 'true');
   await page.fill('#taskN', '2');
   await page.press('#taskN', 'Enter');
   await page.click('#taskStart');
@@ -39,7 +57,7 @@ test('a task of the integral servo: start, design by hand, the reference design'
 
 test('the pendulum is graded on the model before linearization too; the task is kept in a link', async ({ page }) => {
   await open(page);
-  await page.selectOption('#taskKind', 'pendulum');
+  await chooseTask(page, 'pendulum');
   await page.click('#taskRef');
   await expect(page.locator('#taskInfo')).toContainText('線形化する前');
   await expect(page.locator('#taskVerdict')).toHaveText('構成と仕様をすべて満たしている．');
@@ -50,6 +68,6 @@ test('the pendulum is graded on the model before linearization too; the task is 
   await open(page, hash);
   await expect(page.locator('#taskTitle')).toHaveText('Design task 1: Cart inverted pendulum (integral servo)');
   expect((await settings(page)).task).toEqual({ kind: 'pendulum', n: 1 });
-  await page.selectOption('#taskKind', 'none');
+  await chooseTask(page, 'none');
   await expect(page.locator('#taskPanel')).toBeHidden();
 });

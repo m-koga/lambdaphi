@@ -15,11 +15,17 @@ import { $, esc } from './400-dom.ts';
 const value = (v: number, limit: number) => (!Number.isFinite(v) ? '—' : fmt(Math.abs(v) < 1e-3 * limit ? 0 : v));
 const mark = (ok: boolean) => (ok ? '<b class="ok">✓</b>' : '<b class="ng">✗</b>');
 
-/** Draws the panel of the task graded with the current settings (hidden without a task) */
+/** Draws the panel of the task graded with the current settings (hidden without a task; with settings that cannot be
+ *  graded, its title and controls only) */
 export function drawTask() {
   const g = gradeTask(S);
-  $('taskPanel').hidden = !g;
-  if (!g) return;
+  $('taskPanel').hidden = S.task.kind === 'none';
+  if (S.task.kind === 'none') return;
+  if (!g) {
+    $('taskTitle').textContent = T('Design task {n}: {name}', { n: S.task.n, name: T(TASK_NAMES[S.task.kind]) });
+    $('taskInfo').innerHTML = '';
+    return;
+  }
   const d = g.def,
     model = modelOf(d.setup.model),
     p = d.setup.params[d.setup.model],

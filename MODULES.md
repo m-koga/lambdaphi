@@ -22,10 +22,10 @@ flowchart TD
   computing -->|17| basics
   computing -->|34| model
   pagebasics -->|3| basics
-  page -->|23| basics
+  page -->|22| basics
   page -->|27| model
   page -->|36| computing
-  page -->|26| pagebasics
+  page -->|27| pagebasics
   startup -->|2| basics
   startup -->|1| pagebasics
   startup -->|11| page
@@ -37,7 +37,7 @@ flowchart TD
 |---|---|---|---|---|
 | `010-changelog.ts` | Change log: one entry per version, the newest first |  | 1 | 990 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 425 460 |
-| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 19 files |
+| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 18 files |
 | `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 19 | 18 files |
 | `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 5 | 060 093 095 097 098 099 100 110 432 |
 
@@ -81,7 +81,7 @@ flowchart TD
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
 | `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 3 | 20 files |
-| `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 1 | 424 450 490 |
+| `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 1 | 424 436 450 490 |
 | `410-plot.ts` | Plots on a canvas: axes with round ticks, curves and marks | 015 020 | 4 | 425 430 433 438 445 |
 
 ## page (420–989, the page)
@@ -98,7 +98,7 @@ flowchart TD
 | `433-digital-view.ts` | The view of the digital control | 020 030 055 060 080 090 099 400 410 422 430 | 1 | 440 |
 | `434-block-view.ts` | The panel of the block diagram | 020 060 120 400 424 | 1 | 440 |
 | `435-animation.ts` | The motion panel: the scene of the example system, played along its response | 020 050 070 080 400 425 | 2 | 440 990 |
-| `436-task-settings.ts` | The section "Design task" of the settings | 020 059 060 103 107 110 400 422 | 2 | 440 990 |
+| `436-task-settings.ts` | The menu "Controller design" and the controls of the design task | 059 060 103 107 110 400 405 422 | 2 | 440 990 |
 | `437-task-view.ts` | The panel of the design task | 020 050 060 080 107 108 400 | 1 | 440 |
 | `438-analysis-views.ts` | The views of the analysis: the transfer functions, controllability and observability | 020 030 055 060 080 090 400 410 422 430 | 2 | 440 |
 | `440-update.ts` | update(): from the settings to the views | 060 100 102 400 420 426 430 432 433 434 435 436 437 438 | 2 | 445 450 460 990 |

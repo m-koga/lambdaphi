@@ -35,6 +35,10 @@
     <button type="button" id="sysMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="sysMenuList"><span data-i18n>System setup</span> ▾</button>
     <div class="menu-list" id="sysMenuList" role="menu" hidden></div>
   </div>
+  <div class="menu" id="designMenu">
+    <button type="button" id="designMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="designMenuList"><span data-i18n>Controller design</span> ▾</button>
+    <div class="menu-list" id="designMenuList" role="menu" hidden></div>
+  </div>
   <div class="menu" id="plotMenu">
     <button type="button" id="plotMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="plotMenuList"><span data-i18n>Plots to show</span> ▾</button>
     <div class="menu-list" id="plotMenuList" role="menu" hidden></div>
@@ -45,16 +49,6 @@
 </nav>
 <main>
   <section class="card settings" id="settings" aria-label="Settings">
-    <h2 data-i18n>Design task</h2>
-    <label class="row"><span data-i18n>Task</span><select id="taskKind"></select></label>
-    <div id="taskBox">
-      <label class="row"><span data-i18n>Number</span><input id="taskN" type="number" min="1" max="9999" step="1"></label>
-      <div class="buttons">
-        <button type="button" id="taskStart" data-i18n>Start the task</button>
-        <button type="button" id="taskRef" data-i18n>Reference design</button>
-      </div>
-      <p class="note" data-i18n>Each number gives a plant and conditions of its own. “Start the task” sets them (and removes the control); then design the controller below. The panel of the task grades every change. “Reference design” replaces your design by one that meets the task.</p>
-    </div>
     <div class="scard" data-card="plant">
       <h2 data-i18n>Plant</h2>
       <h3 data-i18n>System</h3>
@@ -181,6 +175,14 @@
   <div class="views">
     <section class="card" id="taskPanel" hidden>
       <h2 id="taskTitle"></h2>
+      <div class="taskctl">
+        <label class="row"><span data-i18n>Number</span><input id="taskN" type="number" min="1" max="9999" step="1"></label>
+        <div class="buttons">
+          <button type="button" id="taskStart" data-i18n>Start the task</button>
+          <button type="button" id="taskRef" data-i18n>Reference design</button>
+        </div>
+      </div>
+      <p class="note" data-i18n>Each number gives a plant and conditions of its own. “Start the task” sets them (and removes the control); then design the controller in the settings. Every change is graded below. “Reference design” replaces your design by one that meets the task.</p>
       <div id="taskInfo"></div>
     </section>
     <section class="card" id="timePanel">

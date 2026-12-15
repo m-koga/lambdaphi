@@ -5,6 +5,12 @@
 import { test, expect, open } from './fixtures.ts';
 import type { Page } from '@playwright/test';
 
+// a design task chosen in the menu Controller design (none: no task)
+async function chooseTask(page: Page, kind: string) {
+  await page.click('#designMenuBtn');
+  await page.click(`#designMenuList [data-task="${kind}"]`);
+}
+
 const shown = (page: Page) =>
   page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>('#settings .scard')].filter(c => !c.hidden).map(c => c.dataset.card),
@@ -13,7 +19,6 @@ const shown = (page: Page) =>
 test('one section at a time, chosen in the menu System setup; the plant at first', async ({ page }) => {
   await open(page, '', 'one');
   expect(await shown(page)).toEqual(['plant']);
-  await expect(page.locator('#taskKind')).toBeVisible();
   await expect(page.locator('#sysMenuList')).toBeHidden();
   await page.click('#sysMenuBtn');
   const items = page.locator('#sysMenuList [role="menuitemradio"]');
@@ -81,7 +86,7 @@ test('the saturation of the input: each |u| at most u_max', async ({ page }) => 
 test('a design task started: its panel shown, the other panels and the section kept', async ({ page }) => {
   await open(page, '', 'one');
   await expect(page.locator('#taskPanel')).toBeHidden();
-  await page.selectOption('#taskKind', 'servo');
+  await chooseTask(page, 'servo');
   await page.click('#taskStart');
   await expect(page.locator('#taskPanel')).toBeVisible();
   await expect(page.locator('#timePanel')).toBeVisible();

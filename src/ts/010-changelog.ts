@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.12',
+    d: '2026-12-15',
+    en: [
+      'The menu Controller design, as in SigmaOmega: it chooses the design task (its four kinds, or none). A task chosen shows the panel Design task, which now holds the number of the task and the buttons Start the task and Reference design; the section Design task of the settings is removed.',
+    ],
+    ja: [
+      'SigmaOmega と同じように、メニュー「制御器の設計」を作った：設計課題（4 つの種類か、なし）を選ぶ。課題を選ぶと「設計課題」の区画を表示し、その中に課題の番号と「課題を始める」「参考の設計」のボタンを置いた。設定パネルの「設計課題」の欄はなくした。',
+    ],
+  },
+  {
     v: '1.1.11',
     d: '2026-12-15',
     en: [

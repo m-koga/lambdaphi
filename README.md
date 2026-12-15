@@ -49,7 +49,8 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 - **Design tasks** with grading: an integral servo of a DC motor, a state feedback with an observer, the cart
   inverted pendulum (also checked on the model before linearization) and digital control. Each number gives a plant
   and conditions of its own; the panel of the task grades the requirements and specifications (✓/✗) at every
-  change, and "Reference design" puts a design that meets the task.
+  change, and "Reference design" puts a design that meets the task. The task is chosen in the menu **Controller design**;
+  its panel holds the number and the buttons.
 - **User manual** in Japanese and English ([docs/manual](docs/manual/manual.en.md)), also opened by "Manual" in the
   page.
 - **System setup**: a menu as in SigmaOmega shows one section of the settings at a time (plant, controller, reference (input), disturbance, measurement noise, actuator saturation).
