@@ -194,9 +194,6 @@
   "Compare with the model before linearization": {
     "ja": "線形化する前のモデルと比べる"
   },
-  "Motion": {
-    "ja": "動き"
-  },
   "Play": {
     "ja": "再生"
   },
@@ -899,9 +896,6 @@
   "Analysis and design": {
     "ja": "解析・設計"
   },
-  "Stability (eigenvalues of A)": {
-    "ja": "安定性（A の固有値）"
-  },
   "Exercises": {
     "ja": "演習"
   },
@@ -925,5 +919,11 @@
   },
   "Standard deviation of the measurement noise": {
     "ja": "観測ノイズの標準偏差"
+  },
+  "Animation": {
+    "ja": "アニメーション"
+  },
+  "Stability (poles)": {
+    "ja": "安定性（極）"
   }
 }

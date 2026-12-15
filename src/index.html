@@ -188,15 +188,17 @@
   <div class="views">
     <section class="card" id="taskPanel" hidden>
       <h2 id="taskTitle"></h2>
-      <div class="taskctl">
-        <label class="row"><span data-i18n>Number</span><input id="taskN" type="number" min="1" max="9999" step="1"></label>
-        <div class="buttons">
-          <button type="button" id="taskStart" data-i18n>Start the task</button>
-          <button type="button" id="taskRef" data-i18n>Reference design</button>
+      <div class="pbody">
+        <div class="taskctl">
+          <label class="row"><span data-i18n>Number</span><input id="taskN" type="number" min="1" max="9999" step="1"></label>
+          <div class="buttons">
+            <button type="button" id="taskStart" data-i18n>Start the task</button>
+            <button type="button" id="taskRef" data-i18n>Reference design</button>
+          </div>
         </div>
+        <p class="note" data-i18n>Each number gives a plant and conditions of its own, set when the task or its number is chosen (the control is removed); then design the controller in the settings. Every change is graded below. “Start the task” sets the plant and conditions again; “Reference design” replaces your design by one that meets the task.</p>
+        <div id="taskInfo"></div>
       </div>
-      <p class="note" data-i18n>Each number gives a plant and conditions of its own, set when the task or its number is chosen (the control is removed); then design the controller in the settings. Every change is graded below. “Start the task” sets the plant and conditions again; “Reference design” replaces your design by one that meets the task.</p>
-      <div id="taskInfo"></div>
     </section>
     <section class="card" id="timePanel">
       <div class="h2row"><h2 data-i18n>Time response</h2>
@@ -211,7 +213,7 @@
       <div class="legend" id="timeLegend"></div>
     </section>
     <section class="card" id="motionPanel">
-      <div class="h2row"><h2 data-i18n>Motion</h2></div>
+      <div class="h2row"><h2 data-i18n>Animation</h2></div>
       <canvas id="motion" class="scene"></canvas>
       <div class="playbar">
         <button type="button" id="play" data-i18n>Play</button>
@@ -242,11 +244,15 @@
     </section>
     <section class="card" id="fbPanel">
       <h2 data-i18n>State feedback</h2>
-      <div id="fbInfo"></div>
+      <div class="pbody">
+        <div id="fbInfo"></div>
+      </div>
     </section>
     <section class="card" id="obsPanel">
       <h2 data-i18n>Observer</h2>
-      <div id="obsInfo"></div>
+      <div class="pbody">
+        <div id="obsInfo"></div>
+      </div>
     </section>
     <section class="card" id="dtPanel">
       <h2 data-i18n>Digital control</h2>
@@ -274,11 +280,15 @@
     </section>
     <section class="card" id="coPanel">
       <h2 data-i18n>Controllability and observability</h2>
-      <div id="coInfo"></div>
+      <div class="pbody">
+        <div id="coInfo"></div>
+      </div>
     </section>
     <section class="card" id="sysPanel">
       <h2 data-i18n>State equation</h2>
-      <div id="sysInfo"></div>
+      <div class="pbody">
+        <div id="sysInfo"></div>
+      </div>
     </section>
   </div>
 </main>

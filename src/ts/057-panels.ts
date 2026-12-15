@@ -26,7 +26,7 @@ export type PanelId = (typeof PANEL_IDS)[number];
 export const PANEL_NAMES: Record<PanelId, string> = {
   taskPanel: 'Design task',
   timePanel: 'Time response',
-  motionPanel: 'Motion',
+  motionPanel: 'Animation',
   blockPanel: 'Block diagram',
   phasePanel: 'Phase plane',
   eigPanel: 'Eigenvalues of A',
@@ -39,7 +39,7 @@ export const PANEL_NAMES: Record<PanelId, string> = {
 };
 // T: the panels of analysis and design, in the order of the menu Analysis and design, with the names it gives them
 export const ANALYSIS_NAMES: Partial<Record<PanelId, string>> = {
-  eigPanel: 'Stability (eigenvalues of A)',
+  eigPanel: 'Stability (poles)',
   coPanel: 'Controllability and observability',
   fbPanel: 'State feedback',
   obsPanel: 'Observer',

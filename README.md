@@ -18,7 +18,7 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
   with the generator of the input).
 - **Before linearization**: the response of the cart inverted pendulum's own equations of motion (Runge–Kutta),
   dotted beside that of the linearized model.
-- **Motion**: the pendulum, the mass-spring-damper and the DC motor drawn at a time of the response (slider, Play).
+- **Animation**: the pendulum, the mass-spring-damper and the DC motor drawn at a time of the response (slider, Play).
 - **Phase plane**: the trajectory of two states; for two states, the arrows of dx/dt and the eigenvector directions.
 - **Transfer function** from an input to an output: poles, zeros, gain at s = 0 and the measures of the step
   response (rise time, overshoot relative to the final value, peak time, settling time). A system can also be
@@ -56,8 +56,8 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 - **System setup**: a menu as in SigmaOmega shows one section of the settings at a time (plant, controller, reference (input), disturbance, measurement noise, actuator saturation).
 - **Actuator saturation**: each input the controller computes is limited to ±u_max, in every simulation (no anti-windup).
 - **Block diagram**: the whole system (plant, controller with state feedback and observer, reference, disturbance, noise, zero-order hold), drawn with the parts the settings use; a click on a part shows its settings.
-- **Plots to show**: a menu as in SigmaOmega chooses the panels shown (at first the time response, the block diagram and the state equation; kept in links and files). The panels of stability (the eigenvalues of A), controllability and observability, state feedback, the observer and digital control are chosen in the menu **Analysis and design**.
-- **Layout**: as in SigmaOmega, the panels are moved by ⠿ (up to three side by side in a row), the bottom edge of a panel sets the height of its drawing, the border between two panels their widths, and the right edge of the settings their width (the block diagram at the top of the first layout; each panel has a smallest width of its own); ≪ above the settings folds them into a narrow button, and ⇔ widens them to half the window; the layout is kept in the browser, and "Reset the layout" in the menu **View settings** brings back the first one.
+- **Plots to show**: a menu as in SigmaOmega chooses the panels shown (at first the time response, the block diagram and the state equation; kept in links and files). The panels of stability (the poles), controllability and observability, state feedback, the observer and digital control are chosen in the menu **Analysis and design**.
+- **Layout**: as in SigmaOmega, the panels are moved by ⠿ (up to three side by side in a row), the bottom edge of a panel sets the height of its drawing, the border between two panels their widths, and the right edge of the settings their width (the block diagram at the top of the first layout; each panel has a smallest width of its own, and every panel a height set by its bottom edge); ≪ above the settings folds them into a narrow button, and ⇔ widens them to half the window; the layout is kept in the browser, and "Reset the layout" in the menu **View settings** brings back the first one.
 - **Links and files**: in the menu File (as in SigmaOmega), "Copy link" puts the settings in the address
   (`#lang=…&s=…`); "Save to file" and "Open file" use a JSON file; "Reset to defaults". Japanese and English.
 

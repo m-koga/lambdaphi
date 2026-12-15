@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.1.17** (2026-12-16)
+**Version 1.1.18** (2026-12-16)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -81,7 +81,7 @@ The names shown on the screen are written in **bold**. An item of the settings i
 ## 2. Quick start
 
 1. Choose **Cart inverted pendulum** in **Kind › Model** and write `[0; 0.1; 0; 0]` in **Initial state › x(0)**. With **System setup**, show **Reference (input)** and choose **None (zero-input response)** in **Kind**: the pendulum starts tilted by 0.1 rad.
-2. Look at **Time response** and **Motion**: the upright position is unstable and the pendulum falls. **Eigenvalues of A** has an eigenvalue with a positive real part.
+2. Look at **Time response** and **Animation**: the upright position is unstable and the pendulum falls. **Eigenvalues of A** has an eigenvalue with a positive real part.
 3. With **System setup**, show **Controller**; choose **State feedback u = −Kx + v** in **Control › Kind** and write `-2, -3, -2±1j` in **Poles**. The gain K that puts the poles of the closed loop there is found, and the pendulum comes back upright.
 4. Back in **Plant** (**System setup**), tick **Kind › Compare with the model before linearization** to draw the response of the equations of motion themselves, dotted. Tilt the pendulum more to see them part from the linearized model.
 5. **File › Copy link** gives a link that opens these settings.
@@ -100,7 +100,7 @@ The header has the name, the choice of the language (日本語, English) and the
 | **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Reset to defaults** (puts every setting back to its first value) |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation) (3.2) |
 | **Exercises** | a menu: chooses a kind of **Design task** (four) or **None (no design task)**; a kind chosen sets the plant and the conditions of the task (the control is removed) and shows the panel **Design task** (Chapter 8) |
-| **Analysis and design** | chooses the panels of analysis and design: **Stability (eigenvalues of A)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
+| **Analysis and design** | chooses the panels of analysis and design: **Stability (poles)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
 | **Plots to show** | chooses the other panels shown (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones; a design task chosen in **Exercises** shows **Design task** too |
 | **View settings** | a menu: **Reset the layout** (puts the arrangement and the sizes of the panels and the width of the settings back as they were at first) (3.4) |
 | **Help** | opens this manual |
@@ -117,7 +117,7 @@ The panels on the right; some appear with the features that use them.
 |---|---|
 | **Design task n: …** | the number of a design task, the buttons **Start the task** and **Reference design**, its statement, its requirements and specifications, graded (Chapter 8) |
 | **Time response** | the states, outputs and inputs against time; the boxes above choose which are drawn |
-| **Motion** | a picture of the example system moving; **Play** and the slider move the time |
+| **Animation** | a picture of the example system moving; **Play** and the slider move the time |
 | **Block diagram** | the block diagram of the whole system: the plant (A, B, C, D), the controller (state feedback, observer), the reference, the disturbance, the noise and the zero-order hold. Only the parts the settings use are drawn; with digital control the controller is in a dashed box. A click on a part shows its settings |
 | **Phase plane** | the trajectory of two states (chosen in **Horizontal** and **Vertical**) |
 | **Eigenvalues of A** | the eigenvalues in the complex plane and in a table, and the stability; with a control, the poles of the closed loop |
@@ -133,8 +133,8 @@ The panels on the right; some appear with the features that use them.
 As in SigmaOmega, the panels can be moved and their sizes changed. They are in rows, of up to three panels side by side. In the first layout the block diagram is at the top.
 
 - **Moving**: drag the ⠿ at the top left of a panel. Dropped beside another panel, it joins that row; dropped between two rows (near the top or bottom edge of a panel), it gets a row of its own. A blue line shows where it goes. With ⠿ chosen, the arrow keys move it too (← → within its row, ↑ ↓ to the row above or below).
-- **Height**: in a panel with a drawing, drag its bottom edge to change the height of the drawing.
-- **Width**: drag the border between two panels side by side to share their width; each panel has a smallest width of its own (its drawing or table still readable, or its content's width if wider), below which it does not go. The right edge of the settings, or **⇔** above them, sets their width.
+- **Height**: drag the bottom edge of a panel to change its height: the height of its drawing (the block diagram too), or of the body of a panel of text and tables, which scrolls within it when shorter than its content.
+- **Width**: drag the border between two panels side by side to share their width; each panel has a smallest width of its own (its drawing or table still readable, or its content's width if wider), below which it does not go. When the window is too narrow for the panels of a row at their smallest widths, that row alone puts them one above the other. While a panel is moved, the page scrolls near the top or bottom of the window. The right edge of the settings, or **⇔** above them, sets their width.
 
 The edges and borders move with the arrow keys too, and a double-click puts them back to their first size. Esc during a drag puts everything back. The layout is kept in the browser for the next visit; **View settings › Reset the layout** brings back the first one. On a narrow screen the panels are in one column.
 
@@ -179,7 +179,7 @@ The response at the sampling times is exact: it is computed with the matrix expo
 
 ### 5.1 Time response and motion
 
-**Time response** draws the quantities chosen (**States**, **Outputs**, **Inputs**) against time. The response of the model before linearization and the estimate of an observer are drawn over them; the legend gives the kind of each line. **Motion** draws the example system in the state at the time of the slider.
+**Time response** draws the quantities chosen (**States**, **Outputs**, **Inputs**) against time. The response of the model before linearization and the estimate of an observer are drawn over them; the legend gives the kind of each line. **Animation** draws the example system in the state at the time of the slider.
 
 ### 5.2 Phase plane
 

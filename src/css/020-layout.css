@@ -450,16 +450,26 @@ main.side-folded .side-open:hover {
   writing-mode: vertical-rl;
   letter-spacing: 0.15em;
 }
-@media (max-width: 1100px) {
-  .prow {
-    flex-direction: column;
-  }
-  .prow > section {
-    flex: none !important;
-  }
-  .wgrip {
-    display: none !important;
-  }
+/* a row whose panels do not fit side by side at their smallest widths: one above the other (490-panel-layout.ts) */
+.prow.stack {
+  flex-direction: column;
+}
+.prow.stack > section {
+  flex: none !important;
+}
+.prow.stack .wgrip {
+  display: none !important;
+}
+/* a height set by the bottom edge (--ph): the block diagram drawn at that height, the body of a panel of text and
+   tables scrolled within it */
+.sized .diagram svg {
+  height: var(--ph);
+  width: auto;
+  max-width: 100%;
+}
+.sized .pbody {
+  height: var(--ph);
+  overflow: auto;
 }
 @media (max-width: 900px) {
   main,

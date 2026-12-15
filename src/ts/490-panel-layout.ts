@@ -3,7 +3,7 @@
 /* ================= Moving the panels and changing their sizes (the layout on the page) =================
    As SigmaOmega: the handle ⠿ at the top left of a panel moves it (drag it to another row, beside another panel, or
    between two rows for a row of its own; or the arrow keys), the border between two panels side by side shares their
-   widths, the bottom edge of a panel with a drawing sets its height, and the right edge of the settings their width
+   widths, the bottom edge of a panel sets the height of its drawing (or of its body), and the right edge of the settings their width
    (drag, the arrow keys; a double-click goes back to the first size; Esc stops a drag). Above the settings, as in
    SigmaOmega, ≪ folds them into a narrow button (≫ shows them again) and ⇔ widens them. The layout (115-layout.ts) is
    kept in the browser, and "Reset the layout" brings back the first one. The menu Plots to show chooses the panels
@@ -66,8 +66,9 @@ function save() {
 const panelEl = (id: PanelId) => $(id),
   viewsEl = () => document.querySelector<HTMLElement>('main > .views')!,
   mainEl = () => document.querySelector<HTMLElement>('main')!,
-  // the drawing whose height a panel's bottom edge sets
-  drawingOf = (id: PanelId) => panelEl(id).querySelector<HTMLCanvasElement>('canvas.plot, canvas.scene'),
+  // what a panel's bottom edge sets the height of: its drawing (a plot, the motion, the block diagram) or, in a panel
+  // of text and tables, its body (scrolled when shorter than its content)
+  drawingOf = (id: PanelId) => panelEl(id).querySelector<HTMLElement>('canvas.plot, canvas.scene, .diagram, .pbody'),
   // a panel on the page: shown in the menu Plots to show, and used by the settings
   isShown = (el: HTMLElement) => !el.hidden && !el.classList.contains('off');
 
@@ -84,11 +85,36 @@ function applySizes() {
     el.style.setProperty('--minw', `${PANEL_MIN_WIDTH[id]}px`);
     if (h) el.style.setProperty('--ph', `${h}px`);
     else el.style.removeProperty('--ph');
+    el.classList.toggle('sized', !!h);
   }
   if (layout.side) mainEl().style.setProperty('--side', `${layout.side}px`);
   else mainEl().style.removeProperty('--side');
   mainEl().classList.toggle('side-folded', layout.folded);
   $('sideWide').setAttribute('aria-pressed', String(!!layout.side && layout.side >= wideNow() - 1));
+  fitRows();
+}
+// the panels of a row side by side when their smallest widths fit in the width of the views, else one above the other
+// (the class stack); true when a row changed
+function fitRows() {
+  const width = viewsEl().clientWidth;
+  let changed = false;
+  for (const row of [...viewsEl().children] as HTMLElement[]) {
+    const was = row.classList.contains('stack');
+    row.classList.remove('stack');
+    const shown = ([...row.children] as HTMLElement[]).filter(isShown),
+      need = shown.reduce((s, el) => s + smallest(el), 0) + 14 * (shown.length - 1);
+    row.classList.toggle('stack', shown.length > 1 && need > width);
+    changed ||= was !== row.classList.contains('stack');
+  }
+  return changed;
+}
+// the rows fitted again when the panels shown change (a panel the settings use or not) or the window changes; the
+// views drawn again at their new sizes
+function watchRows() {
+  new MutationObserver(records => {
+    if (records.some(r => (r.target as HTMLElement).tagName === 'SECTION') && fitRows()) redraw();
+  }).observe(viewsEl(), { subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+  addEventListener('resize', () => fitRows());
 }
 // the width of the widened settings at the size of the window now
 const wideNow = () => wideSide(window.innerWidth, VIEWS_MIN);
@@ -242,6 +268,9 @@ function addMover(id: PanelId) {
     panelEl(id).classList.add('moving');
     return {
       move(_dx, _dy, e) {
+        // near the top or bottom of the window: the page scrolled, to reach the panels above or below
+        if (e.clientY < 40) scrollBy(0, -24);
+        else if (e.clientY > innerHeight - 40) scrollBy(0, 24);
         to = dropAt(e.clientX, e.clientY);
         showMark(to);
       },
@@ -255,7 +284,7 @@ function addMover(id: PanelId) {
   grip.addEventListener('lostpointercapture', () => panelEl(id).classList.remove('moving'));
   onArrows(grip, dir => commit(stepPanel(layout, id, dir), true));
 }
-// the bottom edge of a panel with a drawing: the height of the drawing
+// the bottom edge of a panel: the height of its drawing (or of its body)
 function addHeight(id: PanelId) {
   const edge = handleEl('hgrip', 'height');
   panelEl(id).append(edge);
@@ -412,12 +441,13 @@ export function initLayout(draw: () => void) {
   layout = load();
   for (const id of PANEL_IDS) {
     addMover(id);
-    if (drawingOf(id)) addHeight(id);
+    addHeight(id);
     addBorder(id);
   }
   addSide();
   addSideTools();
   apply();
+  watchRows();
   panelMenu(
     'plotMenu',
     PANEL_IDS.filter(id => !ANALYSIS_PANELS.includes(id)),

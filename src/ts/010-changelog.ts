@@ -4,6 +4,20 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.18',
+    d: '2026-12-16',
+    en: [
+      'Fix: every panel has a height set by its bottom edge, not only those with a plot: the block diagram is drawn at that height, and the body of a panel of text and tables scrolls within it.',
+      'Fix: panels side by side on a page narrower than 1100 px too: a row puts its panels one above the other only when they do not fit at their smallest widths. While a panel is moved, the page scrolls near its top or bottom edge.',
+      'The item Stability (eigenvalues of A) of the menu Analysis and design is named Stability (poles), and the panel Motion is named Animation.',
+    ],
+    ja: [
+      '修正：時間応答などの図のある区画だけでなく，どの区画も下の縁で高さを変えられるようにした。ブロック線図はその高さで描き，文と表の区画は本体をその高さにして中でスクロールする。',
+      '修正：幅が 1100 px より狭い窓でも区画を横に並べられるようにした。段の区画が最小の幅で並ばないときだけ，その段を縦に並べる。区画を動かしている間，窓の上端か下端に近づけるとページがスクロールする。',
+      'メニュー「解析・設計」の「安定性（A の固有値）」を「安定性（極）」に，区画「動き」を「アニメーション」にした。',
+    ],
+  },
+  {
     v: '1.1.17',
     d: '2026-12-16',
     en: [

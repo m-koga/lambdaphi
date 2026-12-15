@@ -134,7 +134,15 @@ test('the menus Plots to show and Analysis and design: the time response, the bl
   expect(await shown()).toEqual(['blockPanel', 'timePanel', 'sysPanel']);
   await page.click('#plotMenuBtn');
   const items = page.locator('#plotMenuList [role="menuitemcheckbox"]');
-  await expect(items).toHaveText(['設計課題', '時間応答', '動き', 'ブロック線図', '位相面', '伝達関数', '状態方程式']);
+  await expect(items).toHaveText([
+    '設計課題',
+    '時間応答',
+    'アニメーション',
+    'ブロック線図',
+    '位相面',
+    '伝達関数',
+    '状態方程式',
+  ]);
   await expect(page.locator('#plotMenuList [aria-checked="true"]')).toHaveCount(3);
   // the motion checked: shown, the list still open
   await page.click('#plotMenuList [data-panel="motionPanel"]');
@@ -143,7 +151,7 @@ test('the menus Plots to show and Analysis and design: the time response, the bl
   // the panels of analysis and design are chosen in their own menu
   await page.click('#analysisMenuBtn');
   await expect(page.locator('#analysisMenuList [role="menuitemcheckbox"]')).toHaveText([
-    '安定性（A の固有値）',
+    '安定性（極）',
     '可制御性と可観測性',
     '状態フィードバック',
     'オブザーバ',
@@ -232,4 +240,58 @@ test('the smallest width of each panel: a border stops there, and a narrow windo
   await page.mouse.move(1399, c.y + c.height / 2, { steps: 8 });
   await page.mouse.up();
   expect(Math.abs((await box(page, '#timePanel')).width - 220)).toBeLessThan(3);
+});
+
+test('every panel has a height: the block diagram drawn taller, the state equation scrolled within its own', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1400, height: 1400 });
+  await open(page, '', 'one');
+  const dragDown = async (sel: string, dy: number) => {
+    const e = await box(page, sel);
+    await page.mouse.move(e.x + e.width / 2, e.y + e.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(e.x + e.width / 2, e.y + e.height / 2 + dy, { steps: 5 });
+    await page.mouse.up();
+  };
+  const d0 = await box(page, '#blockBox svg');
+  await dragDown('#blockPanel .hgrip', 120);
+  const d1 = await box(page, '#blockBox svg');
+  expect(d1.height).toBeGreaterThan(d0.height + 60);
+  expect(d1.width).toBeGreaterThan(d0.width);
+  // the state equation taller, then shorter than its content: scrolled
+  const s0 = await box(page, '#sysPanel .pbody');
+  await dragDown('#sysPanel .hgrip', 200 - s0.height);
+  expect(Math.round((await box(page, '#sysPanel .pbody')).height)).toBe(200);
+  await page.$eval('#sysInfo', el => ((el as HTMLElement).style.height = '400px'));
+  expect(await page.$eval('#sysPanel .pbody', el => el.scrollHeight > el.clientHeight)).toBe(true);
+  await page.$eval('#sysInfo', el => ((el as HTMLElement).style.height = ''));
+  // a double-click: back to its own height
+  await page.dblclick('#sysPanel .hgrip');
+  expect(Math.abs((await box(page, '#sysPanel .pbody')).height - s0.height)).toBeLessThan(2);
+});
+
+test('panels side by side in a narrow window, one above the other only when their smallest widths do not fit', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 1400 });
+  await open(page, '', 'one');
+  const t = await box(page, '#timePanel');
+  const g = await box(page, '#sysPanel .grip');
+  await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(t.x + t.width - 40, t.y + t.height / 2, { steps: 8 });
+  await page.mouse.up();
+  expect(await rows(page)).toMatch(/\| timePanel sysPanel \|/);
+  const [a, b] = [await box(page, '#timePanel'), await box(page, '#sysPanel')];
+  expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+  expect(b.x).toBeGreaterThan(a.x + a.width);
+  // too narrow for both: one above the other
+  await page.setViewportSize({ width: 380, height: 1400 });
+  await expect(page.locator('#timePanel').locator('xpath=..')).toHaveClass(/stack/);
+  const [c, d] = [await box(page, '#timePanel'), await box(page, '#sysPanel')];
+  expect(d.y).toBeGreaterThan(c.y + c.height);
+  // wide again: side by side
+  await page.setViewportSize({ width: 1000, height: 1400 });
+  await expect(page.locator('#timePanel').locator('xpath=..')).not.toHaveClass(/stack/);
 });
