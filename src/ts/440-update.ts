@@ -14,6 +14,7 @@ import { clearViews, drawEigs, drawPhase, drawSystem, drawTime } from './430-vie
 import { setMotion } from './435-animation.ts';
 import { syncTask } from './436-task-settings.ts';
 import { drawTask } from './437-task-view.ts';
+import { drawBlock } from './434-block-view.ts';
 import { drawCo, drawTf } from './438-analysis-views.ts';
 
 /** The results of the last update (null when the settings have an error) */
@@ -35,6 +36,7 @@ export function update() {
   const run = runSettings(S),
     { errors, fb, dg, ob } = run;
   showErrors(errors);
+  drawBlock();
   $('fbPanel').hidden = !fb;
   $('obsPanel').hidden = !ob || !!dg;
   $('dtPanel').hidden = !dg;

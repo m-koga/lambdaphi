@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.7',
+    d: '2026-12-15',
+    en: [
+      'A new panel, Block diagram: the whole system of the plant (A, B, C, D), the controller (the state feedback with its precompensator or integrator, the observer), the reference, the disturbance, the noise and the zero-order hold, drawn with the parts the settings use (digital control: the controller in a dashed box with its sampling period, and samplers where the measurements enter it). A click on a part (or Enter) shows its settings.',
+    ],
+    ja: [
+      '区画「ブロック線図」を足した：制御対象（A、B、C、D）、制御器（前置補償か積分器を伴う状態フィードバック、オブザーバ）、目標値、外乱、雑音、零次ホールドからなる全体システムを、設定が使う部分だけで描く（ディジタル制御では制御器を点線で囲んでサンプリング周期を添え、測った値が入るところにサンプラーを描く）。部分をクリック（または Enter）すると、その設定に移る。',
+    ],
+  },
+  {
     v: '1.1.6',
     d: '2026-12-15',
     en: [

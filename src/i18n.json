@@ -862,5 +862,23 @@
   },
   "Width of the settings (drag, or the arrow keys; double-click: back)": {
     "ja": "設定の幅（ドラッグ、または矢印キー。ダブルクリックで元に戻す）"
+  },
+  "Block diagram": {
+    "ja": "ブロック線図"
+  },
+  "The parts the settings use: a click on a part shows its settings.": {
+    "ja": "設定が使う部分を描く。部分をクリックすると、その設定に移る。"
+  },
+  "Show the settings of {c}": {
+    "ja": "{c}の設定を表示"
+  },
+  "ZOH": {
+    "ja": "零次ホールド"
+  },
+  "Digital controller (T = {T} s)": {
+    "ja": "ディジタル制御器（T = {T} s）"
+  },
+  "(differs from the model)": {
+    "ja": "（モデルと異なる）"
   }
 }

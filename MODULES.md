@@ -19,13 +19,13 @@ flowchart TD
   page["page 420–989"]
   startup["start-up 990–999"]
   model -->|4| basics
-  computing -->|16| basics
-  computing -->|30| model
+  computing -->|17| basics
+  computing -->|32| model
   pagebasics -->|3| basics
-  page -->|22| basics
-  page -->|20| model
-  page -->|33| computing
-  page -->|20| pagebasics
+  page -->|23| basics
+  page -->|21| model
+  page -->|34| computing
+  page -->|21| pagebasics
   startup -->|2| basics
   startup -->|1| pagebasics
   startup -->|10| page
@@ -37,7 +37,7 @@ flowchart TD
 |---|---|---|---|---|
 | `010-changelog.ts` | Change log: one entry per version, the newest first |  | 1 | 990 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 425 460 |
-| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 17 files |
+| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 19 files |
 | `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 19 | 18 files |
 | `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 5 | 060 093 095 097 098 099 100 110 432 |
 
@@ -48,8 +48,8 @@ flowchart TD
 | `050-models.ts` | The example systems: their parameters and state equations | 030 | 6 | 060 100 110 420 422 425 435 437 |
 | `055-poly.ts` | Polynomials, and the realizations of a transfer function | 030 | 12 | 059 060 090 095 430 432 433 438 |
 | `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 9 | 060 070 097 098 099 110 |
-| `059-kinds.ts` | The kinds of the settings and their names | 055 | 13 | 060 097 099 103 110 436 |
-| `060-state.ts` | The settings S, and the system they define | 030 040 050 055 058 059 | 10 | 27 files |
+| `059-kinds.ts` | The kinds of the settings and their names | 055 | 13 | 060 097 099 103 110 120 436 |
+| `060-state.ts` | The settings S, and the system they define | 030 040 050 055 058 059 | 10 | 29 files |
 
 ## computing (070–399)
 
@@ -73,12 +73,13 @@ flowchart TD
 | `108-task-grade.ts` | Grading a design task | 060 100 103 107 | 2 | 437 |
 | `110-settings-changes.ts` | The changes of the settings: the one way the page changes S | 030 040 050 058 059 060 095 097 099 | 16 | 420 422 436 445 450 |
 | `115-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings |  | 14 | 490 |
+| `120-block-diagram.ts` | The block diagram of the whole system | 020 059 060 | 3 | 434 |
 
 ## page basics (400–419, the page)
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 3 | 16 files |
+| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 3 | 17 files |
 | `410-plot.ts` | Plots on a canvas: axes with round ticks, curves and marks | 015 020 | 4 | 425 430 433 438 445 |
 
 ## page (420–989, the page)
@@ -91,11 +92,12 @@ flowchart TD
 | `430-views.ts` | The views: the time response, the eigenvalues and the state equation | 020 030 055 060 070 080 400 410 | 11 | 432 433 438 440 |
 | `432-control-views.ts` | The views of the control: state feedback, servo and observer | 020 030 040 055 060 070 080 090 097 098 102 400 430 | 4 | 440 |
 | `433-digital-view.ts` | The view of the digital control | 020 030 055 060 080 090 099 400 410 422 430 | 1 | 440 |
+| `434-block-view.ts` | The panel of the block diagram | 020 060 120 400 | 1 | 440 |
 | `435-animation.ts` | The motion panel: the scene of the example system, played along its response | 020 050 070 080 400 425 | 2 | 440 990 |
 | `436-task-settings.ts` | The section "Design task" of the settings | 020 059 060 103 107 110 400 422 | 2 | 440 990 |
 | `437-task-view.ts` | The panel of the design task | 020 050 060 080 107 108 400 | 1 | 440 |
 | `438-analysis-views.ts` | The views of the analysis: the transfer functions, controllability and observability | 020 030 055 060 080 090 400 410 422 430 | 2 | 440 |
-| `440-update.ts` | update(): from the settings to the views | 060 100 102 400 420 430 432 433 435 436 437 438 | 2 | 445 450 460 990 |
+| `440-update.ts` | update(): from the settings to the views | 060 100 102 400 420 430 432 433 434 435 436 437 438 | 2 | 445 450 460 990 |
 | `445-pole-drag.ts` | Moving the poles of the closed loop by dragging them in the plot of the poles | 030 060 095 110 400 410 440 | 1 | 990 |
 | `450-files.ts` | Links and files: the settings in the address of the page or in a JSON file | 020 080 110 400 422 440 | 2 | 470 990 |
 | `460-language.ts` | The language of the page | 015 020 400 422 440 | 2 | 470 990 |

@@ -25,7 +25,7 @@ const rowsOf = (l: { rows: string[][] }) => l.rows.map(r => r.join(' ')).join(' 
 test('the first layout is the page as it was: one panel a row, the phase plane and the eigenvalues side by side', () => {
   const l = defaultLayout();
   assert.deepEqual(l.rows.flat(), [...PANEL_IDS]);
-  assert.deepEqual(l.rows[3], ['phasePanel', 'eigPanel']);
+  assert.deepEqual(l.rows[4], ['phasePanel', 'eigPanel']);
   assert.equal(l.rows.length, PANEL_IDS.length - 1);
   assert.equal(weightOf(l, 'eigPanel'), 1.4);
   assert.equal(weightOf(l, 'timePanel'), 1);
@@ -61,11 +61,11 @@ test('a panel moves into a row, into a new row, and a full row refuses it', () =
   let l = defaultLayout();
   // the eigenvalues beside the time response, before it
   l = movePanel(l, 'eigPanel', { row: 1, at: 0 });
-  assert.match(rowsOf(l), /^taskPanel \| eigPanel timePanel \| motionPanel \| phasePanel \| fbPanel/);
+  assert.match(rowsOf(l), /^taskPanel \| eigPanel timePanel \| motionPanel \| blockPanel \| phasePanel \| fbPanel/);
   assert.equal(weightOf(l, 'eigPanel'), 1, 'an equal share in its new row');
   // into a new row at the top; the moves keep every panel once
   l = movePanel(l, 'motionPanel', { row: 0, newRow: true });
-  assert.match(rowsOf(l), /^motionPanel \| taskPanel \| eigPanel timePanel \| phasePanel/);
+  assert.match(rowsOf(l), /^motionPanel \| taskPanel \| eigPanel timePanel \| blockPanel \| phasePanel/);
   assert.deepEqual(l.rows.flat().sort(), [...PANEL_IDS].sort());
   l = movePanel(l, 'phasePanel', { row: 2 });
   assert.deepEqual(l.rows[2], ['eigPanel', 'timePanel', 'phasePanel']);
@@ -80,19 +80,21 @@ test('a panel moves into a row, into a new row, and a full row refuses it', () =
 
 test('one step with the arrow keys', () => {
   let l = defaultLayout();
-  assert.deepEqual(stepPanel(l, 'eigPanel', 'left').rows[3], ['eigPanel', 'phasePanel']);
+  assert.deepEqual(stepPanel(l, 'eigPanel', 'left').rows[4], ['eigPanel', 'phasePanel']);
   assert.equal(stepPanel(l, 'eigPanel', 'right'), l, 'already at the right end');
-  assert.deepEqual(stepPanel(l, 'phasePanel', 'right').rows[3], ['eigPanel', 'phasePanel']);
+  assert.deepEqual(stepPanel(l, 'phasePanel', 'right').rows[4], ['eigPanel', 'phasePanel']);
   // up: into the row above (at its end); the row it leaves, empty, is removed
   l = stepPanel(l, 'motionPanel', 'up');
   assert.deepEqual(l.rows[1], ['timePanel', 'motionPanel']);
-  assert.deepEqual(l.rows[2], ['phasePanel', 'eigPanel']);
+  assert.deepEqual(l.rows[2], ['blockPanel']);
   // out of a row into a new one below, when the next row is full
+  l = movePanel(l, 'blockPanel', { row: 3 });
   l = movePanel(l, 'fbPanel', { row: 2 });
   l = stepPanel(l, 'motionPanel', 'down');
   assert.deepEqual(l.rows[1], ['timePanel']);
-  assert.deepEqual(l.rows[2], ['phasePanel', 'eigPanel', 'fbPanel']);
+  assert.deepEqual(l.rows[2], ['phasePanel', 'eigPanel', 'blockPanel']);
   assert.deepEqual(l.rows[3], ['motionPanel']);
+  assert.deepEqual(l.rows[4], ['fbPanel']);
   // alone at the top: nowhere to go up
   assert.equal(stepPanel(l, 'taskPanel', 'up'), l);
   // with others at the bottom: a new row there

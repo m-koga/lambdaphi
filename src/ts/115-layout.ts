@@ -13,6 +13,7 @@ export const PANEL_IDS = [
   'taskPanel',
   'timePanel',
   'motionPanel',
+  'blockPanel',
   'phasePanel',
   'eigPanel',
   'fbPanel',

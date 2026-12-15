@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.1.6** (2026-12-15)
+**Version 1.1.7** (2026-12-15)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -117,6 +117,7 @@ The panels on the right; some appear with the features that use them.
 | **Design task n: …** | the statement of a design task, its requirements and specifications, graded (Chapter 8) |
 | **Time response** | the states, outputs and inputs against time; the boxes above choose which are drawn |
 | **Motion** | a picture of the example system moving; **Play** and the slider move the time |
+| **Block diagram** | the block diagram of the whole system: the plant (A, B, C, D), the controller (state feedback, observer), the reference, the disturbance, the noise and the zero-order hold. Only the parts the settings use are drawn; with digital control the controller is in a dashed box. A click on a part shows its settings |
 | **Phase plane** | the trajectory of two states (chosen in **Horizontal** and **Vertical**) |
 | **Eigenvalues of A** | the eigenvalues in the complex plane and in a table, and the stability; with a control, the poles of the closed loop |
 | **State feedback** | the gain K, the characteristic polynomial of the closed loop, the largest \|u\|, the measures of a servo system, P and the cost of LQR |
