@@ -1,10 +1,43 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-// The toolbar: the link copied (or put in the address bar), the settings saved to a file and opened again, a file
+// The toolbar: the menu File (its items, in order), the link copied (or put in the address bar), the settings saved to a file and opened again, a file
 // or a link that cannot be opened, and the reset; the address followed while the page runs; the language of a
 // browser the page has no translation for
 import fs from 'node:fs';
 import { test, expect, open } from './fixtures.ts';
+import type { Page } from '@playwright/test';
+
+// an item of the menu File: the menu opened, then the item chosen
+async function fileItem(page: Page, id: string) {
+  await page.click('#fileMenuBtn');
+  await page.click(`#${id}`);
+}
+
+test('the menu File: open a file, save to a file, copy the link, reset to defaults; closed after a choice', async ({
+  page,
+}) => {
+  await open(page);
+  await expect(page.locator('#fileMenuList')).toBeHidden();
+  await page.click('#fileMenuBtn');
+  await expect(page.locator('#fileMenuBtn')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#fileMenuList [role="menuitem"]')).toHaveText([
+    'ファイルを開く',
+    'ファイルに保存',
+    'リンクをコピー',
+    '初期値に戻す',
+  ]);
+  await expect(page.locator('#openFile')).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.locator('#reset')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#fileMenuList')).toBeHidden();
+  await expect(page.locator('#fileMenuBtn')).toBeFocused();
+  // a choice closes it
+  await page.selectOption('#model', 'msd');
+  await fileItem(page, 'reset');
+  await expect(page.locator('#fileMenuList')).toBeHidden();
+  await expect(page.locator('#model')).toHaveValue('dcmotor');
+});
 
 type Win = { S: { model: string; poles: string }; linkHash: (lang: string) => string };
 
@@ -16,7 +49,7 @@ test('copy link: the address holds the settings, and the clipboard or the addres
   await page.selectOption('#model', 'msd');
   // the clipboard allowed: the link is copied
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.click('#copyLink');
+  await fileItem(page, 'copyLink');
   await expect(page.locator('#toast')).toHaveText('リンクをコピーしました');
   expect(page.url()).toContain('#lang=ja&s=');
   const copied = await page.evaluate(() => navigator.clipboard.readText());
@@ -28,7 +61,7 @@ test('copy link: the address holds the settings, and the clipboard or the addres
       configurable: true,
     });
   });
-  await page.click('#copyLink');
+  await fileItem(page, 'copyLink');
   await expect(page.locator('#toast')).toHaveText('リンクをアドレス欄に入れました');
 });
 
@@ -39,7 +72,7 @@ test('the settings saved to a file open again; a broken file is refused; reset g
   await page.selectOption('#model', 'pendulum');
   await page.selectOption('#control', 'statefb');
   await page.fill('#poles', '-2, -3, -4, -5');
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#saveFile')]);
+  const [download] = await Promise.all([page.waitForEvent('download'), fileItem(page, 'saveFile')]);
   expect(download.suggestedFilename()).toBe('lambdaphi.json');
   const file = info.outputPath('lambdaphi.json');
   await download.saveAs(file);
@@ -47,11 +80,11 @@ test('the settings saved to a file open again; a broken file is refused; reset g
   expect(saved.format).toBeGreaterThan(0);
   expect(saved.model).toBe('pendulum');
   // reset: the DC motor, no control
-  await page.click('#reset');
+  await fileItem(page, 'reset');
   await expect(page.locator('#model')).toHaveValue('dcmotor');
   await expect(page.locator('#control')).toHaveValue('none');
   // open the file: the pendulum and its poles again
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#openFile')]);
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), fileItem(page, 'openFile')]);
   await chooser.setFiles(file);
   await expect(page.locator('#model')).toHaveValue('pendulum');
   await expect(page.locator('#poles')).toHaveValue('-2, -3, -4, -5');
@@ -125,7 +158,7 @@ test.describe('in the artifact viewer of claude.ai (window.claude)', () => {
     await page.selectOption('#model', 'msd');
     let downloaded = false;
     page.on('download', () => (downloaded = true));
-    await page.click('#saveFile');
+    await fileItem(page, 'saveFile');
     await expect.poll(async () => (await saved(page)).length).toBe(1);
     const [file] = await saved(page);
     expect(file.filename).toBe('lambdaphi.json');
@@ -136,12 +169,12 @@ test.describe('in the artifact viewer of claude.ai (window.claude)', () => {
   test('a save the viewer declines says nothing; a viewer with no saving says so', async ({ page }) => {
     await viewer(page, 'decline');
     await open(page);
-    await page.click('#saveFile');
+    await fileItem(page, 'saveFile');
     await page.waitForTimeout(300);
     await expect(page.locator('#toast')).not.toHaveClass(/on/);
     await viewer(page, 'none');
     await open(page);
-    await page.click('#saveFile');
+    await fileItem(page, 'saveFile');
     await expect(page.locator('#toast')).toHaveText('ここではファイルを保存できません');
   });
 });

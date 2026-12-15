@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.9',
+    d: '2026-12-15',
+    en: [
+      'The menu File, as in SigmaOmega: Open file, Save to file, Copy link and Reset to defaults, which were buttons of the toolbar, are its items. The menus File and System setup share one way of working (405-menu.ts: the button opens the list, a choice, a click elsewhere or Escape closes it, the arrow keys move between the items).',
+    ],
+    ja: [
+      'SigmaOmega と同じように、メニュー「ファイル」を作った：ツールバーのボタンだった「ファイルを開く」「ファイルに保存」「リンクをコピー」「初期値に戻す」をその項目にした。メニュー「ファイル」と「系の設定」は同じ仕組みで動く（405-menu.ts：ボタンで一覧を開き、項目を選ぶか、外をクリックするか、Esc で閉じる。矢印キーで項目を移る）。',
+    ],
+  },
+  {
     v: '1.1.8',
     d: '2026-12-15',
     en: [

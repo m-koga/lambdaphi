@@ -25,7 +25,7 @@ flowchart TD
   page -->|23| basics
   page -->|23| model
   page -->|35| computing
-  page -->|22| pagebasics
+  page -->|24| pagebasics
   startup -->|2| basics
   startup -->|1| pagebasics
   startup -->|11| page
@@ -79,7 +79,8 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 3 | 18 files |
+| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 3 | 19 files |
+| `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 1 | 424 450 |
 | `410-plot.ts` | Plots on a canvas: axes with round ticks, curves and marks | 015 020 | 4 | 425 430 433 438 445 |
 
 ## page (420–989, the page)
@@ -88,7 +89,7 @@ flowchart TD
 |---|---|---|---|---|
 | `420-settings.ts` | The settings panel: the rows each setting needs, and the errors of the texts | 020 050 060 110 400 | 9 | 422 440 |
 | `422-settings-input.ts` | The settings panel: its inputs, connected to the settings S | 020 050 060 099 110 400 420 | 5 | 433 436 438 450 460 990 |
-| `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 110 400 | 3 | 434 440 990 |
+| `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 110 400 405 | 3 | 434 440 990 |
 | `425-motion.ts` | The motion of the example systems, drawn at one time of their response | 015 020 050 070 080 410 | 2 | 435 |
 | `430-views.ts` | The views: the time response, the eigenvalues and the state equation | 020 030 055 060 070 080 400 410 | 11 | 432 433 438 440 |
 | `432-control-views.ts` | The views of the control: state feedback, servo and observer | 020 030 040 055 060 070 080 090 097 098 102 400 430 | 4 | 440 |
@@ -100,7 +101,7 @@ flowchart TD
 | `438-analysis-views.ts` | The views of the analysis: the transfer functions, controllability and observability | 020 030 055 060 080 090 400 410 422 430 | 2 | 440 |
 | `440-update.ts` | update(): from the settings to the views | 060 100 102 400 420 424 430 432 433 434 435 436 437 438 | 2 | 445 450 460 990 |
 | `445-pole-drag.ts` | Moving the poles of the closed loop by dragging them in the plot of the poles | 030 060 095 110 400 410 440 | 1 | 990 |
-| `450-files.ts` | Links and files: the settings in the address of the page or in a JSON file | 020 080 110 400 422 440 | 2 | 470 990 |
+| `450-files.ts` | Links and files: the settings in the address of the page or in a JSON file | 020 080 110 400 405 422 440 | 2 | 470 990 |
 | `460-language.ts` | The language of the page | 015 020 400 422 440 | 2 | 470 990 |
 | `470-link-tab.ts` | A running page opened by links (the textbook's “open in LambdaPhi”) | 020 450 460 | 1 | 990 |
 | `480-manual.ts` | The user manual | 020 400 | 3 | 990 |

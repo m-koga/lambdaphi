@@ -4,6 +4,7 @@
 import { LANG, T } from './020-i18n.ts';
 import { applyScenario, linkHash, scenarioInHash, scenarioOf } from './080-scenario.ts';
 import { $, toast } from './400-dom.ts';
+import { dropdown } from './405-menu.ts';
 import { resetSettings } from './110-settings-changes.ts';
 import { fillSettings } from './422-settings-input.ts';
 import { update } from './440-update.ts';
@@ -69,6 +70,9 @@ async function saveText(filename: string, data: string) {
 
 /** Connects the buttons of the toolbar (once, at start-up) */
 export function initFiles() {
+  dropdown('fileMenu', 'fileMenuBtn', 'fileMenuList', () => [
+    ...$('fileMenuList').querySelectorAll<HTMLElement>('[role="menuitem"]'),
+  ]);
   // ask the viewer for its capability at once, so that a click does not wait for it
   viewerSaver();
   $('copyLink').addEventListener('click', async () => {

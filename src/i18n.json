@@ -8,15 +8,6 @@
   "Copy link": {
     "ja": "リンクをコピー"
   },
-  "Save": {
-    "ja": "ファイルに保存"
-  },
-  "Open": {
-    "ja": "ファイルを開く"
-  },
-  "Reset": {
-    "ja": "初期値に戻す"
-  },
   "System": {
     "ja": "系"
   },
@@ -898,5 +889,17 @@
   },
   "Saturation": {
     "ja": "飽和"
+  },
+  "Open file": {
+    "ja": "ファイルを開く"
+  },
+  "Save to file": {
+    "ja": "ファイルに保存"
+  },
+  "Reset to defaults": {
+    "ja": "初期値に戻す"
+  },
+  "File": {
+    "ja": "ファイル"
   }
 }

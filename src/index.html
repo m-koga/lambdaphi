@@ -21,16 +21,21 @@
   <select id="langSel" class="lang-sel" aria-label="Language / 言語"></select>
   <span class="ver" id="ver"></span>
 </header>
-<nav class="toolbar" aria-label="File">
+<nav class="toolbar" aria-label="Toolbar">
+  <div class="menu" id="fileMenu">
+    <button type="button" id="fileMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fileMenuList"><span data-i18n>File</span> ▾</button>
+    <div class="menu-list" id="fileMenuList" role="menu" hidden>
+      <button type="button" role="menuitem" id="openFile" data-i18n>Open file</button>
+      <button type="button" role="menuitem" id="saveFile" data-i18n>Save to file</button>
+      <button type="button" role="menuitem" id="copyLink" data-i18n>Copy link</button>
+      <button type="button" role="menuitem" id="reset" data-i18n>Reset to defaults</button>
+    </div>
+  </div>
   <div class="menu" id="sysMenu">
     <button type="button" id="sysMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="sysMenuList"><span data-i18n>System setup</span> ▾</button>
     <div class="menu-list" id="sysMenuList" role="menu" hidden></div>
   </div>
-  <button type="button" id="copyLink" data-i18n>Copy link</button>
-  <button type="button" id="saveFile" data-i18n>Save</button>
-  <button type="button" id="openFile" data-i18n>Open</button>
   <input type="file" id="fileInput" accept=".json,application/json" hidden>
-  <button type="button" id="reset" data-i18n>Reset</button>
   <button type="button" id="resetLayout" data-i18n>Reset the layout</button>
   <button type="button" id="openManual" data-i18n>Manual</button>
 </nav>

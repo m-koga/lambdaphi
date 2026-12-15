@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.1.8** (2026-12-15)
+**Version 1.1.9** (2026-12-15)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -80,11 +80,11 @@ The names shown on the screen are written in **bold**. An item of the settings i
 
 ## 2. Quick start
 
-1. Choose **Cart inverted pendulum** in **System › Model** and write `[0; 0.1; 0; 0]` in **Initial state › x(0)**, and choose **None (zero-input response)** in **Reference (input) › Kind**: the pendulum starts tilted by 0.1 rad.
+1. Choose **Cart inverted pendulum** in **System › Model** and write `[0; 0.1; 0; 0]` in **Initial state › x(0)**. With **System setup**, show **Reference (input)** and choose **None (zero-input response)** in **Kind**: the pendulum starts tilted by 0.1 rad.
 2. Look at **Time response** and **Motion**: the upright position is unstable and the pendulum falls. **Eigenvalues of A** has an eigenvalue with a positive real part.
-3. Choose **State feedback u = −Kx + v** in **Control › Control** and write `-2, -3, -2±1j` in **Poles**. The gain K that puts the poles of the closed loop there is found, and the pendulum comes back upright.
-4. Tick **System › Compare with the model before linearization** to draw the response of the equations of motion themselves, dotted. Tilt the pendulum more to see them part from the linearized model.
-5. **Copy link** gives a link that opens these settings.
+3. With **System setup**, show **Controller**; choose **State feedback u = −Kx + v** in **Control › Control** and write `-2, -3, -2±1j` in **Poles**. The gain K that puts the poles of the closed loop there is found, and the pendulum comes back upright.
+4. Back in **Plant** (**System setup**), tick **System › Compare with the model before linearization** to draw the response of the equations of motion themselves, dotted. Tilt the pendulum more to see them part from the linearized model.
+5. **File › Copy link** gives a link that opens these settings.
 
 <!-- shot: overview -->
 ![The zero-input response of the inverted pendulum](img/overview.en.png)
@@ -97,11 +97,8 @@ The header has the name, the choice of the language (日本語, English) and the
 
 | Button | What it does |
 |---|---|
+| **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Reset to defaults** (puts every setting back to its first value) |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation) (3.2) |
-| **Copy link** | copies a link holding the settings in its address |
-| **Save** | saves the settings in a JSON file |
-| **Open** | opens the settings of a saved file |
-| **Reset** | puts every setting back to its first value |
 | **Reset the layout** | puts the arrangement and the sizes of the panels and the width of the settings back as they were at first (3.4) |
 | **Manual** | opens this manual |
 
@@ -317,13 +314,14 @@ If the parameters of the plant or the conditions of the task (input, disturbance
 
 ### 8.4 In a class
 
-- Give the kind and the number of a task. Students hand in their design by **Copy link** or **Save**: the link or the file holds the task (kind and number) and the whole design, and opening it shows the same grading.
+- Give the kind and the number of a task. Students hand in their design by **Copy link** or **Save to file** of the menu **File**: the link or the file holds the task (kind and number) and the whole design, and opening it shows the same grading.
 - The grading is done in the browser; no marks are recorded or sent anywhere.
 
 ## 9. Saving and sharing
 
-- **Copy link**: a link with the settings in its address, as `#lang=…&s=…`; opening it starts with the same settings. The links of the Web edition of the textbook have the same form.
-- **Save**, **Open**: the settings in a JSON file.
+- **File › Copy link**: a link with the settings in its address, as `#lang=…&s=…`; opening it starts with the same settings. The links of the Web edition of the textbook have the same form.
+- **File › Save to file**, **File › Open file**: the settings in a JSON file.
+- **File › Reset to defaults**: every setting back to its first value.
 - The language is chosen in the header; the settings stay as they are.
 
 ## 10. The textbook
