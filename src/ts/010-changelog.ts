@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.0.1',
+    d: '2026-12-15',
+    en: [
+      'Development: test coverage measured (npm run coverage: the unit tests and the browser tests, by file, with the lines and functions never run). New tests of the toolbar (link, save, open, reset), the settings panel (default poles as z, the rows of several inputs, the digital control, dragging a pair of complex poles), the run of the settings (an impulse through every kind of controller, the comparison with the model before linearization, the errors) and of the branches of state feedback and digital control; the lines of src/ts run by the tests went from 95.3 % to 99.6 %. Code never used removed.',
+    ],
+    ja: [
+      '開発：テストのカバレッジを測れるようにした（npm run coverage：単体テストとブラウザのテスト、ファイルごと、実行されない行と関数の一覧）。ツールバー（リンク、保存、開く、初期値に戻す）、設定パネル（z で書く初期の極、入力が複数の系の欄、ディジタル制御、共役な複素極の対のドラッグ）、設定の実行（あらゆる制御器へのインパルス、線形化する前のモデルとの比較、エラー）、状態フィードバックとディジタル制御の分岐のテストを足し、テストが実行する src/ts の行を 95.3 % から 99.6 % にした。使われていないコードを除いた。',
+    ],
+  },
+  {
     v: '1.0.0',
     d: '2026-12-13',
     en: [

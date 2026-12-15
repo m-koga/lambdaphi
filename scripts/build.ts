@@ -83,8 +83,8 @@ export function version(): string {
   return m[1];
 }
 
-/** Bundles the files with esbuild and puts the dictionary at its placeholder (or {} with dictionary: false) */
-export function bundle(entryText: string, { minify = false, dictionary = true } = {}): string {
+// esbuild: the bundle of the entry (and its source map, with sourceMap)
+function esbundle(entryText: string, { minify = false, sourceMap = false } = {}): { js: string; map: string | null } {
   const out = esbuild.buildSync({
     stdin: { contents: entryText, resolveDir: path.join(SRC, 'ts'), sourcefile: 'entry.js', loader: 'js' },
     bundle: true,
@@ -95,12 +95,53 @@ export function bundle(entryText: string, { minify = false, dictionary = true } 
     minify,
     write: false,
     logLevel: 'silent',
+    ...(sourceMap ? { sourcemap: 'external' as const, outfile: path.join(ROOT, 'page.js') } : {}),
   });
-  const js = out.outputFiles[0].text;
-  if (js.split(I18N_MARK).length !== 2) throw new Error('the placeholder of the dictionary must appear exactly once');
+  const js = out.outputFiles.find(f => !f.path.endsWith('.map'))!.text,
+    map = out.outputFiles.find(f => f.path.endsWith('.map'));
+  return { js, map: map ? map.text : null };
+}
+// the dictionary (or {} with dictionary: false)
+function dictionaryText(dictionary: boolean): string {
   const dict = dictionary ? read('i18n.json').trim() : '{}';
   JSON.parse(dict); // fail early on a broken file
-  return js.replace(I18N_MARK, () => dict);
+  return dict;
+}
+
+/** Bundles the files with esbuild and puts the dictionary at its placeholder (or {} with dictionary: false) */
+export function bundle(entryText: string, { minify = false, dictionary = true } = {}): string {
+  const { js } = esbundle(entryText, { minify });
+  if (js.split(I18N_MARK).length !== 2) throw new Error('the placeholder of the dictionary must appear exactly once');
+  return js.replace(I18N_MARK, () => dictionaryText(dictionary));
+}
+
+/** The script of the page: the bundle of every file with the dictionary and the user manual put at their
+ *  placeholders. With sourceMap, also the bundle before that (raw), its source map, and where the data were put:
+ *  at an offset of raw, a placeholder of mark characters replaced by length characters (scripts/coverage.ts) */
+export function pageScript({ sourceMap = false } = {}): {
+  js: string;
+  raw: string;
+  map: string | null;
+  inserted: { at: number; mark: number; length: number }[];
+} {
+  const { js: raw, map } = esbundle(entry(scriptFiles()), { sourceMap }),
+    data: [string, string][] = [
+      [I18N_MARK, dictionaryText(true)],
+      [MANUAL_MARK, JSON.stringify(manualHtml())],
+    ];
+  for (const [mark] of data)
+    if (raw.split(mark).length !== 2) throw new Error(`the placeholder ${mark} must appear exactly once`);
+  const inserted = data
+    .map(([mark, what]) => ({ at: raw.indexOf(mark), mark: mark.length, length: what.length, what }))
+    .sort((a, b) => a.at - b.at);
+  let js = '',
+    from = 0;
+  for (const x of inserted) {
+    js += raw.slice(from, x.at) + x.what;
+    from = x.at + x.mark;
+  }
+  js += raw.slice(from);
+  return { js, raw, map, inserted: inserted.map(({ at, mark, length }) => ({ at, mark, length })) };
 }
 
 /** The copyright notice: the author in package.json and the years of CHANGELOG */
@@ -115,11 +156,9 @@ export function copyright(): string {
 /** The page */
 export function build(): { html: string; version: string; files: number } {
   const files = scriptFiles(),
-    v = version();
-  let js = bundle(entry(files));
-  // the user manual, put at the placeholder of 480-manual.ts
-  if (js.split(MANUAL_MARK).length !== 2) throw new Error('the placeholder of the manual must appear exactly once');
-  js = js.replace(MANUAL_MARK, () => JSON.stringify(manualHtml()));
+    v = version(),
+    // the script, with the dictionary and the user manual (at the placeholder of 480-manual.ts)
+    { js } = pageScript();
   let html = read('index.html');
   for (const ph of ['@@VERSION@@', '/*@@CSS@@*/\n', '//@@JS@@\n'])
     if (html.split(ph).length !== 2) throw new Error(`the placeholder ${ph.trim()} must appear exactly once`);

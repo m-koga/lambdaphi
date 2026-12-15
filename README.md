@@ -66,15 +66,16 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 | `docs/manual/` | The user manual (`manual.ja.md`, `manual.en.md`) and its screenshots `img/` |
 | `scripts/manual*.ts` | Fills the generated blocks of the manual (version, table of contents) and takes its screenshots (`npm run manual`, `-- --shots`), and turns it into HTML |
 | `scripts/build-core.ts` | Builds `core/lambdaphi-core.js`, the computing layers for the textbook (`npm run core`) |
+| `scripts/coverage.ts` | Test coverage of `src/ts` by the unit and browser tests, by file, with the lines and functions never run (`npm run coverage`, `-- --unit`; written to `coverage/`) |
 | `scripts/publish-edits.ts` | The edits that turn the published page into the new one, for publishing from an account that may edit the artifact but does not own it (`npm run edits -- <live version>`) |
 | `PLAN.md` | The plan of the app (in Japanese): functions by chapter, numerical methods, the order of the versions and the progress |
-| `tests/` | Unit tests (`node --test`): matrices, parser, response, settings and scenarios, analysis, state feedback, servo systems, observers, LQR, digital control, four-tank system, design tasks, manual, dictionary, layers, licenses, build, publishing edits |
-| `ui/` | Browser tests (Playwright) |
+| `tests/` | Unit tests (`node --test`): matrices, parser, response, settings and scenarios, analysis, state feedback, servo systems, observers, LQR, digital control, the run of the settings, four-tank system, design tasks, manual, dictionary, layers, licenses, build, publishing edits |
+| `ui/` | Browser tests (Playwright): the page, toolbar, settings panel, state feedback, servo systems, observers, LQR, digital control, several inputs and outputs, design tasks, manual |
 
 ## Development
 
 Node.js 22.18 or later. `npm ci`, then `npm test` (build, type check, unit tests) and `npm run test:ui` (browser
-tests; Chrome or `npx playwright install chromium`).
+tests; Chrome or `npx playwright install chromium`). `npm run coverage` measures how much of `src/ts` the tests run.
 
 ## License
 

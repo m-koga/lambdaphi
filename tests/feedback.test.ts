@@ -13,8 +13,11 @@ import {
   feedbackOf,
   maxInput,
   parsePoles,
+  lqrOfSettings,
   placeGain,
+  placeMany,
   placePoles,
+  weightsOf,
   polesText,
   simulateLoop,
 } from '../src/ts/095-feedback.ts';
@@ -168,4 +171,67 @@ test('the pendulum with feedback: the linear and nonlinear responses from a smal
       6,
     );
   nl.x.forEach((x, k) => close(x[1], byHand.x[k][1], 1e-12));
+});
+
+test('the poles refuse a part that is not a number; the LQR of the settings reports a Riccati equation with no solution', () => {
+  assert.throws(() => parsePoles('-1±xj'), InputError);
+  assert.throws(() => parsePoles('-1, 1/0'), InputError);
+  // the pendulum with Q = 0: its unstable mode is not seen by the cost
+  const pend = model('pendulum'),
+    st = {
+      ...defaultSettings(),
+      model: 'pendulum' as const,
+      control: 'statefb' as const,
+      gainBy: 'lqr' as const,
+      R: '1',
+    };
+  assert.ok(lqrOfSettings(pend, { ...st, Q: '[0 0 0 0]' }).errors.Q);
+  assert.ok(lqrOfSettings(pend, { ...st, Q: '[1 1]' }).errors.Q);
+  assert.ok(lqrOfSettings(pend, { ...st, Q: '[1 1 1 1]', R: '[1 1]' }).errors.R);
+  assert.equal(lqrOfSettings(pend, { ...st, Q: '[1 1 1 1]' }).lqr!.K[0].length, 4);
+});
+
+test('the weights of the inputs: read from a row or a column, refused when they are not m numbers', () => {
+  const two = { m: 2 },
+    st = { ...defaultSettings(), placeBy: 'weights' as const };
+  assert.deepEqual(weightsOf(two, { ...st, weights: '[1 2]' }), [1, 2]);
+  assert.deepEqual(weightsOf(two, { ...st, weights: '[1; 2]' }), [1, 2]);
+  assert.equal(weightsOf({ m: 1 }, { ...st, weights: '[1]' }), null);
+  assert.throws(() => weightsOf(two, { ...st, weights: '[1 2' }), /weights of the inputs/);
+  assert.throws(() => weightsOf(two, { ...st, weights: '[1 2 3]' }), /weights of the inputs/);
+});
+
+test('several inputs: complex poles placed with two inputs, and real poles with three', () => {
+  const placed = (A: number[][], B: number[][], text: string) => {
+    const poles = parsePoles(text),
+      { K } = placeMany(A, B, poles, () => new InputError('none')),
+      got = sorted(eig(sub(A, mul(B, K))));
+    sorted(poles).forEach((z, i) => {
+      close(got[i].re, z.re, 1e-6);
+      close(got[i].im, z.im, 1e-6);
+    });
+  };
+  const A3 = [
+    [0, 1, 0],
+    [0, 0, 1],
+    [1, -2, 3],
+  ];
+  placed(
+    A3,
+    [
+      [1, 0],
+      [0, 0],
+      [0, 1],
+    ],
+    '-1±2j, -3',
+  );
+  placed(
+    A3,
+    [
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+    ],
+    '-1, -2, -3',
+  );
 });

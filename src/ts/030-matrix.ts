@@ -45,11 +45,6 @@ export const norm1 = (A: Mat): number =>
     (a, b) => Math.max(a, b),
     0,
   );
-/** The matrix with the blocks [[A, B], [C, D]] */
-export const blocks = (A: Mat, B: Mat, C: Mat, D: Mat): Mat => [
-  ...A.map((r, i) => [...r, ...B[i]]),
-  ...C.map((r, i) => [...r, ...D[i]]),
-];
 /** The block of rows r0…r1−1 and columns c0…c1−1 */
 export const part = (A: Mat, r0: number, r1: number, c0: number, c1: number): Mat =>
   A.slice(r0, r1).map(r => r.slice(c0, c1));

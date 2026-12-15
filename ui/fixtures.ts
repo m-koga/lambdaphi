@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 // The common setup of the browser tests: the built page (index.html) opened from the disk, an empty storage, and a
-// failure on any error of the page
+// failure on any error of the page; with COV_DIR set (npm run coverage), the JavaScript coverage of each test is
+// written there
+import fs from 'node:fs';
 import path from 'node:path';
 import { test as base, expect, type Page } from '@playwright/test';
 
@@ -12,7 +14,13 @@ export const test = base.extend<{ page: Page }>({
     page.on('pageerror', e => errors.push(String(e)));
     // a page opened from the disk cannot load the web fonts: those requests are left out
     await page.route(/^https?:/, r => r.abort());
+    if (process.env.COV_DIR) await page.coverage.startJSCoverage({ resetOnNavigation: false });
     await use(page);
+    if (process.env.COV_DIR)
+      fs.writeFileSync(
+        path.join(process.env.COV_DIR, `${Date.now()}-${Math.random().toString(36).slice(2)}.json`),
+        JSON.stringify(await page.coverage.stopJSCoverage()),
+      );
     expect(errors).toEqual([]);
   },
 });

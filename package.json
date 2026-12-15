@@ -16,7 +16,8 @@
     "test": "node scripts/build.ts && npm run typecheck && node --test \"tests/*.test.ts\"",
     "test:ui": "playwright test",
     "test:all": "npm test && npm run test:ui",
-    "manual": "node scripts/manual.ts"
+    "manual": "node scripts/manual.ts",
+    "coverage": "node scripts/coverage.ts"
   },
   "engines": {
     "node": ">=22.18"

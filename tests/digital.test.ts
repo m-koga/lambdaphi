@@ -172,6 +172,71 @@ test('errors: the reduced-order observer, the poles of the observer, a wrong K',
   assert.equal(digitalOf(sys, defaultSettings()), null);
 });
 
+test('discrete precompensation: N = 1/(DC gain of the sampled loop) makes the output follow a step', () => {
+  for (const design of ['continuous', 'discrete'] as const) {
+    const st = settings({
+        control: 'precomp',
+        poles: design === 'discrete' ? '0.6, 0.7' : '-4, -5',
+        input: 'step',
+        tEnd: 8,
+        sample: { T: 0.1, design },
+      }),
+      sys = systemOf(st).sys!,
+      dig = digitalOf(sys, st)!.dig!,
+      r = simulateDigital(sys, dig, [0, 0], [0, 0], { kind: 'step', amp: 1, freq: 1, ch: 0 }, NO_D, 0, 8);
+    assert.ok(Number.isFinite(dig.N!), design);
+    assert.ok(Math.abs(1 - r.y.at(-1)![0]) < 1e-6, design);
+  }
+});
+
+test('errors of the discrete LQR: Q and R of wrong sizes, and no stabilizing solution', () => {
+  const sys = systemOf(defaultSettings()).sys!,
+    lqr = (Q: string, R: string) =>
+      digitalOf(sys, settings({ control: 'statefb', gainBy: 'lqr', Q, R, sample: { design: 'discrete' } }))!.errors;
+  assert.ok(lqr('[1 1 1]', '1').Q);
+  assert.ok(lqr('[1 1]', '[1 1]').R);
+  assert.equal(Object.keys(lqr('[1 1]', '1')).length, 0);
+  // the pendulum seen only through the position of the cart in Q: its unstable mode is not seen if Q weights
+  // nothing at all; a matrix that is not positive semidefinite is refused as well
+  const pend = systemOf({ ...defaultSettings(), model: 'pendulum' }).sys!;
+  assert.ok(
+    digitalOf(
+      pend,
+      settings({
+        model: 'pendulum',
+        control: 'statefb',
+        gainBy: 'lqr',
+        Q: '[0 0 0 0]',
+        R: '1',
+        sample: { design: 'discrete' },
+      }),
+    )!.errors.Q,
+  );
+});
+
+test('the pendulum with a discrete LQR: the model before linearization stays close to the linear one', () => {
+  const st = settings({
+      model: 'pendulum',
+      x0: '[0 0.1 0 0]',
+      input: 'none',
+      control: 'statefb',
+      gainBy: 'lqr',
+      Q: '[10 100 1 1]',
+      R: '1',
+      tEnd: 6,
+      sample: { T: 0.05, design: 'discrete' },
+    }),
+    sys = systemOf(st).sys!,
+    dig = digitalOf(sys, st)!.dig!,
+    none = { kind: 'none' as const, amp: 0, freq: 1, ch: 0 },
+    lin = simulateDigital(sys, dig, [0, 0.1, 0, 0], [0, 0, 0, 0], none, NO_D, 0, 6),
+    nl = simulateDigital(sys, dig, [0, 0.1, 0, 0], [0, 0, 0, 0], none, NO_D, 0, 6, true);
+  assert.equal(nl.t.length, lin.t.length);
+  const gap = Math.max(...nl.x.map((x, i) => Math.abs(x[1] - lin.x[i][1])));
+  assert.ok(gap < 0.01, String(gap));
+  assert.ok(Math.abs(nl.x.at(-1)![1]) < 1e-3);
+});
+
 // the controller of the settings run as a program against the samples of the simulation
 const runCode = (lang: 'python' | 'c', st: Settings): void => {
   const sys = systemOf(st).sys!,
