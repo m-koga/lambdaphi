@@ -10,13 +10,15 @@ import type { Result } from './102-results.ts';
 import { specChecks, specRegion, timeGuides } from './109-specs.ts';
 import { $, esc } from './400-dom.ts';
 import { openCardOf } from './424-settings-cards.ts';
-import { initDominant } from './428-dominant-view.ts';
+import { drawDominant, initDominant } from './428-dominant-view.ts';
+import { drawLocus, initLocus } from './427-locus-view.ts';
+import type { PanelId } from './057-panels.ts';
 
 /** The limits of the specifications drawn on the plots: on the time response (of a servo) and on the poles */
 export const specLimits = (r: Result) => ({ guides: timeGuides(r, S), region: specRegion(S) });
 
-/** Draws the panel of the design specifications (r: null when the settings have an error) */
-export function drawSpecs(r: Result | null) {
+// the panel of the design specifications (r: null when the settings have an error)
+function drawSpecs(r: Result | null) {
   if (!r) {
     $('specInfo').innerHTML = `<p class="note">${esc(T('The settings have an error.'))}</p>`;
     return;
@@ -42,10 +44,20 @@ export function drawSpecs(r: Result | null) {
     `<p class="note">${esc(r.measures ? T('The response: the output followed by the servo system (— : not settled by the end).') : T('The response: the step response from the input to the output of the panel Transfer function (— : not measured).'))}</p>`;
 }
 
-/** Sets up the panels of the design: the button that opens the section Design specifications of the settings, and
- *  the panel of the dominant poles (428-dominant-view.ts); change: what to do after the settings change */
+/** The drawings of the panels of the design from the results (null: the settings have an error): the design
+ *  specifications, the dominant poles (428-dominant-view.ts) and the pole locus (427-locus-view.ts) */
+export const DESIGN_DRAW: Partial<Record<PanelId, (r: Result | null) => void>> = {
+  specPanel: drawSpecs,
+  dominantPanel: drawDominant,
+  locusPanel: r => drawLocus(!!r),
+};
+
+/** Sets up the panels of the design: the button that opens the section Design specifications of the settings, the
+ *  panels of the dominant poles (428-dominant-view.ts) and of the pole locus (427-locus-view.ts); change: what to do
+ *  after the settings change */
 export function initSpecs(change: () => void) {
   initDominant(change);
+  initLocus(change);
   $('specEdit').addEventListener('click', () => {
     const card = document.querySelector<HTMLElement>('.scard[data-card="spec"]');
     if (card) openCardOf(card);

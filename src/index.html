@@ -304,6 +304,13 @@
         <button type="button" id="specEdit" data-i18n>Set the specifications</button>
       </div>
     </section>
+    <section class="card" id="locusPanel">
+      <h2 data-i18n>Pole locus</h2>
+      <label class="row locus-param"><span data-i18n>Parameter</span><select id="locusParam"></select></label>
+      <canvas id="locusPlot" class="plot square"></canvas>
+      <div id="locusInfo" class="locus-info"></div>
+      <p class="note" data-i18n>The poles as the parameter goes from 1/100 to 100 times its value (pale: smaller, dark: larger). Red ×: the poles now. Point at the locus to read the value and its poles; click to put it in the settings. K × k keeps the design and scales the gain; R × ρ designs the LQR again; a parameter of the model keeps the controller (how robust the design is). With digital control, the poles of the continuous-time design.</p>
+    </section>
     <section class="card" id="dominantPanel">
       <h2 data-i18n>Dominant poles (second-order approximation)</h2>
       <div id="domInfo"></div>

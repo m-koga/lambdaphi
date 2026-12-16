@@ -1249,5 +1249,32 @@
   },
   "Formulas of ωn²/(s² + 2ζωn s + ωn²): Mp = e^(−πζ/√(1−ζ²)), tp = π/ωd, ts ≈ 4/(ζωn) (2 %), tr ≈ (1 + 1.039ζ − 0.417ζ² + 1.768ζ³)/ωn (10–90 %). The zeros are not taken into account.": {
     "ja": "ωn²/(s² + 2ζωn s + ωn²) の公式：Mp = e^(−πζ/√(1−ζ²))，tp = π/ωd，ts ≈ 4/(ζωn)（2 %），tr ≈ (1 + 1.039ζ − 0.417ζ² + 1.768ζ³)/ωn（10–90 %）．零点は考えない．"
+  },
+  "Pole locus": {
+    "ja": "極の軌跡"
+  },
+  "Pole locus as a parameter changes": {
+    "ja": "パラメータを変えたときの極の軌跡"
+  },
+  "Parameter": {
+    "ja": "パラメータ"
+  },
+  "The poles as the parameter goes from 1/100 to 100 times its value (pale: smaller, dark: larger). Red ×: the poles now. Point at the locus to read the value and its poles; click to put it in the settings. K × k keeps the design and scales the gain; R × ρ designs the LQR again; a parameter of the model keeps the controller (how robust the design is). With digital control, the poles of the continuous-time design.": {
+    "ja": "パラメータを今の値の 1/100 倍から 100 倍まで変えたときの極（淡い色：小さい値，濃い色：大きい値）．赤い ×：今の極．軌跡を指すと値と極を示し，クリックするとその値を設定に入れる．K × k は設計を保ってゲインを k 倍し，R × ρ は LQR を設計し直し，モデルのパラメータは制御器を保つ（設計のロバスト性）．ディジタル制御では連続時間の設計の極．"
+  },
+  "Gain K × k": {
+    "ja": "ゲイン K × k"
+  },
+  "Weight R × ρ (LQR)": {
+    "ja": "重み R × ρ（LQR）"
+  },
+  "No locus for these settings.": {
+    "ja": "この設定では軌跡を描けない．"
+  },
+  "Now": {
+    "ja": "今"
+  },
+  "(click to use)": {
+    "ja": "（クリックで使う）"
   }
 }

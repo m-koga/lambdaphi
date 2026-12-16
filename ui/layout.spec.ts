@@ -158,6 +158,7 @@ test('the menus Plots to show and Analysis and design: the time response, the bl
     'オブザーバ',
     'ディジタル制御',
     '設計仕様',
+    'パラメータを変えたときの極の軌跡',
     '代表極による 2 次系近似',
   ]);
   await page.click('#analysisMenuList [data-panel="eigPanel"]');

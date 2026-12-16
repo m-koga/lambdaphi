@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.4.0** (2026-12-16)
+**Version 1.5.0** (2026-12-16)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -50,6 +50,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [6.7 Several inputs and outputs](#67-several-inputs-and-outputs)
   - [6.8 Design specifications](#68-design-specifications)
   - [6.9 Dominant poles (second-order approximation)](#69-dominant-poles-second-order-approximation)
+  - [6.10 Pole locus as a parameter changes](#610-pole-locus-as-a-parameter-changes)
 - [7. Writing the inputs: a summary](#7-writing-the-inputs-a-summary)
 - [8. Design tasks and self-check exercises](#8-design-tasks-and-self-check-exercises)
   - [8.1 The kinds of task](#81-the-kinds-of-task)
@@ -103,7 +104,7 @@ The header has the name, the choice of the language (日本語, English) and the
 | **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Reset to defaults** (puts every setting back to its first value) |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation, design specifications) (3.2) |
 | **Exercises** | a menu: chooses a kind of **Design task** (four), a kind of **Self-check exercise** (seven) or **None (no exercise)**; a design task sets its plant and conditions (the control is removed) and shows the panel **Design task**; a self-check exercise shows the panel **Self-check exercise** (Chapter 8) |
-| **Analysis and design** | chooses the panels of analysis and design: **Stability (poles)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Dominant poles (second-order approximation)** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
+| **Analysis and design** | chooses the panels of analysis and design: **Stability (poles)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Pole locus as a parameter changes**, **Dominant poles (second-order approximation)** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
 | **Plots to show** | chooses the other panels shown (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones; a design task chosen in **Exercises** shows **Design task** too |
 | **View settings** | a menu: **Reset the layout** (puts the arrangement and the sizes of the panels and the width of the settings back as they were at first) (3.4) |
 | **Help** | opens this manual |
@@ -121,6 +122,7 @@ The panels on the right; some appear with the features that use them.
 | **Design task n: …** | the number of a design task, the buttons **Start the task** and **Reference design**, its statement, its requirements and specifications, graded (Chapter 8) |
 | **Self-check exercise n: …** | the number of a self-check exercise, its problem, the entries of the answers, Check, the steps, Try it in the simulator (8.5) |
 | **Design specifications** | each design specification with its value and ✓ or ✗, and whether all are met (6.8) |
+| **Pole locus** | the poles as a parameter goes from 1/100 to 100 times its value, the value pointed at, a click puts it in the settings (6.10) |
 | **Dominant poles (second-order approximation)** | the dominant poles, the measures of the formulas and of the response, whether the approximation holds, the poles from ζ and ωn (6.9) |
 | **Time response** | the states, outputs and inputs against time; the boxes above choose which are drawn |
 | **Animation** | a picture of the example system moving; **Play** and the slider move the time |
@@ -290,6 +292,16 @@ The panel gives each value with ✓ or ✗, and whether all are met. The plot of
 The panel **Analysis and design › Dominant poles (second-order approximation)** shows the poles of the closed loop (without control, the eigenvalues of A) nearest the imaginary axis as the dominant poles (a complex pair with its ζ and ωn, or a real pole with its time constant τ), and puts the overshoot, peak time, settling time (2 %) and rise time (10–90 %) that the formulas of the second-order system ωn²/(s² + 2ζωn s + ωn²) (or of a first-order one) predict beside those of the response (the one the design specifications are measured on, 6.8). It says that the approximation holds when the other poles are at least 5 times as far as the real part of the dominant ones, is rough from 2 to 5 times, and does not hold nearer. The zeros are not taken into account. The plot draws the response and the approximation, both with the final value 1.
 
 Below, **Poles from ζ and ωn** gives the dominant pair −ζωn ± jωn√(1 − ζ²) and the other poles the control needs (real, at −5σ, −6σ, …). **From the design specifications** finds ζ from the overshoot and ωn from the settling time written there. **Place these poles** writes them as the poles of the state feedback (with state feedback when there is no control yet, as z = e^{sT} for a design of the discrete-time model).
+
+### 6.10 Pole locus as a parameter changes
+
+The panel **Analysis and design › Pole locus as a parameter changes** draws as dots the poles of the closed loop (without control, the eigenvalues of A) as one parameter goes from 1/100 to 100 times its present value (the counterpart of SigmaOmega's parameter root locus). The dots are pale for small values and dark for large ones; the present poles are red ×. **Parameter** offers three kinds:
+
+- **Gain K × k**: the designed K (and the integrator's gain of a servo system with an integrator) times k, the design kept
+- **Weight R × ρ (LQR)**: the R of LQR times ρ, designed again for each ρ (a smaller R spends input more freely and moves the poles left)
+- a parameter of the example model: the controller kept and the plant's parameter changed (how robust the design is)
+
+Point at the locus to read the value (the factor) and its poles below the plot; click to put the value in the settings (K × k as K with **Enter K**, R × ρ as R, a parameter of the model as its value). With digital control, the poles in the s-plane of the continuous-time design are drawn.
 
 ## 7. Writing the inputs: a summary
 

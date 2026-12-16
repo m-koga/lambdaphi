@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.5.0',
+    d: '2026-12-16',
+    en: [
+      'Pole locus as a parameter changes, a panel of Analysis and design (the counterpart of the parameter root locus of SigmaOmega): the poles of the closed loop (without control, the eigenvalues of A) as one parameter goes from 1/100 to 100 times its value, pale for small values and dark for large ones, with the present poles as red ×. The parameter is the gain K × k (the design kept), the weight R × ρ of LQR (designed again for each ρ) or a parameter of the example model (the controller kept: how robust the design is). Point at the locus to read the value and its poles; click to put the value in the settings.',
+    ],
+    ja: [
+      '「パラメータを変えたときの極の軌跡」の区画（「解析・設計」。SigmaOmega のパラメータ根軌跡にあたる）：1 つのパラメータを今の値の 1/100 倍から 100 倍まで変えたときの閉ループの極（制御がなければ A の固有値）を，小さい値ほど薄く，大きい値ほど濃い点で描き，今の極を赤い × で示す。パラメータは，ゲイン K × k（設計は変えない），LQR の重み R × ρ（ρ ごとに設計し直す），例の系のパラメータ（制御器はそのまま。設計の頑健さ）から選ぶ。軌跡を指すと値と極を示し，クリックでその値を設定に入れる。',
+    ],
+  },
+  {
     v: '1.4.0',
     d: '2026-12-16',
     en: [

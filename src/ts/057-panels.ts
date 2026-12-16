@@ -39,6 +39,11 @@ export const PANELS = {
   obsPanel: { name: 'Observer', analysis: 'Observer', min: 140 },
   dtPanel: { name: 'Digital control', analysis: 'Digital control', min: 160 },
   specPanel: { name: 'Design specifications', analysis: 'Design specifications', min: 200 },
+  locusPanel: {
+    name: 'Pole locus',
+    analysis: 'Pole locus as a parameter changes',
+    min: 240,
+  },
   dominantPanel: {
     name: 'Dominant poles (second-order approximation)',
     analysis: 'Dominant poles (second-order approximation)',
