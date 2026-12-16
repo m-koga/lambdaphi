@@ -89,3 +89,59 @@
   color: var(--accent, #1f5fbf);
   font-weight: 600;
 }
+
+/* The icons of the menu bar, the short names shown on narrow screens, and Help as an icon on a smartphone */
+.toolbar > .menu > button,
+.toolbar > .mb-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mb-ic {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+.mb-ic .mb-dot {
+  fill: var(--panel);
+}
+.mb-ic .mb-fill {
+  fill: currentColor;
+}
+.mb-short {
+  display: none;
+}
+.mb-caret {
+  font-size: 0.85em;
+}
+
+/* The button × of a panel, at its top right; the headings keep clear of it */
+.pclose {
+  position: absolute;
+  top: 9px;
+  right: 8px;
+  z-index: 3;
+  border: 0;
+  background: none;
+  padding: 0 4px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: pointer;
+}
+.pclose:hover,
+.pclose:focus-visible {
+  opacity: 1;
+  color: var(--accent);
+}
+.views .card > h2:first-child,
+.views .card > .h2row:first-child {
+  margin-right: 20px;
+}

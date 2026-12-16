@@ -20,6 +20,7 @@ import {
   SIDE,
   stepPanel,
   weightOf,
+  presetLayout,
 } from '../src/ts/115-layout.ts';
 
 const rowsOf = (l: { rows: string[][] }) => l.rows.map(r => r.join(' ')).join(' | ');
@@ -69,7 +70,7 @@ test('a saved layout keeps what is valid', () => {
     rows: [
       ['timePanel', 'eigPanel', 'nonsense', 'timePanel'],
       [],
-      ['motionPanel', 'phasePanel', 'fbPanel', 'obsPanel'],
+      ['motionPanel', 'phasePanel', 'fbPanel', 'obsPanel', 'dtPanel'],
     ],
     weights: { timePanel: 2, eigPanel: -1, nonsense: 1 },
     heights: { timePanel: 500, motionPanel: 5, phasePanel: 'x' },
@@ -77,7 +78,7 @@ test('a saved layout keeps what is valid', () => {
   });
   assert.deepEqual(l.rows.slice(0, 2), [
     ['timePanel', 'eigPanel'],
-    ['motionPanel', 'phasePanel', 'fbPanel'],
+    ['motionPanel', 'phasePanel', 'fbPanel', 'obsPanel'],
   ]);
   // the panels it lacks, each in a row of its own at the end, so that every panel is in the layout once
   assert.deepEqual(l.rows.flat().sort(), [...PANEL_IDS].sort());
@@ -100,7 +101,9 @@ test('a panel moves into a row, into a new row, and a full row refuses it', () =
   assert.deepEqual(l.rows.flat().sort(), [...PANEL_IDS].sort());
   l = movePanel(l, 'phasePanel', { row: 2 });
   assert.deepEqual(l.rows[2], ['eigPanel', 'timePanel', 'phasePanel']);
-  assert.equal(movePanel(l, 'fbPanel', { row: 2 }), l, 'a full row');
+  const full = movePanel(l, 'fbPanel', { row: 2 });
+  assert.equal(full.rows[2].length, MAX_IN_ROW);
+  assert.equal(movePanel(full, 'obsPanel', { row: 2 }), full, 'a full row');
   // within its row: before another panel, or at the end
   assert.deepEqual(movePanel(l, 'phasePanel', { row: 2, at: 0 }).rows[2], ['phasePanel', 'eigPanel', 'timePanel']);
   assert.deepEqual(movePanel(l, 'eigPanel', { row: 2 }).rows[2], ['timePanel', 'phasePanel', 'eigPanel']);
@@ -123,9 +126,9 @@ test('one step with the arrow keys', () => {
   l = movePanel(l, 'fbPanel', { row: 2 });
   l = stepPanel(l, 'motionPanel', 'down');
   assert.deepEqual(l.rows[1], ['timePanel']);
-  assert.deepEqual(l.rows[2], ['phasePanel', 'eigPanel', 'blockPanel']);
+  assert.deepEqual(l.rows[2], ['phasePanel', 'eigPanel', 'blockPanel', 'fbPanel']);
   assert.deepEqual(l.rows[3], ['motionPanel']);
-  assert.deepEqual(l.rows[4], ['fbPanel']);
+  assert.deepEqual(l.rows[4], ['obsPanel']);
   // alone at the top: nowhere to go up
   assert.equal(stepPanel(l, 'taskPanel', 'up'), l);
   // with others at the bottom: a new row there
@@ -179,4 +182,21 @@ test('the settings panel folded and unfolded, kept in a saved layout; the widene
   assert.equal(wideSide(1600, 420), 800);
   assert.equal(wideSide(800, 420), 380);
   assert.equal(wideSide(1100, 420), 550);
+});
+
+test('the presets: one panel a row, two side by side, all side by side; the block diagram on top, the hidden after', () => {
+  const shown: PanelId[] = ['blockPanel', 'timePanel', 'sysPanel', 'eigPanel', 'phasePanel', 'tfPanel'];
+  const base = defaultLayout();
+  const order = base.rows.flat().filter(id => shown.includes(id) && id !== 'blockPanel');
+  const one = presetLayout(base, '1', shown);
+  assert.deepEqual(one.rows.slice(0, 6), [['blockPanel'], ...order.map(id => [id])]);
+  const two = presetLayout(base, '2', shown);
+  assert.deepEqual(two.rows.slice(0, 4), [['blockPanel'], order.slice(0, 2), order.slice(2, 4), order.slice(4)]);
+  const row = presetLayout(base, 'row', shown);
+  assert.deepEqual(row.rows.slice(0, 3), [['blockPanel'], order.slice(0, MAX_IN_ROW), order.slice(MAX_IN_ROW)]);
+  for (const l of [one, two, row]) {
+    assert.deepEqual(l.rows.flat().sort(), [...PANEL_IDS].sort());
+    assert.deepEqual(l.weights, {});
+    assert.ok(l.rows.slice(shown.length).every(r => r.length === 1 && !shown.includes(r[0])));
+  }
 });

@@ -10,7 +10,7 @@
 import { firstRows, PANEL_IDS, type PanelId } from './057-panels.ts';
 
 /** The most panels side by side in a row */
-export const MAX_IN_ROW = 3;
+export const MAX_IN_ROW = 4;
 /** The limits of the height of a drawing, of the width of the settings (px), and of the width of a panel in its row */
 export const HEIGHT = { min: 120, max: 1200 },
   SIDE = { min: 260, max: 900, first: 340 };
@@ -157,6 +157,23 @@ export function setHeight(l: Layout, id: PanelId, h: number | null): Layout {
   const n = copy(l);
   if (h === null) delete n.heights[id];
   else n.heights[id] = Math.round(Math.min(Math.max(h, HEIGHT.min), HEIGHT.max));
+  return n;
+}
+/** The presets of the menu View settings: one panel a row, two side by side, or all side by side (rows of MAX_IN_ROW) */
+export type Preset = '1' | '2' | 'row';
+/** The panels shown arranged by a preset, in the order they have now: the block diagram (when shown) alone at the
+ *  top, then the others n by n with equal widths; the panels not shown after them, one a row. The heights are kept. */
+export function presetLayout(l: Layout, preset: Preset, shown: readonly PanelId[]): Layout {
+  const n = copy(l),
+    order = l.rows.flat(),
+    on = order.filter(id => shown.includes(id)),
+    top = on.filter(id => id === 'blockPanel'),
+    rest = on.filter(id => id !== 'blockPanel'),
+    k = preset === '1' ? 1 : preset === '2' ? 2 : MAX_IN_ROW;
+  n.rows = top.length ? [top] : [];
+  for (let i = 0; i < rest.length; i += k) n.rows.push(rest.slice(i, i + k));
+  for (const id of order) if (!shown.includes(id)) n.rows.push([id]);
+  n.weights = {};
   return n;
 }
 /** Folds the settings panel into a narrow button, or unfolds it */

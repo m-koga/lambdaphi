@@ -13,6 +13,8 @@ import {
   type Layout,
   layoutOf,
   movePanel,
+  type Preset,
+  presetLayout,
   resetBorder,
   resizeBorder,
   setHeight,
@@ -23,9 +25,11 @@ import {
   weightOf,
 } from './115-layout.ts';
 import { minWidth, PANEL_IDS, type PanelId } from './057-panels.ts';
+import { S } from './060-state.ts';
 import { $ } from './400-dom.ts';
 import { initCards } from './424-settings-cards.ts';
 import { dragFrom, handleEl, onArrows, smallest } from './488-panel-handles.ts';
+import { initPhoneBar, settingsOnPhone } from './489-phone-bar.ts';
 
 // v2: the block diagram at the top of the first layout (1.1.17)
 const KEY = 'lambdaphi-layout-v2';
@@ -300,6 +304,7 @@ function addSideTools() {
 // the settings panel shown when it is folded (a section of the settings chosen or a part of the block diagram clicked)
 function showSide() {
   commit(setFolded(layout, false));
+  settingsOnPhone();
 }
 
 function addSide() {
@@ -328,7 +333,8 @@ function addSide() {
 }
 
 /** Sets up the layout of the page (once, at start-up, before the first drawing): the saved layout, the handles of the
- *  panels and of the settings (with its sections), and the button "Reset the layout"; redraw draws the views again after a change */
+ *  panels and of the settings (with its sections), the button "Reset the layout" and the presets of the menu View
+ *  settings, and the bar of a smartphone (489-phone-bar.ts); redraw draws the views again after a change */
 export function initLayout(draw: () => void) {
   redraw = draw;
   layout = load();
@@ -344,4 +350,8 @@ export function initLayout(draw: () => void) {
   apply();
   watchRows();
   $('resetLayout').addEventListener('click', () => commit(defaultLayout(), true));
+  // the presets of the menu View settings: the panels shown one a row, two side by side, or all side by side
+  for (const b of document.querySelectorAll<HTMLElement>('#viewMenuList [data-preset]'))
+    b.addEventListener('click', () => commit(presetLayout(layout, b.dataset.preset as Preset, S.panels), true));
+  initPhoneBar(draw, () => commit(setFolded(layout, false)));
 }

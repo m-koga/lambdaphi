@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.11.0** (2026-12-16)
+**Version 1.12.0** (2026-12-16)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -109,7 +109,7 @@ The header has the name, the choice of the language (日本語, English) and the
 | **Exercises** | a menu: chooses a kind of **Design task** (four), a kind of **Self-check exercise** (seven) or **None (no exercise)**; a design task sets its plant and conditions (the control is removed) and shows the panel **Design task**; a self-check exercise shows the panel **Self-check exercise** (Chapter 8) |
 | **Analysis and design** | chooses the panels of analysis and design: **Stability (poles)**, **Modes (eigenmodes)**, **Frequency response (Bode plot)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Pole locus as a parameter changes**, **Dominant poles (second-order approximation)**, **Parameter sweep** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
 | **Plots to show** | chooses the other panels shown (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones; a design task chosen in **Exercises** shows **Design task** too |
-| **View settings** | a menu: **Reset the layout** (puts the arrangement and the sizes of the panels and the width of the settings back as they were at first) (3.4) |
+| **View settings** | a menu: the arrangements **1 column**, **2 columns** and **Side by side**, and **Reset the layout** (puts the arrangement and the sizes of the panels and the width of the settings back as they were at first) (3.4) |
 | **Help** | opens this manual |
 
 ### 3.2 The settings
@@ -152,13 +152,19 @@ Every plot can be handled in the same way:
 
 ### 3.4 Moving the panels and changing their sizes
 
-As in SigmaOmega, the panels can be moved and their sizes changed. They are in rows, of up to three panels side by side. In the first layout the block diagram is at the top.
+As in SigmaOmega, the panels can be moved and their sizes changed. They are in rows, of up to four panels side by side. In the first layout the block diagram is at the top.
 
+- **Closing**: the **×** at the top right of a panel closes it (choose it in **Plots to show** or **Analysis and design** to show it again).
+- **Presets**: **1 column** (one panel shown a row), **2 columns** (two a row) and **Side by side** (up to four a row) in **View settings**. The block diagram, when shown, is in the top row, and the panels not shown come after. The widths are made equal; the heights are kept.
 - **Moving**: drag the ⠿ at the top left of a panel. Dropped beside another panel, it joins that row; dropped between two rows (near the top or bottom edge of a panel), it gets a row of its own. A blue line shows where it goes. With ⠿ chosen, the arrow keys move it too (← → within its row, ↑ ↓ to the row above or below).
 - **Height**: drag the bottom edge of a panel to change its height: the height of its drawing (the block diagram too), or of the body of a panel of text and tables, which scrolls within it when shorter than its content.
 - **Width**: drag the border between two panels side by side to share their width; each panel has a smallest width of its own (its drawing or table still readable, or its content's width if wider), below which it does not go. When the window is too narrow for the panels of a row at their smallest widths, that row alone puts them one above the other. While a panel is moved, the page scrolls near the top or bottom of the window. The right edge of the settings, or **⇔** above them, sets their width.
 
 The edges and borders move with the arrow keys too, and a double-click puts them back to their first size. Esc during a drag puts everything back. The layout is kept in the browser for the next visit; **View settings › Reset the layout** brings back the first one. On a narrow screen the panels are in one column.
+
+**Menu bar**: each menu has an icon. In a narrower window the icons go, and narrower still the menus have short names (**System**, **Analysis**, **Plots**, **View**) and **Help** is a ? icon alone.
+
+**Smartphone** (at most 640 px wide): a bar at the bottom with **Settings** and **Views** shows either the settings panel or the panels. Choosing a section in **System setup** shows the settings, choosing a panel in **Plots to show** or **Analysis and design** shows the views. The ⠿ and the edges are not shown.
 
 ## 4. Setting up the system
 

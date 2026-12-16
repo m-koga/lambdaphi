@@ -1489,5 +1489,35 @@
   },
   "G(jω) = C(jωI − A)⁻¹B + D against ω on a log axis. Plant: from the input to the output chosen. Closed loop: from the input v of a state feedback, or from the reference r of a servo system, to the output. Loop: L(s) = K(sI − A)⁻¹B broken at the input of a plant of one input (with the integrator, of the augmented system; with an observer, the controller C(s) and the plant), with the gain margin at the phase crossover (−180°) and the phase margin at the gain crossover (0 dB), dashed.": {
     "ja": "G(jω) = C(jωI − A)⁻¹B + D を対数の ω 軸で描く．制御対象：選んだ入力から出力まで．閉ループ：状態フィードバックの入力 v，またはサーボ系の目標値 r から出力まで．一巡伝達関数：1 入力の制御対象の入力で切った L(s) = K(sI − A)⁻¹B（積分器があれば拡大系，オブザーバがあれば制御器 C(s) と制御対象）．位相交差（−180°）でのゲイン余裕とゲイン交差（0 dB）での位相余裕を破線で示す．"
+  },
+  "System": {
+    "ja": "系"
+  },
+  "Analysis": {
+    "ja": "解析"
+  },
+  "Plots": {
+    "ja": "図"
+  },
+  "View": {
+    "ja": "表示"
+  },
+  "Arrangement of the panels": {
+    "ja": "区画の並べ方"
+  },
+  "1 column": {
+    "ja": "1 列"
+  },
+  "2 columns": {
+    "ja": "2 列"
+  },
+  "Side by side": {
+    "ja": "横一列"
+  },
+  "Views": {
+    "ja": "図"
+  },
+  "Hide this panel": {
+    "ja": "この区画を閉じる"
   }
 }

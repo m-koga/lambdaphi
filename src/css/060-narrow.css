@@ -16,3 +16,90 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* The menu bar of a narrow screen: no icons first, then the short names */
+@media (max-width: 1100px) {
+  .toolbar .menu .mb-ic {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .toolbar {
+    gap: 4px;
+    padding: 6px 8px;
+    flex-wrap: wrap;
+  }
+  .toolbar .mb-full {
+    display: none;
+  }
+  .toolbar .mb-short {
+    display: inline;
+  }
+  .toolbar .menu .mb-ic {
+    display: none;
+  }
+  .toolbar > .menu > button,
+  .toolbar > .mb-help {
+    padding: 4px 7px;
+  }
+  .toolbar .mb-help > span {
+    display: none;
+  }
+}
+
+/* The bar at the bottom of a smartphone (489-phone-bar.ts): the settings or the views */
+.phone-bar {
+  display: none;
+}
+@media (max-width: 640px) {
+  .phone-bar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    gap: 8px;
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 12px rgb(0 0 0 / 6%);
+  }
+  .phone-bar button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 0;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .phone-bar button.on {
+    background: #e8effa;
+    color: var(--accent);
+  }
+  .phone-bar svg {
+    width: 18px;
+    height: 18px;
+  }
+  main {
+    padding: 10px 10px 74px;
+  }
+  body.m-plot .side {
+    display: none;
+  }
+  body.m-set .views {
+    display: none;
+  }
+  .grip,
+  .hgrip,
+  .wgrip,
+  #sideHide {
+    display: none;
+  }
+}

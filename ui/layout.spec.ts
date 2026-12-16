@@ -109,7 +109,12 @@ test('the height of a drawing, the widths side by side and the width of the sett
   expect(Math.abs((await box(page, '#timePlot')).height - h0 - 90)).toBeLessThan(2);
   // reset in the menu View settings: the first layout and sizes, the menu closed
   await page.click('#viewMenuBtn');
-  await expect(page.locator('#viewMenuList [role="menuitem"]')).toHaveText(['配置を元に戻す']);
+  await expect(page.locator('#viewMenuList [role="menuitem"]')).toHaveText([
+    '1 列',
+    '2 列',
+    '横一列',
+    '配置を元に戻す',
+  ]);
   await page.click('#resetLayout');
   await expect(page.locator('#viewMenuList')).toBeHidden();
   expect(await rows(page)).toMatch(

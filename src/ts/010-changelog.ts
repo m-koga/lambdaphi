@@ -4,6 +4,22 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.12.0',
+    d: '2026-12-16',
+    en: [
+      'A button × at the top right of each panel closes it (shown again from its menu).',
+      'Presets in View settings: 1 column, 2 columns and Side by side (the panels shown in rows of one, two or four, the block diagram on top, the widths made equal). A row now holds up to four panels.',
+      'On a smartphone, a bar at the bottom shows either the settings or the views; a section of the settings chosen shows the settings, a panel chosen shows the views.',
+      'Icons on the buttons of the menu bar; on a narrow screen the icons go, and narrower still the menus have short names and Help is an icon.',
+    ],
+    ja: [
+      '各区画の右上の × で区画を閉じる（メニューからまた表示できる）。',
+      '「表示の設定」に並べ方のプリセット：1 列，2 列，横一列（表示中の区画を 1 段に 1 つ・2 つ・4 つまで並べ，ブロック線図はいちばん上，幅は等しく）。1 段に並べられる区画を 4 つまでにした。',
+      'スマートフォンでは，画面の下のバーで設定と図のどちらかを表示する。設定の区画を選ぶと設定に，図の区画を選ぶと図に切り替わる。',
+      'メニューバーのボタンにアイコン。窓が狭いとアイコンを消し，さらに狭いとメニューを短い名前にし，「使い方」はアイコンだけにする。',
+    ],
+  },
+  {
     v: '1.11.0',
     d: '2026-12-16',
     en: [

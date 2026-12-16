@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+import { test, expect, open } from './fixtures.ts';
+import type { Page } from '@playwright/test';
+
+// the panels shown in each row of the page
+const shownRows = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('main > .views > .prow')]
+      .map(r => [...r.children].filter(c => !c.classList.contains('off') && !(c as HTMLElement).hidden).map(c => c.id))
+      .filter(r => r.length),
+  );
+
+test('a panel closed by its ×, and shown again from its menu', async ({ page }) => {
+  await open(page, '', 'one');
+  await expect(page.locator('#timePanel')).not.toHaveClass(/\boff\b/);
+  await page.click('#timePanel .pclose');
+  await expect(page.locator('#timePanel')).toHaveClass(/\boff\b/);
+  expect(await page.evaluate(() => (globalThis as unknown as { S: { panels: string[] } }).S.panels)).not.toContain(
+    'timePanel',
+  );
+  await page.click('#plotMenuBtn');
+  await expect(page.locator('#plotMenuList [data-panel="timePanel"]')).toHaveAttribute('aria-checked', 'false');
+  await page.click('#plotMenuList [data-panel="timePanel"]');
+  await expect(page.locator('#timePanel')).not.toHaveClass(/\boff\b/);
+});
+
+test('the presets of View settings: one a row, two side by side, side by side', async ({ page }) => {
+  await open(page, '', 'one');
+  for (const id of ['eigPanel', 'coPanel']) {
+    await page.click('#analysisMenuBtn');
+    await page.click(`#analysisMenuList [data-panel="${id}"]`);
+    await page.keyboard.press('Escape');
+  }
+  const choose = async (p: string) => {
+    await page.click('#viewMenuBtn');
+    await page.click(`#viewMenuList [data-preset="${p}"]`);
+  };
+  await choose('1');
+  let rows = await shownRows(page);
+  expect(rows[0]).toEqual(['blockPanel']);
+  expect(rows.every(r => r.length === 1)).toBe(true);
+  expect(rows.flat().length).toBe(5);
+  await choose('2');
+  rows = await shownRows(page);
+  expect(rows.map(r => r.length)).toEqual([1, 2, 2]);
+  await choose('row');
+  rows = await shownRows(page);
+  expect(rows.map(r => r.length)).toEqual([1, 4]);
+  // the layout kept in the browser
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('lambdaphi-layout-v2') ?? '{}'));
+  expect((saved.rows as string[][]).some(r => r.length === 4)).toBe(true);
+});
+
+test('the menu bar: an icon on each button, the short names on a narrow screen', async ({ page }) => {
+  await open(page, '', 'one');
+  await expect(page.locator('.toolbar .mb-ic')).toHaveCount(7);
+  await expect(page.locator('#sysMenuBtn .mb-full')).toBeVisible();
+  await page.setViewportSize({ width: 700, height: 800 });
+  await expect(page.locator('#sysMenuBtn .mb-short')).toHaveText('系');
+  await expect(page.locator('#sysMenuBtn .mb-short')).toBeVisible();
+  await expect(page.locator('#sysMenuBtn .mb-full')).toBeHidden();
+});
+
+test('a smartphone: the bar at the bottom shows the settings or the views; the menus show what they act on', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await open(page, '', 'one');
+  await expect(page.locator('#phoneBar')).toBeVisible();
+  await expect(page.locator('#side')).toBeHidden();
+  await expect(page.locator('#timePanel')).toBeVisible();
+  await page.click('#phoneBar [data-m="set"]');
+  await expect(page.locator('#side')).toBeVisible();
+  await expect(page.locator('#timePanel')).toBeHidden();
+  // a panel chosen: the views
+  await page.click('#analysisMenuBtn');
+  await page.click('#analysisMenuList [data-panel="eigPanel"]');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#eigPanel')).toBeVisible();
+  await expect(page.locator('#side')).toBeHidden();
+  // a section of the settings chosen: the settings
+  await page.click('#sysMenuBtn');
+  await page.click('#sysMenuList [data-card="controller"]');
+  await expect(page.locator('#control')).toBeVisible();
+  // wider: both, and no bar
+  await page.setViewportSize({ width: 1300, height: 800 });
+  await expect(page.locator('#phoneBar')).toBeHidden();
+  await expect(page.locator('#side')).toBeVisible();
+  await expect(page.locator('#timePanel')).toBeVisible();
+});

@@ -25,9 +25,9 @@ flowchart TD
   pagebasics -->|4| computing
   pagebasics -->|1| model
   page -->|33| basics
-  page -->|42| model
+  page -->|43| model
   page -->|73| computing
-  page -->|43| pagebasics
+  page -->|44| pagebasics
   startup -->|1| basics
   startup -->|1| pagebasics
   startup -->|12| page
@@ -53,7 +53,7 @@ flowchart TD
 | `057-panels.ts` | The panels of the views: one table |  | 8 | 060 112 115 125 426 429 439 448 490 492 |
 | `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 11 | 060 070 097 098 099 110 125 |
 | `059-kinds.ts` | The kinds of the settings and their names | 055 | 15 | 060 097 099 103 110 112 120 424 436 |
-| `060-state.ts` | The settings S, and the system they define | 030 040 050 055 056 057 058 059 | 13 | 52 files |
+| `060-state.ts` | The settings S, and the system they define | 030 040 050 055 056 057 058 059 | 13 | 53 files |
 
 ## computing (070–399)
 
@@ -81,7 +81,7 @@ flowchart TD
 | `112-settings-actions.ts` | The changes of a whole part of the settings: model, matrices, task, panels, reset | 030 040 050 056 057 059 060 110 | 8 | 420 421 422 427 431 436 446 450 492 |
 | `113-dominant.ts` | Dominant poles: the second-order approximation | 030 060 097 099 | 7 | 428 |
 | `114-locus.ts` | The locus of the poles as a parameter changes | 030 040 050 060 097 | 5 | 117 421 427 |
-| `115-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 14 | 490 |
+| `115-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 16 | 490 |
 | `116-modes.ts` | The decomposition of the free motion into modes | 030 060 097 102 | 5 | 423 |
 | `117-sweep.ts` | The sweep of a parameter: the settings run for several values | 030 060 070 100 102 109 114 | 5 | 421 |
 | `118-export.ts` | The results as files: the time response, the poles, the matrices | 010 030 040 060 102 | 4 | 448 |
@@ -94,7 +94,7 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 3 | 31 files |
+| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 3 | 32 files |
 | `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 1 | 424 436 450 492 |
 | `410-plot.ts` | Plots on a canvas: axes with round ticks, curves and marks; zoom and the point near | 015 020 | 9 | 412 415 421 423 425 427 428 430 433 438 445 448 |
 | `412-plot-zoom.ts` | The zoom of the plots and their tooltips | 020 080 400 410 | 2 | 448 |
@@ -133,8 +133,9 @@ flowchart TD
 | `470-link-tab.ts` | A running page opened by links (the textbook's “open in LambdaPhi”) | 020 450 460 | 1 | 990 |
 | `480-manual.ts` | The user manual | 020 400 | 3 | 990 |
 | `488-panel-handles.ts` | The handles of the panels: dragged with the pointer, stepped with the arrow keys |  | 4 | 490 |
-| `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 115 400 424 488 | 1 | 990 |
-| `492-panel-menus.ts` | The menus of the panels: Plots to show, Analysis and design, View settings | 057 060 112 400 405 | 1 | 990 |
+| `489-phone-bar.ts` | The bar at the bottom of a smartphone: the settings or the views | 400 | 3 | 490 492 |
+| `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 060 115 400 424 488 489 | 1 | 990 |
+| `492-panel-menus.ts` | The menus of the panels: Plots to show, Analysis and design, View settings | 057 060 112 400 405 489 | 1 | 990 |
 
 ## start-up (990–999, the page)
 
