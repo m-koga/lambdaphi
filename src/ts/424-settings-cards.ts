@@ -2,7 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The menu "System setup": the sections of the settings, one shown at a time =================
    As in SigmaOmega: the menu lists the sections of the settings (CARD_NAMES: plant, controller, reference, disturbance,
-   measurement noise, actuator saturation); only the one chosen (S.card, kept in links and files) is shown under the
+   measurement noise, actuator saturation, design specifications; the name and task of the scenario are in the menu
+   File); only the one chosen (S.card, kept in links and files) is shown under the
    design task (the menu itself: 405-menu.ts). */
 import { CARD_NAMES, type CardKey } from './059-kinds.ts';
 import { S } from './060-state.ts';
@@ -36,7 +37,8 @@ export function openCardOf(el: Element) {
 export function initCards(show: () => void) {
   reveal = show;
   const list = $('sysMenuList');
-  for (const key of Object.keys(CARD_NAMES) as CardKey[]) {
+  // the name and task of the scenario are opened from the menu File (448-export.ts), not from this menu
+  for (const key of (Object.keys(CARD_NAMES) as CardKey[]).filter(k => k !== 'scenario')) {
     const b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('role', 'menuitemradio');

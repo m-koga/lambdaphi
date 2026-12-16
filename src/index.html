@@ -28,6 +28,7 @@
       <button type="button" role="menuitem" id="openFile" data-i18n>Open file</button>
       <button type="button" role="menuitem" id="saveFile" data-i18n>Save to file</button>
       <button type="button" role="menuitem" id="copyLink" data-i18n>Copy link</button>
+      <button type="button" role="menuitem" id="scenarioEdit" data-i18n>Name and task of the scenario</button>
       <button type="button" role="menuitem" id="reset" data-i18n>Reset to defaults</button>
       <div class="menu-head" data-i18n>Export results</div>
       <button type="button" role="menuitem" data-export="time" data-i18n>Time response (CSV)</button>
@@ -62,6 +63,12 @@
   <button type="button" id="openManual" data-i18n>Help</button>
 </nav>
 <main>
+  <section class="scenario-banner" id="scenarioBanner" hidden>
+    <div class="sb-head"><span class="sb-label" data-i18n>Scenario</span><b id="sbTitle"></b>
+      <span class="sb-tools"><button type="button" id="sbEdit" data-i18n>Edit</button><button type="button" id="sbClose" title="Hide" data-i18n-title="Hide" aria-label="Hide">×</button></span>
+    </div>
+    <div id="sbText" class="sb-text"></div>
+  </section>
   <div class="side" id="side">
   <button type="button" class="side-open" id="sideOpen" title="Show the settings panel" data-i18n-title="Show the settings panel"><span class="so-arrow">≫</span><span class="so-label" data-i18n>Settings</span></button>
   <div class="side-tools"><span class="st-left"><button type="button" class="tool" id="sideHide" title="Hide the settings panel" data-i18n-title="Hide the settings panel">≪</button><span data-i18n>Settings</span></span><button type="button" class="tool" id="sideWide" aria-pressed="false" title="Widen the settings panel (press again for the first width; its right edge can also be dragged)" data-i18n-title="Widen the settings panel (press again for the first width; its right edge can also be dragged)">⇔</button></div>
@@ -183,6 +190,13 @@
       <label class="check"><input type="checkbox" id="satOn"> <span data-i18n>Limit each input to |u| ≤ u_max</span></label>
       <label class="row"><span data-i18n>Largest input u_max</span><input id="satMax" type="number" step="any" min="0"></label>
       <p class="note" data-i18n>The input the controller computes is limited before it enters the plant, on every input; the observer and the response use the limited input. There is no anti-windup: an integrator goes on integrating while the input is limited.</p>
+    </div>
+    <div class="scard" data-card="scenario" hidden>
+      <h2 data-i18n>Name and task of the scenario</h2>
+      <label class="row sc-title"><span data-i18n>Name</span><input id="scTitle" type="text" maxlength="200" spellcheck="false"></label>
+      <label class="sc-text"><span data-i18n>Task (shown when the scenario is opened)</span><textarea id="scText" rows="7" maxlength="4000"></textarea></label>
+      <button type="button" id="scClear" data-i18n>Clear the name and task</button>
+      <p class="note" data-i18n>They are kept with the settings in a file (File › Save to file) and in a link (File › Copy link), and shown above the panels when the scenario is opened: a problem to give to students, or a note. Blank lines separate paragraphs.</p>
     </div>
     <div class="scard" data-card="spec" hidden>
       <h2 data-i18n>Design specifications</h2>

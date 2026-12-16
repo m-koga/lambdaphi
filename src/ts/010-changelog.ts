@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.10.0',
+    d: '2026-12-16',
+    en: [
+      'A name and a task for a scenario: File › Name and task of the scenario opens a section of the settings panel where they are written (blank lines separate paragraphs). They are kept with the settings in files and links and shown in a banner at the top of the page when one is not empty, so that a scenario given as a file or a link shows its problem. The banner has Edit and × (hidden until the name or the task changes); Reset to defaults clears them.',
+    ],
+    ja: [
+      '例題に名前と課題文：「ファイル」›「例題の名前と課題文」で設定パネルの区画を開いて書く（空行で段落を分ける）。設定と一緒にファイルとリンクに入り，どちらかが空でなければページの上に帯で表示するので，ファイルやリンクで配った例題が課題を示す。帯には「編集」と ×（名前か課題文が変わるまで隠す）。「初期値に戻す」で消える。',
+    ],
+  },
+  {
     v: '1.9.0',
     d: '2026-12-16',
     en: [

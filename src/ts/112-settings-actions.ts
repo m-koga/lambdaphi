@@ -2,17 +2,21 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The changes of a whole part of the settings: model, matrices, task, panels, reset =================
    With the changes of one value (110-settings-changes.ts), the one way the page changes S: the system chosen, a
-   parameter of a model, matrices made the user's own system, the design task, the self-check exercise, a panel shown, every setting back to
-   its default (tests/settings.test.ts). */
+   parameter of a model, matrices made the user's own system, the design task, the self-check exercise, a panel shown, the name and task of the scenario, every
+   setting back to its default (tests/settings.test.ts). */
 import type { Mat } from './030-matrix.ts';
 import { matrixText } from './040-parser.ts';
 import { isModelKey, modelOf } from './050-models.ts';
 import { QUIZ_KINDS } from './056-quiz-kinds.ts';
 import { PANEL_IDS, type PanelId } from './057-panels.ts';
 import { TASK_KINDS } from './059-kinds.ts';
-import { defaultSettings, S, type Settings } from './060-state.ts';
+import { defaultSettings, S, SCENARIO_TEXT_MAX, SCENARIO_TITLE_MAX, type Settings } from './060-state.ts';
 import { given } from './110-settings-changes.ts';
 
+/** Sets the name and the task of the scenario (cut to their longest) */
+export function setScenario(title: string, text: string, st: Settings = S) {
+  st.scenario = { title: title.slice(0, SCENARIO_TITLE_MAX), text: text.slice(0, SCENARIO_TEXT_MAX) };
+}
 /** Chooses the system: an example model (with its own end time, as the slow four-tank system), 'custom' or 'tf' */
 export function setModel(key: string, st: Settings = S): boolean {
   if (!isModelKey(key)) return false;

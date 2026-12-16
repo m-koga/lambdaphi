@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.9.0** (2026-12-16)
+**Version 1.10.0** (2026-12-16)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -103,7 +103,7 @@ The header has the name, the choice of the language (日本語, English) and the
 
 | Button | What it does |
 |---|---|
-| **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Reset to defaults** (puts every setting back to its first value), **Export results** (the time response, eigenvalues and poles and matrices in files; chapter 9) |
+| **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Name and task of the scenario** (chapter 9), **Reset to defaults** (puts every setting back to its first value), **Export results** (the time response, eigenvalues and poles and matrices in files; chapter 9) |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation, design specifications) (3.2) |
 | **Exercises** | a menu: chooses a kind of **Design task** (four), a kind of **Self-check exercise** (seven) or **None (no exercise)**; a design task sets its plant and conditions (the control is removed) and shows the panel **Design task**; a self-check exercise shows the panel **Self-check exercise** (Chapter 8) |
 | **Analysis and design** | chooses the panels of analysis and design: **Stability (poles)**, **Modes (eigenmodes)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Pole locus as a parameter changes**, **Dominant poles (second-order approximation)**, **Parameter sweep** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
@@ -405,7 +405,8 @@ Choose a kind under **Self-check exercise** in **Exercises**: the panel **Self-c
 
 - **File › Copy link**: a link with the settings in its address, as `#lang=…&s=…`; opening it starts with the same settings. The links of the Web edition of the textbook have the same form.
 - **File › Save to file**, **File › Open file**: the settings in a JSON file.
-- **File › Reset to defaults**: every setting back to its first value.
+- **File › Name and task of the scenario**: opens this section in the settings panel to write the **Name** and the **Task** of the scenario (blank lines separate paragraphs). When one is not empty, they are shown in a banner at the top of the page, above the settings panel and the panels. They are kept with the settings in files and links, so a scenario with its problem can be given to students as a file or a link. **Edit** in the banner opens the section, **×** hides the banner (it comes back when the name or the task changes), and **Clear the name and task** clears them.
+- **File › Reset to defaults**: every setting back to its first value (the name and task are cleared too).
 - **File › Export results**: the results of the settings now in a file.
   - **Time response (CSV)**: the time t and a column for each state x, output y and input u (marked as `x:symbol`); with a servo the reference r and the disturbance d, with an observer the estimates x̂, with a nonlinear model the outputs before linearization. Spreadsheets open it as it is (UTF-8 with a BOM).
   - **Eigenvalues and poles (CSV)**: the eigenvalues of A, the poles of the closed loop, of the observer, of the whole loop and the poles in z of digital control, with the real and imaginary parts, |λ|, ζ and ωn.

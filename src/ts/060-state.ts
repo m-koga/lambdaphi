@@ -118,9 +118,14 @@ export interface Settings {
   quiz: { kind: QuizKind; n: number };
   /** the section of the settings shown (the menu System setup) */
   card: CardKey;
+  /** the name and the task of the scenario (shown above the panels when they are not empty) */
+  scenario: { title: string; text: string };
   /** the panels shown (the menu Plots to show), in the order of the page */
   panels: PanelId[];
 }
+/** The longest name and task of a scenario (characters) */
+export const SCENARIO_TITLE_MAX = 200;
+export const SCENARIO_TEXT_MAX = 4000;
 /** The largest number of states */
 const MAX_STATES = 20;
 
@@ -166,6 +171,7 @@ export const defaultSettings = (): Settings => ({
   task: { kind: 'none', n: 1 },
   quiz: { kind: 'none', n: 1 },
   card: 'plant',
+  scenario: { title: '', text: '' },
   panels: [...FIRST_PANELS],
 });
 /** The current settings (changed in place by the page and by applySettings) */
@@ -414,6 +420,11 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
     if (typeof v.max === 'number' && Number.isFinite(v.max) && v.max > 0) next.sat.max = v.max;
   }
   if (typeof o.card === 'string' && Object.hasOwn(CARD_NAMES, o.card)) next.card = o.card as CardKey;
+  if (o.scenario && typeof o.scenario === 'object') {
+    const sc = o.scenario as Record<string, unknown>;
+    if (typeof sc.title === 'string') next.scenario.title = sc.title.slice(0, SCENARIO_TITLE_MAX);
+    if (typeof sc.text === 'string') next.scenario.text = sc.text.slice(0, SCENARIO_TEXT_MAX);
+  }
   // the panels shown: a list of them, or 'all' (as the links of the textbook give)
   if (o.panels === 'all') next.panels = [...PANEL_IDS];
   else if (Array.isArray(o.panels)) next.panels = PANEL_IDS.filter(id => (o.panels as unknown[]).includes(id));

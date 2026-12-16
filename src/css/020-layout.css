@@ -69,3 +69,48 @@ main {
   height: var(--ph, 300px);
   display: block;
 }
+
+/* The banner of the name and task of a scenario, across the page above the settings and the panels (446) */
+.scenario-banner {
+  grid-column: 1 / -1;
+  padding: 10px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent, #1f5fbf);
+  border-radius: 8px;
+}
+.scenario-banner .sb-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.scenario-banner .sb-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+.scenario-banner .sb-tools {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+.scenario-banner .sb-text p {
+  margin: 6px 0 0;
+  line-height: 1.6;
+}
+.settings .sc-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0;
+}
+.settings .sc-text textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font: inherit;
+}
+.settings .sc-title input {
+  flex: 1;
+  min-width: 0;
+  margin-left: 8px;
+}

@@ -4,6 +4,7 @@
 import { LANG, T } from './020-i18n.ts';
 import { applyScenario, linkHash, scenarioInHash, scenarioOf } from './080-scenario.ts';
 import { $, toast } from './400-dom.ts';
+import { drawScenario, editScenario, initScenario } from './446-scenario-view.ts';
 import { initExport, saveFile, viewerSaver } from './448-export.ts';
 import { dropdown } from './405-menu.ts';
 import { resetSettings } from './112-settings-actions.ts';
@@ -22,12 +23,14 @@ export function loadScenarioFromURL(hash: string = location.hash) {
   }
   fillSettings();
   update();
+  drawScenario();
 }
 /** Opens a scenario (an object read from a file) */
 function openScenario(d: unknown) {
   applyScenario(d);
   fillSettings();
   update();
+  drawScenario();
 }
 
 /** Connects the items of the menu File (once, at start-up): the exports of the results in 448-export.ts */
@@ -38,6 +41,8 @@ export function initFiles() {
   // ask the viewer for its capability at once, so that a click does not wait for it
   viewerSaver();
   initExport();
+  initScenario();
+  $('scenarioEdit').addEventListener('click', editScenario);
   $('copyLink').addEventListener('click', async () => {
     const url = location.href.replace(/#.*$/, '') + linkHash(LANG);
     try {
@@ -67,5 +72,6 @@ export function initFiles() {
     resetSettings();
     fillSettings();
     update();
+    drawScenario();
   });
 }

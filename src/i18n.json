@@ -1423,5 +1423,29 @@
   },
   "Im": {
     "ja": "虚部"
+  },
+  "Name and task of the scenario": {
+    "ja": "例題の名前と課題文"
+  },
+  "Name": {
+    "ja": "名前"
+  },
+  "Task (shown when the scenario is opened)": {
+    "ja": "課題文（例題を開いたときに表示）"
+  },
+  "Clear the name and task": {
+    "ja": "名前と課題文を消す"
+  },
+  "They are kept with the settings in a file (File › Save to file) and in a link (File › Copy link), and shown above the panels when the scenario is opened: a problem to give to students, or a note. Blank lines separate paragraphs.": {
+    "ja": "設定と一緒にファイル（ファイル › ファイルに保存）とリンク（ファイル › リンクをコピー）に入り，例題を開くと区画の上に表示される．学生に出す課題やメモに使う．空行で段落を分ける．"
+  },
+  "Scenario": {
+    "ja": "例題"
+  },
+  "Edit": {
+    "ja": "編集"
+  },
+  "Hide": {
+    "ja": "隠す"
   }
 }
