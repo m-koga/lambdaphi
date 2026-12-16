@@ -114,8 +114,8 @@ main.side-folded .side-open:hover {
 .pwin-out {
   right: 48px;
 }
-.card:not(.popped) .pwin-in,
-.popped .pwin-out,
+:not(.popped) > .pwin-in,
+.popped > .pwin-out,
 .popped .pside-in,
 .popped .pside-out,
 .popped .pclose,
@@ -144,4 +144,23 @@ body.popwin {
   .pwin-out {
     display: none;
   }
+}
+
+/* a section of the settings panel: ⧉ at its top right; in its window, ↩ there; the note it leaves in the settings */
+.scard {
+  position: relative;
+}
+.scard > .pwin-out,
+.scard.popped > .pwin-in {
+  top: -2px;
+  right: -6px;
+}
+.settings .scard > h2:first-child {
+  margin-right: 24px;
+}
+.pop-note .note {
+  margin: 8px 0 10px;
+}
+.pop-note button + button {
+  margin-left: 8px;
 }

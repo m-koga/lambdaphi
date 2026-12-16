@@ -1537,5 +1537,11 @@
   },
   "Reopen the separate windows": {
     "ja": "別のウィンドウを開き直す"
+  },
+  "This section is shown in a separate window.": {
+    "ja": "この区画は別のウィンドウに表示しています。"
+  },
+  "Show the window": {
+    "ja": "ウィンドウを表示"
   }
 }

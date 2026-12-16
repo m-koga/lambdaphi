@@ -1,21 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Panels in separate windows (as in SigmaOmega) =================
-   ⧉ in the title of a panel moves it into a new window of the browser: the same panel of the same page, kept up to
-   date with the settings, its plots zoomed and dragged as in the page (412-plot-zoom.ts sets up every document).
-   ↩ in the window, or closing it, brings the panel back to its place; so does hiding it (the menu Plots to show, or
-   the settings no longer using it). The views keep one panel. The windows close with the page; the places of those
-   open when it is left are kept in the browser, and View settings › Reopen the separate windows opens them again. */
+/* ================= Panels and sections of the settings in separate windows (as in SigmaOmega) =================
+   ⧉ in the title of a panel, or at the top right of a section of the settings panel (Plant, Controller, …), moves it
+   into a new window of the browser: the same part of the same page, kept up to date, its plots zoomed and dragged as
+   in the page (412-plot-zoom.ts sets up every document). ↩ in the window, or closing it, brings it back to its place;
+   so does hiding a panel (the menu Plots to show, or the settings no longer using it). The views keep one panel. A
+   section leaves a note in the settings panel, shown when the section is chosen there (System setup), with buttons to
+   show its window or bring it back. The windows close with the page; the places of those open when it is left are
+   kept in the browser, and View settings › Reopen the separate windows opens them again. */
 import { T } from './020-i18n.ts';
 import { PANEL_IDS, type PanelId } from './057-panels.ts';
+import { CARD_NAMES } from './059-kinds.ts';
 import { $, addDocument, applyI18n, toast } from './400-dom.ts';
 import { inWindow, openWindows, setWindow, windowOf } from './406-windows.ts';
+import { showCard } from './424-settings-cards.ts';
 import { mayLeave, relayout } from './490-panel-layout.ts';
 
 const KEY = 'lambdaphi-windows-v1';
-/** The place of a window on the screen, kept to open it again */
+/** The place of a window on the screen, kept to open it again; id: a panel, or card-<key> for a section */
 interface Place {
-  id: PanelId;
+  id: string;
   x: number;
   y: number;
   w: number;
@@ -25,14 +29,24 @@ let draw: () => void = () => {},
   // the page is being left: its windows close, their places kept
   leaving = false;
 
-// the places kept: known panels, finite numbers, each panel once
+// the sections of the settings by their parts in windows (card-plant, …), found once: out of the page, $ cannot
+const cards = new Map<string, HTMLElement>();
+// the parts that can be in a window: the panels and the sections of the settings
+const isPart = (id: unknown): id is string =>
+  typeof id === 'string' && (PANEL_IDS.includes(id as PanelId) || cards.has(id));
+const isCard = (id: string) => cards.has(id);
+const elOf = (id: string) => cards.get(id) ?? $(id);
+// a part that may go into a window: a panel shown, and not the last one in the views; any section
+const mayOpen = (id: string) => isCard(id) || (isShown($(id)) && mayLeave(id as PanelId));
+
+// the places kept: known parts, finite numbers, each part once
 function places(): Place[] {
   try {
     const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
     if (!Array.isArray(v)) return [];
     return (v as Partial<Place>[]).filter(
       (p, i, a) =>
-        PANEL_IDS.includes(p?.id as PanelId) &&
+        isPart(p?.id) &&
         [p.x, p.y, p.w, p.h].every(n => typeof n === 'number' && Number.isFinite(n)) &&
         a.findIndex(o => o?.id === p.id) === i,
     ) as Place[];
@@ -47,19 +61,19 @@ function keep(list: Place[]) {
     // the browser keeps nothing: the windows are not opened again
   }
 }
-const remember = (id: PanelId, w: Window) =>
+const remember = (id: string, w: Window) =>
   keep([...places().filter(p => p.id !== id), { id, x: w.screenX, y: w.screenY, w: w.innerWidth, h: w.innerHeight }]);
-const forget = (id: PanelId) => keep(places().filter(p => p.id !== id));
+const forget = (id: string) => keep(places().filter(p => p.id !== id));
 // a panel on the page: chosen to be shown, and used by the settings
 const isShown = (el: HTMLElement) => !el.hidden && !el.classList.contains('off');
 
-// a new window with the styles of the page, at the size of the panel (or at a kept place); null when the browser
+// a new window with the styles of the page, at the size of the part (or at a kept place); null when the browser
 // does not open it
 function newWindow(el: HTMLElement, at?: Place): Window | null {
   const r = el.getBoundingClientRect(),
     where = at
       ? `left=${at.x},top=${at.y},width=${at.w},height=${at.h}`
-      : `width=${Math.round(Math.max(r.width, 360) + 24)},height=${Math.round(Math.max(r.height, 240) + 24)}`,
+      : `width=${Math.round(Math.max(r.width, 360) + 48)},height=${Math.round(Math.max(r.height, 240) + 48)}`,
     // a new window each time (a named one may still be closing)
     w = window.open('', '_blank', `popup,${where}`);
   if (!w) return null;
@@ -70,21 +84,70 @@ function newWindow(el: HTMLElement, at?: Place): Window | null {
   d.body.className = `${document.body.className} popwin`;
   return w;
 }
-/** Opens a panel in a new window (at a kept place), or brings its window to the front; false when the browser did not
+
+// T: the texts of the note a section leaves in the settings panel
+const NOTE = { text: 'This section is shown in a separate window.', show: 'Show the window' };
+// the note a section leaves in the settings panel: its title, and buttons to show its window or bring it back
+function cardNote(id: string): HTMLElement {
+  const el = elOf(id),
+    note = document.createElement('div'),
+    h = document.createElement('h2'),
+    p = document.createElement('p');
+  note.className = 'scard pop-note';
+  note.dataset.card = el.dataset.card;
+  note.hidden = el.hidden;
+  h.textContent = el.querySelector('h2')?.textContent ?? '';
+  p.className = 'note';
+  p.dataset.i18n = '';
+  p.textContent = NOTE.text;
+  note.append(h, p);
+  for (const [text, act] of [
+    [NOTE.show, () => windowOf(id)?.focus()],
+    [WIN.back, () => returnPart(id)],
+  ] as const) {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: text });
+    b.dataset.i18n = '';
+    b.addEventListener('click', act);
+    note.append(b);
+  }
+  applyI18n(note);
+  return note;
+}
+// a part moved into the body of its window: a section inside a settings card, for the styles of the settings
+function moveIn(id: string, d: Document) {
+  const el = elOf(id);
+  el.classList.add('popped');
+  if (!isCard(id)) return void d.body.append(el);
+  el.before(cardNote(id));
+  const box = d.createElement('section');
+  box.className = 'card settings';
+  box.append(el);
+  el.hidden = false;
+  d.body.append(box);
+}
+// a part back in the page: a panel put in its place by the layout, a section in place of its note
+function moveBack(id: string, el: HTMLElement) {
+  el.classList.remove('popped');
+  document.adoptNode(el);
+  if (isCard(id)) {
+    document.querySelector(`#settings .pop-note[data-card="${el.dataset.card}"]`)?.replaceWith(el);
+    showCard();
+  } else document.querySelector('main > .views')?.append(el);
+}
+
+/** Opens a part in a new window (at a kept place), or brings its window to the front; false when the browser did not
  *  open it */
-function openPanel(id: PanelId, at?: Place): boolean {
+function openPart(id: string, at?: Place): boolean {
   const open = windowOf(id);
   if (open && !open.closed) {
     open.focus();
     return true;
   }
-  const el = $(id);
-  if (!isShown(el) || !mayLeave(id)) return true;
-  const w = newWindow(el, at);
+  if (!mayOpen(id)) return true;
+  const w = newWindow(elOf(id), at);
   if (!w) return false;
   setWindow(id, w);
-  el.classList.add('popped');
-  w.document.body.append(el);
+  moveIn(id, w.document);
   addDocument(w.document);
   applyI18n(w.document);
   let timer = 0;
@@ -95,29 +158,27 @@ function openPanel(id: PanelId, at?: Place): boolean {
       remember(id, w);
     }, 100);
   });
-  w.addEventListener('pagehide', () => returnPanel(id));
+  w.addEventListener('pagehide', () => returnPart(id));
   remember(id, w);
   markReopen();
   relayout();
   return true;
 }
-// opens a panel from its button: a message when the browser blocks the window
-function openFromButton(id: PanelId) {
-  if (!openPanel(id)) toast(T('The browser did not open a new window (pop-up windows are blocked here).'));
+// opens a part from its button: a message when the browser blocks the window
+function openFromButton(id: string) {
+  if (!openPart(id)) toast(T('The browser did not open a new window (pop-up windows are blocked here).'));
 }
-/** Brings a panel back from its window to its place in the page, and closes the window (its place kept to open it
+/** Brings a part back from its window to its place in the page, and closes the window (its place kept to open it
  *  again when the page itself is being left) */
-function returnPanel(id: PanelId) {
+function returnPart(id: string) {
   const w = windowOf(id);
   if (!w) return;
+  // (found before its window leaves the page)
+  const el = elOf(id);
   setWindow(id, null);
   if (!leaving) forget(id);
-  const el = $(id);
   addDocument(w.document, false);
-  el.classList.remove('popped');
-  document.adoptNode(el);
-  // (put in its place by the layout)
-  document.querySelector('main > .views')?.append(el);
+  moveBack(id, el);
   if (!w.closed) w.close();
   markReopen();
   relayout();
@@ -125,22 +186,24 @@ function returnPanel(id: PanelId) {
 
 // T: the names of the buttons of a separate window
 const WIN = { out: 'Open in a separate window', back: 'Return to the page' };
-// the buttons ⧉ (in the page: a new window) and ↩ (in the window: back to the page) of a panel; the panel back when
-// it is hidden in its window
-function addButtons(id: PanelId) {
+// the buttons ⧉ (in the page: a new window) and ↩ (in the window: back to the page) of a part; a panel back when it
+// is hidden in its window
+function addButtons(id: string) {
+  const el = elOf(id);
   for (const [cls, sign, title, act] of [
     ['pwin-out', '⧉', WIN.out, () => openFromButton(id)],
-    ['pwin-in', '↩', WIN.back, () => returnPanel(id)],
+    ['pwin-in', '↩', WIN.back, () => returnPart(id)],
   ] as const) {
     const b = Object.assign(document.createElement('button'), { type: 'button', className: `pside ${cls}` });
     b.textContent = sign;
     b.dataset.i18nTitle = title;
     b.addEventListener('click', act);
-    $(id).append(b);
+    el.append(b);
   }
+  if (isCard(id)) return;
   new MutationObserver(() => {
-    if (inWindow(id) && !isShown($(id))) returnPanel(id);
-  }).observe($(id), { attributes: true, attributeFilter: ['hidden', 'class'] });
+    if (inWindow(id) && !isShown(el)) returnPart(id);
+  }).observe(el, { attributes: true, attributeFilter: ['hidden', 'class'] });
 }
 
 // the windows open when the page was left, not open now
@@ -149,19 +212,24 @@ const pending = () => places().filter(p => !inWindow(p.id));
 const markReopen = () => ($('reopenWindows').hidden = !pending().length);
 // opens them again (a browser may open only one window per click: the rest wait for the next)
 function reopen() {
-  for (const p of pending().filter(q => isShown($(q.id))))
-    if (!openPanel(p.id, p)) {
+  for (const p of pending().filter(q => mayOpen(q.id)))
+    if (!openPart(p.id, p)) {
       toast(T('The browser did not open a new window (pop-up windows are blocked here).'));
       break;
     }
   markReopen();
 }
 
-/** Sets up the separate windows (once, at start-up, after the menus of the panels): the buttons of the panels, the
- *  item of the menu View settings, and the windows closed with the page; redraw draws the views again */
+/** Sets up the separate windows (once, at start-up, after the menus of the panels): the buttons of the panels and of
+ *  the sections of the settings, the item of the menu View settings, and the windows closed with the page; redraw
+ *  draws the views again */
 export function initPanelWindows(redraw: () => void) {
   draw = redraw;
-  for (const id of PANEL_IDS) addButtons(id);
+  for (const key of Object.keys(CARD_NAMES)) {
+    const c = document.querySelector<HTMLElement>(`#settings .scard[data-card="${key}"]`);
+    if (c) cards.set(`card-${key}`, c);
+  }
+  for (const id of [...PANEL_IDS, ...cards.keys()]) addButtons(id);
   applyI18n();
   $('reopenWindows').addEventListener('click', reopen);
   markReopen();
@@ -170,7 +238,7 @@ export function initPanelWindows(redraw: () => void) {
   addEventListener('pagehide', () => {
     leaving = true;
     for (const [id, w] of openWindows()) {
-      if (!w.closed) remember(id as PanelId, w);
+      if (!w.closed) remember(id, w);
       w.close();
     }
   });

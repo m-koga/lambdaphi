@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.15.0',
+    d: '2026-12-16',
+    en: [
+      'The sections of the settings panel (Plant, Controller, Reference, …) can be opened in pop-ups of their own too, by the ⧉ at their top right, as the panels: their inputs are the settings of the page. Each leaves a note in the settings panel, seen when it is chosen in System setup, with buttons to show its pop-up or bring it back.',
+    ],
+    ja: [
+      '設定パネルの区画（制御対象、制御器、参照入力など）も、右上の ⧉ で別のウィンドウに出せるようにした。そこでの入力はページの設定になる。設定パネルのその場所には、系の設定でその区画を選んだときに見える、ウィンドウを表示するボタンと元に戻すボタンを残す。',
+    ],
+  },
+  {
     v: '1.14.0',
     d: '2026-12-16',
     en: [

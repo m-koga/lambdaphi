@@ -60,3 +60,44 @@ test('the views keep one panel; the windows open when the page is left are opene
   await expect.poll(() => opened.length).toBeGreaterThan(0);
   await expect(opened[0].locator('section.card')).toBeVisible();
 });
+
+test('a section of the settings in a separate window: its inputs change the page; a note left in the settings panel', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  await open(page, '', 'one');
+  const [win] = await Promise.all([
+    page.context().waitForEvent('page'),
+    page.click('.scard[data-card="plant"] > .pwin-out'),
+  ]);
+  await expect(win.locator('#model')).toBeVisible();
+  // the note in the settings panel, where the section was
+  await expect(page.locator('#settings .pop-note[data-card="plant"]')).toBeVisible();
+  // its inputs are the settings of the page
+  const before = await page.evaluate(() => (globalThis as unknown as { S: { model: string } }).S.model);
+  await win.selectOption('#model', { index: 1 });
+  await expect
+    .poll(() => page.evaluate(() => (globalThis as unknown as { S: { model: string } }).S.model))
+    .not.toBe(before);
+  // another section chosen in the menu System setup: shown in the settings panel, the plant stays in its window
+  await page.click('#sysMenuBtn');
+  await page.click('#sysMenuList [data-card="controller"]');
+  await expect(page.locator('#settings .scard[data-card="controller"]')).toBeVisible();
+  await expect(page.locator('#settings .pop-note')).toBeHidden();
+  await expect(win.locator('#model')).toBeVisible();
+  // the plant chosen again: its note, whose button brings it back
+  await page.click('#sysMenuBtn');
+  await page.click('#sysMenuList [data-card="plant"]');
+  await page.click('#settings .pop-note button >> nth=1');
+  await expect.poll(() => win.isClosed()).toBe(true);
+  await expect(page.locator('#settings .scard[data-card="plant"] #model')).toBeVisible();
+  await expect(page.locator('#settings .pop-note')).toHaveCount(0);
+  // ↩ in its window too
+  const [w2] = await Promise.all([
+    page.context().waitForEvent('page'),
+    page.click('.scard[data-card="plant"] > .pwin-out'),
+  ]);
+  await w2.click('.scard > .pwin-in');
+  await expect.poll(() => w2.isClosed()).toBe(true);
+  await expect(page.locator('#settings .scard[data-card="plant"] #model')).toBeVisible();
+});

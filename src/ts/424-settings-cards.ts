@@ -26,9 +26,10 @@ function openCard(key: string) {
   if (setChoice('card', key)) showCard();
   reveal();
 }
-/** Shows the section of the settings an element is in (as a part of the block diagram does) */
+/** Shows the section of the settings an element is in (as a part of the block diagram does; a section in a separate
+ *  window: its note in the settings panel, 494-panel-windows.ts) */
 export function openCardOf(el: Element) {
-  const c = el.closest<HTMLElement>('#settings .scard');
+  const c = el.closest<HTMLElement>('.scard');
   if (c?.dataset.card) openCard(c.dataset.card);
 }
 

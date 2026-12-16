@@ -25,7 +25,7 @@ flowchart TD
   pagebasics -->|3| model
   pagebasics -->|4| computing
   page -->|52| basics
-  page -->|47| model
+  page -->|48| model
   page -->|62| computing
   page -->|62| pagebasics
   startup -->|1| basics
@@ -54,7 +54,7 @@ flowchart TD
 | `056-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 3 | 060 112 125 126 431 436 |
 | `057-panels.ts` | The panels of the views: one table |  | 8 | 060 112 115 121 125 411 426 448 490 492 494 |
 | `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 11 | 060 070 097 098 099 110 125 |
-| `059-kinds.ts` | The kinds of the settings and their names | 055 | 16 | 20 files |
+| `059-kinds.ts` | The kinds of the settings and their names | 055 | 16 | 21 files |
 | `060-state.ts` | The settings S, and the system they define | 030 040 050 054 055 056 057 058 059 | 12 | 55 files |
 
 ## computing (070–399)
@@ -114,7 +114,7 @@ flowchart TD
 | `421-sweep-view.ts` | The panel of the parameter sweep | 020 045 060 095 110 112 114 117 400 410 411 | 0 |  |
 | `422-settings-input.ts` | The settings panel: its inputs, connected to the settings S | 020 050 054 060 101 110 112 400 420 | 5 | 431 433 436 438 450 460 990 |
 | `423-mode-view.ts` | The panel of the modes: the free motion as a sum of modes | 020 030 040 045 060 095 102 110 116 400 410 411 | 0 |  |
-| `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 110 400 405 | 3 | 426 429 434 446 490 |
+| `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 110 400 405 | 3 | 426 429 434 446 490 494 |
 | `425-motion.ts` | The motion of the example systems, drawn at one time of their response | 015 020 045 050 070 410 | 2 | 435 |
 | `426-shown-panels.ts` | What the settings choose to show: the section of the settings and the panels | 057 060 400 424 | 1 | 440 |
 | `427-locus-view.ts` | The panel of the pole locus: the poles as a parameter changes | 020 030 045 060 095 110 112 114 400 410 411 | 0 |  |
@@ -142,7 +142,7 @@ flowchart TD
 | `489-phone-bar.ts` | The bar at the bottom of a smartphone: the settings or the views | 400 | 3 | 490 492 |
 | `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 060 115 121 400 406 424 488 489 | 3 | 494 990 |
 | `492-panel-menus.ts` | The menus of the panels: Plots to show, Analysis and design, View settings | 057 060 112 400 405 489 | 1 | 990 |
-| `494-panel-windows.ts` | Panels in separate windows (as in SigmaOmega) | 020 057 400 406 490 | 1 | 990 |
+| `494-panel-windows.ts` | Panels and sections of the settings in separate windows (as in SigmaOmega) | 020 057 059 400 406 424 490 | 1 | 990 |
 
 ## start-up (990–999, the page)
 

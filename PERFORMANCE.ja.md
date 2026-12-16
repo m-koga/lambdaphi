@@ -4,7 +4,7 @@
 
 [English](PERFORMANCE.md) | 日本語
 
-LambdaPhi はすべてをブラウザの中で、変更のたびに計算し直します。この文書は、それにかかる時間、測り方、限界を示し、手元の計算機やスマートフォンでどうなるかの目安にします。版 1.14.0 について書いています。[結果](#結果) の表はすべて `npm run performance -- --lang=ja`（`scripts/performance.ts`）が出力し、`tests/performance.test.ts` が変更のたびに計算が速いままであることを確かめます。
+LambdaPhi はすべてをブラウザの中で、変更のたびに計算し直します。この文書は、それにかかる時間、測り方、限界を示し、手元の計算機やスマートフォンでどうなるかの目安にします。版 1.15.0 について書いています。[結果](#結果) の表はすべて `npm run performance -- --lang=ja`（`scripts/performance.ts`）が出力し、`tests/performance.test.ts` が変更のたびに計算が速いままであることを確かめます。
 
 ## まとめ
 
