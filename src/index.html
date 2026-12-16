@@ -328,6 +328,19 @@
         <p class="note" data-i18n>The dominant pair −ζωn ± jωn√(1 − ζ²), and the other poles the control needs real, from 5 times farther. “From the design specifications” finds ζ from the overshoot and ωn from the settling time written there.</p>
       </div>
     </section>
+    <section class="card" id="sweepPanel">
+      <div class="h2row"><h2 data-i18n>Parameter sweep</h2>
+        <span class="axes"><label><span data-i18n>Show</span> <select id="sweepVar"></select></label></span>
+      </div>
+      <div class="taskctl">
+        <label class="row"><span data-i18n>Parameter</span><select id="sweepParam"></select></label>
+        <label class="row sweep-vals"><span data-i18n>Values</span><input id="sweepVals" type="text" spellcheck="false"></label>
+      </div>
+      <canvas id="sweepPlot" class="plot"></canvas>
+      <div class="legend" id="sweepLegend"></div>
+      <div id="sweepTable"></div>
+      <p class="note" data-i18n>Up to 8 values of one parameter, separated by commas: the gain K × k and the weight R × ρ of LQR as factors of the values now, a parameter of the example model as its value. The settings are run for each value: the responses drawn together, and a table of the poles, the stability, the overshoot and settling time (of the response the design specifications are measured on), the largest |u| and the specifications. Click a row to put its value in the settings.</p>
+    </section>
     <section class="card" id="tfPanel">
       <div class="h2row"><h2 data-i18n>Transfer function</h2>
         <span class="axes"><label id="tfInRow"><span data-i18n>From input</span> <select id="tfIn"></select></label>

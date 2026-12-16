@@ -13,6 +13,8 @@ import { openCardOf } from './424-settings-cards.ts';
 import { drawDominant, initDominant } from './428-dominant-view.ts';
 import { drawLocus, initLocus } from './427-locus-view.ts';
 import { drawModes, initModes } from './423-mode-view.ts';
+import { drawSweep, initSweep } from './421-sweep-view.ts';
+import { fillSettings } from './422-settings-input.ts';
 import type { PanelId } from './057-panels.ts';
 
 /** The limits of the specifications drawn on the plots: on the time response (of a servo) and on the poles */
@@ -46,22 +48,27 @@ function drawSpecs(r: Result | null) {
 }
 
 /** The drawings of the panels of the design from the results (null: the settings have an error): the design
- *  specifications, the dominant poles (428-dominant-view.ts), the pole locus (427-locus-view.ts) and the modes
- *  (423-mode-view.ts) */
+ *  specifications, the dominant poles (428-dominant-view.ts), the pole locus (427-locus-view.ts), the modes
+ *  (423-mode-view.ts) and the parameter sweep (421-sweep-view.ts) */
 export const DESIGN_DRAW: Partial<Record<PanelId, (r: Result | null) => void>> = {
   specPanel: drawSpecs,
   dominantPanel: drawDominant,
   locusPanel: r => drawLocus(!!r),
   modePanel: drawModes,
+  sweepPanel: r => drawSweep(!!r, r?.sys.outputs, r?.sys.inputs),
 };
 
 /** Sets up the panels of the design: the button that opens the section Design specifications of the settings, the
- *  panels of the dominant poles (428-dominant-view.ts), of the pole locus (427-locus-view.ts) and of the modes (423-mode-view.ts); change: what to do
+ *  panels of the dominant poles (428-dominant-view.ts), of the pole locus (427-locus-view.ts), of the modes (423-mode-view.ts) and of the sweep (421-sweep-view.ts); change: what to do
  *  after the settings change */
 export function initSpecs(change: () => void) {
   initDominant(change);
   initLocus(change);
   initModes(change);
+  initSweep(() => {
+    fillSettings();
+    change();
+  }, change);
   $('specEdit').addEventListener('click', () => {
     const card = document.querySelector<HTMLElement>('.scard[data-card="spec"]');
     if (card) openCardOf(card);

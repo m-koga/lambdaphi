@@ -209,3 +209,24 @@ table.tfm td {
 .modes td button {
   white-space: nowrap;
 }
+
+/* The table of the parameter sweep: a row clicked puts its value in the settings */
+.sweep .swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 2px;
+}
+.sweep td {
+  padding: 3px 12px 3px 0;
+}
+.sweep tr.pick {
+  cursor: pointer;
+}
+.sweep tr.pick:hover {
+  background: var(--hover, #eef3fb);
+}
+.sweep-vals input {
+  width: 14em;
+}

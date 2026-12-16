@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.6.0** (2026-12-16)
+**Version 1.7.0** (2026-12-16)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -52,6 +52,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [6.8 Design specifications](#68-design-specifications)
   - [6.9 Dominant poles (second-order approximation)](#69-dominant-poles-second-order-approximation)
   - [6.10 Pole locus as a parameter changes](#610-pole-locus-as-a-parameter-changes)
+  - [6.11 Parameter sweep](#611-parameter-sweep)
 - [7. Writing the inputs: a summary](#7-writing-the-inputs-a-summary)
 - [8. Design tasks and self-check exercises](#8-design-tasks-and-self-check-exercises)
   - [8.1 The kinds of task](#81-the-kinds-of-task)
@@ -105,7 +106,7 @@ The header has the name, the choice of the language (日本語, English) and the
 | **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Reset to defaults** (puts every setting back to its first value) |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation, design specifications) (3.2) |
 | **Exercises** | a menu: chooses a kind of **Design task** (four), a kind of **Self-check exercise** (seven) or **None (no exercise)**; a design task sets its plant and conditions (the control is removed) and shows the panel **Design task**; a self-check exercise shows the panel **Self-check exercise** (Chapter 8) |
-| **Analysis and design** | chooses the panels of analysis and design: **Stability (poles)**, **Modes (eigenmodes)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Pole locus as a parameter changes**, **Dominant poles (second-order approximation)** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
+| **Analysis and design** | chooses the panels of analysis and design: **Stability (poles)**, **Modes (eigenmodes)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Pole locus as a parameter changes**, **Dominant poles (second-order approximation)**, **Parameter sweep** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
 | **Plots to show** | chooses the other panels shown (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones; a design task chosen in **Exercises** shows **Design task** too |
 | **View settings** | a menu: **Reset the layout** (puts the arrangement and the sizes of the panels and the width of the settings back as they were at first) (3.4) |
 | **Help** | opens this manual |
@@ -124,6 +125,7 @@ The panels on the right; some appear with the features that use them.
 | **Self-check exercise n: …** | the number of a self-check exercise, its problem, the entries of the answers, Check, the steps, Try it in the simulator (8.5) |
 | **Design specifications** | each design specification with its value and ✓ or ✗, and whether all are met (6.8) |
 | **Pole locus** | the poles as a parameter goes from 1/100 to 100 times its value, the value pointed at, a click puts it in the settings (6.10) |
+| **Parameter sweep** | the responses for each value of one parameter drawn together, a table of the poles, stability, overshoot, settling time, largest \|u\| and specifications; a row clicked puts its value in the settings (6.11) |
 | **Dominant poles (second-order approximation)** | the dominant poles, the measures of the formulas and of the response, whether the approximation holds, the poles from ζ and ωn (6.9) |
 | **Time response** | the states, outputs and inputs against time; the boxes above choose which are drawn |
 | **Animation** | a picture of the example system moving; **Play** and the slider move the time |
@@ -310,6 +312,12 @@ The panel **Analysis and design › Pole locus as a parameter changes** draws as
 - a parameter of the example model: the controller kept and the plant's parameter changed (how robust the design is)
 
 Point at the locus to read the value (the factor) and its poles below the plot; click to put the value in the settings (K × k as K with **Enter K**, R × ρ as R, a parameter of the model as its value). With digital control, the poles in the s-plane of the continuous-time design are drawn.
+
+### 6.11 Parameter sweep
+
+The panel **Analysis and design › Parameter sweep** gives one parameter up to 8 values and runs the settings for each to compare them (the counterpart of SigmaOmega's parameter sweep). **Parameter** offers those of the pole locus (6.10): write in **Values**, separated by commas, the factors of **Gain K × k** and **Weight R × ρ (LQR)** (of the values now), or the values of a parameter of the example model (at first 0.5, 1, 2 and 4 times the value now).
+
+The plot draws the time response of the output or input chosen in **Show** for every value in its colour; the table gives for each value the poles, the stability, the overshoot and settling time (of the response the design specifications are measured on, 6.8), the largest |u| and whether all the specifications are met (✓/✗; — when none is set). The row of the value now is marked (now). Click a row to put its value in the settings (as a click on the pole locus). The parameter and the values belong to the panel: they are not saved in the settings or links.
 
 ## 7. Writing the inputs: a summary
 

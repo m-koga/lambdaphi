@@ -43,6 +43,7 @@ const inPageOrder = () => ({
     ['dominantPanel'],
     ['locusPanel'],
     ['modePanel'],
+    ['sweepPanel'],
   ] as PanelId[][],
 });
 

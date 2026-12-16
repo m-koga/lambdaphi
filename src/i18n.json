@@ -1339,5 +1339,44 @@
   },
   "Mode {k}": {
     "ja": "モード {k}"
+  },
+  "Parameter sweep": {
+    "ja": "パラメータの掃引"
+  },
+  "Values": {
+    "ja": "値"
+  },
+  "Stability": {
+    "ja": "安定性"
+  },
+  "Specs": {
+    "ja": "仕様"
+  },
+  "Click to use this value": {
+    "ja": "クリックでこの値を使う"
+  },
+  "(now)": {
+    "ja": "（今）"
+  },
+  "stable": {
+    "ja": "安定"
+  },
+  "marginal": {
+    "ja": "安定限界"
+  },
+  "unstable": {
+    "ja": "不安定"
+  },
+  "The settings have an error at this value.": {
+    "ja": "この値では設定に誤りがある．"
+  },
+  "No parameter to sweep for these settings.": {
+    "ja": "この設定には掃引するパラメータがない．"
+  },
+  "Write the values, separated by commas.": {
+    "ja": "値をコンマで区切って入れる．"
+  },
+  "Up to 8 values of one parameter, separated by commas: the gain K × k and the weight R × ρ of LQR as factors of the values now, a parameter of the example model as its value. The settings are run for each value: the responses drawn together, and a table of the poles, the stability, the overshoot and settling time (of the response the design specifications are measured on), the largest |u| and the specifications. Click a row to put its value in the settings.": {
+    "ja": "1 つのパラメータの値をコンマで区切って最大 8 個入れる．ゲイン K × k と LQR の重み R × ρ は今の値の倍率，例の系のパラメータはその値．値ごとに設定を実行し，応答を重ねて描き，極，安定性，行き過ぎ量と整定時間（設計仕様を測る応答），|u| の最大値，設計仕様を表にする．行をクリックするとその値を設定に入れる．"
   }
 }

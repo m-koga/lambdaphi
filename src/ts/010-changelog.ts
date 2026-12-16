@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.7.0',
+    d: '2026-12-16',
+    en: [
+      'Parameter sweep, a panel of Analysis and design (as the parameter sweep of SigmaOmega): up to 8 values of one parameter — the gain K × k or the weight R × ρ of LQR as factors of the values now, or a parameter of the example model as its value — and the settings run for each. The time responses of an output or an input are drawn together in the colours of the values, and a table gives for each value the poles, the stability, the overshoot and settling time, the largest |u| and whether the design specifications are met. A row clicked puts its value in the settings.',
+    ],
+    ja: [
+      '「パラメータの掃引」の区画（「解析・設計」。SigmaOmega のパラメータの掃引にあたる）：1 つのパラメータ（今の値の倍率としてのゲイン K × k と LQR の重み R × ρ，または例の系のパラメータの値）に最大 8 個の値を与え，値ごとに設定を実行する。出力か入力の時間応答を値ごとの色で重ねて描き，値ごとの極，安定性，行き過ぎ量と整定時間，|u| の最大値，設計仕様を満たすかを表にする。行をクリックするとその値を設定に入れる。',
+    ],
+  },
+  {
     v: '1.6.0',
     d: '2026-12-16',
     en: [

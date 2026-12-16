@@ -50,6 +50,7 @@ export const PANELS = {
     analysis: 'Dominant poles (second-order approximation)',
     min: 240,
   },
+  sweepPanel: { name: 'Parameter sweep', analysis: 'Parameter sweep', min: 260 },
   tfPanel: { name: 'Transfer function', min: 140 },
   sysPanel: { name: 'State equation', min: 140, first: true },
 } satisfies Record<string, PanelDef>;

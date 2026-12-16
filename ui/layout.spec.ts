@@ -161,6 +161,7 @@ test('the menus Plots to show and Analysis and design: the time response, the bl
     '設計仕様',
     'パラメータを変えたときの極の軌跡',
     '代表極による 2 次系近似',
+    'パラメータの掃引',
   ]);
   await page.click('#analysisMenuList [data-panel="eigPanel"]');
   await expect(page.locator('#analysisMenuList [data-panel="eigPanel"]')).toHaveAttribute('aria-checked', 'true');
