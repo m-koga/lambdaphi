@@ -15,7 +15,7 @@ import { setParam } from './112-settings-actions.ts';
 import { type Locus, locusChange, locusOf, type LocusParam, locusParams } from './114-locus.ts';
 import { $, esc } from './400-dom.ts';
 import { drawPlot, frameOf } from './410-plot.ts';
-import { fillSettings } from './422-settings-input.ts';
+import { addView, type ViewContext } from './411-panel-views.ts';
 
 // the dots from pale (small factors) to dark (large ones), the poles now, and the point pointed at
 const SHADES = ['#a9c8f2', '#6f9fe0', '#2f6cc4', '#123f80'];
@@ -64,8 +64,8 @@ function nearest(l: Locus, e: MouseEvent): number {
 const factorText = (f: number) =>
   chosen === 'gain' ? `k = ${fmt(f)}` : chosen === 'rho' ? `ρ = ${fmt(f)}` : `× ${fmt(f)}`;
 
-/** Draws the panel of the pole locus (r: null when the settings have an error; nothing while the panel is hidden) */
-export function drawLocus(ok: boolean) {
+// the panel of the pole locus (ok: the settings have no error; nothing while the panel is hidden)
+function drawLocus(ok: boolean) {
   const panel = $('locusPanel');
   if (panel.classList.contains('off') || panel.hidden) return;
   const params = locusParams(S),
@@ -83,8 +83,8 @@ export function drawLocus(ok: boolean) {
   $('locusInfo').textContent = `${T('Now')}${T(': ')}${polesText(shown.now)}`;
 }
 
-/** Sets up the choice of the parameter and the pointer on the locus; change: what to do after the settings change */
-export function initLocus(change: () => void) {
+// the choice of the parameter and the pointer on the locus
+function initLocus({ apply }: ViewContext) {
   $('locusParam').addEventListener('change', () => {
     chosen = $<HTMLSelectElement>('locusParam').value as LocusParam;
     drawLocus(true);
@@ -110,7 +110,8 @@ export function initLocus(change: () => void) {
       setText('K', c.K);
     } else if ('R' in c) setText('R', c.R);
     else setParam(c.sym, c.value);
-    fillSettings();
-    change();
+    apply();
   });
 }
+
+addView('locusPanel', { draw: r => drawLocus(!!r), init: initLocus });

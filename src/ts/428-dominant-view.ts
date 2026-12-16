@@ -7,7 +7,7 @@
    design specifications), and a button that places them. */
 import { T } from './020-i18n.ts';
 import { S } from './060-state.ts';
-import { fmt } from './080-scenario.ts';
+import { fmtValue } from './080-scenario.ts';
 import { polesText } from './095-feedback.ts';
 import type { Result } from './102-results.ts';
 import { polesOf, responseOf } from './109-specs.ts';
@@ -15,10 +15,10 @@ import { setChoice, setText } from './110-settings-changes.ts';
 import { approxStep, designPoles, dominantOf, fromSpecs, holds, predicted } from './113-dominant.ts';
 import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
-import { fillSettings } from './422-settings-input.ts';
+import { addView, type ViewContext } from './411-panel-views.ts';
 
 // a value, or — when there is none
-const val = (x: number) => (Number.isFinite(x) ? fmt(x) : '—');
+const val = (x: number) => fmtValue(x);
 const num = (id: 'domZeta' | 'domWn') => Number($<HTMLInputElement>(id).value);
 
 // the table of the measures: the formulas beside the response
@@ -40,8 +40,8 @@ function table(
   );
 }
 
-/** Draws the panel of the dominant poles (r: null when the settings have an error) */
-export function drawDominant(r: Result | null) {
+// the panel of the dominant poles (r: null when the settings have an error)
+function drawDominant(r: Result | null) {
   drawDesign();
   const ps = r && polesOf(r),
     d = ps && dominantOf(ps);
@@ -93,8 +93,8 @@ function drawDesign() {
   ($('domUse') as HTMLButtonElement).disabled = !ps;
 }
 
-/** Sets up the inputs and the buttons of the panel; change: what to do after the settings change */
-export function initDominant(change: () => void) {
+// the inputs and the buttons of the panel
+function initDominant({ apply }: ViewContext) {
   for (const id of ['domZeta', 'domWn'] as const) $(id).addEventListener('input', drawDesign);
   $('domFromSpec').addEventListener('click', () => {
     const z = fromSpecs(S.spec.overshoot, S.spec.settling);
@@ -113,7 +113,8 @@ export function initDominant(change: () => void) {
     if (S.control === 'none') setChoice('control', 'statefb');
     setChoice('gainBy', 'poles');
     setText('poles', polesText(ps));
-    fillSettings();
-    change();
+    apply();
   });
 }
+
+addView('dominantPanel', { draw: drawDominant, init: initDominant });

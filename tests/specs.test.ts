@@ -3,18 +3,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { applySettings, defaultSettings, type Settings } from '../src/ts/060-state.ts';
-import { runSettings } from '../src/ts/100-run.ts';
-import { resultOf } from '../src/ts/102-results.ts';
-import { specChecks, specRegion, timeGuides } from '../src/ts/109-specs.ts';
+import { specChecks, specLimits } from '../src/ts/109-specs.ts';
+
+const timeGuides = (r: Parameters<typeof specLimits>[0], st: Settings) => specLimits(r, st).guides;
 import { NUMBER_SETTINGS, setNumber } from '../src/ts/110-settings-changes.ts';
+import { runWith as run } from './helpers.ts';
 
 const NONE = { overshoot: NaN, rise: NaN, settling: NaN, error: NaN, umax: NaN, zeta: NaN, sigma: NaN };
-// settings from the defaults with these changes, and their results
-function run(c: Partial<Settings>) {
-  const st = defaultSettings();
-  applySettings({ ...st, ...c }, st);
-  return { st, r: resultOf(runSettings(st), st)! };
-}
 // the matrices of a second-order system ẍ + 2ζωn ẋ + ωn² x = ωn² u, ζ = 0.3, ωn = 2
 const SECOND = { model: 'custom' as const, A: '[0 1; -4 -1.2]', B: '[0; 4]', C: '[1 0]', D: '[0]' };
 
@@ -42,7 +37,7 @@ test('the step response and the poles of a second-order system against the formu
   assert.equal(c.zeta.ok, true);
   assert.ok(Math.abs(c.sigma.value - 0.6) < 1e-9);
   assert.equal(c.sigma.ok, false);
-  assert.deepEqual(specRegion(st), { zeta: 0.25, sigma: 1 });
+  assert.deepEqual(specLimits(r, st).region, { zeta: 0.25, sigma: 1 });
   // the step response of the closed loop when there is a control: faster poles meet σ
   const fb = run({
     ...SECOND,

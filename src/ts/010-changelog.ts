@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.12.2',
+    d: '2026-12-16',
+    en: [
+      'Development: maintainability. The panels drawn from the results alone (design specifications, dominant poles, pole locus, modes, frequency response, parameter sweep) register their views in one table (411-panel-views.ts), so that the drawing of the panels and the start-up no longer name each of them and 429-spec-view.ts holds only its own panel; the limits of the specifications drawn on the plots are computed in 109-specs.ts. A measured value or — is written by one function (fmtValue); the colours of the rows of the modes and of the sweep share one style; the tests share their settings and runs (tests/helpers.ts).',
+    ],
+    ja: [
+      '開発：保守性の改善。結果だけで描く区画（設計仕様、代表極、極の軌跡、モード、周波数応答、パラメータの掃引）は 1 つの表（411-panel-views.ts）にビューを登録し、区画の描画と起動がそれぞれの名前を知らなくてよくし、429-spec-view.ts は自分の区画だけをもつようにした。図に描く設計仕様の限界は 109-specs.ts で計算する。測った値か — を書くのを 1 つの関数（fmtValue）にし、モードと掃引の行の色のスタイルを 1 つにし、テストの設定と実行の準備を共通にした（tests/helpers.ts）。',
+    ],
+  },
+  {
     v: '1.12.1',
     d: '2026-12-16',
     en: [

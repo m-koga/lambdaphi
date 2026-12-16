@@ -11,6 +11,7 @@ import type { Result } from './102-results.ts';
 import { type Bode, BODE_NAMES, type BodeKind, bodeKinds, bodeOf } from './119-frequency.ts';
 import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
+import { addView, type ViewContext } from './411-panel-views.ts';
 
 // what the plot is of (kept while the settings offer it)
 let chosen: BodeKind = 'plant';
@@ -73,8 +74,8 @@ function info(b: Bode | null, r: Result) {
   return table + notes.map(n => `<p class="note">${esc(n)}</p>`).join('');
 }
 
-/** Draws the panel of the frequency response (r: null when the settings have an error; nothing while it is hidden) */
-export function drawBode(r: Result | null) {
+// the panel of the frequency response (r: null when the settings have an error; nothing while it is hidden)
+function drawBode(r: Result | null) {
   const panel = $('bodePanel');
   if (panel.classList.contains('off') || panel.hidden) return;
   if (!r) {
@@ -95,10 +96,12 @@ export function drawBode(r: Result | null) {
   $('bodeInfo').innerHTML = info(b, r);
 }
 
-/** Sets up the choice of what the plot is of; change: what draws the page again */
-export function initBode(change: () => void) {
+// the choice of what the plot is of
+function initBode({ change }: ViewContext) {
   $('bodeKind').addEventListener('change', () => {
     chosen = $<HTMLSelectElement>('bodeKind').value as BodeKind;
     change();
   });
 }
+
+addView('bodePanel', { draw: drawBode, init: initBode });

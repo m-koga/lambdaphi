@@ -3,7 +3,8 @@
 /* ================= The drawing of each panel from the run of the settings and its results =================
    A table (DRAW) of what each panel draws; a panel the settings do not use hides itself, and when the settings have
    an error the views are emptied and the panels that need a system hidden. A new panel (an entry of PANELS,
-   057-panels.ts) adds its drawing here. update() (440-update.ts) calls drawPanels after every change; the block
+   057-panels.ts) adds its drawing here, or, when it needs only the results, registers its view in a file of its own
+   (411-panel-views.ts). update() (440-update.ts) calls drawPanels after every change; the block
    diagram is drawn before, whatever the errors. */
 import { PANEL_IDS, type PanelId } from './057-panels.ts';
 import { S } from './060-state.ts';
@@ -16,7 +17,8 @@ import { clearViews, drawEigs, drawPhase, drawSystem, drawTime } from './430-vie
 import { setMotion } from './435-animation.ts';
 import { drawTask } from './437-task-view.ts';
 import { drawQuiz } from './431-quiz-view.ts';
-import { DESIGN_DRAW, specLimits } from './429-spec-view.ts';
+import { specLimits } from './109-specs.ts';
+import { drawView, emptyViews } from './411-panel-views.ts';
 import { drawCo, drawTf } from './438-analysis-views.ts';
 
 // the views when the settings have an error: emptied, and the panels that need a system hidden
@@ -28,7 +30,7 @@ function showNothing() {
   $('coPanel').hidden = true;
   drawTask();
   drawQuiz();
-  for (const f of Object.values(DESIGN_DRAW)) f(null);
+  emptyViews();
 }
 
 // what each panel draws from the run of the settings and its results (when the settings have no error)
@@ -46,7 +48,7 @@ const DRAW: Partial<Record<PanelId, Drawing>> = {
       run.sim!.actServo,
       r.time.ks,
       r.time.continuous,
-      specLimits(r).guides,
+      specLimits(r, S).guides,
     ),
   motionPanel: (_run, r) => setMotion(S.model, S.params[S.model] ?? {}, r.response, r.nonlinear ?? undefined),
   phasePanel: (run, r) => {
@@ -64,14 +66,8 @@ const DRAW: Partial<Record<PanelId, Drawing>> = {
   },
   eigPanel: (_run, r) =>
     r.dig
-      ? drawEigs(r.eigs, null, null, null, specLimits(r).region)
-      : drawEigs(r.eigs, r.closedEigs, r.obsEigs, r.loopEigs, specLimits(r).region),
-  specPanel: (_run, r) => DESIGN_DRAW.specPanel!(r),
-  dominantPanel: (_run, r) => DESIGN_DRAW.dominantPanel!(r),
-  locusPanel: (_run, r) => DESIGN_DRAW.locusPanel!(r),
-  modePanel: (_run, r) => DESIGN_DRAW.modePanel!(r),
-  bodePanel: (_run, r) => DESIGN_DRAW.bodePanel!(r),
-  sweepPanel: (_run, r) => DESIGN_DRAW.sweepPanel!(r),
+      ? drawEigs(r.eigs, null, null, null, specLimits(r, S).region)
+      : drawEigs(r.eigs, r.closedEigs, r.obsEigs, r.loopEigs, specLimits(r, S).region),
   coPanel: (_run, r) => {
     $('coPanel').hidden = false;
     drawCo(r.sys, r.eigs);
@@ -104,5 +100,6 @@ export function drawPanels(run: Run, r: Result | null) {
   $('obsPanel').hidden = !ob || !!dg;
   $('dtPanel').hidden = !dg;
   if (!r || !run.sim) return showNothing();
-  for (const id of PANEL_IDS) DRAW[id]?.(run, r);
+  // the panels of this table, then those that registered their view (411-panel-views.ts)
+  for (const id of PANEL_IDS) if (!drawView(id, r)) DRAW[id]?.(run, r);
 }

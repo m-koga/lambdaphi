@@ -10,7 +10,7 @@ import { charPoly, fromRoots } from './055-poly.ts';
 import type { InputError } from './040-parser.ts';
 import type { Settings, System } from './060-state.ts';
 import type { Response } from './070-response.ts';
-import { fmt } from './080-scenario.ts';
+import { fmt, fmtValue } from './080-scenario.ts';
 import { transferFunction } from './090-analysis.ts';
 import type { Servo, ServoMeasures } from './097-servo.ts';
 import { controllerSystem, type Observer, type ObserverResponse } from './098-observer.ts';
@@ -85,7 +85,7 @@ function drawServo(
       : s.mode === 'precomp'
         ? `<tr><th>N</th><td colspan="2">${fmt(s.N!)}</td></tr>`
         : `<tr><th>k<sub>I</sub> = −k<sub>z</sub></th><td colspan="2">${fmt(-s.kz!)}</td></tr>`,
-    cell = (v: number, unit = '') => (Number.isFinite(v) ? `${fmt(v)}${unit}` : '—'),
+    cell = (v: number, unit = '') => fmtValue(v, 4, unit),
     check = (v: number, lim: number) =>
       Number.isFinite(lim) ? (Number.isFinite(v) && v <= lim ? ' <b class="ok">✓</b>' : ' <b class="ng">✗</b>') : '',
     row = (name: string, f: (x: ServoMeasures) => number, lim = NaN, unit = '') =>

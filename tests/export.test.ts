@@ -2,18 +2,10 @@
 // Copyright 2026 Masanobu Koga
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applySettings, defaultSettings, type Settings } from '../src/ts/060-state.ts';
-import { runSettings } from '../src/ts/100-run.ts';
-import { resultOf } from '../src/ts/102-results.ts';
 import { matricesText, polesCSV, timeCSV } from '../src/ts/118-export.ts';
+import { runWith as run, SECOND_ORDER } from './helpers.ts';
 
-// settings from the defaults with these changes, and their results
-function run(c: Partial<Settings>) {
-  const st = defaultSettings();
-  applySettings({ ...st, ...c }, st);
-  return { st, r: resultOf(runSettings(st), st)! };
-}
-const SECOND = { model: 'custom' as const, A: '[0 1; -2 -3]', B: '[0; 1]', C: '[1 0]', D: '[0]', x0: '[1 0]' };
+const SECOND = { ...SECOND_ORDER, x0: '[1 0]' };
 // the lines of a CSV text, split into fields
 const lines = (text: string) =>
   text

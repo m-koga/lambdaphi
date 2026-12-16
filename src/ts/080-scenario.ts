@@ -56,6 +56,8 @@ export function fmt(x: number, sig = 4): string {
   if (a >= 1e5 || a < 1e-3) return x.toExponential(sig - 1).replace(/\.?0+e/, 'e');
   return String(Number(x.toPrecision(sig)));
 }
+/** A measured value with its unit, or — when there is none (NaN: not measured) */
+export const fmtValue = (x: number, sig = 4, unit = ''): string => (Number.isFinite(x) ? `${fmt(x, sig)}${unit}` : '—');
 /** A complex number a ± bj */
 export const fmtComplex = (re: number, im: number, sig = 4): string =>
   Math.abs(im) < 1e-12 ? fmt(re, sig) : `${fmt(re, sig)} ${im < 0 ? '−' : '+'} ${fmt(Math.abs(im), sig)}j`;

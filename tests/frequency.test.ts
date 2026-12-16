@@ -3,19 +3,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { type Complex, eig } from '../src/ts/030-matrix.ts';
-import { applySettings, defaultSettings, type Settings } from '../src/ts/060-state.ts';
+import { type Settings } from '../src/ts/060-state.ts';
 import { augmented } from '../src/ts/097-servo.ts';
 import { controllerSystem } from '../src/ts/098-observer.ts';
-import { runSettings } from '../src/ts/100-run.ts';
-import { resultOf } from '../src/ts/102-results.ts';
 import { bodeKinds, bodeOf, frequencies, marginsOf } from '../src/ts/119-frequency.ts';
+import { runWith as run, SECOND_ORDER as SECOND } from './helpers.ts';
 
-// settings from the defaults with these changes, and their results
-function run(c: Partial<Settings>) {
-  const st = defaultSettings();
-  applySettings({ ...st, ...c }, st);
-  return { st, r: resultOf(runSettings(st), st)! };
-}
 // the value of a plot at ω (linear interpolation in log ω)
 function valueAt(w: number[], v: number[], x: number) {
   const k = w.findIndex(u => u >= x);
@@ -67,7 +60,6 @@ test('the margins of a loop read from its plot: K/(s(s+1)(s+2)) with K = 2', () 
   assert.ok(m.pm > 0 && m.pm < 90 && m.wgc > 0.5 && m.wgc < 1.2);
 });
 
-const SECOND = { model: 'custom' as const, A: '[0 1; -2 -3]', B: '[0; 1]', C: '[1 0]', D: '[0]' };
 // |1 + L(jω)| against the product of |jω − λ| of the closed loop over that of the open loop
 function checkReturnDifference(r: ReturnType<typeof run>['r'], st: Settings, cl: Complex[], ol: Complex[]) {
   const b = bodeOf(r, st, 'loop')!;

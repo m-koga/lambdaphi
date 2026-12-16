@@ -15,7 +15,7 @@ import { setText } from './110-settings-changes.ts';
 import { type Mode, modeMotion, modesOf, modeSystemOf } from './116-modes.ts';
 import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
-import { fillSettings } from './422-settings-input.ts';
+import { addView, type ViewContext } from './411-panel-views.ts';
 
 // the variable drawn ('x:i' a state, 'y:j' an output) and the eigenvectors of the rows (for the buttons)
 let shown = 'x:0';
@@ -79,8 +79,8 @@ function motionText(r: Result, closed: boolean, plain: boolean) {
   return `<p>${esc(what + extra)}</p>`;
 }
 
-/** Draws the panel of the modes (r: null when the settings have an error) */
-export function drawModes(r: Result | null) {
+// the panel of the modes (r: null when the settings have an error)
+function drawModes(r: Result | null) {
   const empty = () => drawPlot($<HTMLCanvasElement>('modePlot'), { xLabel: T('Time t (s)'), yLabel: '' });
   $('modeLegend').innerHTML = '';
   vectors = [];
@@ -134,8 +134,8 @@ export function drawModes(r: Result | null) {
       .join('');
 }
 
-/** Sets up the choice of the variable and the buttons x(0) = v; change: what to do after the settings change */
-export function initModes(change: () => void) {
+// the choice of the variable and the buttons x(0) = v
+function initModes({ change, apply }: ViewContext) {
   $('modeVar').addEventListener('change', () => {
     shown = $<HTMLSelectElement>('modeVar').value;
     change();
@@ -145,7 +145,8 @@ export function initModes(change: () => void) {
       v = b && vectors[Number(b.dataset.mode)];
     if (!v) return;
     setText('x0', matrixText([v]));
-    fillSettings();
-    change();
+    apply();
   });
 }
+
+addView('modePanel', { draw: drawModes, init: initModes });

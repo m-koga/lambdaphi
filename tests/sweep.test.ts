@@ -2,16 +2,8 @@
 // Copyright 2026 Masanobu Koga
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applySettings, defaultSettings, type Settings } from '../src/ts/060-state.ts';
 import { parseSweep, sweepDefaults, sweepNow, sweepOf } from '../src/ts/117-sweep.ts';
-
-// settings from the defaults with these changes
-function settings(c: Partial<Settings>) {
-  const st = defaultSettings();
-  applySettings({ ...st, ...c }, st);
-  return st;
-}
-const SECOND = { model: 'custom' as const, A: '[0 1; -2 -3]', B: '[0; 1]', C: '[1 0]', D: '[0]' };
+import { settingsWith as settings, SECOND_ORDER as SECOND } from './helpers.ts';
 
 test('the values of a sweep: written with commas or spaces, different, at most 8, a factor positive', () => {
   assert.deepEqual(parseSweep('1, 2 2; 3，4', 'gain'), [1, 2, 3, 4]);

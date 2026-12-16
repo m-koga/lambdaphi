@@ -3,10 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { eigenvector, expm, type Mat, mulVec, scale } from '../src/ts/030-matrix.ts';
-import { applySettings, defaultSettings, type Settings } from '../src/ts/060-state.ts';
-import { runSettings } from '../src/ts/100-run.ts';
-import { resultOf } from '../src/ts/102-results.ts';
 import { modeMotion, modesOf, modeSystemOf } from '../src/ts/116-modes.ts';
+import { runWith as run } from './helpers.ts';
 
 // the sum of the modes at the time t against e^{Ft} x(0)
 function checkSum(F: Mat, x0: number[], times = [0, 0.3, 1, 2.5]) {
@@ -94,13 +92,6 @@ test('a repeated eigenvalue: its independent eigenvectors used, a Jordan block r
   );
   assert.equal(jordan.ok, false);
 });
-
-// settings from the defaults with these changes, and their results
-function run(c: Partial<Settings>) {
-  const st = defaultSettings();
-  applySettings({ ...st, ...c }, st);
-  return { st, r: resultOf(runSettings(st), st)! };
-}
 
 test('the matrix of the free motion: A, A − BK, or the loop with the integrator (z(0) = 0)', () => {
   const plain = { model: 'custom' as const, A: '[0 1; -2 -3]', B: '[0; 1]', C: '[1 0]', D: '[0]', x0: '[1 0]' };

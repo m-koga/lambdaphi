@@ -4,14 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { type Complex, eig } from '../src/ts/030-matrix.ts';
 import { parseMatrix } from '../src/ts/040-parser.ts';
-import { applySettings, defaultSettings, type Settings, systemOf } from '../src/ts/060-state.ts';
+import { systemOf } from '../src/ts/060-state.ts';
 import { locusChange, locusOf, locusParams } from '../src/ts/114-locus.ts';
+import { settingsWith as settings } from './helpers.ts';
 
-function settings(c: Partial<Settings>) {
-  const st = defaultSettings();
-  applySettings({ ...st, ...c }, st);
-  return st;
-}
 const sorted = (ps: Complex[]) => ps.map(p => [p.re, p.im]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 const near = (a: Complex[], b: Complex[], tol: number) =>
   sorted(a).every((p, i) => Math.hypot(p[0] - sorted(b)[i][0], p[1] - sorted(b)[i][1]) < tol);

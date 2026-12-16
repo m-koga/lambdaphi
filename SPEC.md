@@ -4,7 +4,7 @@
 
 English | [日本語](SPEC.ja.md)
 
-LambdaPhi (State-Space Control Simulator) is teaching software for modern (state-space) control that runs entirely in the browser. When you enter a state equation, or choose an example system, and a controller, the time response, the eigenvalues and the analyses are computed and drawn again at once. It is the sister app of SigmaOmega (classical control) and is built on the same principles. This document describes version 1.12.1 (16 December 2026).
+LambdaPhi (State-Space Control Simulator) is teaching software for modern (state-space) control that runs entirely in the browser. When you enter a state equation, or choose an example system, and a controller, the time response, the eigenvalues and the analyses are computed and drawn again at once. It is the sister app of SigmaOmega (classical control) and is built on the same principles. This document describes version 1.12.2 (16 December 2026).
 
 ## 1. Overview
 
@@ -190,7 +190,7 @@ The source is TypeScript in `src/ts` (80 files, about 12,500 lines), bundled by 
 | `010`–`060` | Change log, languages, translation, matrices, parser, example models, polynomials and realizations, kinds of the exercises, the table of the panels (`PANELS`), signals, kinds of the settings, the settings `S` and the system |
 | `070`–`099` | Response, scenarios, analysis, LQR, state feedback, servo systems, observers, digital control |
 | `100`–`126` | The run of the settings and its results, controller code, design tasks and grading, specifications, the changes of the settings, dominant poles, pole locus, layout, modes, sweep, export, frequency response, self-check exercises |
-| `400`–`439` | Page basics, menus, plots, zoom, settings panel, views of each panel, drawing of the panels (`DRAW`) |
+| `400`–`439` | Page basics, menus, plots, the table of the views of the panels drawn from the results alone (each file registers its view: `addView`), zoom, settings panel, views of each panel, drawing of the panels (`DRAW`) |
 | `440`–`492` | `update()`, dragging the poles, the scenario banner, saving and export, links and files, language, the textbook's channel, the manual, the handles, the phone bar, the layout and the menus of the panels |
 | `990-init` | Start-up |
 

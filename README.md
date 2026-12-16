@@ -91,7 +91,7 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 | `PERFORMANCE.md`, `PERFORMANCE.ja.md`, `scripts/performance.ts` | The time efficiency measured in Chrome, at normal speed and 4× slower (`npm run performance`; `tests/performance.test.ts`) |
 | `CITATION.cff`, `scripts/gen-docs.ts` | How to cite LambdaPhi, written by `npm run docs` from the change log (`tests/citation.test.ts`) |
 | `PLAN.md` | The plan of the app (in Japanese): functions by chapter, numerical methods, the order of the versions and the progress |
-| `tests/` | Unit tests (`node --test`): matrices, parser, response, settings and scenarios, analysis, state feedback, servo systems, observers, LQR, digital control, the run of the settings, four-tank system, design tasks, manual, dictionary, tables of kinds, layers (and the length of files and functions), licenses, build, publishing edits |
+| `tests/` | Unit tests (`node --test`; what they share in `tests/helpers.ts`): matrices, parser, response, settings and scenarios, analysis, state feedback, servo systems, observers, LQR, digital control, the run of the settings, four-tank system, design tasks, manual, dictionary, tables of kinds, layers (and the length of files and functions), licenses, build, publishing edits |
 | `ui/` | Browser tests (Playwright): the page, toolbar, settings panel, the layout of the panels, state feedback, servo systems, observers, LQR, digital control, several inputs and outputs, design tasks, manual |
 
 ## Development

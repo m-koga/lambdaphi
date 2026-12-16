@@ -7,7 +7,7 @@
    of the settings (they are not saved). */
 import { T } from './020-i18n.ts';
 import { S } from './060-state.ts';
-import { fmt } from './080-scenario.ts';
+import { fmt, fmtValue } from './080-scenario.ts';
 import { polesText } from './095-feedback.ts';
 import { setChoice, setText } from './110-settings-changes.ts';
 import { setParam } from './112-settings-actions.ts';
@@ -15,6 +15,7 @@ import { type LocusParam, locusParams } from './114-locus.ts';
 import { parseSweep, sweepDefaults, sweepNow, sweepOf, type SweepRow } from './117-sweep.ts';
 import { $, esc } from './400-dom.ts';
 import { drawPlot } from './410-plot.ts';
+import { addView, type ViewContext } from './411-panel-views.ts';
 
 // the colours of the values (as SigmaOmega's sweep)
 const SWEEP_COLORS = ['#0f9d8a', '#c99700', '#c2185b', '#558b2f', '#8d6e63', '#0097a7', '#ec7fa9', '#455a64'];
@@ -26,7 +27,7 @@ let chosen: LocusParam | '' = '',
 
 // the name of the value in the table: k, ρ, or the symbol of the parameter
 const valueName = (key: LocusParam) => (key === 'gain' ? 'k' : key === 'rho' ? 'ρ' : key.slice(2));
-const val = (x: number, sig = 3) => (Number.isFinite(x) ? fmt(x, sig) : '—');
+const val = (x: number) => fmtValue(x, 3);
 // T: the stability of the poles in the table
 const STABILITY = { stable: 'stable', boundary: 'marginal', unstable: 'unstable' };
 
@@ -82,8 +83,8 @@ function table(key: LocusParam) {
   );
 }
 
-/** Draws the panel of the sweep (ok: the settings have no error; nothing while the panel is hidden) */
-export function drawSweep(ok: boolean, outputs: string[] = [], inputs: string[] = []) {
+// the panel of the sweep (ok: the settings have no error; nothing while the panel is hidden)
+function drawSweep(ok: boolean, outputs: string[] = [], inputs: string[] = []) {
   const panel = $('sweepPanel');
   if (panel.classList.contains('off') || panel.hidden) return;
   const empty = (text: string) => {
@@ -125,9 +126,8 @@ export function drawSweep(ok: boolean, outputs: string[] = [], inputs: string[] 
   $('sweepTable').innerHTML = table(key);
 }
 
-/** Sets up the choices, the values and the rows; apply: what to do after a value is put in the settings, change:
- *  after a choice of the panel changes */
-export function initSweep(apply: () => void, change: () => void) {
+// the choices, the values and the rows
+function initSweep({ apply, change }: ViewContext) {
   $('sweepParam').addEventListener('change', () => {
     chosen = $<HTMLSelectElement>('sweepParam').value as LocusParam;
     values = sweepDefaults(S, chosen);
@@ -157,3 +157,5 @@ export function initSweep(apply: () => void, change: () => void) {
     apply();
   });
 }
+
+addView('sweepPanel', { draw: r => drawSweep(!!r, r?.sys.outputs, r?.sys.inputs), init: initSweep });

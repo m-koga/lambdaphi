@@ -122,7 +122,7 @@ export function specChecks(r: Result, st: Settings): SpecCheck[] {
 }
 /** The limits drawn on the time response of a servo: the level of the largest overshoot allowed, and the settling
  *  time (none without a servo) */
-export function timeGuides(r: Result, st: Settings): { x?: number; y?: number }[] {
+function timeGuides(r: Result, st: Settings): { x?: number; y?: number }[] {
   if (!r.measures) return [];
   const g: { x?: number; y?: number }[] = [],
     f = r.measures.final;
@@ -131,4 +131,6 @@ export function timeGuides(r: Result, st: Settings): { x?: number; y?: number }[
   return g;
 }
 /** The region of the poles the specifications allow (NaN: not asked) */
-export const specRegion = (st: Settings) => ({ zeta: st.spec.zeta, sigma: st.spec.sigma });
+const specRegion = (st: Settings) => ({ zeta: st.spec.zeta, sigma: st.spec.sigma });
+/** The limits of the specifications drawn on the plots: on the time response (of a servo) and on the poles */
+export const specLimits = (r: Result, st: Settings) => ({ guides: timeGuides(r, st), region: specRegion(st) });

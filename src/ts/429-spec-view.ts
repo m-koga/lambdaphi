@@ -5,21 +5,12 @@
    a table of each limit, the value measured and ✓ or ✗, and whether all are met. The button opens that section. */
 import { T } from './020-i18n.ts';
 import { S } from './060-state.ts';
-import { fmt } from './080-scenario.ts';
+import { fmt, fmtValue } from './080-scenario.ts';
 import type { Result } from './102-results.ts';
-import { specChecks, specRegion, timeGuides } from './109-specs.ts';
+import { specChecks } from './109-specs.ts';
 import { $, esc } from './400-dom.ts';
+import { addView } from './411-panel-views.ts';
 import { openCardOf } from './424-settings-cards.ts';
-import { drawDominant, initDominant } from './428-dominant-view.ts';
-import { drawLocus, initLocus } from './427-locus-view.ts';
-import { drawModes, initModes } from './423-mode-view.ts';
-import { drawSweep, initSweep } from './421-sweep-view.ts';
-import { fillSettings } from './422-settings-input.ts';
-import { drawBode, initBode } from './415-bode-view.ts';
-import type { PanelId } from './057-panels.ts';
-
-/** The limits of the specifications drawn on the plots: on the time response (of a servo) and on the poles */
-export const specLimits = (r: Result) => ({ guides: timeGuides(r, S), region: specRegion(S) });
 
 // the panel of the design specifications (r: null when the settings have an error)
 function drawSpecs(r: Result | null) {
@@ -39,7 +30,7 @@ function drawSpecs(r: Result | null) {
     checks
       .map(
         c =>
-          `<tr><th>${esc(T(c.label))}</th><td>${c.at} ${fmt(c.limit)}</td><td>${Number.isFinite(c.value) ? fmt(c.value) : '—'}</td><td>${
+          `<tr><th>${esc(T(c.label))}</th><td>${c.at} ${fmt(c.limit)}</td><td>${fmtValue(c.value)}</td><td>${
             c.ok ? '<b class="ok">✓</b>' : '<b class="ng">✗</b>'
           }</td></tr>`,
       )
@@ -48,32 +39,12 @@ function drawSpecs(r: Result | null) {
     `<p class="note">${esc(r.measures ? T('The response: the output followed by the servo system (— : not settled by the end).') : T('The response: the step response from the input to the output of the panel Transfer function (— : not measured).'))}</p>`;
 }
 
-/** The drawings of the panels of the design from the results (null: the settings have an error): the design
- *  specifications, the dominant poles (428-dominant-view.ts), the pole locus (427-locus-view.ts), the modes
- *  (423-mode-view.ts), the parameter sweep (421-sweep-view.ts) and the frequency response (415-bode-view.ts) */
-export const DESIGN_DRAW: Partial<Record<PanelId, (r: Result | null) => void>> = {
-  specPanel: drawSpecs,
-  dominantPanel: drawDominant,
-  locusPanel: r => drawLocus(!!r),
-  modePanel: drawModes,
-  bodePanel: drawBode,
-  sweepPanel: r => drawSweep(!!r, r?.sys.outputs, r?.sys.inputs),
-};
-
-/** Sets up the panels of the design: the button that opens the section Design specifications of the settings, the
- *  panels of the dominant poles (428-dominant-view.ts), of the pole locus (427-locus-view.ts), of the modes (423-mode-view.ts), of the sweep (421-sweep-view.ts) and of the frequency response (415-bode-view.ts); change: what to do
- *  after the settings change */
-export function initSpecs(change: () => void) {
-  initDominant(change);
-  initLocus(change);
-  initModes(change);
-  initBode(change);
-  initSweep(() => {
-    fillSettings();
-    change();
-  }, change);
+// the button that opens the section Design specifications of the settings
+function initSpecs() {
   $('specEdit').addEventListener('click', () => {
     const card = document.querySelector<HTMLElement>('.scard[data-card="spec"]');
     if (card) openCardOf(card);
   });
 }
+
+addView('specPanel', { draw: drawSpecs, init: initSpecs });
