@@ -16,8 +16,8 @@ import { clearViews, drawEigs, drawPhase, drawSystem, drawTime } from './430-vie
 import { setMotion } from './435-animation.ts';
 import { drawTask } from './437-task-view.ts';
 import { drawQuiz } from './431-quiz-view.ts';
-import { drawSpecs } from './429-spec-view.ts';
-import { specRegion, timeGuides } from './109-specs.ts';
+import { drawSpecs, specLimits } from './429-spec-view.ts';
+import { drawDominant } from './428-dominant-view.ts';
 import { drawCo, drawTf } from './438-analysis-views.ts';
 
 // the views when the settings have an error: emptied, and the panels that need a system hidden
@@ -30,6 +30,7 @@ function showNothing() {
   drawTask();
   drawQuiz();
   drawSpecs(null);
+  drawDominant(null);
 }
 
 // what each panel draws from the run of the settings and its results (when the settings have no error)
@@ -47,7 +48,7 @@ const DRAW: Partial<Record<PanelId, Drawing>> = {
       run.sim!.actServo,
       r.time.ks,
       r.time.continuous,
-      timeGuides(r, S),
+      specLimits(r).guides,
     ),
   motionPanel: (_run, r) => setMotion(S.model, S.params[S.model] ?? {}, r.response, r.nonlinear ?? undefined),
   phasePanel: (run, r) => {
@@ -65,9 +66,10 @@ const DRAW: Partial<Record<PanelId, Drawing>> = {
   },
   eigPanel: (_run, r) =>
     r.dig
-      ? drawEigs(r.eigs, null, null, null, specRegion(S))
-      : drawEigs(r.eigs, r.closedEigs, r.obsEigs, r.loopEigs, specRegion(S)),
+      ? drawEigs(r.eigs, null, null, null, specLimits(r).region)
+      : drawEigs(r.eigs, r.closedEigs, r.obsEigs, r.loopEigs, specLimits(r).region),
   specPanel: (_run, r) => drawSpecs(r),
+  dominantPanel: (_run, r) => drawDominant(r),
   coPanel: (_run, r) => {
     $('coPanel').hidden = false;
     drawCo(r.sys, r.eigs);

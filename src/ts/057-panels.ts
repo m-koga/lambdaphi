@@ -39,6 +39,11 @@ export const PANELS = {
   obsPanel: { name: 'Observer', analysis: 'Observer', min: 140 },
   dtPanel: { name: 'Digital control', analysis: 'Digital control', min: 160 },
   specPanel: { name: 'Design specifications', analysis: 'Design specifications', min: 200 },
+  dominantPanel: {
+    name: 'Dominant poles (second-order approximation)',
+    analysis: 'Dominant poles (second-order approximation)',
+    min: 240,
+  },
   tfPanel: { name: 'Transfer function', min: 140 },
   sysPanel: { name: 'State equation', min: 140, first: true },
 } satisfies Record<string, PanelDef>;

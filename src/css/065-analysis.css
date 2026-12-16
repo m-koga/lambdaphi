@@ -172,3 +172,24 @@ table.tfm td {
   padding: 2px 10px;
   white-space: nowrap;
 }
+/* the panel of the dominant poles (428-dominant-view.ts) */
+.dom-verdict.good {
+  color: #2e7d32;
+}
+.dom-verdict.rough {
+  color: #d9822b;
+}
+.dom-verdict.no {
+  color: #c62828;
+}
+.facts.dom td {
+  padding: 2px 12px;
+}
+.dom-design {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.dom-poles {
+  font-family: var(--mono, monospace);
+}

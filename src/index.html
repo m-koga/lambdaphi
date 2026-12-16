@@ -304,6 +304,23 @@
         <button type="button" id="specEdit" data-i18n>Set the specifications</button>
       </div>
     </section>
+    <section class="card" id="dominantPanel">
+      <h2 data-i18n>Dominant poles (second-order approximation)</h2>
+      <div id="domInfo"></div>
+      <canvas id="domPlot" class="plot"></canvas>
+      <div class="legend" id="domLegend"></div>
+      <div class="dom-design">
+        <h3 data-i18n>Poles from ζ and ωn</h3>
+        <div class="taskctl">
+          <label class="row"><span>ζ</span><input id="domZeta" type="number" step="any" min="0" max="1" value="0.7"></label>
+          <label class="row"><span>ωn (rad/s)</span><input id="domWn" type="number" step="any" min="0" value="2"></label>
+          <button type="button" id="domFromSpec" data-i18n>From the design specifications</button>
+        </div>
+        <p id="domPoles" class="dom-poles"></p>
+        <button type="button" id="domUse" data-i18n>Place these poles</button>
+        <p class="note" data-i18n>The dominant pair −ζωn ± jωn√(1 − ζ²), and the other poles the control needs real, from 5 times farther. “From the design specifications” finds ζ from the overshoot and ωn from the settling time written there.</p>
+      </div>
+    </section>
     <section class="card" id="tfPanel">
       <div class="h2row"><h2 data-i18n>Transfer function</h2>
         <span class="axes"><label id="tfInRow"><span data-i18n>From input</span> <select id="tfIn"></select></label>

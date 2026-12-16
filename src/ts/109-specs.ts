@@ -55,8 +55,8 @@ interface SpecCheck {
   ok: boolean;
 }
 
-// the poles of the loop in s: of the digital loop mapped back from z, else of the whole loop or of the closed loop
-function polesOf(r: Result): Complex[] | null {
+/** The poles of the loop in s: of the digital loop mapped back from z, else of the whole loop or of the closed loop */
+export function polesOf(r: Result): Complex[] | null {
   if (r.dig) {
     if (!r.dPoles) return null;
     const s = r.dPoles.map(z => sOfZ(z, r.dig!.T));
@@ -64,21 +64,38 @@ function polesOf(r: Result): Complex[] | null {
   }
   return r.loopEigs ?? r.closedEigs ?? r.eigs;
 }
-// nothing measured (a step response that does not settle, or no final value)
-const NONE = { overshoot: NaN, rise: NaN, settling: NaN, error: null };
-// what the response is measured on: the servo's measures, else the step response from the input to the output of io
-function measuredOf(r: Result, st: Settings): Measured {
-  const poles = polesOf(r),
-    maxU = Math.max(0, ...r.maxU);
-  if (r.measures) return { m: r.measures, maxU, poles };
+/** The response the specifications are measured on: a servo's output followed, else the step response from the
+ *  input to the output of io (of the closed loop when there is a control); its measures, and its output divided by
+ *  its final value (null: no final value, as an unstable system) */
+export function responseOf(
+  r: Result,
+  st: Settings,
+): { servo: boolean; m: Measured['m']; peak: number; t: number[]; y: number[] } | null {
+  if (r.measures && r.servo) {
+    const f = r.measures.final,
+      k = r.servo.track;
+    return { servo: true, m: r.measures, peak: NaN, t: r.response.t, y: r.response.y.map(v => v[k] / f) };
+  }
   const sys = r.closed ?? r.sys,
     i = Math.min(st.io.out, sys.p - 1),
     j = Math.min(st.io.in, sys.m - 1),
     s = stepMeasures(sys, r.closedEigs ?? r.eigs, i, j);
+  if (!s) return null;
   return {
-    m: s ? { overshoot: s.overshoot, rise: s.rise, settling: s.settling, error: null } : NONE,
-    maxU,
-    poles,
+    servo: false,
+    m: { overshoot: s.overshoot, rise: s.rise, settling: s.settling, error: null },
+    peak: s.overshoot > 0 ? s.peakTime : NaN,
+    t: s.t,
+    y: s.y.map(v => v / s.final),
+  };
+}
+// what the specifications are measured on (nothing measured: NaN)
+function measuredOf(r: Result, st: Settings): Measured {
+  const resp = responseOf(r, st);
+  return {
+    m: resp ? resp.m : { overshoot: NaN, rise: NaN, settling: NaN, error: null },
+    maxU: Math.max(0, ...r.maxU),
+    poles: polesOf(r),
   };
 }
 

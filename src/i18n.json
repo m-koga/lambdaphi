@@ -1189,5 +1189,65 @@
   },
   "Specification": {
     "ja": "仕様"
+  },
+  "Dominant poles (second-order approximation)": {
+    "ja": "代表極による 2 次系近似"
+  },
+  "Poles from ζ and ωn": {
+    "ja": "ζ と ωn から極を決める"
+  },
+  "From the design specifications": {
+    "ja": "設計仕様から求める"
+  },
+  "Place these poles": {
+    "ja": "これらの極を配置する"
+  },
+  "The dominant pair −ζωn ± jωn√(1 − ζ²), and the other poles the control needs real, from 5 times farther. “From the design specifications” finds ζ from the overshoot and ωn from the settling time written there.": {
+    "ja": "代表極の対 −ζωn ± jωn√(1 − ζ²) と，制御に要るほかの極（実数で 5 倍以上遠く）．「設計仕様から求める」は，設計仕様の行き過ぎ量から ζ を，整定時間から ωn を求める．"
+  },
+  "Peak time (s)": {
+    "ja": "行き過ぎ時間 (s)"
+  },
+  "Formula": {
+    "ja": "公式"
+  },
+  "The poles are not all stable: no dominant poles.": {
+    "ja": "安定でない極があるので，代表極はない．"
+  },
+  "The other poles are {k} times farther: the approximation holds.": {
+    "ja": "ほかの極は {k} 倍遠いので，近似が成り立つ．"
+  },
+  "The other poles are only {k} times farther: the approximation is rough.": {
+    "ja": "ほかの極は {k} 倍しか遠くないので，近似は粗い．"
+  },
+  "The other poles are near ({k} times): the approximation does not hold.": {
+    "ja": "ほかの極が近い（{k} 倍）ので，近似は成り立たない．"
+  },
+  "Dominant poles": {
+    "ja": "代表極"
+  },
+  "No other pole: the system is of this order.": {
+    "ja": "ほかの極はない（系そのものがこの次数）．"
+  },
+  "Formulas of 1/(τs + 1): ts ≈ 4τ (2 %), tr = τ ln 9 (10–90 %), no overshoot. The zeros are not taken into account.": {
+    "ja": "1/(τs + 1) の公式：ts ≈ 4τ（2 %），tr = τ ln 9（10–90 %），行き過ぎなし．零点は考えない．"
+  },
+  "Output followed / final value": {
+    "ja": "追従する出力／最終値"
+  },
+  "Step response / final value": {
+    "ja": "ステップ応答／最終値"
+  },
+  "Second-order approximation": {
+    "ja": "2 次系近似"
+  },
+  "Write 0 < ζ < 1 and ωn > 0.": {
+    "ja": "0 < ζ < 1，ωn > 0 を入れる．"
+  },
+  "Write the overshoot and the settling time in the design specifications first.": {
+    "ja": "先に設計仕様の行き過ぎ量と整定時間を入れる．"
+  },
+  "Formulas of ωn²/(s² + 2ζωn s + ωn²): Mp = e^(−πζ/√(1−ζ²)), tp = π/ωd, ts ≈ 4/(ζωn) (2 %), tr ≈ (1 + 1.039ζ − 0.417ζ² + 1.768ζ³)/ωn (10–90 %). The zeros are not taken into account.": {
+    "ja": "ωn²/(s² + 2ζωn s + ωn²) の公式：Mp = e^(−πζ/√(1−ζ²))，tp = π/ωd，ts ≈ 4/(ζωn)（2 %），tr ≈ (1 + 1.039ζ − 0.417ζ² + 1.768ζ³)/ωn（10–90 %）．零点は考えない．"
   }
 }

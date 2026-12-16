@@ -19,7 +19,7 @@ import { initSpecs } from './429-spec-view.ts';
 $('ver').textContent = 'v' + CHANGELOG[0].v;
 initLayout(update);
 initPanelMenus(update);
-initSpecs();
+initSpecs(update);
 initLanguage();
 initSettings();
 initTask(update);

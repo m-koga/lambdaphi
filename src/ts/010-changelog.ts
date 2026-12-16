@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.4.0',
+    d: '2026-12-16',
+    en: [
+      'Dominant poles (second-order approximation), a panel of Analysis and design: the poles of the loop nearest the imaginary axis (a pair with ζ and ωn, or a real pole with τ), the overshoot, peak time, settling time and rise time that the formulas of the second-order (or first-order) system predict beside those of the response, whether the approximation holds (the other poles at least 5 times as far), and the response drawn with the approximation. Below, the poles for ζ and ωn (written, or found from the overshoot and the settling time of the design specifications), placed by state feedback with one button.',
+    ],
+    ja: [
+      '「代表極による 2 次系近似」の区画（「解析・設計」）：虚軸にいちばん近いループの極（ζ・ωn の対か，τ の実数の極），2 次系（または 1 次系）の公式で予測した行き過ぎ量・行き過ぎ時間・整定時間・立ち上がり時間と応答の値，近似が成り立つか（ほかの極が 5 倍以上遠いか），応答と近似の応答を重ねた図。下で ζ と ωn（入れるか，設計仕様の行き過ぎ量と整定時間から求める）から極を求め，ボタン 1 つで状態フィードバックの極にする。',
+    ],
+  },
+  {
     v: '1.3.0',
     d: '2026-12-16',
     en: [

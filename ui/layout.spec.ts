@@ -158,6 +158,7 @@ test('the menus Plots to show and Analysis and design: the time response, the bl
     'オブザーバ',
     'ディジタル制御',
     '設計仕様',
+    '代表極による 2 次系近似',
   ]);
   await page.click('#analysisMenuList [data-panel="eigPanel"]');
   await expect(page.locator('#analysisMenuList [data-panel="eigPanel"]')).toHaveAttribute('aria-checked', 'true');
