@@ -1,6 +1,6 @@
 ---
 name: lambdaphi-dev
-description: Use when changing, testing or releasing the LambdaPhi (State-Space Control Simulator) web app (GitHub m-koga/lambdaphi): features, UI, refactors, tests, version bump and republish. This copy in the repository is the authoritative one.
+description: Use when changing, testing or releasing the LambdaPhi (Modern Control Simulator) web app (GitHub m-koga/lambdaphi): features, UI, refactors, tests, version bump and republish. This copy in the repository is the authoritative one.
 ---
 
 # LambdaPhi（状態空間 制御シミュレーター）の開発

@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.18.0',
+    d: '2026-12-16',
+    en: [
+      'The English subtitle is now Modern Control Simulator (the title of the page too).',
+      'The user manual can be opened in a pop-up of its own too: ⧉ in the bar of its dialog; Help then shows it there, and ↩ brings it back to its dialog.',
+    ],
+    ja: [
+      '英語の副題を Modern Control Simulator にした（ページの題名も）。',
+      '使い方も別のウィンドウに出せるようにした：使い方の上の帯の ⧉。そのあいだ「使い方」はそのウィンドウを表示し、↩ で元に戻る。',
+    ],
+  },
+  {
     v: '1.17.1',
     d: '2026-12-16',
     en: [

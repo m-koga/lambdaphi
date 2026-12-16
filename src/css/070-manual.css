@@ -66,3 +66,28 @@ dialog.manual::backdrop {
   border-left: 3px solid var(--line);
   color: var(--muted);
 }
+/* ⧉ beside Close: the manual in a separate window (494-panel-windows.ts), under a bar with its title and ↩ */
+.manual-tools {
+  display: flex;
+  gap: 6px;
+}
+body.popwin.popwin-manual {
+  padding: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.popwin-manual > .manual-body {
+  flex: 1;
+  min-height: 0;
+  background: var(--panel);
+}
+.popwin-manual > .manual-bar {
+  background: var(--panel);
+}
+.manual-back {
+  border: 0;
+  background: none;
+  font-size: 16px;
+  color: var(--muted);
+}

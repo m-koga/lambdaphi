@@ -109,3 +109,18 @@ test('a section of the settings in a separate window: its inputs change the page
   await expect.poll(() => w2.isClosed()).toBe(true);
   await expect(page.locator('#settings .scard[data-card="plant"] #model')).toBeVisible();
 });
+
+test('the user manual in a separate window: Help shows it there; ↩ brings it back to its dialog', async ({ page }) => {
+  await open(page, '', 'one');
+  await page.click('#openManual');
+  const [win] = await Promise.all([page.context().waitForEvent('page'), page.click('#manualOut')]);
+  await expect(win.locator('#manualBody h1')).toBeVisible();
+  await expect(page.locator('#manualDlg')).toBeHidden();
+  // Help while it is in its window: the window, not the dialog
+  await page.click('#openManual');
+  await expect(page.locator('#manualDlg')).toBeHidden();
+  await win.click('.manual-back');
+  await expect.poll(() => win.isClosed()).toBe(true);
+  await page.click('#openManual');
+  await expect(page.locator('#manualDlg #manualBody h1')).toBeVisible();
+});

@@ -2,7 +2,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
-title: "LambdaPhi — State-Space Control Simulator"
+title: "LambdaPhi — Modern Control Simulator"
 abstract: >-
   Teaching software for modern control that runs in the browser: the time response, eigenvalues,
   modes, transfer functions, controllability and observability, frequency response of state equations,
@@ -11,7 +11,7 @@ authors:
   - family-names: Koga
     given-names: Masanobu
     affiliation: Kyushu Institute of Technology
-version: 1.17.1
+version: 1.18.0
 date-released: 2026-12-16
 license: Apache-2.0
 repository-code: "https://github.com/m-koga/lambdaphi"

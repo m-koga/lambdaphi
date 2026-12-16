@@ -27,7 +27,7 @@ flowchart TD
   page -->|54| basics
   page -->|48| model
   page -->|62| computing
-  page -->|63| pagebasics
+  page -->|64| pagebasics
   startup -->|1| pagebasics
   startup -->|10| page
 ```
@@ -99,7 +99,7 @@ flowchart TD
 |---|---|---|---|---|
 | `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 5 | 33 files |
 | `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 1 | 424 436 450 492 |
-| `406-windows.ts` | The separate windows open now: which panel each holds |  | 4 | 490 494 |
+| `406-windows.ts` | The separate windows open now: which panel each holds |  | 4 | 480 490 494 |
 | `410-plot.ts` | Plots on a canvas: axes with round ticks, curves and marks; zoom and the point near | 015 020 | 9 | 412 415 421 423 425 427 428 430 433 438 445 448 |
 | `411-panel-views.ts` | The views of the panels: one table they register in | 057 100 102 | 6 | 18 files |
 | `412-plot-zoom.ts` | The zoom of the plots and their tooltips | 020 045 400 410 | 2 | 448 |
@@ -136,13 +136,13 @@ flowchart TD
 | `450-files.ts` | Links and files: the settings in the address of the page or in a JSON file | 020 080 112 400 405 422 440 446 448 | 2 | 470 990 |
 | `460-language.ts` | The language of the page | 015 020 400 422 440 | 3 | 470 990 |
 | `470-link-tab.ts` | A running page opened by links (the textbook's “open in LambdaPhi”) | 020 450 460 | 1 | 990 |
-| `480-manual.ts` | The user manual | 020 400 | 3 | 990 |
+| `480-manual.ts` | The user manual | 020 400 406 | 4 | 494 990 |
 | `482-change-log.ts` | The change log | 010 020 400 | 1 | 990 |
 | `488-panel-handles.ts` | The handles of the panels: dragged with the pointer, stepped with the arrow keys |  | 4 | 490 |
 | `489-phone-bar.ts` | The bar at the bottom of a smartphone: the settings or the views | 400 | 3 | 490 492 |
 | `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 060 115 121 400 406 424 488 489 | 3 | 494 990 |
 | `492-panel-menus.ts` | The menus of the panels: Plots to show, Analysis and design, View settings | 057 060 112 400 405 489 | 1 | 990 |
-| `494-panel-windows.ts` | Panels and sections of the settings in separate windows (as in SigmaOmega) | 020 057 059 400 406 424 490 | 1 | 990 |
+| `494-panel-windows.ts` | Panels and sections of the settings in separate windows (as in SigmaOmega) | 020 057 059 400 406 424 480 490 | 1 | 990 |
 
 ## start-up (990–999, the page)
 

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- LambdaPhi — State-Space Control Simulator. @@COPYRIGHT@@. Licensed under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). -->
+<!-- LambdaPhi — Modern Control Simulator. @@COPYRIGHT@@. Licensed under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="version" content="@@VERSION@@">
-<title>LambdaPhi — State-Space Control Simulator</title>
+<title>LambdaPhi — Modern Control Simulator</title>
 <meta name="claude:search" content="A browser simulator of state equations for a course of modern control. Enter the matrices A, B, C, D or pick an example system such as a DC motor or a cart inverted pendulum, and see the time response of the states and the eigenvalues of A in the complex plane. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
 <link rel="icon" type="image/svg+xml" href="@@ICON_URI@@">
@@ -18,7 +18,7 @@
 </head>
 <body>
 <header>
-  <h1><span class="app-logo" aria-hidden="true">@@ICON@@</span><span class="app-name">LambdaPhi</span><span class="app-sub" data-i18n>State-Space Control Simulator</span></h1>
+  <h1><span class="app-logo" aria-hidden="true">@@ICON@@</span><span class="app-name">LambdaPhi</span><span class="app-sub" data-i18n>Modern Control Simulator</span></h1>
   <select id="langSel" class="lang-sel" aria-label="Language / 言語"></select>
   <button type="button" class="ver" id="ver" data-i18n-title="Show the change log"></button>
 </header>
@@ -400,7 +400,7 @@
   </div>
 </main>
 <dialog id="manualDlg" class="manual" aria-labelledby="manualHead">
-  <div class="manual-bar"><span id="manualHead" data-i18n>User manual</span><button type="button" id="closeManual" data-i18n>Close</button></div>
+  <div class="manual-bar"><span id="manualHead" data-i18n>User manual</span><span class="manual-tools"><button type="button" id="manualOut" data-i18n-title="Open in a separate window">⧉</button><button type="button" id="closeManual" data-i18n>Close</button></span></div>
   <div id="manualBody" class="manual-body"></div>
 </dialog>
 <dialog id="logDlg" class="manual" aria-labelledby="logHead">

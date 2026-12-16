@@ -1,7 +1,7 @@
 {
   "name": "lambdaphi",
   "private": true,
-  "description": "LambdaPhi — State-Space Control Simulator",
+  "description": "LambdaPhi — Modern Control Simulator",
   "author": "Masanobu Koga",
   "license": "Apache-2.0",
   "type": "module",

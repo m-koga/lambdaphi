@@ -1,4 +1,4 @@
-# LambdaPhi (State-Space Control Simulator) — instructions for Claude Code (maintainer only)
+# LambdaPhi (Modern Control Simulator) — instructions for Claude Code (maintainer only)
 
 > Read automatically by Claude Code, the AI coding assistant the maintainer works with, together with the procedure in `.claude/skills/lambdaphi-dev/SKILL.md`. You do not need it to use the simulator: see [README.md](README.md).
 

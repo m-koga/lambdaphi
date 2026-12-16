@@ -17,7 +17,7 @@ export function citation(): string {
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
-title: "LambdaPhi — State-Space Control Simulator"
+title: "LambdaPhi — Modern Control Simulator"
 abstract: >-
   Teaching software for modern control that runs in the browser: the time response, eigenvalues,
   modes, transfer functions, controllability and observability, frequency response of state equations,

@@ -6,7 +6,8 @@
    in the page (412-plot-zoom.ts sets up every document). ↩ in the window, or closing it, brings it back to its place;
    so does hiding a panel (the menu Plots to show, or the settings no longer using it). The views keep one panel. A
    section leaves a note in the settings panel, shown when the section is chosen there (System setup), with buttons to
-   show its window or bring it back. The windows close with the page; the places of those open when it is left are
+   show its window or bring it back. The user manual goes into a window too (⧉ in the bar of its dialog). The windows
+   close with the page; the places of those open when it is left are
    kept in the browser, and View settings › Reopen the separate windows opens them again. */
 import { T } from './020-i18n.ts';
 import { PANEL_IDS, type PanelId } from './057-panels.ts';
@@ -14,6 +15,7 @@ import { CARD_NAMES } from './059-kinds.ts';
 import { $, addDocument, applyI18n, toast } from './400-dom.ts';
 import { inWindow, openWindows, setWindow, windowOf } from './406-windows.ts';
 import { showCard } from './424-settings-cards.ts';
+import { manualBody } from './480-manual.ts';
 import { mayLeave, relayout } from './490-panel-layout.ts';
 
 const KEY = 'lambdaphi-windows-v1';
@@ -31,13 +33,16 @@ let draw: () => void = () => {},
 
 // the sections of the settings by their parts in windows (card-plant, …), found once: out of the page, $ cannot
 const cards = new Map<string, HTMLElement>();
-// the parts that can be in a window: the panels and the sections of the settings
+// the user manual: its body (480-manual.ts), found once
+const MANUAL = 'manual';
+let manual: HTMLElement | null = null;
+// the parts that can be in a window: the panels, the sections of the settings and the manual
 const isPart = (id: unknown): id is string =>
-  typeof id === 'string' && (PANEL_IDS.includes(id as PanelId) || cards.has(id));
+  typeof id === 'string' && (PANEL_IDS.includes(id as PanelId) || cards.has(id) || id === MANUAL);
 const isCard = (id: string) => cards.has(id);
-const elOf = (id: string) => cards.get(id) ?? $(id);
-// a part that may go into a window: a panel shown, and not the last one in the views; any section
-const mayOpen = (id: string) => isCard(id) || (isShown($(id)) && mayLeave(id as PanelId));
+const elOf = (id: string) => cards.get(id) ?? (id === MANUAL ? manual! : $(id));
+// a part that may go into a window: a panel shown, and not the last one in the views; any section; the manual
+const mayOpen = (id: string) => isCard(id) || id === MANUAL || (isShown($(id)) && mayLeave(id as PanelId));
 
 // the places kept: known parts, finite numbers, each part once
 function places(): Place[] {
@@ -78,7 +83,7 @@ function newWindow(el: HTMLElement, at?: Place): Window | null {
     w = window.open('', '_blank', `popup,${where}`);
   if (!w) return null;
   const d = w.document;
-  d.title = `${el.querySelector('h2')?.textContent?.trim() ?? ''} — LambdaPhi`;
+  d.title = `${el === manual ? T('User manual') : (el.querySelector('h2')?.textContent?.trim() ?? '')} — LambdaPhi`;
   d.documentElement.lang = document.documentElement.lang;
   document.querySelectorAll('style, link[rel="stylesheet"]').forEach(s => d.head.append(s.cloneNode(true)));
   d.body.className = `${document.body.className} popwin`;
@@ -113,10 +118,12 @@ function cardNote(id: string): HTMLElement {
   applyI18n(note);
   return note;
 }
-// a part moved into the body of its window: a section inside a settings card, for the styles of the settings
+// a part moved into the body of its window: a section inside a settings card, for the styles of the settings; the
+// manual under a bar with its title and ↩ (its dialog closed)
 function moveIn(id: string, d: Document) {
   const el = elOf(id);
   el.classList.add('popped');
+  if (id === MANUAL) return moveManual(d);
   if (!isCard(id)) return void d.body.append(el);
   el.before(cardNote(id));
   const box = d.createElement('section');
@@ -125,11 +132,30 @@ function moveIn(id: string, d: Document) {
   el.hidden = false;
   d.body.append(box);
 }
-// a part back in the page: a panel put in its place by the layout, a section in place of its note
+function moveManual(d: Document) {
+  manualBody.take();
+  const bar = d.createElement('div'),
+    title = d.createElement('span'),
+    back = d.createElement('button');
+  bar.className = 'manual-bar';
+  title.dataset.i18n = '';
+  title.textContent = 'User manual';
+  back.type = 'button';
+  back.className = 'manual-back';
+  back.textContent = '↩';
+  back.dataset.i18nTitle = WIN.back;
+  back.addEventListener('click', () => returnPart(MANUAL));
+  bar.append(title, back);
+  d.body.classList.add('popwin-manual');
+  d.body.append(bar, manual!);
+}
+// a part back in the page: a panel put in its place by the layout, a section in place of its note, the manual into
+// its dialog (closed)
 function moveBack(id: string, el: HTMLElement) {
   el.classList.remove('popped');
   document.adoptNode(el);
-  if (isCard(id)) {
+  if (id === MANUAL) manualBody.put(el);
+  else if (isCard(id)) {
     document.querySelector(`#settings .pop-note[data-card="${el.dataset.card}"]`)?.replaceWith(el);
     showCard();
   } else document.querySelector('main > .views')?.append(el);
@@ -257,6 +283,8 @@ export function initPanelWindows(redraw: () => void) {
     if (c) cards.set(`card-${key}`, c);
   }
   for (const id of [...PANEL_IDS, ...cards.keys()]) addButtons(id);
+  manual = manualBody.take();
+  $('manualOut').addEventListener('click', () => openFromButton(MANUAL));
   applyI18n();
   $('reopenWindows').addEventListener('click', reopen);
   markReopen();
