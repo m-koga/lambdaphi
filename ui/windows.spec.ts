@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-// Panels in separate windows (494-panel-windows.ts): ⧉ opens a panel in a new window, kept up to date and zoomed as in
-// the page; ↩ or closing the window brings it back; the views keep one panel; the windows open when the page is left
+// Panels in separate windows (494-panel-windows.ts): ⧉ opens a panel in a new window, as tall as the window, kept up to
+// date and zoomed as in the page; ↩ or closing the window brings it back; the views keep one panel; the windows open when the page is left
 // are opened again from View settings
 import { test, expect, open } from './fixtures.ts';
 import type { Page } from '@playwright/test';
@@ -19,6 +19,12 @@ test('a panel in a separate window: kept up to date, zoomed there, back by ↩ o
   expect(await inViews(page)).not.toContain('timePanel');
   await expect(win.locator('#timePanel .pwin-in')).toBeVisible();
   await expect(win.locator('#timePanel .pclose')).toBeHidden();
+  // as tall as its window, and taller with it (its plot too)
+  const fills = () => win.evaluate(() => innerHeight - 24 - document.getElementById('timePanel')!.offsetHeight);
+  await expect.poll(async () => Math.abs(await fills())).toBeLessThan(3);
+  await win.setViewportSize({ width: 900, height: 800 });
+  await expect.poll(async () => Math.abs(await fills())).toBeLessThan(3);
+  expect((await win.locator('#timePanel canvas.plot').boundingBox())!.height).toBeGreaterThan(600);
   // its input changes the settings of the page, and its plot is drawn again
   await win.fill('#tEnd', '12');
   await win.locator('#tEnd').dispatchEvent('change');
@@ -33,6 +39,8 @@ test('a panel in a separate window: kept up to date, zoomed there, back by ↩ o
   await win.click('#timePanel .pwin-in');
   await expect.poll(() => win.isClosed()).toBe(true);
   expect(await inViews(page)).toContain('timePanel');
+  // back at the height of the page (none set by its bottom edge)
+  expect(await page.evaluate(() => document.getElementById('timePanel')!.style.getPropertyValue('--ph'))).toBe('');
   // closing the window brings it back too
   const [w2] = await Promise.all([page.context().waitForEvent('page'), page.click('#sysPanel .pwin-out')]);
   await expect(w2.locator('#sysPanel')).toBeVisible();

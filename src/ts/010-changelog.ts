@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.15.1',
+    d: '2026-12-16',
+    en: [
+      'Fix: a panel in a pop-up of its own is as tall as the pop-up, and its drawings grow and shrink with its height as with its width (they kept the height of the page).',
+    ],
+    ja: [
+      '修正：別のウィンドウに出した区画を、ウィンドウの高さに合わせる。ウィンドウの高さを変えると、幅と同じように図も縦に伸び縮みする（ページでの高さのままだった）。',
+    ],
+  },
+  {
     v: '1.15.0',
     d: '2026-12-16',
     en: [

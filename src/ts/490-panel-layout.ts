@@ -71,6 +71,8 @@ const panelEl = (id: PanelId) => $(id),
 // width of the settings
 function applySizes() {
   for (const id of PANEL_IDS) {
+    // (a panel in a separate window: as tall as its window, 494-panel-windows.ts)
+    if (inWindow(id)) continue;
     const el = panelEl(id),
       h = layout.heights[id];
     // a basis in proportion to the share makes the widths those shares of the row, paddings included (as the

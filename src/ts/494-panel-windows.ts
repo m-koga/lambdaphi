@@ -135,6 +135,24 @@ function moveBack(id: string, el: HTMLElement) {
   } else document.querySelector('main > .views')?.append(el);
 }
 
+// a panel in its window as tall as the window: the height of its drawings (--ph, as the bottom edge sets it in the
+// page) chosen so that the panel fills the window; measured at two heights, since a panel may have several drawings
+// of that height (or a square one), and its other contents keep their heights; true when the height changed
+function fitHeight(el: HTMLElement, w: Window): boolean {
+  if (!el.classList.contains('card')) return false;
+  const was = el.style.getPropertyValue('--ph'),
+    avail = w.innerHeight - 24,
+    at = (h: number) => {
+      el.style.setProperty('--ph', `${h}px`);
+      return el.offsetHeight;
+    };
+  el.classList.add('sized');
+  const h0 = 200,
+    H0 = at(h0),
+    k = (at(h0 + 100) - H0) / 100;
+  at(k > 0.01 ? Math.max(80, Math.round(h0 + (avail - H0) / k)) : h0);
+  return el.style.getPropertyValue('--ph') !== was;
+}
 /** Opens a part in a new window (at a kept place), or brings its window to the front; false when the browser did not
  *  open it */
 function openPart(id: string, at?: Place): boolean {
@@ -150,14 +168,23 @@ function openPart(id: string, at?: Place): boolean {
   moveIn(id, w.document);
   addDocument(w.document);
   applyI18n(w.document);
+  fitHeight(elOf(id), w);
   let timer = 0;
   w.addEventListener('resize', () => {
     clearTimeout(timer);
     timer = window.setTimeout(() => {
+      fitHeight(elOf(id), w);
       draw();
       remember(id, w);
     }, 100);
   });
+  // its contents changed (a plot more or less): fitted again
+  new (w as Window & typeof globalThis).ResizeObserver(() => {
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      if (inWindow(id) && fitHeight(elOf(id), w)) draw();
+    }, 100);
+  }).observe(elOf(id));
   w.addEventListener('pagehide', () => returnPart(id));
   remember(id, w);
   markReopen();
