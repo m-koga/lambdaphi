@@ -5,14 +5,14 @@
    or the matrices written by the user), the initial state, the input and the time span. systemOf() reads the system
    from the settings: the matrices with their sizes and the names of the states, inputs and outputs, or the errors of
    the texts, by field. */
-import { SPEC_KEYS, type SpecKey, specMax } from './054-spec-kinds.ts';
 import { eye, type Mat, rows, cols, zeros } from './030-matrix.ts';
 import { asError, InputError, parseMatrix } from './040-parser.ts';
 import { defaultParams, isModelKey, type ModelKey, modelOf } from './050-models.ts';
+import { SPEC_KEYS, type SpecKey, specMax } from './054-spec-kinds.ts';
 import { type Realization, realize } from './055-poly.ts';
-import { DIST_KINDS, type DistKind, INPUT_KINDS, type InputKind } from './058-signals.ts';
 import { QUIZ_KINDS, type QuizKind } from './056-quiz-kinds.ts';
 import { FIRST_PANELS, PANEL_IDS, type PanelId } from './057-panels.ts';
+import { DIST_KINDS, type DistKind, INPUT_KINDS, type InputKind } from './058-signals.ts';
 import {
   type Control,
   type Design,

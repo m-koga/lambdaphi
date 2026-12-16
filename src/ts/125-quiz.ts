@@ -6,8 +6,8 @@
    the settings that put the problem in the simulator to check it there (the matrices as the user's own system, with
    the control, the observer or the sampling of the problem, and the panel that shows the answer). The steps of the
    solution: 126-quiz-steps.ts. A new kind is an entry of QUIZZES and of QUIZ_NAMES (tests/quiz.test.ts checks). */
-import { matrixText } from './040-parser.ts';
 import type { Mat } from './030-matrix.ts';
+import { matrixText } from './040-parser.ts';
 import type { QuizKind } from './056-quiz-kinds.ts';
 import type { PanelId } from './057-panels.ts';
 import { uniformOf } from './058-signals.ts';

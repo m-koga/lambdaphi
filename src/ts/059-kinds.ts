@@ -21,7 +21,7 @@ export type GainBy = keyof typeof GAIN_BY_NAMES;
 // T: pole placement with several inputs: the smallest gain found, or one joined input with the weights g
 export const PLACE_BY_NAMES = { auto: 'The smallest gain found', weights: 'Join the inputs by weights g' };
 export type PlaceBy = keyof typeof PLACE_BY_NAMES;
-// T: the observer: none, of full order (n states), or of reduced order (n − p states) (098-observer.ts)
+// T: the observer: none, of full order (n states), or of reduced order (n − p states) (096-observer.ts)
 export const OBSERVER_NAMES = { none: 'None', full: 'Full-order observer', reduced: 'Reduced-order observer' };
 export type ObserverKind = keyof typeof OBSERVER_NAMES;
 // T: digital control (Chapters 12, 13): designed in continuous time and then sampled, or designed for the

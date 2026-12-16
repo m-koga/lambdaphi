@@ -18,14 +18,14 @@
      input held just before the sample. */
 import { type Complex, eig, expm, eye, type Mat, mul, mulVec, rows, solve, sub, zeros } from './030-matrix.ts';
 import { asError, InputError, parseMatrix } from './040-parser.ts';
-import type { Settings, System } from './060-state.ts';
-import { type Control, type Design, traitsOf } from './059-kinds.ts';
 import { generatorOf, noiseSequence, signalAt } from './058-signals.ts';
+import { type Control, type Design, traitsOf } from './059-kinds.ts';
+import type { Settings, System } from './060-state.ts';
 import { type Input, STEPS, SUBSTEPS } from './070-response.ts';
 import { type Lqr, dlqrOf, parseWeight } from './093-lqr.ts';
 import { type GainErrors, parsePoles, placePoles } from './095-feedback.ts';
+import { placeDual } from './096-observer.ts';
 import { type Disturbance, saturate, type ServoResponse, servoOf, tracksOf } from './097-servo.ts';
-import { placeDual } from './098-observer.ts';
 
 /** The zero-order-hold discretization of (A, B) with the period T */
 export function c2d(A: Mat, B: Mat, T: number): { Ad: Mat; Bd: Mat } {

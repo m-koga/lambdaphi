@@ -8,7 +8,8 @@ import { eig, expm, mul, mulVec, scale, sub } from '../src/ts/030-matrix.ts';
 import { defaultSettings, type Settings, systemOf, type System } from '../src/ts/060-state.ts';
 import { transferFunction } from '../src/ts/090-analysis.ts';
 import { servoOf, simulateServo } from '../src/ts/097-servo.ts';
-import { controllerSystem, loopMatrix, observerOf, placeDual, simulateObserver } from '../src/ts/098-observer.ts';
+import { observerOf, placeDual } from '../src/ts/096-observer.ts';
+import { controllerSystem, loopMatrix, simulateObserver } from '../src/ts/098-observer-loop.ts';
 import { parsePoles } from '../src/ts/095-feedback.ts';
 import { noiseSequence } from '../src/ts/058-signals.ts';
 

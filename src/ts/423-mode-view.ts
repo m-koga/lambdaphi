@@ -7,8 +7,8 @@
 import { T } from './020-i18n.ts';
 import type { Complex } from './030-matrix.ts';
 import { matrixText } from './040-parser.ts';
+import { fmt, fmtComplex } from './045-format.ts';
 import { S } from './060-state.ts';
-import { fmt, fmtComplex } from './080-scenario.ts';
 import { polesText } from './095-feedback.ts';
 import type { Result } from './102-results.ts';
 import { setText } from './110-settings-changes.ts';

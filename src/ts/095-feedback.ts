@@ -8,7 +8,6 @@
      are reported. Several inputs come in a later version.
    - The closed loop: dx/dt = (A − B K) x + B v, y = (C − D K) x + D v; its response is that of the closed loop with
      the input v, and the input of the plant u = v − K x. The model before linearization gets the same feedback. */
-import { traitsOf } from './059-kinds.ts';
 import {
   add,
   cols,
@@ -27,10 +26,11 @@ import {
   zeros,
 } from './030-matrix.ts';
 import { asError, evalExpr, InputError, parseMatrix } from './040-parser.ts';
+import { fmt } from './045-format.ts';
 import { fromRoots } from './055-poly.ts';
+import { traitsOf } from './059-kinds.ts';
 import type { Settings, System } from './060-state.ts';
 import { type Input, type Response, simulate, simulateNonlinear } from './070-response.ts';
-import { fmt } from './080-scenario.ts';
 import { ctrbMatrix, modes, rank } from './090-analysis.ts';
 import { type Lqr, lqrOf, parseWeight } from './093-lqr.ts';
 

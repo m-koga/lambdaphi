@@ -4,10 +4,10 @@
    The slider chooses the time; "Play" moves it at the speed of real time, to the end of the response. A new response
    keeps the time of the slider where it can. The panel is shown for the example systems that have a scene. */
 import { T } from './020-i18n.ts';
+import { fmt } from './045-format.ts';
 import type { ModelKey } from './050-models.ts';
-import type { Response } from './070-response.ts';
-import { fmt } from './080-scenario.ts';
 import { S } from './060-state.ts';
+import type { Response } from './070-response.ts';
 import { $ } from './400-dom.ts';
 import { addView } from './411-panel-views.ts';
 import { drawScene, SCENES } from './425-motion.ts';

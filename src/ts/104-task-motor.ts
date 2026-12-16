@@ -3,8 +3,8 @@
 /* ================= Design tasks on the DC motor: the integral servo, and its digital control =================
    servo    the angular velocity following a step reference, a step disturbance (Chapter 8)
    digital  the same with sampling and a delay of one sample (Chapter 13) */
-import { base, measures, poles, sig2, sig2Up, type TaskDef, type TaskKindDef, withRef } from './103-task-base.ts';
 import type { Settings } from './060-state.ts';
+import { base, measures, poles, sig2, sig2Up, type TaskDef, type TaskKindDef, withRef } from './103-task-base.ts';
 
 // T: the name and the goal of the kind
 const TEXT_SERVO = {

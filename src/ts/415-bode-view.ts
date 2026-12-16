@@ -4,10 +4,10 @@
    The gain (dB) and the phase (degrees) against the angular frequency on a log axis (119-frequency.ts), of the plant,
    the closed loop or the loop broken at the input; for the loop, the gain and phase margins and their crossovers,
    marked on the plots. The input and the output are those of the panel Transfer function (S.io), chosen here too. */
-import { traitsOf } from './059-kinds.ts';
 import { T } from './020-i18n.ts';
+import { fmt } from './045-format.ts';
+import { traitsOf } from './059-kinds.ts';
 import { S } from './060-state.ts';
-import { fmt } from './080-scenario.ts';
 import type { Result } from './102-results.ts';
 import { type Bode, BODE_NAMES, type BodeKind, bodeKinds, bodeOf } from './119-frequency.ts';
 import { $, esc } from './400-dom.ts';

@@ -4,9 +4,9 @@
    The inputs (422-settings-input.ts) change S through 110-settings-changes.ts and call changed(), which calls the
    function set by setOnChange (440-update.ts); the functions here build the rows of the parameters and of the
    inputs, outputs and states of the system, show the rows the settings need and the errors of the texts. */
-import { traitsOf } from './059-kinds.ts';
 import { T } from './020-i18n.ts';
 import { modelOf } from './050-models.ts';
+import { traitsOf } from './059-kinds.ts';
 import { type Errors, S, systemOf } from './060-state.ts';
 import { setParam } from './112-settings-actions.ts';
 import { $, esc } from './400-dom.ts';

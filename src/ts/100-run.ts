@@ -9,12 +9,13 @@
      a servo, a disturbance or a plant of its own   the joined simulation (Chapter 8)
      otherwise                 the response of Chapters 1–7
    The design tasks grade with it, so that a task is graded by the very response the page shows. */
-import { traitsOf } from './059-kinds.ts';
 import { asError } from './040-parser.ts';
 import { modelOf } from './050-models.ts';
+import { traitsOf } from './059-kinds.ts';
 import { type Errors, initialState, type Settings, type System, systemOf } from './060-state.ts';
 import { type Response, simulate, simulateNonlinear, STEPS } from './070-response.ts';
 import { closedLoop, simulateLoop } from './095-feedback.ts';
+import { initialEstimate, type Observer, observerOf } from './096-observer.ts';
 import {
   makeServo,
   type Servo,
@@ -24,7 +25,7 @@ import {
   type ServoResponse,
   simulateServo,
 } from './097-servo.ts';
-import { initialEstimate, type Observer, observerOf, simulateObserver } from './098-observer.ts';
+import { simulateObserver } from './098-observer-loop.ts';
 import { type Digital, digitalOf, simulateDigital } from './099-digital.ts';
 
 /** The run of the settings: always the errors and what could be computed; the response when nothing is in error */

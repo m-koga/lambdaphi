@@ -7,9 +7,9 @@
 import { S } from './060-state.ts';
 import { runSettings } from './100-run.ts';
 import { type Result, resultOf } from './102-results.ts';
+import { drawViews } from './411-panel-views.ts';
 import { setOnChange, showErrors } from './420-settings.ts';
 import { showChosen } from './426-shown-panels.ts';
-import { drawViews } from './411-panel-views.ts';
 
 /** The results of the last update (null when the settings have an error) */
 export let lastResult: Result | null = null;

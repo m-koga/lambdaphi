@@ -10,8 +10,8 @@
    continuous-time design. */
 import { type Complex, eig, type Mat, solve } from './030-matrix.ts';
 import { initialState, type Settings } from './060-state.ts';
-import type { Result } from './102-results.ts';
 import { servoLoop } from './097-servo.ts';
+import type { Result } from './102-results.ts';
 
 /** A mode: its eigenvalue (of a pair, the one with the positive imaginary part), whether it stands for a pair, its
  *  eigenvector (real and imaginary parts, unit length, the largest element real and positive) and its coefficient */

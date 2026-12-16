@@ -6,9 +6,9 @@
    response, so that it does not change while the motion plays. */
 import { LANGUAGES } from './015-languages.ts';
 import { LANG } from './020-i18n.ts';
+import { fmt } from './045-format.ts';
 import { type ModelKey, MODELS } from './050-models.ts';
 import type { Response } from './070-response.ts';
-import { fmt } from './080-scenario.ts';
 import { COLORS } from './410-plot.ts';
 
 type Ctx = CanvasRenderingContext2D;

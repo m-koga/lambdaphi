@@ -7,10 +7,10 @@
    controller kept (how robust the design is). The value of a point can be put in the settings: K × k as the gain
    written, R × ρ as the weight, or the parameter. Digital control is not drawn: these are the poles in s of the
    continuous-time design. */
-import { traitsOf } from './059-kinds.ts';
 import { type Complex, eig, type Mat } from './030-matrix.ts';
 import { matrixText, parseMatrix } from './040-parser.ts';
 import { modelOf } from './050-models.ts';
+import { traitsOf } from './059-kinds.ts';
 import { type Settings, systemOf } from './060-state.ts';
 import { type Servo, servoOf, servoPoles } from './097-servo.ts';
 

@@ -2,8 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Design task on the mass-spring-damper: state feedback with an observer =================
    Only the position measured, with noise; the mass brought back to 0 from x(0) (Chapters 9, 10). */
-import { base, measures, poles, sig2, sig2Up, type TaskDef, type TaskKindDef, vec, withRef } from './103-task-base.ts';
 import type { Settings } from './060-state.ts';
+import { base, measures, poles, sig2, sig2Up, type TaskDef, type TaskKindDef, vec, withRef } from './103-task-base.ts';
 
 // T: the name and the goal of the kind
 const TEXT_OBSERVER = {

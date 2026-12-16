@@ -8,7 +8,7 @@
    is not passed on (a click on the pole locus puts a value in the settings). The buttons of the plots (＋, −, the
    whole plot, PNG) are in 448-export.ts. */
 import { T } from './020-i18n.ts';
-import { fmt } from './080-scenario.ts';
+import { fmt } from './045-format.ts';
 import { $ } from './400-dom.ts';
 import { fitPlot, panPlot, pointNear, zoomPlot } from './410-plot.ts';
 

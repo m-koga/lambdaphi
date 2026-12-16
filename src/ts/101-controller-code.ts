@@ -4,8 +4,8 @@
    The update equations of a digital controller (099-digital.ts) written as a program to run once every sampling
    period: in C (for a microcontroller) or in Python (to check them). A new language is an entry of CODE_LANGS (its
    name and the function that writes the program from the parts both languages share). */
-import { traitsOf } from './059-kinds.ts';
 import { type Mat, zeros } from './030-matrix.ts';
+import { traitsOf } from './059-kinds.ts';
 import type { System } from './060-state.ts';
 import type { Digital } from './099-digital.ts';
 

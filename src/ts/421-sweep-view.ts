@@ -6,8 +6,8 @@
    specifications. A row clicked puts its value in the settings. The parameter and the values are of the page, not
    of the settings (they are not saved). */
 import { T } from './020-i18n.ts';
+import { fmt, fmtValue } from './045-format.ts';
 import { S } from './060-state.ts';
-import { fmt, fmtValue } from './080-scenario.ts';
 import { polesText } from './095-feedback.ts';
 import { setChoice, setText } from './110-settings-changes.ts';
 import { setParam } from './112-settings-actions.ts';

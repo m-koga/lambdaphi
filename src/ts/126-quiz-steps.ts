@@ -4,8 +4,8 @@
    Each step is a sentence (an English key of the dictionary, with its values) and, if any, matrices to show under it.
    The page shows them one at a time (431-quiz-view.ts). */
 import type { Mat } from './030-matrix.ts';
+import { fmt } from './045-format.ts';
 import type { QuizKind } from './056-quiz-kinds.ts';
-import { fmt } from './080-scenario.ts';
 import { ctrbTwo, lqrOne, observerTwo, obsvTwo, placeTwo, type QuizProblem, quizAnswers, tfTwo } from './125-quiz.ts';
 
 /** One step: a sentence (an English key, with its values) and the matrices shown under it */

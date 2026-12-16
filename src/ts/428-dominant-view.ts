@@ -6,8 +6,8 @@
    that response and the approximation drawn together. Below, the poles for ζ and ωn (written, or found from the
    design specifications), and a button that places them. */
 import { T } from './020-i18n.ts';
+import { fmtValue } from './045-format.ts';
 import { S } from './060-state.ts';
-import { fmtValue } from './080-scenario.ts';
 import { polesText } from './095-feedback.ts';
 import type { Result } from './102-results.ts';
 import { polesOf, responseOf } from './109-specs.ts';

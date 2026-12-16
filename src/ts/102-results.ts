@@ -5,12 +5,13 @@
    them, and the tests and the console read them (lastResult): the eigenvalues, the poles of the closed loop, of the
    observer, of the whole loop and of the sampled loop, the optimal regulator, the largest inputs, the measures of a
    servo, and the responses the time plot compares. */
-import { traitsOf } from './059-kinds.ts';
 import { type Complex, eig, type Mat } from './030-matrix.ts';
+import { traitsOf } from './059-kinds.ts';
 import type { Settings, System } from './060-state.ts';
 import { eigenvalues, type Response } from './070-response.ts';
 import { lqrCost, returnDifference } from './093-lqr.ts';
 import { maxInput } from './095-feedback.ts';
+import { type Observer, observerPoles } from './096-observer.ts';
 import {
   servoLoop,
   type Servo,
@@ -19,7 +20,7 @@ import {
   servoPoles,
   type ServoResponse,
 } from './097-servo.ts';
-import { loopMatrix, type Observer, observerPoles } from './098-observer.ts';
+import { loopMatrix } from './098-observer-loop.ts';
 import { type Digital, type DigitalResponse, digitalPoles } from './099-digital.ts';
 import type { Run } from './100-run.ts';
 

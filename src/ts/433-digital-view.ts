@@ -6,9 +6,9 @@
    program of the controller with its button to copy it. */
 import { T } from './020-i18n.ts';
 import { type Complex, eig } from './030-matrix.ts';
+import { fmt } from './045-format.ts';
 import { type Poly } from './055-poly.ts';
 import { S, type Settings, type System } from './060-state.ts';
-import { fmt } from './080-scenario.ts';
 import { transferFunction } from './090-analysis.ts';
 import { type Digital, radius } from './099-digital.ts';
 import { controllerCode } from './101-controller-code.ts';

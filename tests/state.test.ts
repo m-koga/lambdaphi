@@ -5,11 +5,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MODELS } from '../src/ts/050-models.ts';
 import { applySettings, defaultSettings, initialState, systemOf } from '../src/ts/060-state.ts';
+import { fmt, fmtComplex } from '../src/ts/045-format.ts';
 import {
   b64urlDecode,
   b64urlEncode,
-  fmt,
-  fmtComplex,
   linkHash,
   scenarioInHash,
   scenarioOf,

@@ -17,8 +17,8 @@
    A kind of task is a file of its own (104–106: its name, its goal, the seed of its numbers, the quantities its
    specifications bound, and how a task is made from its number), one entry of TASKS (107-task.ts) and of TASK_KINDS
    (059-kinds.ts); the tasks are graded by 108-task-grade.ts. */
-import { type Settings, defaultSettings } from './060-state.ts';
 import type { TaskKind } from './059-kinds.ts';
+import { type Settings, defaultSettings } from './060-state.ts';
 import type { Response } from './070-response.ts';
 import { type ServoResponse, servoMeasures } from './097-servo.ts';
 import { runSettings } from './100-run.ts';

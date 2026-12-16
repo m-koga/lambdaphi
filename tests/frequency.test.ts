@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { type Complex, eig } from '../src/ts/030-matrix.ts';
 import { type Settings } from '../src/ts/060-state.ts';
 import { augmented } from '../src/ts/097-servo.ts';
-import { controllerSystem } from '../src/ts/098-observer.ts';
+import { controllerSystem } from '../src/ts/098-observer-loop.ts';
 import { bodeKinds, bodeOf, frequencies, marginsOf } from '../src/ts/119-frequency.ts';
 import { runWith as run, SECOND_ORDER as SECOND } from './helpers.ts';
 

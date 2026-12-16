@@ -5,9 +5,9 @@
    setting through that file, writes S back into the inputs (what the change filled in) and tells the change
    (changed(), 420-settings.ts). The lists are built from the tables of names (CHOICES). fillSettings writes S into
    every input (after a scenario is opened, a reset or a change of the language). */
-import { SPEC_GROUPS, SPEC_KEYS, SPEC_KINDS, specMax } from './054-spec-kinds.ts';
 import { T } from './020-i18n.ts';
 import { MODEL_KEYS, MODELS } from './050-models.ts';
+import { SPEC_GROUPS, SPEC_KEYS, SPEC_KINDS, specMax } from './054-spec-kinds.ts';
 import { S, systemOf } from './060-state.ts';
 import { CODE_LANGS, codeLangOf } from './101-controller-code.ts';
 import {

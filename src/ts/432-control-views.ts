@@ -4,13 +4,13 @@
    The panel of the state feedback and of the servo (the gain, the poles of the closed loop, the optimal regulator,
    the measures of the response against the specifications), or the error of its text. The observer has its own
    panel (439-observer-view.ts). */
-import { traitsOf } from './059-kinds.ts';
 import { T } from './020-i18n.ts';
 import { type Complex, type Mat, mul, sub } from './030-matrix.ts';
-import { charPoly, fromRoots } from './055-poly.ts';
 import type { InputError } from './040-parser.ts';
+import { fmt, fmtValue } from './045-format.ts';
+import { charPoly, fromRoots } from './055-poly.ts';
+import { traitsOf } from './059-kinds.ts';
 import { S, type Settings, type System } from './060-state.ts';
-import { fmt, fmtValue } from './080-scenario.ts';
 import type { Servo, ServoMeasures } from './097-servo.ts';
 import type { LqrInfo, Result } from './102-results.ts';
 import { $, esc } from './400-dom.ts';

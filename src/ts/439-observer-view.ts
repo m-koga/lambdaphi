@@ -7,13 +7,14 @@
 import { T } from './020-i18n.ts';
 import { type Complex, eig } from './030-matrix.ts';
 import type { InputError } from './040-parser.ts';
+import { fmt } from './045-format.ts';
 import { fromRoots } from './055-poly.ts';
 import type { System } from './060-state.ts';
 import type { Response } from './070-response.ts';
-import { fmt } from './080-scenario.ts';
 import { transferFunction } from './090-analysis.ts';
+import { type Observer } from './096-observer.ts';
 import type { Servo } from './097-servo.ts';
-import { controllerSystem, type Observer, type ObserverResponse } from './098-observer.ts';
+import { controllerSystem, type ObserverResponse } from './098-observer-loop.ts';
 import { $, esc } from './400-dom.ts';
 import { addView } from './411-panel-views.ts';
 import { complexList, errorHtml, matHtml, polyHtml } from './430-views.ts';

@@ -7,8 +7,8 @@
    (10–90 %); a real pole −1/τ gives that of a first-order system. How far the next pole is (the ratio of the real
    parts) says whether the approximation holds. The other way round: the overshoot and the settling time wanted give
    ζ and ωn, and so the poles to place (the dominant pair and the other poles five times farther). */
-import { traitsOf } from './059-kinds.ts';
 import type { Complex } from './030-matrix.ts';
+import { traitsOf } from './059-kinds.ts';
 import { type Settings, systemOf } from './060-state.ts';
 import { tracksOf } from './097-servo.ts';
 import { zOfS } from './099-digital.ts';

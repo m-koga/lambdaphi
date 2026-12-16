@@ -8,14 +8,14 @@
    125-quiz.ts, 126-quiz-steps.ts. */
 import { LANG, T } from './020-i18n.ts';
 import type { Mat } from './030-matrix.ts';
+import { fmt } from './045-format.ts';
 import { QUIZ_NAMES, type QuizKind } from './056-quiz-kinds.ts';
 import { applySettings, S } from './060-state.ts';
-import { fmt } from './080-scenario.ts';
+import { setPanel, setQuiz } from './112-settings-actions.ts';
 import { parseEntry, type QuizAnswer, quizAnswers, quizAsk, quizOk, quizProblem, quizSettings } from './125-quiz.ts';
 import { quizSteps } from './126-quiz-steps.ts';
-import { setPanel, setQuiz } from './112-settings-actions.ts';
-import { addView } from './411-panel-views.ts';
 import { $, esc } from './400-dom.ts';
+import { addView } from './411-panel-views.ts';
 import { fillSettings } from './422-settings-input.ts';
 import { matHtml } from './430-views.ts';
 

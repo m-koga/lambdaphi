@@ -7,11 +7,11 @@
    input of a plant of one input, L(s) = K (sI − A)⁻¹ B (with the integrator, of the augmented system; with an
    observer, −C(s) P(s) with the controller C(s) from the outputs to the input), whose crossings give the gain and
    phase margins. Digital control: the plant only (the loops are of the continuous-time design). */
-import { traitsOf } from './059-kinds.ts';
 import { type Complex, eig, type Mat, mul, solve, zeros } from './030-matrix.ts';
+import { traitsOf } from './059-kinds.ts';
 import type { Settings, System } from './060-state.ts';
 import { servoLoop } from './097-servo.ts';
-import { controllerSystem } from './098-observer.ts';
+import { controllerSystem } from './098-observer-loop.ts';
 import type { Result } from './102-results.ts';
 
 /** What a Bode plot is drawn of */

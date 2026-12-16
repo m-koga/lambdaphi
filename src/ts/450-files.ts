@@ -3,13 +3,13 @@
 /* ================= Links and files: the settings in the address of the page or in a JSON file ================= */
 import { LANG, T } from './020-i18n.ts';
 import { applyScenario, linkHash, scenarioInHash, scenarioOf } from './080-scenario.ts';
-import { $, toast } from './400-dom.ts';
-import { drawScenario, editScenario, initScenario } from './446-scenario-view.ts';
-import { initExport, saveFile, viewerSaver } from './448-export.ts';
-import { dropdown } from './405-menu.ts';
 import { resetSettings } from './112-settings-actions.ts';
+import { $, toast } from './400-dom.ts';
+import { dropdown } from './405-menu.ts';
 import { fillSettings } from './422-settings-input.ts';
 import { update } from './440-update.ts';
+import { drawScenario, editScenario, initScenario } from './446-scenario-view.ts';
+import { initExport, saveFile, viewerSaver } from './448-export.ts';
 
 /** Opens the scenario of an address after '#' (#lang=…&s=…), if it holds one */
 export function loadScenarioFromURL(hash: string = location.hash) {

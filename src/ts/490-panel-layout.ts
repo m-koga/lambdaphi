@@ -8,6 +8,8 @@
    SigmaOmega, ≪ folds them into a narrow button (≫ shows them again) and ⇔ widens them. The layout (115-layout.ts) is
    kept in the browser, and "Reset the layout" brings back the first one. The handles themselves: 488-panel-handles.ts;
    the menus that choose the panels shown: 492-panel-menus.ts. */
+import { minWidth, PANEL_IDS, type PanelId } from './057-panels.ts';
+import { S } from './060-state.ts';
 import {
   defaultLayout,
   type Layout,
@@ -24,8 +26,6 @@ import {
   wideSide,
   weightOf,
 } from './115-layout.ts';
-import { minWidth, PANEL_IDS, type PanelId } from './057-panels.ts';
-import { S } from './060-state.ts';
 import { $ } from './400-dom.ts';
 import { initCards } from './424-settings-cards.ts';
 import { dragFrom, handleEl, onArrows, smallest } from './488-panel-handles.ts';

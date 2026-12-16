@@ -8,8 +8,8 @@
    the files of the page do not assign S) and then writes S back into its inputs; every change can be tested without
    the page (tests/settings.test.ts). The changes of a whole part of the settings (the model, the matrices, the task,
    the panels, a reset) are in 112-settings-actions.ts. */
-import { SPEC_KEYS, SPEC_KINDS, type SpecKey, type SpecSetting, specMax } from './054-spec-kinds.ts';
 import { parseMatrix } from './040-parser.ts';
+import { SPEC_KEYS, SPEC_KINDS, type SpecKey, type SpecSetting, specMax } from './054-spec-kinds.ts';
 import { DIST_NAMES, INPUT_NAMES } from './058-signals.ts';
 import {
   CARD_NAMES,

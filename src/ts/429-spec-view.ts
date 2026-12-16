@@ -4,8 +4,8 @@
    The specifications set in the section Design specifications of the settings, checked on the results (109-specs.ts):
    a table of each limit, the value measured and ✓ or ✗, and whether all are met. The button opens that section. */
 import { T } from './020-i18n.ts';
+import { fmt, fmtValue } from './045-format.ts';
 import { S } from './060-state.ts';
-import { fmt, fmtValue } from './080-scenario.ts';
 import type { Result } from './102-results.ts';
 import { specChecks } from './109-specs.ts';
 import { $, esc } from './400-dom.ts';

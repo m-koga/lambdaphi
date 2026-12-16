@@ -8,9 +8,9 @@ import type { Complex } from './030-matrix.ts';
 import { S } from './060-state.ts';
 import { parsePoles, polesText } from './095-feedback.ts';
 import { setText } from './110-settings-changes.ts';
-import { addSetup } from './411-panel-views.ts';
 import { $ } from './400-dom.ts';
 import { frameOf } from './410-plot.ts';
+import { addSetup } from './411-panel-views.ts';
 
 /** The pixels within which a press picks a pole */
 const PICK = 10;

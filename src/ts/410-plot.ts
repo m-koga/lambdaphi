@@ -4,8 +4,8 @@
    Each canvas keeps the last plot drawn on it, so that it can be drawn again with the ranges the user chose by the
    zoom (412-plot-zoom.ts: the wheel, a drag, a double-click; kept until the whole plot is shown again), and the
    point of a curve or the mark near the pointer can be found for the tooltip. */
-import { LANG } from './020-i18n.ts';
 import { LANGUAGES } from './015-languages.ts';
+import { LANG } from './020-i18n.ts';
 
 export interface Curve {
   x: number[];

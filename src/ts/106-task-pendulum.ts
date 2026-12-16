@@ -2,8 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Design task on the cart inverted pendulum: an integral servo =================
    The cart moved to a position, the pendulum kept upright, also on the model before linearization (Chapters 8, 11). */
-import { base, measures, sig2, sig2Up, type TaskDef, type TaskKindDef, withRef } from './103-task-base.ts';
 import type { Settings } from './060-state.ts';
+import { base, measures, sig2, sig2Up, type TaskDef, type TaskKindDef, withRef } from './103-task-base.ts';
 
 // T: the name and the goal of the kind
 const TEXT_PENDULUM = {

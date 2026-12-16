@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.12.7',
+    d: '2026-12-16',
+    en: [
+      'Development: more modular. The observers are two files: their design (096-observer.ts: the gain L, the estimate x̂(0), the poles) and the loop of the control that uses their estimate (098-observer-loop.ts: its matrices and response); the digital control now imports only the design. The format of numbers is a file of its own among the basics (045-format.ts), so the views no longer import the scenarios to write a number. The imports of every file are in the order of the layers.',
+    ],
+    ja: [
+      '開発：モジュール性の改善。オブザーバを 2 つのファイルに分けた：設計（096-observer.ts：ゲイン L、推定値の初期値、極）と、その推定値を使う制御の閉ループ（098-observer-loop.ts：行列と応答）。ディジタル制御は設計だけを import する。数の表記を基礎の層の独立したファイル（045-format.ts）にし、表示が数を書くために例題のファイルを import しなくてよくした。各ファイルの import を層の順に並べた。',
+    ],
+  },
+  {
     v: '1.12.6',
     d: '2026-12-16',
     en: [

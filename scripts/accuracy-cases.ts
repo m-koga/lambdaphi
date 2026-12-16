@@ -10,7 +10,7 @@ import { type Input, simulate, simulateNonlinear } from '../src/ts/070-response.
 import { stepMeasures, transferFunction } from '../src/ts/090-analysis.ts';
 import { care, lqrOf } from '../src/ts/093-lqr.ts';
 import { placePoles } from '../src/ts/095-feedback.ts';
-import { placeDual } from '../src/ts/098-observer.ts';
+import { placeDual } from '../src/ts/096-observer.ts';
 import { c2d } from '../src/ts/099-digital.ts';
 import { runSettings } from '../src/ts/100-run.ts';
 import { resultOf } from '../src/ts/102-results.ts';

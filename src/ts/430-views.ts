@@ -4,10 +4,10 @@
 import { T } from './020-i18n.ts';
 import { type Complex, eigenvector, type Mat } from './030-matrix.ts';
 import type { InputError } from './040-parser.ts';
+import { fmt, fmtComplex } from './045-format.ts';
 import type { Poly } from './055-poly.ts';
 import { S, type Settings, type System } from './060-state.ts';
 import { stabilityOf, type Response } from './070-response.ts';
-import { fmt, fmtComplex } from './080-scenario.ts';
 import { specLimits } from './109-specs.ts';
 import { $, esc } from './400-dom.ts';
 import { COLORS, type Curve, drawPlot } from './410-plot.ts';

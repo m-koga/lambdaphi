@@ -4,9 +4,9 @@
    The statement of the task, its plant, its requirements and its specifications, each met (✓) or not (✗) by the
    current settings, graded after every change (drawTask, called by update()). */
 import { T } from './020-i18n.ts';
+import { fmt } from './045-format.ts';
 import { modelOf } from './050-models.ts';
 import { S } from './060-state.ts';
-import { fmt } from './080-scenario.ts';
 import { TASK_NAMES } from './107-task.ts';
 import { gradeTask } from './108-task-grade.ts';
 import { $, esc } from './400-dom.ts';
