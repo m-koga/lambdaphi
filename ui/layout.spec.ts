@@ -308,3 +308,10 @@ test('panels side by side in a narrow window, one above the other only when thei
   await page.setViewportSize({ width: 1000, height: 1400 });
   await expect(page.locator('#timePanel').locator('xpath=..')).not.toHaveClass(/stack/);
 });
+
+test('every panel has its view registered (411-panel-views.ts)', async ({ page }) => {
+  await open(page, '', 'one');
+  expect(await page.evaluate(() => (globalThis as unknown as { missingViews: () => string[] }).missingViews())).toEqual(
+    [],
+  );
+});

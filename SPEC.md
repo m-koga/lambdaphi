@@ -4,7 +4,7 @@
 
 English | [日本語](SPEC.ja.md)
 
-LambdaPhi (State-Space Control Simulator) is teaching software for modern (state-space) control that runs entirely in the browser. When you enter a state equation, or choose an example system, and a controller, the time response, the eigenvalues and the analyses are computed and drawn again at once. It is the sister app of SigmaOmega (classical control) and is built on the same principles. This document describes version 1.12.2 (16 December 2026).
+LambdaPhi (State-Space Control Simulator) is teaching software for modern (state-space) control that runs entirely in the browser. When you enter a state equation, or choose an example system, and a controller, the time response, the eigenvalues and the analyses are computed and drawn again at once. It is the sister app of SigmaOmega (classical control) and is built on the same principles. This document describes version 1.12.3 (16 December 2026).
 
 ## 1. Overview
 
@@ -180,7 +180,7 @@ The numerical accuracy of these methods is in [ACCURACY.md](ACCURACY.md) (`npm r
 
 ## 11. Development and quality assurance
 
-The source is TypeScript in `src/ts` (80 files, about 12,500 lines), bundled by esbuild into `index.html` (`npm run build`). The number of a file says its layer; a file imports only files with a lower number, and the files below 400 (the computing layers) do not touch the page; a file has at most 600 lines, a function at most 80, at most 14 imports and 16 exports, every export is used elsewhere, and only `110-settings-changes.ts` and `112-settings-actions.ts` change the settings (`tests/modules.test.ts`; `MODULES.md` from `npm run docs`). `npm run core` builds the computing layers as `LambdaPhiCore` for the textbook.
+The source is TypeScript in `src/ts` (80 files, about 12,600 lines), bundled by esbuild into `index.html` (`npm run build`). The number of a file says its layer; a file imports only files with a lower number, and the files below 400 (the computing layers) do not touch the page; a file has at most 600 lines, a function at most 80, at most 14 imports and 16 exports, every export is used elsewhere, and only `110-settings-changes.ts` and `112-settings-actions.ts` change the settings (`tests/modules.test.ts`; `MODULES.md` from `npm run docs`). `npm run core` builds the computing layers as `LambdaPhiCore` for the textbook.
 
 ### 11.1 Source layout
 
@@ -190,7 +190,7 @@ The source is TypeScript in `src/ts` (80 files, about 12,500 lines), bundled by 
 | `010`–`060` | Change log, languages, translation, matrices, parser, example models, polynomials and realizations, kinds of the exercises, the table of the panels (`PANELS`), signals, kinds of the settings, the settings `S` and the system |
 | `070`–`099` | Response, scenarios, analysis, LQR, state feedback, servo systems, observers, digital control |
 | `100`–`126` | The run of the settings and its results, controller code, design tasks and grading, specifications, the changes of the settings, dominant poles, pole locus, layout, modes, sweep, export, frequency response, self-check exercises |
-| `400`–`439` | Page basics, menus, plots, the table of the views of the panels drawn from the results alone (each file registers its view: `addView`), zoom, settings panel, views of each panel, drawing of the panels (`DRAW`) |
+| `400`–`438` | Page basics, menus, plots, the table of the views of the panels (each file that draws a panel registers its view: `addView`; `drawViews`, `initViews`), zoom, settings panel, the views of each panel |
 | `440`–`492` | `update()`, dragging the poles, the scenario banner, saving and export, links and files, language, the textbook's channel, the manual, the handles, the phone bar, the layout and the menus of the panels |
 | `990-init` | Start-up |
 

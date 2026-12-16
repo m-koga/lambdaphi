@@ -14,6 +14,7 @@ import { fmt } from './080-scenario.ts';
 import { parseEntry, type QuizAnswer, quizAnswers, quizAsk, quizOk, quizProblem, quizSettings } from './125-quiz.ts';
 import { quizSteps } from './126-quiz-steps.ts';
 import { setPanel, setQuiz } from './112-settings-actions.ts';
+import { addView } from './411-panel-views.ts';
 import { $, esc } from './400-dom.ts';
 import { fillSettings } from './422-settings-input.ts';
 import { matHtml } from './430-views.ts';
@@ -99,7 +100,7 @@ function showAnswer() {
 
 /** Draws the panel of the self-check exercise (hidden without one); the entries are kept while the exercise and the
  *  language stay the same */
-export function drawQuiz() {
+function drawQuiz() {
   $('quizPanel').hidden = S.quiz.kind === 'none';
   if (S.quiz.kind === 'none') return;
   if (document.activeElement !== $('quizN')) $<HTMLInputElement>('quizN').value = String(S.quiz.n);
@@ -156,3 +157,5 @@ export function initQuiz(change: () => void) {
     change();
   });
 }
+
+addView('quizPanel', { draw: () => drawQuiz() });

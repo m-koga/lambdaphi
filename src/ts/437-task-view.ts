@@ -10,6 +10,7 @@ import { fmt } from './080-scenario.ts';
 import { TASK_NAMES } from './107-task.ts';
 import { gradeTask } from './108-task-grade.ts';
 import { $, esc } from './400-dom.ts';
+import { addView } from './411-panel-views.ts';
 import { syncTask } from './436-task-settings.ts';
 
 // a value far below its limit (an error below the accuracy of the response) is shown as 0
@@ -18,7 +19,7 @@ const mark = (ok: boolean) => (ok ? '<b class="ok">✓</b>' : '<b class="ng">✗
 
 /** Draws the panel of the task graded with the current settings (hidden without a task; with settings that cannot be
  *  graded, its title and controls only), with the task of the settings in the menu Exercises and the panel */
-export function drawTask() {
+function drawTask() {
   syncTask();
   const g = gradeTask(S);
   $('taskPanel').hidden = S.task.kind === 'none';
@@ -55,3 +56,5 @@ export function drawTask() {
       g.passed ? T('All the requirements and specifications are met.') : T('Not all are met yet.'),
     )}</p>`;
 }
+
+addView('taskPanel', { draw: () => drawTask() });

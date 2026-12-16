@@ -4,11 +4,11 @@
    The panels of the transfer function (the matrix G(s) and the poles and zeros of one of its elements, its step
    response) and of controllability and observability (the ranks, the modes, the canonical forms); the HTML of a
    polynomial, a list of complex numbers and a row of a table, which the panels of the control use too
-   (439-control-views.ts). */
+   (432-control-views.ts). */
 import { T } from './020-i18n.ts';
 import { type Complex, inv } from './030-matrix.ts';
 import { fromRoots, type Poly, realize } from './055-poly.ts';
-import type { Settings, System } from './060-state.ts';
+import { S, type Settings, type System } from './060-state.ts';
 import { fmt, fmtComplex } from './080-scenario.ts';
 import {
   ctrbMatrix,
@@ -21,13 +21,14 @@ import {
 } from './090-analysis.ts';
 import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
+import { addView } from './411-panel-views.ts';
 import { editMatrices } from './422-settings-input.ts';
 import { complexList, factRow, matHtml, polyHtml } from './430-views.ts';
 
 /** A polynomial in s as HTML: 2s<sup>2</sup> − 3s + 1 */
 /** The transfer function chosen in the settings: its formula, poles and zeros (also in the complex plane), its gain
  *  at s = 0 and the measures of its step response */
-export function drawTf(sys: System, eigs: Complex[], st: Settings) {
+function drawTf(sys: System, eigs: Complex[], st: Settings) {
   const i = Math.min(st.io.out, sys.p - 1),
     j = Math.min(st.io.in, sys.m - 1),
     g = transferFunction(sys, i, j),
@@ -118,7 +119,7 @@ function tfMatrixHtml(sys: System): string {
 
 /** The controllability and observability of the system: the ranks of its matrices, each eigenvalue, and, for one
  *  input and one output, its canonical forms */
-export function drawCo(sys: System, eigs: Complex[]) {
+function drawCo(sys: System, eigs: Complex[]) {
   const Co = ctrbMatrix(sys.A, sys.B),
     Ob = obsvMatrix(sys.A, sys.C),
     rc = rank(Co),
@@ -176,3 +177,17 @@ export function drawCo(sys: System, eigs: Complex[]) {
     $('coInfo').innerHTML =
       html + `<p class="note">${esc(T('The canonical forms are shown for a system of one input and one output.'))}</p>`;
 }
+
+// the transfer function and the controllability and observability need a system: hidden when the settings have an error
+addView('coPanel', {
+  draw: r => {
+    $('coPanel').hidden = !r;
+    if (r) drawCo(r.sys, r.eigs);
+  },
+});
+addView('tfPanel', {
+  draw: r => {
+    $('tfPanel').hidden = !r;
+    if (r) drawTf(r.sys, r.eigs, S);
+  },
+});

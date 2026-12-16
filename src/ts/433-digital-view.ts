@@ -7,26 +7,21 @@
 import { T } from './020-i18n.ts';
 import { type Complex, eig } from './030-matrix.ts';
 import { type Poly } from './055-poly.ts';
-import type { Settings, System } from './060-state.ts';
+import { S, type Settings, type System } from './060-state.ts';
 import { fmt } from './080-scenario.ts';
 import { transferFunction } from './090-analysis.ts';
 import { type Digital, radius } from './099-digital.ts';
 import { controllerCode } from './101-controller-code.ts';
 import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
+import { addView } from './411-panel-views.ts';
 import { codeLang } from './422-settings-input.ts';
 import { complexList, factRow, matHtml, OBS_COLOR, OPEN_COLOR, polyHtml } from './430-views.ts';
 
 /** Shows the digital control: the z-plane (the eigenvalues of A_d, the poles of the sampled loop and of the
  *  observer, the unit circle), A_d and B_d, the pulse transfer function, the gains, the poles with their largest |z|
  *  (also with a plant of its own), and the update equations of the controller as a program */
-export function drawDigital(
-  sys: System,
-  dig: Digital,
-  loop: Complex[] | null,
-  withPlant: Complex[] | null,
-  st: Settings,
-) {
+function drawDigital(sys: System, dig: Digital, loop: Complex[] | null, withPlant: Complex[] | null, st: Settings) {
   const open = eig(dig.sysd.A),
     control = !!dig.K,
     marks = [
@@ -104,3 +99,11 @@ function showCode(dig: Digital, sys: System) {
     }
   };
 }
+
+// shown with digital control
+addView('dtPanel', {
+  draw: (r, run) => {
+    $('dtPanel').hidden = !run.dg;
+    if (r?.dig) drawDigital(r.sys, r.dig, r.dPoles, r.dPlant, S);
+  },
+});

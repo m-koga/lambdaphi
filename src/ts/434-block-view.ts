@@ -7,6 +7,7 @@ import { LANG } from './020-i18n.ts';
 import { S } from './060-state.ts';
 import { diagramOf, partsOf } from './120-block-diagram.ts';
 import { $ } from './400-dom.ts';
+import { addView } from './411-panel-views.ts';
 import { openCardOf } from './424-settings-cards.ts';
 
 let key = '';
@@ -21,8 +22,8 @@ function goTo(target: EventTarget | null) {
   el.focus({ preventScroll: true });
 }
 
-/** Draws the block diagram of the settings (again only when its parts or the language changed) */
-export function drawBlock() {
+// the block diagram of the settings (drawn again only when its parts or the language changed)
+function drawBlock() {
   const box = $('blockBox'),
     p = partsOf(S),
     k = JSON.stringify(p) + LANG;
@@ -39,3 +40,6 @@ export function drawBlock() {
     goTo(e.target);
   };
 }
+
+// the block diagram is drawn whatever the errors of the settings: it shows the parts they use
+addView('blockPanel', { draw: () => drawBlock() });

@@ -2,15 +2,14 @@
 // Copyright 2026 Masanobu Koga
 /* ================= update(): from the settings to the views =================
    The settings run (100-run.ts) and their results (102-results.ts), computed again after every change and drawn in
-   the panels (each panel's drawing: 439-panel-drawings.ts). The last results are kept in lastResult (the tests and
+   the panels (each panel registers its drawing: 411-panel-views.ts). The last results are kept in lastResult (the tests and
    the console read them). */
 import { S } from './060-state.ts';
 import { runSettings } from './100-run.ts';
 import { type Result, resultOf } from './102-results.ts';
 import { setOnChange, showErrors } from './420-settings.ts';
 import { showChosen } from './426-shown-panels.ts';
-import { drawBlock } from './434-block-view.ts';
-import { drawPanels } from './439-panel-drawings.ts';
+import { drawViews } from './411-panel-views.ts';
 
 /** The results of the last update (null when the settings have an error) */
 export let lastResult: Result | null = null;
@@ -19,9 +18,8 @@ export let lastResult: Result | null = null;
 export function update() {
   const run = runSettings(S);
   showErrors(run.errors);
-  drawBlock();
   showChosen();
-  drawPanels(run, (lastResult = resultOf(run, S)));
+  drawViews(run, (lastResult = resultOf(run, S)));
 }
 
 setOnChange(update);

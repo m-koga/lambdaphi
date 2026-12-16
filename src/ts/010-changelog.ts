@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.12.3',
+    d: '2026-12-16',
+    en: [
+      'Development: every panel now registers its view in the one table of 411-panel-views.ts (the time response, animation, block diagram, phase plane, eigenvalues, controllability and observability, state feedback, observer, digital control, transfer function, state equation, design task and self-check exercise too); each empties or hides itself when the settings have an error. 439-panel-drawings.ts is gone: update() draws the table, and a new panel is its file, its entry of PANELS and its section in the page.',
+    ],
+    ja: [
+      '開発：すべての区画が 411-panel-views.ts の 1 つの表にビューを登録するようにした（時間応答、アニメーション、ブロック線図、位相面、固有値、可制御性と可観測性、状態フィードバック、オブザーバ、ディジタル制御、伝達関数、状態方程式、設計課題、自己採点の演習も）。設定に誤りがあるときは各区画が自分を空にするか隠す。439-panel-drawings.ts はなくなり、update() が表を描く。新しい区画は、そのファイル、PANELS の 1 項目、ページの区画の 3 つで足せる。',
+    ],
+  },
+  {
     v: '1.12.2',
     d: '2026-12-16',
     en: [

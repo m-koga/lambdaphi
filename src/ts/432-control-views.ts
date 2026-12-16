@@ -8,7 +8,7 @@ import { T } from './020-i18n.ts';
 import { type Complex, eig, type Mat, mul, sub } from './030-matrix.ts';
 import { charPoly, fromRoots } from './055-poly.ts';
 import type { InputError } from './040-parser.ts';
-import type { Settings, System } from './060-state.ts';
+import { S, type Settings, type System } from './060-state.ts';
 import type { Response } from './070-response.ts';
 import { fmt, fmtValue } from './080-scenario.ts';
 import { transferFunction } from './090-analysis.ts';
@@ -16,6 +16,7 @@ import type { Servo, ServoMeasures } from './097-servo.ts';
 import { controllerSystem, type Observer, type ObserverResponse } from './098-observer.ts';
 import type { LqrInfo, Result } from './102-results.ts';
 import { $, esc } from './400-dom.ts';
+import { addView } from './411-panel-views.ts';
 import { complexList, matHtml, polyHtml } from './430-views.ts';
 
 /** Shows the state feedback: the gain K, the poles of the closed loop and its characteristic polynomial, and the
@@ -122,7 +123,7 @@ function drawServo(
 
 /** Shows the panel of the control: the state feedback, the servo (the controller acting, act: the digital one when
  *  sampled) and the weights of the inputs of a placement for several inputs */
-export function drawControl(r: Result, act: Servo & { K: Mat }, servo: boolean, sampled: boolean, st: Settings) {
+function drawControl(r: Result, act: Servo & { K: Mat }, servo: boolean, sampled: boolean, st: Settings) {
   const { sys, closedEigs, maxU, nlMaxU, measures, nlMeasures, others, lqr, g } = r;
   drawFeedback(sys, act.K, closedEigs ?? [], maxU, nlMaxU, servo, lqr, sampled);
   if (servo) drawServo(sys, act, measures!, st, nlMeasures, others);
@@ -135,14 +136,14 @@ export function drawControl(r: Result, act: Servo & { K: Mat }, servo: boolean, 
 // an error of a text, in place of what its panel shows
 const errorHtml = (e: InputError | undefined) => (e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : '');
 /** Shows the error of the gain (or nothing) in place of the state feedback */
-export const feedbackError = (e: InputError | undefined) => void ($('fbInfo').innerHTML = errorHtml(e));
+const feedbackError = (e: InputError | undefined) => void ($('fbInfo').innerHTML = errorHtml(e));
 /** Shows the error of the observer (or nothing) in place of the observer */
-export const observerError = (e: InputError | undefined) => void ($('obsInfo').innerHTML = errorHtml(e));
+const observerError = (e: InputError | undefined) => void ($('obsInfo').innerHTML = errorHtml(e));
 
 /** Shows the observer: its gain L (and the weights of the outputs used), its poles and characteristic polynomial,
  *  the largest estimation error at the end; with a control, the poles of the whole loop and the controller from
  *  each measured output to the input as a transfer function */
-export function drawObserver(sys: System, o: Observer, s: Servo | null, loop: Complex[] | null, response: Response) {
+function drawObserver(sys: System, o: Observer, s: Servo | null, loop: Complex[] | null, response: Response) {
   const r = response as ObserverResponse,
     p = fromRoots(eig(o.Ao)),
     big = Math.max(...p.map(Math.abs)),
@@ -179,3 +180,24 @@ export function drawObserver(sys: System, o: Observer, s: Servo | null, loop: Co
     rowsTf +
     `</table>`;
 }
+
+// the state feedback: shown with a control; its gain and closed loop, or the error of its design
+addView('fbPanel', {
+  draw: (r, run) => {
+    $('fbPanel').hidden = !run.fb;
+    if (!r) return void ($('fbInfo').innerHTML = '');
+    const { act, actServo } = run.sim!;
+    if (act?.K && (r.dig || r.closedEigs))
+      drawControl(r, act as typeof act & { K: NonNullable<typeof act.K> }, actServo, !!r.dig, S);
+    else feedbackError(run.fb?.errors.poles ?? run.fb?.errors.K);
+  },
+});
+// the observer: shown with an observer of the continuous-time control (that of digital control is in its own panel)
+addView('obsPanel', {
+  draw: (r, run) => {
+    $('obsPanel').hidden = !run.ob || !!run.dg;
+    if (!r || r.dig) return;
+    if (r.obs) drawObserver(r.sys, r.obs, r.servo && r.K ? r.servo : null, r.loopEigs, r.response);
+    else observerError(run.ob?.errors.obsPoles ?? run.ob?.errors.xhat0);
+  },
+});

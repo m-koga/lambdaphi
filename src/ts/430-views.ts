@@ -4,15 +4,17 @@
 import { T } from './020-i18n.ts';
 import { type Complex, eigenvector, type Mat } from './030-matrix.ts';
 import type { Poly } from './055-poly.ts';
-import type { System, Settings } from './060-state.ts';
+import { S, type Settings, type System } from './060-state.ts';
 import { stabilityOf, type Response } from './070-response.ts';
 import { fmt, fmtComplex } from './080-scenario.ts';
+import { specLimits } from './109-specs.ts';
 import { $, esc } from './400-dom.ts';
 import { COLORS, type Curve, drawPlot } from './410-plot.ts';
+import { addView } from './411-panel-views.ts';
 
 /** Draws the time response: the curves chosen in the settings, each with its entry in the legend; nl, the response
  *  of the model before linearization, dotted in the same colours */
-export function drawTime(
+function drawTime(
   sys: System,
   r: Response,
   st: Settings,
@@ -95,7 +97,7 @@ export const OPEN_COLOR = '#9a9ea6';
 export const OBS_COLOR = '#1565c0';
 /** Draws the eigenvalues in the complex plane and lists them with the stability they mean; with a state feedback,
  *  the eigenvalues of A pale and those of the closed loop (closed) in red, listed instead */
-export function drawEigs(
+function drawEigs(
   open: Complex[],
   closed: Complex[] | null = null,
   observer: Complex[] | null = null,
@@ -144,7 +146,7 @@ export function drawEigs(
 
 /** Draws the trajectory of two states in the phase plane; for a system of two states, also the vector field of the
  *  system without input and the directions of the eigenvectors of its real eigenvalues */
-export function drawPhase(sys: System, eigs: Complex[], r: Response, st: Settings, nl: Response | null, plain = false) {
+function drawPhase(sys: System, eigs: Complex[], r: Response, st: Settings, nl: Response | null, plain = false) {
   const i = Math.min(st.phase.x, sys.n - 1),
     j = Math.min(st.phase.y, sys.n - 1),
     // the arrows and eigenvectors only for a system with no input of its own (not with a reference or disturbance)
@@ -202,7 +204,7 @@ export const factRow = (name: string, value: string) => `<tr><th>${esc(name)}</t
 export const matHtml = (name: string, M: Mat) =>
   `<span class="matv">${name} =<table>${M.map(r => `<tr>${r.map(x => `<td>${fmt(x)}</td>`).join('')}</tr>`).join('')}</table></span>`;
 /** Shows the matrices of the system and its sizes */
-export function drawSystem(sys: System) {
+function drawSystem(sys: System) {
   $('sysInfo').innerHTML =
     `<div class="mats">${matHtml('A', sys.A)}${matHtml('B', sys.B)}${matHtml('C', sys.C)}${matHtml('D', sys.D)}</div>` +
     `<p class="dims">${esc(
@@ -216,11 +218,52 @@ export function drawSystem(sys: System) {
       }),
     )}</p>`;
 }
-/** Empties the views (the settings have an error) */
-export function clearViews() {
-  for (const id of ['timePlot', 'eigPlot', 'phasePlot'] as const) {
-    const c = $<HTMLCanvasElement>(id);
-    c.getContext('2d')!.clearRect(0, 0, c.width, c.height);
-  }
-  for (const id of ['timeLegend', 'eigInfo', 'sysInfo', 'phaseNote', 'eigNote', 'fbInfo']) $(id).innerHTML = '';
+// a panel emptied (the settings have an error): its canvas cleared and its texts removed
+function clear(canvas: 'timePlot' | 'eigPlot' | 'phasePlot', ...texts: string[]) {
+  const c = $<HTMLCanvasElement>(canvas);
+  c.getContext('2d')!.clearRect(0, 0, c.width, c.height);
+  for (const id of texts) $(id).innerHTML = '';
 }
+
+addView('timePanel', {
+  draw: (r, run) =>
+    r
+      ? drawTime(
+          r.sys,
+          r.response,
+          S,
+          r.nonlinear,
+          r.time.servo,
+          run.sim!.actServo,
+          r.time.ks,
+          r.time.continuous,
+          specLimits(r, S).guides,
+        )
+      : clear('timePlot', 'timeLegend'),
+});
+// the phase plane: for two states or more (hidden when the settings have an error)
+addView('phasePanel', {
+  draw: (r, run) => {
+    $('phasePanel').hidden = !r || r.sys.n < 2;
+    if (!r) return clear('phasePlot', 'phaseNote');
+    const { sys, dig, closed, closedEigs, eigs } = r;
+    if (sys.n >= 2)
+      drawPhase(
+        dig ? sys : (closed ?? sys),
+        dig ? eigs : (closedEigs ?? eigs),
+        r.response,
+        S,
+        r.nonlinear,
+        run.sim!.joined || !!dig,
+      );
+  },
+});
+addView('eigPanel', {
+  draw: r => {
+    if (!r) return clear('eigPlot', 'eigInfo', 'eigNote');
+    const region = specLimits(r, S).region;
+    if (r.dig) drawEigs(r.eigs, null, null, null, region);
+    else drawEigs(r.eigs, r.closedEigs, r.obsEigs, r.loopEigs, region);
+  },
+});
+addView('sysPanel', { draw: r => (r ? drawSystem(r.sys) : void ($('sysInfo').innerHTML = '')) });
