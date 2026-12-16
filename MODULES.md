@@ -21,11 +21,12 @@ flowchart TD
   model -->|4| basics
   computing -->|31| basics
   computing -->|50| model
-  pagebasics -->|3| basics
+  pagebasics -->|4| basics
+  pagebasics -->|1| computing
   page -->|33| basics
   page -->|41| model
   page -->|72| computing
-  page -->|39| pagebasics
+  page -->|41| pagebasics
   startup -->|1| basics
   startup -->|1| pagebasics
   startup -->|12| page
@@ -37,7 +38,7 @@ flowchart TD
 |---|---|---|---|---|
 | `010-changelog.ts` | Change log: one entry per version, the newest first |  | 1 | 118 990 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 425 460 |
-| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 24 files |
+| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 25 files |
 | `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 19 | 30 files |
 | `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 5 | 14 files |
 
@@ -58,7 +59,7 @@ flowchart TD
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
 | `070-response.ts` | The time response of a linear system, and the eigenvalues of A | 030 058 060 | 8 | 13 files |
-| `080-scenario.ts` | Scenarios: the settings as data, in a file or in a link | 060 | 8 | 16 files |
+| `080-scenario.ts` | Scenarios: the settings as data, in a file or in a link | 060 | 8 | 17 files |
 | `090-analysis.ts` | Analysis: transfer functions, step-response measures, controllability and observability | 030 055 060 070 | 8 | 095 098 109 432 433 438 |
 | `093-lqr.ts` | Optimal control (LQR) | 030 040 060 | 9 | 095 097 099 102 |
 | `095-feedback.ts` | State feedback u = −K x + v and pole placement | 030 040 055 060 070 080 090 093 | 12 | 097 098 099 100 102 110 421 423 427 428 445 |
@@ -91,9 +92,10 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 3 | 28 files |
+| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 3 | 29 files |
 | `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 1 | 424 436 450 492 |
-| `410-plot.ts` | Plots on a canvas: axes with round ticks, curves and marks | 015 020 | 4 | 421 423 425 427 428 430 433 438 445 |
+| `410-plot.ts` | Plots on a canvas: axes with round ticks, curves and marks; zoom and the point near | 015 020 | 9 | 412 421 423 425 427 428 430 433 438 445 448 |
+| `412-plot-zoom.ts` | The zoom of the plots and their tooltips | 020 080 400 410 | 2 | 448 |
 
 ## page (420–989, the page)
 
@@ -121,7 +123,7 @@ flowchart TD
 | `439-panel-drawings.ts` | The drawing of each panel from the run of the settings and its results | 057 060 100 102 400 429 430 431 432 433 435 437 438 | 1 | 440 |
 | `440-update.ts` | update(): from the settings to the views | 060 100 102 420 426 434 439 | 2 | 445 450 460 990 |
 | `445-pole-drag.ts` | Moving the poles of the closed loop by dragging them in the plot of the poles | 030 060 095 110 400 410 440 | 1 | 990 |
-| `448-export.ts` | Saving files, and the export of the results | 020 057 060 100 102 118 400 | 3 | 450 |
+| `448-export.ts` | Saving files, and the export of the results | 020 057 060 100 102 118 400 410 412 | 3 | 450 |
 | `450-files.ts` | Links and files: the settings in the address of the page or in a JSON file | 020 080 112 400 405 422 440 448 | 2 | 470 990 |
 | `460-language.ts` | The language of the page | 015 020 400 422 440 | 3 | 470 990 |
 | `470-link-tab.ts` | A running page opened by links (the textbook's “open in LambdaPhi”) | 020 450 460 | 1 | 990 |

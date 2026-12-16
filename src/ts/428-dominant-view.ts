@@ -69,8 +69,15 @@ export function drawDominant(r: Result | null) {
     `<p class="note">${esc(d.pair ? T('Formulas of ωn²/(s² + 2ζωn s + ωn²): Mp = e^(−πζ/√(1−ζ²)), tp = π/ωd, ts ≈ 4/(ζωn) (2 %), tr ≈ (1 + 1.039ζ − 0.417ζ² + 1.768ζ³)/ωn (10–90 %). The zeros are not taken into account.') : T('Formulas of 1/(τs + 1): ts ≈ 4τ (2 %), tr = τ ln 9 (10–90 %), no overshoot. The zeros are not taken into account.'))}</p>`;
   // the response and the approximation, both with the final value 1
   const t = resp ? resp.t : Array.from({ length: 401 }, (_, k) => (k * 8) / d.sigma / 400),
-    curves = [{ x: t, y: approxStep(d, t), color: COLORS[1], dash: true }];
-  if (resp) curves.unshift({ x: resp.t, y: resp.y, color: COLORS[0], dash: false });
+    curves = [{ x: t, y: approxStep(d, t), color: COLORS[1], dash: true, name: T('Second-order approximation') }];
+  if (resp)
+    curves.unshift({
+      x: resp.t,
+      y: resp.y,
+      color: COLORS[0],
+      dash: false,
+      name: resp.servo ? T('Output followed / final value') : T('Step response / final value'),
+    });
   drawPlot($<HTMLCanvasElement>('domPlot'), { curves, xLabel: T('Time t (s)'), yLabel: '' });
   $('domLegend').innerHTML =
     (resp

@@ -108,6 +108,7 @@ export function drawSweep(ok: boolean, outputs: string[] = [], inputs: string[] 
               y: w.r.response[kind === 'y' ? 'y' : 'u'].map(v => v[idx] ?? NaN),
               color: SWEEP_COLORS[i],
               dash: false,
+              name: `${valueName(key)} = ${fmt(w.value)}`,
             },
           ]
         : [],

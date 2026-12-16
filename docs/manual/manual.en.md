@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.8.0** (2026-12-16)
+**Version 1.9.0** (2026-12-16)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -139,6 +139,14 @@ The panels on the right; some appear with the features that use them.
 | **Transfer function** | the transfer function from an input to an output, its poles and zeros, the measures of the step response; with several inputs and outputs, the transfer function matrix |
 | **Controllability and observability** | the ranks of the controllability and observability matrices, the test of each eigenvalue, the canonical forms |
 | **State equation** | the A, B, C, D in use |
+
+Every plot can be handled in the same way:
+
+- **Zoom**: turn the wheel on the plot (about the pointer; <kbd>Shift</kbd>: horizontally only, <kbd>Alt</kbd>: vertically only; the complex plane and the phase plane keep the same scale on both axes).
+- **Move**: drag the plot (on the eigenvalues, a pole taken is moved instead).
+- **The whole plot**: double-click the plot. The range zoomed is kept, even when the settings change, until the whole plot is shown again.
+- **Buttons**: with the pointer on a plot, **＋**, **−**, **Fit** and **PNG** (save as an image; chapter 9) appear at its top right; **Fit** stands out while the plot is zoomed.
+- **Tooltip**: with the pointer near a point of a curve or a pole ×, its values (the horizontal and vertical axes; the real and imaginary parts in the complex plane) and the name of its curve are shown.
 
 ### 3.4 Moving the panels and changing their sizes
 
@@ -402,7 +410,7 @@ Choose a kind under **Self-check exercise** in **Exercises**: the panel **Self-c
   - **Time response (CSV)**: the time t and a column for each state x, output y and input u (marked as `x:symbol`); with a servo the reference r and the disturbance d, with an observer the estimates x̂, with a nonlinear model the outputs before linearization. Spreadsheets open it as it is (UTF-8 with a BOM).
   - **Eigenvalues and poles (CSV)**: the eigenvalues of A, the poles of the closed loop, of the observer, of the whole loop and the poles in z of digital control, with the real and imaginary parts, |λ|, ζ and ωn.
   - **Matrices (MATLAB/Octave)**, **Matrices (Python/NumPy)**: A, B, C, D, x(0) and the K, Kz, Nm, L, Q, R, P of the design and the Ts, Ad, Bd, Kd, Ld of digital control (those used) as a script.
-- **A plot as PNG**: with the pointer on a plot, a button **PNG** appears at its top right; it saves the plot as a PNG image on a white background.
+- **A plot as PNG**: with the pointer on a plot, a button **PNG** appears at its top right (3.3); it saves the plot as a PNG image on a white background.
 - In the artifact, the viewer asks before a file is saved.
 - The language is chosen in the header; the settings stay as they are.
 

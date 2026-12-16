@@ -3,8 +3,9 @@
 /* ================= Saving files, and the export of the results =================
    saveFile saves a text or an image: through the viewer of claude.ai when the page is in one, else as a download.
    The items of the menu File under Export results save the time response and the poles as CSV and the matrices for
-   MATLAB/Octave or Python (118-export.ts), from the settings run again; a button PNG on the plot under the pointer
-   saves that plot as an image. */
+   MATLAB/Octave or Python (118-export.ts), from the settings run again. The buttons at the top right of the plot
+   under the pointer zoom it in and out, show it whole (412-plot-zoom.ts: the wheel, drag and double-click) and save
+   it as an image. */
 import { T } from './020-i18n.ts';
 import { PANELS, type PanelId } from './057-panels.ts';
 import { S } from './060-state.ts';
@@ -12,6 +13,8 @@ import { runSettings } from './100-run.ts';
 import { type Result, resultOf } from './102-results.ts';
 import { type MatrixLanguage, matricesText, polesCSV, timeCSV } from './118-export.ts';
 import { $, toast } from './400-dom.ts';
+import { fitPlot, zoomed, zoomPlot } from './410-plot.ts';
+import { initPlotZoom, plotAt } from './412-plot-zoom.ts';
 
 // In the artifact viewer of claude.ai a page cannot download a file itself: the viewer's capability 'downloads'
 // saves it, after asking the viewer (window.claude.use('downloads'); null: the viewer does not offer it). Elsewhere
@@ -79,7 +82,7 @@ function matrices(lang: MatrixLanguage): [string, string, string] | null {
   );
 }
 
-// the plot under the pointer, whose image the button PNG saves
+// the plot under the pointer, that the buttons of the plots act on
 let target: HTMLCanvasElement | null = null;
 // the name of the image of a plot: its panel's heading in English (time_response.png)
 function imageName(c: HTMLCanvasElement): string {
@@ -102,36 +105,49 @@ async function plotImage(c: HTMLCanvasElement): Promise<Blob | null> {
   g.drawImage(c, 0, 0);
   return new Promise(res => out.toBlob(b => res(b), 'image/png'));
 }
-// the button PNG at the top right of the plot under the pointer
-function placeButton(e: PointerEvent) {
-  const btn = $('pngButton'),
-    el = e.target as HTMLElement;
-  if (el === btn) return;
-  const c = el.closest?.('canvas.plot') as HTMLCanvasElement | null;
+// the buttons at the top right of the plot under the pointer (kept while the pointer is on them)
+function placeTools(e: PointerEvent) {
+  const tools = $('plotTools');
+  if (tools.contains(e.target as Node)) return;
+  const c = plotAt(e);
   if (!c || !c.offsetWidth) {
-    btn.hidden = true;
+    tools.hidden = true;
     target = null;
     return;
   }
   target = c;
   const r = c.getBoundingClientRect();
-  btn.hidden = false;
-  btn.style.left = `${r.right - btn.offsetWidth - 4}px`;
-  btn.style.top = `${r.top + 4}px`;
+  // the button of the whole plot stands out while the plot is zoomed
+  tools.querySelector('[data-z="fit"]')?.classList.toggle('on', zoomed(c));
+  tools.hidden = false;
+  tools.style.left = `${r.right - tools.offsetWidth - 4}px`;
+  tools.style.top = `${r.top + 4}px`;
+}
+// what a button of the plot does
+async function plotTool(z: string, c: HTMLCanvasElement) {
+  const mid = () => [c.clientWidth / 2, c.clientHeight / 2] as const;
+  if (z === 'in') zoomPlot(c, 1.5, ...mid());
+  else if (z === 'out') zoomPlot(c, 1 / 1.5, ...mid());
+  else if (z === 'fit') fitPlot(c);
+  else {
+    const blob = await plotImage(c);
+    if (blob) await saveFile(imageName(c), blob, 'image/png');
+  }
+  $('plotTools').querySelector('[data-z="fit"]')?.classList.toggle('on', zoomed(c));
 }
 
-/** Connects the items Export results of the menu File and the button PNG of the plots (once, at start-up) */
+/** Connects the items Export results of the menu File, the zoom and the buttons of the plots (once, at start-up) */
 export function initExport() {
   for (const b of document.querySelectorAll<HTMLElement>('[data-export]'))
     b.addEventListener('click', () => {
       const f = EXPORTS[b.dataset.export ?? '']?.();
       if (f) void saveFile(...f);
     });
-  document.addEventListener('pointermove', placeButton);
-  window.addEventListener('scroll', () => ($('pngButton').hidden = true), true);
-  $('pngButton').addEventListener('click', async () => {
-    if (!target) return;
-    const blob = await plotImage(target);
-    if (blob) await saveFile(imageName(target), blob, 'image/png');
-  });
+  initPlotZoom();
+  document.addEventListener('pointermove', placeTools);
+  window.addEventListener('scroll', () => ($('plotTools').hidden = true), true);
+  for (const b of $('plotTools').querySelectorAll<HTMLElement>('button[data-z]'))
+    b.addEventListener('click', () => {
+      if (target) void plotTool(b.dataset.z ?? '', target);
+    });
 }

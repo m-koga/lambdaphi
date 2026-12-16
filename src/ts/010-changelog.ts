@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.9.0',
+    d: '2026-12-16',
+    en: [
+      'Zoom and tooltips of the plots: on every plot the wheel zooms about the pointer (Shift: horizontally only, Alt: vertically only; the complex plane and the phase plane keep their scale), a drag moves the plot, and a double-click shows the whole plot again; the range zoomed is kept when the settings change. The buttons on the plot under the pointer are now ＋, −, Fit (it stands out while the plot is zoomed) and PNG. The pointer near a point of a curve or a mark shows its values and the name of its curve in a tooltip. A drag of a pole on the eigenvalues still moves the pole, and the click that ends a drag on the pole locus puts nothing in the settings.',
+    ],
+    ja: [
+      'グラフの拡大とツールチップ：どの図でも，ホイールでマウスの位置を中心に拡大・縮小（Shift：横方向だけ，Alt：縦方向だけ。複素平面と位相面は縦横の比を保つ），ドラッグで移動，ダブルクリックで全体表示。拡大した範囲は設定を変えても保つ。マウスを重ねた図のボタンを ＋，−，全体表示（拡大中は強調），PNG にした。線の点や印に近づけると，その値と線の名前をツールチップで示す。固有値の図で極をドラッグすると従来どおり極が動き，極の軌跡でドラッグを終えたクリックは設定に入れない。',
+    ],
+  },
+  {
     v: '1.8.0',
     d: '2026-12-16',
     en: [

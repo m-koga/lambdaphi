@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Plots on a canvas: axes with round ticks, curves and marks ================= */
+/* ================= Plots on a canvas: axes with round ticks, curves and marks; zoom and the point near =================
+   Each canvas keeps the last plot drawn on it, so that it can be drawn again with the ranges the user chose by the
+   zoom (412-plot-zoom.ts: the wheel, a drag, a double-click; kept until the whole plot is shown again), and the
+   point of a curve or the mark near the pointer can be found for the tooltip. */
 import { LANG } from './020-i18n.ts';
 import { LANGUAGES } from './015-languages.ts';
 
@@ -17,6 +20,8 @@ export interface Curve {
   faint?: boolean;
   /** only a dot at each point, no line (the values at the samples) */
   dots?: boolean;
+  /** its name in the tooltip (none: the label of the vertical axis) */
+  name?: string;
 }
 interface Mark {
   x: number;
@@ -57,6 +62,14 @@ interface Frame {
   y: (py: number) => number;
 }
 const frames = new WeakMap<HTMLCanvasElement, Frame>();
+// the last plot drawn on each canvas, and the ranges the user chose (none: from the data)
+const specs = new WeakMap<HTMLCanvasElement, PlotSpec>();
+const views = new WeakMap<HTMLCanvasElement, { x: [number, number]; y: [number, number] }>();
+// the ranges and the area of the curves of the last plot of each canvas (for the zoom)
+const boxes = new WeakMap<
+  HTMLCanvasElement,
+  { x0: number; x1: number; y0: number; y1: number; pw: number; ph: number }
+>();
 export const frameOf = (canvas: HTMLCanvasElement): Frame | undefined => frames.get(canvas);
 /** The colours of the curves, in order */
 export const COLORS = ['#1f5fbf', '#c62828', '#2e7d32', '#d9822b', '#7b3fa0', '#00838f', '#6d4c41', '#455a64'];
@@ -138,9 +151,10 @@ function plotBox(canvas: HTMLCanvasElement, spec: PlotSpec): Box {
       ...(spec.unit ? [-1, 1] : []),
       ...(spec.guides ?? []).flatMap(l => (l.y === undefined ? [] : [l.y])),
     ];
-  const zero = spec.plane || spec.origin ? [0] : [];
-  let [x0, x1] = range([...xs, ...zero], spec.plane ? 0.15 : spec.origin ? 0.08 : 0),
-    [y0, y1] = range([...ys, ...zero], spec.plane ? 0.15 : 0.05);
+  const zero = spec.plane || spec.origin ? [0] : [],
+    view = views.get(canvas);
+  let [x0, x1] = view ? view.x : range([...xs, ...zero], spec.plane ? 0.15 : spec.origin ? 0.08 : 0),
+    [y0, y1] = view ? view.y : range([...ys, ...zero], spec.plane ? 0.15 : 0.05);
   if (spec.plane) {
     // the same scale on both axes
     const k = Math.max((x1 - x0) / pw, (y1 - y0) / ph),
@@ -152,6 +166,7 @@ function plotBox(canvas: HTMLCanvasElement, spec: PlotSpec): Box {
   const X = (x: number) => L + ((x - x0) / (x1 - x0)) * pw,
     Y = (y: number) => Tp + ((y1 - y) / (y1 - y0)) * ph;
   frames.set(canvas, { X, Y, x: px => x0 + ((px - L) / pw) * (x1 - x0), y: py => y1 - ((py - Tp) / ph) * (y1 - y0) });
+  boxes.set(canvas, { x0, x1, y0, y1, pw, ph });
   return { g, W, H, L, Tp, pw, ph, x0, x1, y0, y1, X, Y, font };
 }
 // the shaded region of stability: the unit disc (z-plane) or the left half-plane (s-plane)
@@ -362,6 +377,7 @@ function drawMarks({ g, X, Y, font }: Box, marks: NonNullable<PlotSpec['marks']>
 
 /** Draws a plot on a canvas (sized to its box on the page) */
 export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
+  specs.set(canvas, spec);
   const b = plotBox(canvas, spec),
     { g, L, Tp, pw, ph } = b;
   drawStableRegion(b, spec);
@@ -377,4 +393,62 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
   drawCurves(b, spec.curves ?? []);
   drawMarks(b, spec.marks ?? []);
   g.restore();
+}
+
+// the plot of a canvas drawn again (with the ranges chosen)
+const redraw = (canvas: HTMLCanvasElement) => {
+  const spec = specs.get(canvas);
+  if (spec) drawPlot(canvas, spec);
+};
+// the ranges of a canvas set and drawn (a plane keeps the same scale on both axes: both change together)
+function setView(canvas: HTMLCanvasElement, x: [number, number], y: [number, number]) {
+  if (![...x, ...y].every(Number.isFinite) || x[1] - x[0] < 1e-12 || y[1] - y[0] < 1e-12) return;
+  views.set(canvas, { x, y });
+  redraw(canvas);
+}
+/** Zooms the plot of a canvas by the factor f (> 1: in) about the point (px, py) (CSS pixels on the canvas), on the
+ *  axes asked (a plane: always both) */
+export function zoomPlot(canvas: HTMLCanvasElement, f: number, px: number, py: number, ax = { x: true, y: true }) {
+  const b = boxes.get(canvas),
+    fr = frames.get(canvas);
+  if (!b || !fr) return;
+  const both = specs.get(canvas)?.plane,
+    cx = fr.x(px),
+    cy = fr.y(py),
+    fx = both || ax.x ? f : 1,
+    fy = both || ax.y ? f : 1;
+  setView(canvas, [cx - (cx - b.x0) / fx, cx + (b.x1 - cx) / fx], [cy - (cy - b.y0) / fy, cy + (b.y1 - cy) / fy]);
+}
+/** Moves the plot of a canvas by (dx, dy) CSS pixels (the curves follow the pointer) */
+export function panPlot(canvas: HTMLCanvasElement, dx: number, dy: number) {
+  const b = boxes.get(canvas);
+  if (!b) return;
+  const vx = (-dx / b.pw) * (b.x1 - b.x0),
+    vy = (dy / b.ph) * (b.y1 - b.y0);
+  setView(canvas, [b.x0 + vx, b.x1 + vx], [b.y0 + vy, b.y1 + vy]);
+}
+/** Shows the whole plot of a canvas again (the ranges from the data) */
+export function fitPlot(canvas: HTMLCanvasElement) {
+  if (!views.delete(canvas)) return;
+  redraw(canvas);
+}
+/** Whether the user chose the ranges of the plot of a canvas */
+export const zoomed = (canvas: HTMLCanvasElement) => views.has(canvas);
+/** The point of a curve or the mark nearest (px, py) within reach pixels, with the labels of the axes (null: none) */
+export function pointNear(canvas: HTMLCanvasElement, px: number, py: number, reach = 10) {
+  const spec = specs.get(canvas),
+    fr = frames.get(canvas),
+    b = boxes.get(canvas);
+  if (!spec || !fr || !b) return null;
+  let best: { x: number; y: number; color: string; name?: string } | null = null,
+    dist = reach;
+  const near = (x: number, y: number, color: string, name?: string) => {
+    if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1) return;
+    const d = Math.hypot(fr.X(x) - px, fr.Y(y) - py);
+    if (d < dist) [best, dist] = [{ x, y, color, name }, d];
+  };
+  for (const c of spec.curves ?? []) c.x.forEach((x, i) => near(x, c.y[i], c.color, c.name));
+  for (const m of spec.marks ?? []) near(m.x, m.y, m.color);
+  const found = best as { x: number; y: number; color: string; name?: string } | null;
+  return found && { ...found, xLabel: spec.xLabel, yLabel: spec.yLabel, plane: !!spec.plane };
 }

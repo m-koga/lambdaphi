@@ -118,8 +118,8 @@ export function drawModes(r: Result | null) {
     sum = t.map((_, i) => parts.reduce((s, p) => s + p[i], 0));
   drawPlot($<HTMLCanvasElement>('modePlot'), {
     curves: [
-      { x: t, y: sum, color: COLORS[0], dash: false },
-      ...parts.map((y, k) => ({ x: t, y, color: colorOf(k), dash: true })),
+      { x: t, y: sum, color: COLORS[0], dash: false, name: T('Sum: e^(Ft) x(0)') },
+      ...parts.map((y, k) => ({ x: t, y, color: colorOf(k), dash: true, name: T('Mode {k}', { k: k + 1 }) })),
     ],
     xLabel: T('Time t (s)'),
     yLabel: $<HTMLSelectElement>('modeVar').selectedOptions[0]?.textContent ?? '',

@@ -32,18 +32,30 @@ export function drawTime(
   const add = (vals: number[][], other: number[][] | null, names: string[], dash: boolean, ctn?: number[][]) =>
     names.forEach((name, i) => {
       const color = COLORS[c++ % COLORS.length];
-      curves.push({ x: r.t, y: vals.map(v => v[i]), color, dash });
+      curves.push({ x: r.t, y: vals.map(v => v[i]), color, dash, name });
       legend.push(`<span><i class="${dash ? 'dash' : ''}" style="border-color:${color}"></i>${esc(name)}</span>`);
       if (dots && !(vals === r.u))
-        curves.push({ x: dots.map(k => r.t[k]), y: dots.map(k => vals[k][i]), color, dots: true });
+        curves.push({ x: dots.map(k => r.t[k]), y: dots.map(k => vals[k][i]), color, dots: true, name });
       if (cont && ctn) {
-        curves.push({ x: cont.t, y: ctn.map(v => v[i]), color, faint: true });
+        curves.push({
+          x: cont.t,
+          y: ctn.map(v => v[i]),
+          color,
+          faint: true,
+          name: T('{name} (continuous-time control)', { name }),
+        });
         legend.push(
           `<span><i class="faint" style="border-color:${color}"></i>${esc(T('{name} (continuous-time control)', { name }))}</span>`,
         );
       }
       if (nl && other) {
-        curves.push({ x: nl.t, y: other.map(v => v[i]), color, dot: true });
+        curves.push({
+          x: nl.t,
+          y: other.map(v => v[i]),
+          color,
+          dot: true,
+          name: T('{name} (before linearization)', { name }),
+        });
         legend.push(
           `<span><i class="dot" style="border-color:${color}"></i>${esc(T('{name} (before linearization)', { name }))}</span>`,
         );
@@ -55,7 +67,7 @@ export function drawTime(
   if (st.plot.x && xhat && st.observer !== 'none')
     sys.states.forEach((name, i) => {
       const color = COLORS[i % COLORS.length];
-      curves.push({ x: r.t, y: xhat.map(v => v[i]), color, dashdot: true });
+      curves.push({ x: r.t, y: xhat.map(v => v[i]), color, dashdot: true, name: T('{name} (estimate)', { name }) });
       legend.push(
         `<span><i class="dashdot" style="border-color:${color}"></i>${esc(T('{name} (estimate)', { name }))}</span>`,
       );
@@ -64,7 +76,7 @@ export function drawTime(
   if (st.plot.u) add(r.u, null, sys.inputs, true, cont?.u);
   // the reference of a servo with the outputs, and the disturbance with the inputs (grey)
   const grey = (vals: number[], name: string, dot: boolean) => {
-    curves.push({ x: r.t, y: vals, color: OPEN_COLOR, dash: !dot, dot });
+    curves.push({ x: r.t, y: vals, color: OPEN_COLOR, dash: !dot, dot, name });
     legend.push(`<span><i class="${dot ? 'dot' : 'dash'}" style="border-color:${OPEN_COLOR}"></i>${esc(name)}</span>`);
   };
   if (joined && servo && st.plot.y) grey(joined.r, T('r (reference)'), false);

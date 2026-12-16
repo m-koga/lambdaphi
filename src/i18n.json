@@ -1405,5 +1405,23 @@
   },
   "Poles of the plant sampled (z)": {
     "ja": "離散化した制御対象の極（z）"
+  },
+  "Zoom in (or the wheel; Shift: horizontally, Alt: vertically)": {
+    "ja": "拡大（ホイールでも．Shift：横方向，Alt：縦方向）"
+  },
+  "Zoom out": {
+    "ja": "縮小"
+  },
+  "Show the whole plot (or double-click the plot; drag it to move it)": {
+    "ja": "全体を表示（図のダブルクリックでも．ドラッグで移動）"
+  },
+  "Fit": {
+    "ja": "全体表示"
+  },
+  "Re": {
+    "ja": "実部"
+  },
+  "Im": {
+    "ja": "虚部"
   }
 }

@@ -29,8 +29,8 @@ test('the results exported from the menu File: the time response, the poles, the
   const plot = page.locator('#timePlot');
   const box = (await plot.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page.locator('#pngButton')).toBeVisible();
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#pngButton')]);
+  await expect(page.locator('#plotTools [data-z="png"]')).toBeVisible();
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#plotTools [data-z="png"]')]);
   expect(dl.suggestedFilename()).toBe('lambdaphi_time_response.png');
   const png = await readFile((await dl.path())!);
   expect([...png.subarray(1, 4)].map(c => String.fromCharCode(c)).join('')).toBe('PNG');

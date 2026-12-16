@@ -385,7 +385,13 @@
 </dialog>
 <footer><span>@@COPYRIGHT@@</span> · <a href="https://github.com/m-koga/lambdaphi">GitHub</a></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<button type="button" class="png-btn" id="pngButton" title="Save this plot as a PNG image" data-i18n-title="Save this plot as a PNG image" hidden>PNG</button>
+<div class="plot-tools" id="plotTools" hidden>
+  <button type="button" data-z="in" title="Zoom in (or the wheel; Shift: horizontally, Alt: vertically)" data-i18n-title="Zoom in (or the wheel; Shift: horizontally, Alt: vertically)">＋</button>
+  <button type="button" data-z="out" title="Zoom out" data-i18n-title="Zoom out">−</button>
+  <button type="button" data-z="fit" title="Show the whole plot (or double-click the plot; drag it to move it)" data-i18n-title="Show the whole plot (or double-click the plot; drag it to move it)" data-i18n>Fit</button>
+  <button type="button" data-z="png" title="Save this plot as a PNG image" data-i18n-title="Save this plot as a PNG image">PNG</button>
+</div>
+<div class="plot-tip" id="plotTip" hidden></div>
 <script>
 //@@JS@@
 </script>
