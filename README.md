@@ -8,7 +8,7 @@ LambdaPhi (λΦ: the eigenvalues λ and the transition matrix Φ) is a simulator
 browser, for a course of modern control and its textbook "Hands-On Modern Control". It is the sister app of
 [SigmaOmega](https://github.com/m-koga/sigmaomega) (classical control).
 
-## What it does (version 1.0)
+## What it does
 
 - **System**: an example system with its physical parameters (DC motor, mass-spring-damper, cart inverted pendulum
   linearized about the upright position, four-tank system with two pumps linearized about its operating point), or the matrices A, B, C, D written as `[0 1; -2 -3]` (with expressions
@@ -68,7 +68,7 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 - **Actuator saturation**: each input the controller computes is limited to ±u_max, in every simulation (no anti-windup).
 - **Block diagram**: the whole system (plant, controller with state feedback and observer, reference, disturbance, noise, zero-order hold), drawn with the parts the settings use; a click on a part shows its settings.
 - **Plots to show**: a menu as in SigmaOmega chooses the panels shown (at first the time response, the block diagram and the state equation; kept in links and files). The panels of stability (the poles), controllability and observability, state feedback, the observer and digital control are chosen in the menu **Analysis and design**.
-- **Layout**: as in SigmaOmega, the panels are moved by ⠿ (up to three side by side in a row), the bottom edge of a panel sets the height of its drawing, the border between two panels their widths, and the right edge of the settings their width (the block diagram at the top of the first layout; each panel has a smallest width of its own, and every panel a height set by its bottom edge); ≪ above the settings folds them into a narrow button, and ⇔ widens them to half the window; the layout is kept in the browser, and "Reset the layout" in the menu **View settings** brings back the first one.
+- **Layout**: as in SigmaOmega, the panels are moved by ⠿ (up to four side by side in a row), the bottom edge of a panel sets the height of its drawing, the border between two panels their widths, and the right edge of the settings their width (the block diagram at the top of the first layout; each panel has a smallest width of its own, and every panel a height set by its bottom edge); ≪ above the settings folds them into a narrow button, and ⇔ widens them to half the window; the layout is kept in the browser, and "Reset the layout" in the menu **View settings** brings back the first one.
 - **Links and files**: in the menu File (as in SigmaOmega), "Copy link" puts the settings in the address
   (`#lang=…&s=…`); "Save to file" and "Open file" use a JSON file; "Reset to defaults". Japanese and English.
 
@@ -86,6 +86,10 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 | `scripts/build-core.ts` | Builds `core/lambdaphi-core.js`, the computing layers for the textbook (`npm run core`) |
 | `scripts/coverage.ts` | Test coverage of `src/ts` by the unit and browser tests, by file, with the lines and functions never run (`npm run coverage`, `-- --unit`; written to `coverage/`) |
 | `scripts/publish-edits.ts` | The edits that turn the published page into the new one, for publishing from an account that may edit the artifact but does not own it (`npm run edits -- <live version>`) |
+| `SPEC.md`, `SPEC.ja.md` | The specification: screen, settings, views, exercises, files, computation methods, non-functional requirements, development |
+| `ACCURACY.md`, `ACCURACY.ja.md`, `scripts/accuracy*.ts` | The numerical accuracy against exact solutions (`npm run accuracy` prints the tables; `tests/accuracy.test.ts` checks the bounds) |
+| `PERFORMANCE.md`, `PERFORMANCE.ja.md`, `scripts/performance.ts` | The time efficiency measured in Chrome, at normal speed and 4× slower (`npm run performance`; `tests/performance.test.ts`) |
+| `CITATION.cff`, `scripts/gen-docs.ts` | How to cite LambdaPhi, written by `npm run docs` from the change log (`tests/citation.test.ts`) |
 | `PLAN.md` | The plan of the app (in Japanese): functions by chapter, numerical methods, the order of the versions and the progress |
 | `tests/` | Unit tests (`node --test`): matrices, parser, response, settings and scenarios, analysis, state feedback, servo systems, observers, LQR, digital control, the run of the settings, four-tank system, design tasks, manual, dictionary, tables of kinds, layers (and the length of files and functions), licenses, build, publishing edits |
 | `ui/` | Browser tests (Playwright): the page, toolbar, settings panel, the layout of the panels, state feedback, servo systems, observers, LQR, digital control, several inputs and outputs, design tasks, manual |

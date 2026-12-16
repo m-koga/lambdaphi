@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.12.1',
+    d: '2026-12-16',
+    en: [
+      'Development: the specification (SPEC.md, SPEC.ja.md); the numerical accuracy against exact solutions (ACCURACY.md, ACCURACY.ja.md, npm run accuracy, checked by tests/accuracy.test.ts); the time efficiency measured in Chrome at normal speed and 4× slower (PERFORMANCE.md, PERFORMANCE.ja.md, npm run performance, tests/performance.test.ts); and CITATION.cff, written by npm run docs from the change log.',
+    ],
+    ja: [
+      '開発：仕様書（SPEC.md、SPEC.ja.md）、厳密解と比べた数値精度（ACCURACY.md、ACCURACY.ja.md、npm run accuracy。tests/accuracy.test.ts が確かめる）、Chrome で通常の速さと 4 分の 1 の速さで測った時間効率（PERFORMANCE.md、PERFORMANCE.ja.md、npm run performance、tests/performance.test.ts）、npm run docs が更新履歴から作る CITATION.cff。',
+    ],
+  },
+  {
     v: '1.12.0',
     d: '2026-12-16',
     en: [
