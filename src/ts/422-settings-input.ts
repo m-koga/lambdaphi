@@ -95,6 +95,8 @@ const INDEX_INPUTS: Record<string, keyof typeof INDEX_SETTINGS> = {
   inputCh: 'ch',
   tfIn: 'tfIn',
   tfOut: 'tfOut',
+  bodeIn: 'tfIn',
+  bodeOut: 'tfOut',
   phaseX: 'phaseX',
   phaseY: 'phaseY',
   track: 'track',

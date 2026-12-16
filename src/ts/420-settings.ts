@@ -104,6 +104,8 @@ export function renderChannels() {
   for (const [id, row, list, k] of [
     ['tfIn', 'tfInRow', sys ? sys.inputs : [], 'in'],
     ['tfOut', 'tfOutRow', sys ? sys.outputs : [], 'out'],
+    ['bodeIn', 'bodeInRow', sys ? sys.inputs : [], 'in'],
+    ['bodeOut', 'bodeOutRow', sys ? sys.outputs : [], 'out'],
   ] as const) {
     const sl = $<HTMLSelectElement>(id);
     sl.innerHTML = list.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');

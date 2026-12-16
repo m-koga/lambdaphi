@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.11.0',
+    d: '2026-12-16',
+    en: [
+      'Frequency response (Bode plot), a panel of Analysis and design: the gain (dB) and phase (°) of G(jω) against ω on a log axis, of the plant (from the input to the output chosen), of the closed loop (from v of a state feedback or from the reference of a servo system) or of the loop broken at the input of a plant of one input, L(s) = K(sI − A)⁻¹B (with the integrator, of the augmented system; with an observer, −C(s)P(s)). For the loop, the gain and phase margins with their crossover frequencies, dashed on the plots. The plots can have a log horizontal axis, and their tooltips give ω in rad/s.',
+    ],
+    ja: [
+      '「周波数応答（ボード線図）」の区画（「解析・設計」）：G(jω) のゲイン（dB）と位相（°）を対数の ω 軸で描く。対象は制御対象（選んだ入力から出力まで），閉ループ（状態フィードバックの v，またはサーボ系の目標値から），1 入力の制御対象の入力で切った一巡伝達関数 L(s) = K(sI − A)⁻¹B（積分器があれば拡大系，オブザーバがあれば −C(s)P(s)）。一巡伝達関数ではゲイン余裕と位相余裕を交差周波数とともに示し，図に破線で描く。図は横軸を対数にでき，ツールチップは ω を rad/s で示す。',
+    ],
+  },
+  {
     v: '1.10.0',
     d: '2026-12-16',
     en: [

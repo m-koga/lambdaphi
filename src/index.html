@@ -379,6 +379,17 @@
       <div class="legend" id="modeLegend"></div>
       <p class="note" data-i18n>x(t) = Σ cᵢ e^(λᵢt) vᵢ: the eigenvalues λᵢ, the eigenvectors vᵢ (the columns of V) and the coefficients c = V⁻¹ x(0). A complex pair is one mode 2 Re(c e^(λt) v), which oscillates. Dashed: the motion in each mode; solid: their sum, the free motion.</p>
     </section>
+    <section class="card" id="bodePanel">
+      <div class="h2row"><h2 data-i18n>Frequency response (Bode plot)</h2>
+        <span class="axes"><label><span data-i18n>Of</span> <select id="bodeKind"></select></label>
+          <span id="bodeIo"><label id="bodeInRow"><span data-i18n>From input</span> <select id="bodeIn"></select></label>
+          <label id="bodeOutRow"><span data-i18n>To output</span> <select id="bodeOut"></select></label></span></span>
+      </div>
+      <canvas id="bodeMag" class="plot"></canvas>
+      <canvas id="bodePhase" class="plot"></canvas>
+      <div id="bodeInfo"></div>
+      <p class="note" data-i18n>G(jω) = C(jωI − A)⁻¹B + D against ω on a log axis. Plant: from the input to the output chosen. Closed loop: from the input v of a state feedback, or from the reference r of a servo system, to the output. Loop: L(s) = K(sI − A)⁻¹B broken at the input of a plant of one input (with the integrator, of the augmented system; with an observer, the controller C(s) and the plant), with the gain margin at the phase crossover (−180°) and the phase margin at the gain crossover (0 dB), dashed.</p>
+    </section>
     <section class="card" id="coPanel">
       <h2 data-i18n>Controllability and observability</h2>
       <div class="pbody">

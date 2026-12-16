@@ -36,6 +36,8 @@ interface PlotSpec {
   marks?: Mark[];
   xLabel: string;
   yLabel: string;
+  /** the x values are log10 of the quantity (a frequency): ticks at its powers of ten, the tooltip in the quantity */
+  xLog?: boolean;
   /** the same scale on both axes, the origin in view, and the left half-plane shaded */
   plane?: boolean;
   /** with plane: the unit circle drawn and its inside shaded instead (the z-plane) */
@@ -182,7 +184,33 @@ function drawStableRegion({ g, L, Tp, pw, ph, x0, X, Y }: Box, spec: PlotSpec) {
   }
 }
 // the grid and its ticks, the axes through the origin, the frame and the labels of the axes
-function drawFrame({ g, H, L, Tp, pw, ph, x0, x1, y0, y1, X, Y, font }: Box, spec: PlotSpec) {
+// the ticks of a log axis (values in log10): its decades, every other one when there are many; within one decade,
+// round values of the logarithm
+function logTicks(lo: number, hi: number): number[] {
+  if (hi - lo < 1.5) return ticks(lo, hi, 4);
+  const out: number[] = [],
+    step = hi - lo > 8 ? 2 : 1;
+  for (let k = Math.ceil(lo / step) * step; k <= hi + 1e-9; k += step) out.push(k);
+  return out;
+}
+// the faint lines of 2, 3, …, 9 times each decade of a log axis
+function drawLogGrid({ g, Tp, ph, x0, x1, X }: Box) {
+  if (x1 - x0 > 8) return;
+  g.save();
+  g.strokeStyle = '#f4f3ef';
+  for (let k = Math.floor(x0); k < x1; k++)
+    for (let d = 2; d <= 9; d++) {
+      const v = k + Math.log10(d);
+      if (v < x0 || v > x1) continue;
+      g.beginPath();
+      g.moveTo(X(v), Tp);
+      g.lineTo(X(v), Tp + ph);
+      g.stroke();
+    }
+  g.restore();
+}
+function drawFrame(b: Box, spec: PlotSpec) {
+  const { g, H, L, Tp, pw, ph, x0, x1, y0, y1, X, Y, font } = b;
   // grid and ticks
   g.font = `11px ${font}`;
   g.fillStyle = '#666b75';
@@ -190,12 +218,13 @@ function drawFrame({ g, H, L, Tp, pw, ph, x0, x1, y0, y1, X, Y, font }: Box, spe
   g.lineWidth = 1;
   g.textAlign = 'center';
   g.textBaseline = 'top';
-  for (const v of ticks(x0, x1)) {
+  if (spec.xLog) drawLogGrid(b);
+  for (const v of spec.xLog ? logTicks(x0, x1) : ticks(x0, x1)) {
     g.beginPath();
     g.moveTo(X(v), Tp);
     g.lineTo(X(v), Tp + ph);
     g.stroke();
-    g.fillText(label(v), X(v), Tp + ph + 4);
+    g.fillText(label(spec.xLog ? 10 ** v : v), X(v), Tp + ph + 4);
   }
   g.textAlign = 'right';
   g.textBaseline = 'middle';
@@ -450,5 +479,13 @@ export function pointNear(canvas: HTMLCanvasElement, px: number, py: number, rea
   for (const c of spec.curves ?? []) c.x.forEach((x, i) => near(x, c.y[i], c.color, c.name));
   for (const m of spec.marks ?? []) near(m.x, m.y, m.color);
   const found = best as { x: number; y: number; color: string; name?: string } | null;
-  return found && { ...found, xLabel: spec.xLabel, yLabel: spec.yLabel, plane: !!spec.plane };
+  return (
+    found && {
+      ...found,
+      x: spec.xLog ? 10 ** found.x : found.x,
+      xLabel: spec.xLabel,
+      yLabel: spec.yLabel,
+      plane: !!spec.plane,
+    }
+  );
 }

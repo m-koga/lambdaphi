@@ -35,6 +35,11 @@ export const PANELS = {
   phasePanel: { name: 'Phase plane', min: 180 },
   eigPanel: { name: 'Eigenvalues of A', analysis: 'Stability (poles)', min: 160, beside: 'phasePanel', share: 1.4 },
   modePanel: { name: 'Modes', analysis: 'Modes (eigenmodes)', min: 240 },
+  bodePanel: {
+    name: 'Frequency response (Bode plot)',
+    analysis: 'Frequency response (Bode plot)',
+    min: 260,
+  },
   coPanel: { name: 'Controllability and observability', analysis: 'Controllability and observability', min: 140 },
   fbPanel: { name: 'State feedback', analysis: 'State feedback', min: 140 },
   obsPanel: { name: 'Observer', analysis: 'Observer', min: 140 },

@@ -1447,5 +1447,47 @@
   },
   "Hide": {
     "ja": "隠す"
+  },
+  "Frequency response (Bode plot)": {
+    "ja": "周波数応答（ボード線図）"
+  },
+  "Of": {
+    "ja": "対象"
+  },
+  "Plant P(s)": {
+    "ja": "制御対象 P(s)"
+  },
+  "Closed loop": {
+    "ja": "閉ループ"
+  },
+  "Loop L(s) (broken at the input)": {
+    "ja": "一巡伝達関数 L(s)（入力で切る）"
+  },
+  "Angular frequency ω (rad/s)": {
+    "ja": "角周波数 ω (rad/s)"
+  },
+  "Gain (dB)": {
+    "ja": "ゲイン (dB)"
+  },
+  "Phase (°)": {
+    "ja": "位相 (°)"
+  },
+  "No frequency response for these settings (a pole on the imaginary axis).": {
+    "ja": "この設定では周波数応答を描けない（虚軸上の極）．"
+  },
+  "From the reference r to the output (the input chosen is not used).": {
+    "ja": "目標値 r から出力まで（選んだ入力は使わない）．"
+  },
+  "With digital control: the plant only (the loops are those of the continuous-time design).": {
+    "ja": "ディジタル制御では制御対象だけ（ループは連続時間の設計のもの）．"
+  },
+  "Gain margin": {
+    "ja": "ゲイン余裕"
+  },
+  "Phase margin": {
+    "ja": "位相余裕"
+  },
+  "G(jω) = C(jωI − A)⁻¹B + D against ω on a log axis. Plant: from the input to the output chosen. Closed loop: from the input v of a state feedback, or from the reference r of a servo system, to the output. Loop: L(s) = K(sI − A)⁻¹B broken at the input of a plant of one input (with the integrator, of the augmented system; with an observer, the controller C(s) and the plant), with the gain margin at the phase crossover (−180°) and the phase margin at the gain crossover (0 dB), dashed.": {
+    "ja": "G(jω) = C(jωI − A)⁻¹B + D を対数の ω 軸で描く．制御対象：選んだ入力から出力まで．閉ループ：状態フィードバックの入力 v，またはサーボ系の目標値 r から出力まで．一巡伝達関数：1 入力の制御対象の入力で切った L(s) = K(sI − A)⁻¹B（積分器があれば拡大系，オブザーバがあれば制御器 C(s) と制御対象）．位相交差（−180°）でのゲイン余裕とゲイン交差（0 dB）での位相余裕を破線で示す．"
   }
 }
