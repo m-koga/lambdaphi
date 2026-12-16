@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.8.0',
+    d: '2026-12-16',
+    en: [
+      'Export of the results, under Export results in the menu File: the time response as CSV (the time, the states, outputs and inputs, with the reference and disturbance of a servo, the estimates of an observer and the outputs of a nonlinear model), the eigenvalues and poles as CSV (with |λ|, ζ and ωn), and the matrices of the settings and of the design (A, B, C, D, x(0), K, Kz, Nm, L, Q, R, P, and Ts, Ad, Bd, Kd, Ld of digital control) as a script of MATLAB/Octave or Python (NumPy). A button PNG on the plot under the pointer saves that plot as an image.',
+    ],
+    ja: [
+      '結果の書き出し（メニュー「ファイル」の「結果の書き出し」）：時間応答の CSV（時刻，状態，出力，入力。サーボ系の目標値と外乱，オブザーバの推定値，非線形モデルの出力も），固有値と極の CSV（|λ|，ζ，ωn も），設定と設計の行列（A，B，C，D，x(0)，K，Kz，Nm，L，Q，R，P，ディジタル制御の Ts，Ad，Bd，Kd，Ld）の MATLAB/Octave か Python（NumPy）のスクリプト。マウスを重ねた図の PNG のボタンでその図を画像で保存する。',
+    ],
+  },
+  {
     v: '1.7.0',
     d: '2026-12-16',
     en: [

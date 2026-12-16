@@ -4,6 +4,7 @@
 import { LANG, T } from './020-i18n.ts';
 import { applyScenario, linkHash, scenarioInHash, scenarioOf } from './080-scenario.ts';
 import { $, toast } from './400-dom.ts';
+import { initExport, saveFile, viewerSaver } from './448-export.ts';
 import { dropdown } from './405-menu.ts';
 import { resetSettings } from './112-settings-actions.ts';
 import { fillSettings } from './422-settings-input.ts';
@@ -29,52 +30,14 @@ function openScenario(d: unknown) {
   update();
 }
 
-// In the artifact viewer of claude.ai a page cannot download a file itself: the viewer's capability 'downloads'
-// saves it, after asking the viewer (window.claude.use('downloads'); null: the viewer does not offer it). Elsewhere
-// (a file on the disk, GitHub Pages) there is no window.claude, and the page downloads the file itself.
-type Saver = { save: (r: { filename: string; data: string }) => Promise<unknown> };
-type ClaudeApi = { use?: (name: string) => Promise<unknown> };
-let saver: Promise<Saver | null> | null = null;
-function viewerSaver(): Promise<Saver | null> | null {
-  const api = (globalThis as { claude?: ClaudeApi }).claude;
-  if (!api || typeof api.use !== 'function') return null;
-  saver ??= api
-    .use('downloads')
-    .then(x => (x && typeof (x as Saver).save === 'function' ? (x as Saver) : null))
-    .catch(() => null);
-  return saver;
-}
-/** Saves a text as a file: through the viewer of claude.ai when the page is in one, else as a download */
-async function saveText(filename: string, data: string) {
-  const viewer = viewerSaver();
-  if (viewer) {
-    const s = await viewer;
-    if (!s) {
-      toast(T('Files cannot be saved here'));
-      return;
-    }
-    try {
-      await s.save({ filename, data });
-    } catch (e) {
-      // the viewer said no: nothing to report
-      if ((e as { code?: string })?.code !== 'declined') toast(T('The file could not be saved'));
-    }
-    return;
-  }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-
-/** Connects the buttons of the toolbar (once, at start-up) */
+/** Connects the items of the menu File (once, at start-up): the exports of the results in 448-export.ts */
 export function initFiles() {
   dropdown('fileMenu', 'fileMenuBtn', 'fileMenuList', () => [
     ...$('fileMenuList').querySelectorAll<HTMLElement>('[role="menuitem"]'),
   ]);
   // ask the viewer for its capability at once, so that a click does not wait for it
   viewerSaver();
+  initExport();
   $('copyLink').addEventListener('click', async () => {
     const url = location.href.replace(/#.*$/, '') + linkHash(LANG);
     try {
@@ -87,7 +50,7 @@ export function initFiles() {
       toast(T('The link is in the address bar'));
     }
   });
-  $('saveFile').addEventListener('click', () => saveText('lambdaphi.json', JSON.stringify(scenarioOf(), null, 2)));
+  $('saveFile').addEventListener('click', () => saveFile('lambdaphi.json', JSON.stringify(scenarioOf(), null, 2)));
   const fileInput = $<HTMLInputElement>('fileInput');
   $('openFile').addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', async () => {

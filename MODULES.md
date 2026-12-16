@@ -19,13 +19,13 @@ flowchart TD
   page["page 420–989"]
   startup["start-up 990–999"]
   model -->|4| basics
-  computing -->|28| basics
-  computing -->|49| model
+  computing -->|31| basics
+  computing -->|50| model
   pagebasics -->|3| basics
-  page -->|32| basics
-  page -->|39| model
-  page -->|69| computing
-  page -->|38| pagebasics
+  page -->|33| basics
+  page -->|41| model
+  page -->|72| computing
+  page -->|39| pagebasics
   startup -->|1| basics
   startup -->|1| pagebasics
   startup -->|12| page
@@ -35,11 +35,11 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `010-changelog.ts` | Change log: one entry per version, the newest first |  | 1 | 990 |
+| `010-changelog.ts` | Change log: one entry per version, the newest first |  | 1 | 118 990 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 425 460 |
-| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 23 files |
-| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 19 | 29 files |
-| `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 5 | 13 files |
+| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 24 files |
+| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 19 | 30 files |
+| `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 5 | 14 files |
 
 ## model (050–069)
 
@@ -48,10 +48,10 @@ flowchart TD
 | `050-models.ts` | The example systems: their parameters and state equations | 030 | 6 | 060 100 112 114 420 422 425 435 437 |
 | `055-poly.ts` | Polynomials, and the realizations of a transfer function | 030 | 12 | 059 060 090 095 430 432 433 438 |
 | `056-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 3 | 060 112 125 126 431 436 |
-| `057-panels.ts` | The panels of the views: one table |  | 8 | 060 112 115 125 426 429 439 490 492 |
+| `057-panels.ts` | The panels of the views: one table |  | 8 | 060 112 115 125 426 429 439 448 490 492 |
 | `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 11 | 060 070 097 098 099 110 125 |
 | `059-kinds.ts` | The kinds of the settings and their names | 055 | 15 | 060 097 099 103 110 112 120 424 436 |
-| `060-state.ts` | The settings S, and the system they define | 030 040 050 055 056 057 058 059 | 11 | 47 files |
+| `060-state.ts` | The settings S, and the system they define | 030 040 050 055 056 057 058 059 | 11 | 49 files |
 
 ## computing (070–399)
 
@@ -65,9 +65,9 @@ flowchart TD
 | `097-servo.ts` | Servo systems, disturbances and a plant that differs from the model (Chapter 8) | 030 040 058 059 060 070 093 095 | 14 | 098 099 100 102 103 109 110 113 114 116 432 |
 | `098-observer.ts` | Observers and the control that uses their estimate (Chapters 9 and 10) | 030 040 058 060 070 090 095 097 | 9 | 099 100 102 432 |
 | `099-digital.ts` | Digital control: discretization and the controller at the sampling times | 030 040 058 059 060 070 093 095 097 098 | 9 | 100 101 102 109 110 113 433 |
-| `100-run.ts` | The settings run: the system, its controller and its response | 040 050 060 070 095 097 098 099 | 2 | 102 103 108 117 439 440 |
+| `100-run.ts` | The settings run: the system, its controller and its response | 040 050 060 070 095 097 098 099 | 2 | 102 103 108 117 439 440 448 |
 | `101-controller-code.ts` | The digital controller as a program (Chapter 12) | 030 060 099 | 3 | 422 433 |
-| `102-results.ts` | The results of a run: what the views show | 030 060 070 093 095 097 098 099 100 | 3 | 109 116 117 423 428 429 432 439 440 |
+| `102-results.ts` | The results of a run: what the views show | 030 060 070 093 095 097 098 099 100 | 3 | 109 116 117 118 423 428 429 432 439 440 448 |
 | `103-task-base.ts` | Design tasks: what a task is, and the parts every kind of task uses | 059 060 070 097 100 | 14 | 104 105 106 107 108 436 |
 | `104-task-motor.ts` | Design tasks on the DC motor: the integral servo, and its digital control | 060 103 | 2 | 107 |
 | `105-task-observer.ts` | Design task on the mass-spring-damper: state feedback with an observer | 060 103 | 1 | 107 |
@@ -82,6 +82,7 @@ flowchart TD
 | `115-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 14 | 490 |
 | `116-modes.ts` | The decomposition of the free motion into modes | 030 060 097 102 | 5 | 423 |
 | `117-sweep.ts` | The sweep of a parameter: the settings run for several values | 030 060 070 100 102 109 114 | 5 | 421 |
+| `118-export.ts` | The results as files: the time response, the poles, the matrices | 010 030 040 060 102 | 4 | 448 |
 | `120-block-diagram.ts` | The block diagram of the whole system | 020 059 060 | 3 | 434 |
 | `125-quiz.ts` | Self-check exercises: the problems, their answers, the checking and the system to try | 030 040 056 057 058 060 | 15 | 126 431 |
 | `126-quiz-steps.ts` | Self-check exercises: the steps of the solution, with the numbers of the problem | 030 056 080 125 | 1 | 431 |
@@ -90,7 +91,7 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 3 | 27 files |
+| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 3 | 28 files |
 | `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 1 | 424 436 450 492 |
 | `410-plot.ts` | Plots on a canvas: axes with round ticks, curves and marks | 015 020 | 4 | 421 423 425 427 428 430 433 438 445 |
 
@@ -120,7 +121,8 @@ flowchart TD
 | `439-panel-drawings.ts` | The drawing of each panel from the run of the settings and its results | 057 060 100 102 400 429 430 431 432 433 435 437 438 | 1 | 440 |
 | `440-update.ts` | update(): from the settings to the views | 060 100 102 420 426 434 439 | 2 | 445 450 460 990 |
 | `445-pole-drag.ts` | Moving the poles of the closed loop by dragging them in the plot of the poles | 030 060 095 110 400 410 440 | 1 | 990 |
-| `450-files.ts` | Links and files: the settings in the address of the page or in a JSON file | 020 080 112 400 405 422 440 | 2 | 470 990 |
+| `448-export.ts` | Saving files, and the export of the results | 020 057 060 100 102 118 400 | 3 | 450 |
+| `450-files.ts` | Links and files: the settings in the address of the page or in a JSON file | 020 080 112 400 405 422 440 448 | 2 | 470 990 |
 | `460-language.ts` | The language of the page | 015 020 400 422 440 | 3 | 470 990 |
 | `470-link-tab.ts` | A running page opened by links (the textbook's “open in LambdaPhi”) | 020 450 460 | 1 | 990 |
 | `480-manual.ts` | The user manual | 020 400 | 3 | 990 |

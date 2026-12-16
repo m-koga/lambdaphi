@@ -13,7 +13,7 @@ async function fileItem(page: Page, id: string) {
   await page.click(`#${id}`);
 }
 
-test('the menu File: open a file, save to a file, copy the link, reset to defaults; closed after a choice', async ({
+test('the menu File: open a file, save to a file, copy the link, reset to defaults, export the results; closed after a choice', async ({
   page,
 }) => {
   await open(page);
@@ -25,10 +25,14 @@ test('the menu File: open a file, save to a file, copy the link, reset to defaul
     'ファイルに保存',
     'リンクをコピー',
     '初期値に戻す',
+    '時間応答（CSV）',
+    '固有値と極（CSV）',
+    '行列（MATLAB/Octave）',
+    '行列（Python/NumPy）',
   ]);
   await expect(page.locator('#openFile')).toBeFocused();
   await page.keyboard.press('ArrowUp');
-  await expect(page.locator('#reset')).toBeFocused();
+  await expect(page.locator('[data-export="python"]')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.locator('#fileMenuList')).toBeHidden();
   await expect(page.locator('#fileMenuBtn')).toBeFocused();

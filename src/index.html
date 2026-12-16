@@ -29,6 +29,11 @@
       <button type="button" role="menuitem" id="saveFile" data-i18n>Save to file</button>
       <button type="button" role="menuitem" id="copyLink" data-i18n>Copy link</button>
       <button type="button" role="menuitem" id="reset" data-i18n>Reset to defaults</button>
+      <div class="menu-head" data-i18n>Export results</div>
+      <button type="button" role="menuitem" data-export="time" data-i18n>Time response (CSV)</button>
+      <button type="button" role="menuitem" data-export="poles" data-i18n>Eigenvalues and poles (CSV)</button>
+      <button type="button" role="menuitem" data-export="matlab" data-i18n>Matrices (MATLAB/Octave)</button>
+      <button type="button" role="menuitem" data-export="python" data-i18n>Matrices (Python/NumPy)</button>
     </div>
   </div>
   <div class="menu" id="sysMenu">
@@ -380,6 +385,7 @@
 </dialog>
 <footer><span>@@COPYRIGHT@@</span> · <a href="https://github.com/m-koga/lambdaphi">GitHub</a></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button type="button" class="png-btn" id="pngButton" title="Save this plot as a PNG image" data-i18n-title="Save this plot as a PNG image" hidden>PNG</button>
 <script>
 //@@JS@@
 </script>
