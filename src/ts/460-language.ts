@@ -28,3 +28,9 @@ export function initLanguage() {
   sel.value = LANG;
   sel.addEventListener('change', () => isLang(sel.value) && setLang(sel.value));
 }
+/** Starts the page in the language of its link (#lang=…), else the one kept in the browser or of the browser */
+export function startLanguage() {
+  const m = location.hash.match(/[#&]lang=([A-Za-z-]+)/),
+    l = m && m[1].toLowerCase();
+  setLang(isLang(l) ? l : LANG);
+}

@@ -7,7 +7,7 @@
    490-panel-layout.ts). */
 import { ANALYSIS_PANELS, menuName, PANEL_IDS, type PanelId } from './057-panels.ts';
 import { S } from './060-state.ts';
-import { setPanel } from './110-settings-changes.ts';
+import { setPanel } from './112-settings-actions.ts';
 import { $, applyI18n } from './400-dom.ts';
 import { dropdown } from './405-menu.ts';
 

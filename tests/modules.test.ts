@@ -135,7 +135,6 @@ test(`no file imports from more than ${MAX_IMPORTS} files`, () => {
 const MAX_EXPORTS = 16;
 const MANY_EXPORTS: Record<string, string> = {
   '030-matrix.ts': 'the matrices and complex numbers that every computation uses',
-  '110-settings-changes.ts': 'the one way the page changes the settings: a function or a table for each kind of change',
 };
 test(`no file exports more than ${MAX_EXPORTS} names, but the shared toolkits`, () => {
   assert.deepEqual(
@@ -178,10 +177,11 @@ const code = (s: string) =>
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|[^:\\])\/\/.*$/gm, '$1')
     .replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g, "''");
-/* The files of the page do not assign the settings S: they call the functions of 110-settings-changes.ts (or of the
+/* The files of the page do not assign the settings S: they call the functions of 110-settings-changes.ts and
+   112-settings-actions.ts (or of the
    settings, applySettings), so that every change of the settings is made below the page and tested without it
    (tests/settings.test.ts) */
-test('the files of the page do not assign the settings: they call 110-settings-changes.ts', () => {
+test('the files of the page do not assign the settings: they call 110-settings-changes.ts and 112-settings-actions.ts', () => {
   const re =
     /\bS(?:\.\w+|\[[^\]]+\])+\)?\s*(?:=(?![=>])|\+=|-=|\+\+|--)|\(S(?:\.\w+|\[[^\]]+\])+ as [^)]*\)\s*=(?!=)|Object\.assign\(\s*S\b/;
   const bad = files()

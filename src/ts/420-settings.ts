@@ -7,7 +7,7 @@
 import { T } from './020-i18n.ts';
 import { modelOf } from './050-models.ts';
 import { type Errors, S, systemOf } from './060-state.ts';
-import { setParam } from './110-settings-changes.ts';
+import { setParam } from './112-settings-actions.ts';
 import { $, esc } from './400-dom.ts';
 
 let onChange: () => void = () => {};

@@ -12,17 +12,13 @@ import {
   FLAG_SETTINGS,
   INDEX_SETTINGS,
   NUMBER_SETTINGS,
-  resetSettings,
   setChoice,
   setFlag,
   setIndex,
-  setModel,
   setNumber,
-  setParam,
-  setTask,
   setText,
-  useMatrices,
 } from '../src/ts/110-settings-changes.ts';
+import { resetSettings, setModel, setParam, setTask, useMatrices } from '../src/ts/112-settings-actions.ts';
 
 const fresh = (o: Partial<Settings> = {}): Settings => ({ ...defaultSettings(), ...o });
 const poles = (text: string) => parsePoles(text).map(p => [p.re, p.im]);

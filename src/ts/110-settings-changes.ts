@@ -6,11 +6,9 @@
    poles or gain it needs, an observer its poles, the weights of several inputs, a change between the continuous and
    the discrete-time design the poles moved between s and z. The page calls these functions (tests/modules.test.ts:
    the files of the page do not assign S) and then writes S back into its inputs; every change can be tested without
-   the page (tests/settings.test.ts). */
-import type { Mat } from './030-matrix.ts';
-import { matrixText, parseMatrix } from './040-parser.ts';
-import { isModelKey, modelOf } from './050-models.ts';
-import { PANEL_IDS, type PanelId } from './057-panels.ts';
+   the page (tests/settings.test.ts). The changes of a whole part of the settings (the model, the matrices, the task,
+   the panels, a reset) are in 112-settings-actions.ts. */
+import { parseMatrix } from './040-parser.ts';
 import { DIST_NAMES, INPUT_NAMES } from './058-signals.ts';
 import {
   CARD_NAMES,
@@ -20,9 +18,8 @@ import {
   OBSERVER_NAMES,
   PLACE_BY_NAMES,
   REALIZATION_NAMES,
-  TASK_KINDS,
 } from './059-kinds.ts';
-import { defaultSettings, S, type Settings, systemOf } from './060-state.ts';
+import { S, type Settings, systemOf } from './060-state.ts';
 import { parsePoles, polesText } from './095-feedback.ts';
 import { tracksOf } from './097-servo.ts';
 import { sOfZ, zOfS } from './099-digital.ts';
@@ -203,8 +200,9 @@ export function setChoice(k: keyof typeof CHOICE_SETTINGS, v: string, st: Settin
 type NumberEntry = Entry<number> & { read(text: string): number | null };
 const number = (get: (st: Settings) => number, set: (st: Settings, v: number) => void, read: NumberEntry['read']) =>
   ({ get, set, read }) as NumberEntry;
-const given = (text: string) => (text.trim() === '' ? NaN : Number(text)),
-  when = (ok: (x: number) => boolean) => (text: string) =>
+/** A number from its text: an empty text is no value (NaN) */
+export const given = (text: string) => (text.trim() === '' ? NaN : Number(text));
+const when = (ok: (x: number) => boolean) => (text: string) =>
     Number.isFinite(given(text)) && ok(given(text)) ? given(text) : null,
   // a specification left empty (or not positive) is not checked (NaN); a noise or a step of the A/D conversion left
   // empty (or negative) is none (0)
@@ -372,38 +370,4 @@ export function setIndex(k: keyof typeof INDEX_SETTINGS, i: number, st: Settings
   if (!Number.isInteger(i) || i < (k === 'track' ? -1 : 0)) return false;
   INDEX_SETTINGS[k].set(st, i);
   return true;
-}
-
-/** Chooses the system: an example model (with its own end time, as the slow four-tank system), 'custom' or 'tf' */
-export function setModel(key: string, st: Settings = S): boolean {
-  if (!isModelKey(key)) return false;
-  st.model = key;
-  const end = modelOf(key)?.tEnd;
-  if (end) st.tEnd = end;
-  return true;
-}
-/** Sets a parameter of the model (plant: of the plant simulated when it differs); an empty text is no value (NaN) */
-export function setParam(sym: string, text: string, plant = false, st: Settings = S) {
-  const values = (plant ? st.plantParams : st.params)[st.model];
-  if (values && sym in values) values[sym] = given(text);
-}
-/** Makes matrices the user's own system ('custom'), to edit them */
-export function useMatrices(m: { A: Mat; B: Mat; C: Mat; D: Mat }, st: Settings = S) {
-  const num12 = (x: number) => String(Number(x.toPrecision(12)) + 0);
-  for (const f of ['A', 'B', 'C', 'D'] as const) st[f] = matrixText(m[f], num12);
-  st.model = 'custom';
-}
-/** Sets the design task worked on: its kind and number (1–9999; another number is refused, false) */
-export function setTask(kind: string, n: number, st: Settings = S): boolean {
-  if (!(TASK_KINDS as readonly string[]).includes(kind) || !Number.isInteger(n) || n < 1 || n > 9999) return false;
-  st.task = { kind: kind as Settings['task']['kind'], n };
-  return true;
-}
-/** Shows a panel or not (the menu Plots to show); the panels stay in the order of the page */
-export function setPanel(id: PanelId, on: boolean, st: Settings = S) {
-  st.panels = PANEL_IDS.filter(p => (p === id ? on : st.panels.includes(p)));
-}
-/** Puts every setting back to its default */
-export function resetSettings(st: Settings = S) {
-  Object.assign(st, defaultSettings());
 }

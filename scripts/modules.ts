@@ -125,7 +125,7 @@ export function modulesMd(): string {
     '> Made by `npm run docs` (`scripts/modules.ts`) from the files of `src/ts`: do not edit it. The rules (a file',
     '> imports only from files with lower numbers; the files below 400 do not touch the page; at most 14 files',
     '> imported and 16 names exported by a file, but the shared toolkits; every export used outside its file; the',
-    '> page changes the settings only through `110-settings-changes.ts`; an element of the page read or written by',
+    '> page changes the settings only through `110-settings-changes.ts` and `112-settings-actions.ts`; an element of the page read or written by',
     '> one file, or by the one that shows it and the one that handles it) are checked by `tests/modules.test.ts`.',
     '',
     '## Layers',

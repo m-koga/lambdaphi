@@ -10,7 +10,7 @@ import { TASK_KINDS, type TaskKind } from './059-kinds.ts';
 import { applySettings, S } from './060-state.ts';
 import type { TaskType } from './103-task-base.ts';
 import { referenceDesign, startTask, TASK_NAMES } from './107-task.ts';
-import { setPanel, setTask } from './110-settings-changes.ts';
+import { setPanel, setTask } from './112-settings-actions.ts';
 import { $, applyI18n } from './400-dom.ts';
 import { dropdown } from './405-menu.ts';
 import { fillSettings } from './422-settings-input.ts';

@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.1.21',
+    d: '2026-12-16',
+    en: [
+      'Development (modularity): the changes of a whole part of the settings (the model, the matrices, the task, the panels, a reset) in a file of their own (112-settings-actions.ts), so that 110-settings-changes.ts keeps to the changes of one value and needs no exception to the limit of 16 exported names; the drawing of each panel in a file of its own (439-panel-drawings.ts), so that update() needs 7 files instead of 14; the language of the link chosen by 460-language.ts. The page draws the same, pixel for pixel.',
+    ],
+    ja: [
+      '開発（モジュール性）：設定のまとまった変更（モデル，行列，課題，区画，初期化）を別のファイル（112-settings-actions.ts）に分け，110-settings-changes.ts は 1 つの値の変更だけにして，export する名前の上限 16 の例外をなくした。区画ごとの描き方を別のファイル（439-panel-drawings.ts）に分け，update() が使うファイルを 14 個から 7 個にした。リンクの言語は 460-language.ts が選ぶようにした。ページの描画はピクセル単位で同じ。',
+    ],
+  },
+  {
     v: '1.1.20',
     d: '2026-12-16',
     en: [

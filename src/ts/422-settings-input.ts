@@ -17,12 +17,11 @@ import {
   setChoice,
   setFlag,
   setIndex,
-  setModel,
   setNumber,
   setText,
   type TextField,
-  useMatrices,
 } from './110-settings-changes.ts';
+import { setModel, useMatrices } from './112-settings-actions.ts';
 import { $, esc } from './400-dom.ts';
 import {
   areaEl,

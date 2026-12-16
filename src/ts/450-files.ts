@@ -5,7 +5,7 @@ import { LANG, T } from './020-i18n.ts';
 import { applyScenario, linkHash, scenarioInHash, scenarioOf } from './080-scenario.ts';
 import { $, toast } from './400-dom.ts';
 import { dropdown } from './405-menu.ts';
-import { resetSettings } from './110-settings-changes.ts';
+import { resetSettings } from './112-settings-actions.ts';
 import { fillSettings } from './422-settings-input.ts';
 import { update } from './440-update.ts';
 

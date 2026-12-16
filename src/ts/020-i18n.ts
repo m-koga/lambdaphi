@@ -30,7 +30,7 @@ function detectLang(): Lang {
   return 'en';
 }
 export let LANG: Lang = detectLang();
-/** Changes the display language (the page is updated by setLang in 470-language.ts) */
+/** Changes the display language (the page is updated by setLang in 460-language.ts) */
 export function setLangCode(l: Lang) {
   LANG = l;
 }
