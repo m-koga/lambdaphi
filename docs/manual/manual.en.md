@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.5.0** (2026-12-16)
+**Version 1.6.0** (2026-12-16)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -40,6 +40,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [5.3 Eigenvalues and stability](#53-eigenvalues-and-stability)
   - [5.4 Transfer function](#54-transfer-function)
   - [5.5 Controllability and observability](#55-controllability-and-observability)
+  - [5.6 Modes](#56-modes)
 - [6. Designing control](#6-designing-control)
   - [6.1 State feedback and pole placement](#61-state-feedback-and-pole-placement)
   - [6.2 Optimal control (LQR)](#62-optimal-control-lqr)
@@ -104,7 +105,7 @@ The header has the name, the choice of the language (日本語, English) and the
 | **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Reset to defaults** (puts every setting back to its first value) |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation, design specifications) (3.2) |
 | **Exercises** | a menu: chooses a kind of **Design task** (four), a kind of **Self-check exercise** (seven) or **None (no exercise)**; a design task sets its plant and conditions (the control is removed) and shows the panel **Design task**; a self-check exercise shows the panel **Self-check exercise** (Chapter 8) |
-| **Analysis and design** | chooses the panels of analysis and design: **Stability (poles)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Pole locus as a parameter changes**, **Dominant poles (second-order approximation)** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
+| **Analysis and design** | chooses the panels of analysis and design: **Stability (poles)**, **Modes (eigenmodes)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Pole locus as a parameter changes**, **Dominant poles (second-order approximation)** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
 | **Plots to show** | chooses the other panels shown (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones; a design task chosen in **Exercises** shows **Design task** too |
 | **View settings** | a menu: **Reset the layout** (puts the arrangement and the sizes of the panels and the width of the settings back as they were at first) (3.4) |
 | **Help** | opens this manual |
@@ -129,6 +130,7 @@ The panels on the right; some appear with the features that use them.
 | **Block diagram** | the block diagram of the whole system: the plant (A, B, C, D), the controller (state feedback, observer), the reference, the disturbance, the noise and the zero-order hold. Only the parts the settings use are drawn; with digital control the controller is in a dashed box. A click on a part shows its settings |
 | **Phase plane** | the trajectory of two states (chosen in **Horizontal** and **Vertical**) |
 | **Eigenvalues of A** | the eigenvalues in the complex plane and in a table, and the stability; with a control, the poles of the closed loop |
+| **Modes** | the eigenvalues, eigenvectors and coefficients in a table, the motion in each mode and their sum, x(0) put on an eigenvector (5.6) |
 | **State feedback** | the gain K, the characteristic polynomial of the closed loop, the largest \|u\|, the measures of a servo system, P and the cost of LQR |
 | **Observer** | the gain L of the observer, its poles, the error of the estimate |
 | **Digital control** | A_d, B_d, the z-plane, the pulse transfer function, the controller as a program |
@@ -204,6 +206,12 @@ The trajectory with two states as axes. For a system of two states, arrows show 
 ### 5.5 Controllability and observability
 
 The controllability and observability matrices, their ranks and the conclusions, and the test of each eigenvalue (the PBH test). For one input and one output it also gives the controllable and observable canonical forms; **Use these matrices** switches to that form.
+
+### 5.6 Modes
+
+The panel **Analysis and design › Modes (eigenmodes)** writes the free motion ẋ = F x from x(0) (F = A without control, A − BK with a state feedback, the loop with the integrator and z(0) = 0 for a servo system with an integrator; the reference zero) as a sum of modes, x(t) = Σ cᵢ e^{λᵢt} vᵢ. Its table gives for each mode the eigenvalue λᵢ (with the time constant τ of a real one, ζ and ωn of a complex pair), the eigenvector vᵢ (of unit length, its largest element real and positive) and the coefficient c = V⁻¹ x(0) (V: the eigenvectors side by side). A complex pair is one mode 2 Re(c e^{λt} v), which oscillates.
+
+The plot draws, for the state or output chosen in **Show**, the motion in each mode (dashed) and their sum (solid, e^{Ft} x(0)). **x(0) = v** in a row puts that eigenvector (the real part, for a pair) in x(0), so that the free motion is that mode alone (not offered with an integrator). When a repeated eigenvalue has fewer independent eigenvectors than its multiplicity (a Jordan block, as two equal poles placed for a system of one input), the motion has terms t e^{λt} and is not a sum of modes: only the eigenvalues are given. With an observer the panel shows the modes of the state feedback (the error x − x̂ has the modes of A − LC); with digital control, those of the continuous-time design.
 
 ## 6. Designing control
 

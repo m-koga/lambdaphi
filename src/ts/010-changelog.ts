@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.6.0',
+    d: '2026-12-16',
+    en: [
+      'Modes (eigenmodes), a panel of Analysis and design: the free motion from x(0) (of A without control, of A − BK with a state feedback, of the loop with the integrator and z(0) = 0) as a sum of modes x(t) = Σ cᵢ e^(λᵢt) vᵢ. A table of each eigenvalue (with τ, or ζ and ωn of a complex pair, which is one oscillating mode), its eigenvector and its coefficient c = V⁻¹ x(0); the motion of a state or an output in each mode drawn with their sum; x(0) = v in a row puts that eigenvector in x(0), so that the motion is that mode alone. A repeated eigenvalue with too few eigenvectors (a Jordan block) is recognized and only the eigenvalues are given.',
+      'Fix: with a repeated eigenvalue (as two equal poles placed for one input) the page stopped drawing, because the eigenvectors of the phase plane could not be found.',
+    ],
+    ja: [
+      '「モード（固有モード）への分解」の区画（「解析・設計」）：x(0) からの自由運動（制御がなければ A，状態フィードバックなら A − BK，積分器を含むループなら z(0) = 0）をモードの和 x(t) = Σ cᵢ e^(λᵢt) vᵢ に分ける。固有値（τ，または複素共役の対の ζ と ωn。対は振動する 1 つのモード），固有ベクトル，係数 c = V⁻¹ x(0) の表，状態か出力の各モードの動きとその和の図。行の「x(0) = v」でその固有ベクトルを x(0) に入れ，動きがそのモードだけになることを確かめられる。固有ベクトルが足りない重複した固有値（ジョルダンブロック）を見分け，固有値だけを示す。',
+      '修正：重複した固有値（1 入力の系に同じ極を 2 つ配置したときなど）で，位相面の固有ベクトルが求まらずページの描画が止まっていた。',
+    ],
+  },
+  {
     v: '1.5.0',
     d: '2026-12-16',
     en: [

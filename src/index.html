@@ -338,6 +338,15 @@
         <div id="tfInfo"></div>
       </div>
     </section>
+    <section class="card" id="modePanel">
+      <div class="h2row"><h2 data-i18n>Modes</h2>
+        <span class="axes"><label><span data-i18n>Show</span> <select id="modeVar"></select></label></span>
+      </div>
+      <div id="modeInfo"></div>
+      <canvas id="modePlot" class="plot"></canvas>
+      <div class="legend" id="modeLegend"></div>
+      <p class="note" data-i18n>x(t) = Σ cᵢ e^(λᵢt) vᵢ: the eigenvalues λᵢ, the eigenvectors vᵢ (the columns of V) and the coefficients c = V⁻¹ x(0). A complex pair is one mode 2 Re(c e^(λt) v), which oscillates. Dashed: the motion in each mode; solid: their sum, the free motion.</p>
+    </section>
     <section class="card" id="coPanel">
       <h2 data-i18n>Controllability and observability</h2>
       <div class="pbody">

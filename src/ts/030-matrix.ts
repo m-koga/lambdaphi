@@ -332,16 +332,25 @@ function hqr(a: number[][], n: number, wr: number[], wi: number[]) {
  *  small shift; for a repeated eigenvalue, one vector of its eigenspace */
 export function eigenvector(A: Mat, lam: number): Vec {
   const n = rows(A),
-    delta = 1e-9 * (norm1(A) + Math.abs(lam) + 1),
-    M = A.map((r, i) => r.map((x, j) => x - (i === j ? lam + delta : 0)));
-  let v: Vec = Array.from({ length: n }, (_, i) => 1 + i / n);
-  for (let k = 0; k < 4; k++) {
-    v = solve(
-      M,
-      v.map(x => [x]),
-    ).map(r => r[0]);
-    const len = Math.hypot(...v);
-    v = v.map(x => x / len);
+    base = 1e-9 * (norm1(A) + Math.abs(lam) + 1);
+  let v: Vec = [];
+  // a larger shift when the shifted matrix is still singular in floating point (a repeated eigenvalue)
+  for (const delta of [base, base * 1e3, base * 1e6]) {
+    const M = A.map((r, i) => r.map((x, j) => x - (i === j ? lam + delta : 0)));
+    v = Array.from({ length: n }, (_, i) => 1 + i / n);
+    try {
+      for (let k = 0; k < 4; k++) {
+        v = solve(
+          M,
+          v.map(x => [x]),
+        ).map(r => r[0]);
+        const len = Math.hypot(...v);
+        v = v.map(x => x / len);
+      }
+      break;
+    } catch {
+      continue;
+    }
   }
   const big = v.reduce((b, x) => (Math.abs(x) > Math.abs(b) ? x : b), 0);
   return v.map(x => (big < 0 ? -x : x) + 0);

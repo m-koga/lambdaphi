@@ -69,6 +69,7 @@ const DRAW: Partial<Record<PanelId, Drawing>> = {
   specPanel: (_run, r) => DESIGN_DRAW.specPanel!(r),
   dominantPanel: (_run, r) => DESIGN_DRAW.dominantPanel!(r),
   locusPanel: (_run, r) => DESIGN_DRAW.locusPanel!(r),
+  modePanel: (_run, r) => DESIGN_DRAW.modePanel!(r),
   coPanel: (_run, r) => {
     $('coPanel').hidden = false;
     drawCo(r.sys, r.eigs);

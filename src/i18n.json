@@ -1276,5 +1276,68 @@
   },
   "(click to use)": {
     "ja": "（クリックで使う）"
+  },
+  "Modes": {
+    "ja": "モード"
+  },
+  "Modes (eigenmodes)": {
+    "ja": "モード（固有モード）への分解"
+  },
+  "Show": {
+    "ja": "表示"
+  },
+  "x(t) = Σ cᵢ e^(λᵢt) vᵢ: the eigenvalues λᵢ, the eigenvectors vᵢ (the columns of V) and the coefficients c = V⁻¹ x(0). A complex pair is one mode 2 Re(c e^(λt) v), which oscillates. Dashed: the motion in each mode; solid: their sum, the free motion.": {
+    "ja": "x(t) = Σ cᵢ e^(λᵢt) vᵢ：固有値 λᵢ，固有ベクトル vᵢ（V の列），係数 c = V⁻¹ x(0)．複素共役の対は 1 つのモード 2 Re(c e^(λt) v) で，振動する．破線：各モードの動き，実線：その和（自由運動）．"
+  },
+  "grows": {
+    "ja": "増大する"
+  },
+  "stays": {
+    "ja": "一定"
+  },
+  "Mode": {
+    "ja": "モード"
+  },
+  "Eigenvector v": {
+    "ja": "固有ベクトル v"
+  },
+  "Coefficient c": {
+    "ja": "係数 c"
+  },
+  "x(0) = v": {
+    "ja": "x(0) = v"
+  },
+  "Output": {
+    "ja": "出力"
+  },
+  "The free motion ẋ = A x from x(0).": {
+    "ja": "x(0) からの自由運動 ẋ = A x．"
+  },
+  "The free motion of the closed loop ẋ = (A − BK) x from x(0) (the reference zero).": {
+    "ja": "x(0) からの閉ループの自由運動 ẋ = (A − BK) x（目標値は 0）．"
+  },
+  "The free motion of the loop with the integrator from x(0) and z(0) = 0 (the reference zero).": {
+    "ja": "x(0) と z(0) = 0 からの積分器を含むループの自由運動（目標値は 0）．"
+  },
+  "With digital control: the modes of the continuous-time design.": {
+    "ja": "ディジタル制御では，連続時間の設計のモード．"
+  },
+  "With an observer: the modes of the state feedback (the error x − x̂ has the modes of A − LC).": {
+    "ja": "オブザーバがあるときは状態フィードバックのモード（誤差 x − x̂ は A − LC のモードをもつ）．"
+  },
+  "A repeated eigenvalue has fewer independent eigenvectors than its multiplicity (a Jordan block): the motion has terms t e^(λt) and is not a sum of modes.": {
+    "ja": "重複した固有値の独立な固有ベクトルが重複度より少ない（ジョルダンブロック）：動きは t e^(λt) の項を含み，モードの和にならない．"
+  },
+  "Eigenvalues": {
+    "ja": "固有値"
+  },
+  "x(0) = 0: there is no free motion. Write x(0), or press x(0) = v in a row.": {
+    "ja": "x(0) = 0 なので自由運動はない．x(0) を入れるか，行の「x(0) = v」を押す．"
+  },
+  "Sum: e^(Ft) x(0)": {
+    "ja": "和：e^(Ft) x(0)"
+  },
+  "Mode {k}": {
+    "ja": "モード {k}"
   }
 }

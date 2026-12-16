@@ -193,3 +193,19 @@ table.tfm td {
 .dom-poles {
   font-family: var(--mono, monospace);
 }
+
+/* The panel of the modes: the colour of each mode in its row, the eigenvectors kept on one line where they fit */
+.modes .swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 2px;
+}
+.modes td {
+  padding: 3px 14px 3px 0;
+  vertical-align: middle;
+}
+.modes td button {
+  white-space: nowrap;
+}
