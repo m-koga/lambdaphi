@@ -401,9 +401,6 @@
   "Output followed": {
     "ja": "追従させる出力"
   },
-  "Specifications (blank: not checked)": {
-    "ja": "仕様（空欄なら調べない）"
-  },
   "Overshoot ≤ (%)": {
     "ja": "行き過ぎ量 ≤（%）"
   },
@@ -1141,5 +1138,56 @@
   },
   "None (no exercise)": {
     "ja": "なし（演習をしない）"
+  },
+  "Design specifications": {
+    "ja": "設計仕様"
+  },
+  "Response": {
+    "ja": "応答"
+  },
+  "Rise time ≤ (s)": {
+    "ja": "立ち上がり時間 ≤ (s)"
+  },
+  "Error |r − y| at the end ≤": {
+    "ja": "終端の偏差 |r − y| ≤"
+  },
+  "Damping ratio ζ ≥": {
+    "ja": "減衰係数 ζ ≥"
+  },
+  "Real parts ≤ −σ, σ =": {
+    "ja": "実部 ≤ −σ，σ ="
+  },
+  "Blank: not checked. A servo system is measured on the output followed; otherwise the step response from the input to the output of the panel Transfer function is measured (the error then not). The poles are those of the closed loop (with an observer, of the whole loop); the region they are allowed in is drawn on the eigenvalues. The panel Design specifications (menu Analysis and design) shows each ✓ or ✗.": {
+    "ja": "空欄は判定しない．サーボ系では追従する出力の応答を，それ以外では「伝達関数」の区画の入力から出力へのステップ応答を測る（このとき偏差は測らない）．極は閉ループの極（オブザーバがあれば全体の極）で，許される領域を固有値の図に描く．各仕様の ✓／✗ は「設計仕様」の区画（メニュー「解析・設計」）に示す．"
+  },
+  "Set the specifications": {
+    "ja": "仕様を設定する"
+  },
+  "Damping ratio ζ of the poles": {
+    "ja": "極の減衰係数 ζ"
+  },
+  "−(largest real part of the poles)": {
+    "ja": "−（極の実部の最大値）"
+  },
+  "The settings have an error.": {
+    "ja": "設定に誤りがある．"
+  },
+  "No specification is set: set them in System setup › Design specifications.": {
+    "ja": "仕様が設定されていない．「系の設定」の「設計仕様」で設定する．"
+  },
+  "All the specifications are met.": {
+    "ja": "すべての仕様を満たす．"
+  },
+  "{n} of {m} specifications are not met.": {
+    "ja": "{m} 個の仕様のうち {n} 個を満たさない．"
+  },
+  "The response: the output followed by the servo system (— : not settled by the end).": {
+    "ja": "応答：サーボ系が追従する出力（— は最後までに整定しない）．"
+  },
+  "The response: the step response from the input to the output of the panel Transfer function (— : not measured).": {
+    "ja": "応答：「伝達関数」の区画の入力から出力へのステップ応答（— は測れない）．"
+  },
+  "Specification": {
+    "ja": "仕様"
   }
 }

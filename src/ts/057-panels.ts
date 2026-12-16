@@ -38,6 +38,7 @@ export const PANELS = {
   fbPanel: { name: 'State feedback', analysis: 'State feedback', min: 140 },
   obsPanel: { name: 'Observer', analysis: 'Observer', min: 140 },
   dtPanel: { name: 'Digital control', analysis: 'Digital control', min: 160 },
+  specPanel: { name: 'Design specifications', analysis: 'Design specifications', min: 200 },
   tfPanel: { name: 'Transfer function', min: 140 },
   sysPanel: { name: 'State equation', min: 140, first: true },
 } satisfies Record<string, PanelDef>;

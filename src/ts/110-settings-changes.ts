@@ -207,7 +207,9 @@ const when = (ok: (x: number) => boolean) => (text: string) =>
   // a specification left empty (or not positive) is not checked (NaN); a noise or a step of the A/D conversion left
   // empty (or negative) is none (0)
   orNaN = (text: string) => (given(text) > 0 ? given(text) : NaN),
-  orZero = (text: string) => (given(text) >= 0 ? given(text) : 0);
+  orZero = (text: string) => (given(text) >= 0 ? given(text) : 0),
+  // a damping ratio: at most 1 (above: refused)
+  ratio = (text: string) => (given(text) > 1 ? null : orNaN(text));
 /** The numbers of the settings, each with the values it takes */
 export const NUMBER_SETTINGS = {
   amp: number(
@@ -238,6 +240,26 @@ export const NUMBER_SETTINGS = {
   umax: number(
     st => st.spec.umax,
     (st, v) => void (st.spec.umax = v),
+    orNaN,
+  ),
+  rise: number(
+    st => st.spec.rise,
+    (st, v) => void (st.spec.rise = v),
+    orNaN,
+  ),
+  specError: number(
+    st => st.spec.error,
+    (st, v) => void (st.spec.error = v),
+    orNaN,
+  ),
+  zeta: number(
+    st => st.spec.zeta,
+    (st, v) => void (st.spec.zeta = v),
+    ratio,
+  ),
+  sigma: number(
+    st => st.spec.sigma,
+    (st, v) => void (st.spec.sigma = v),
     orNaN,
   ),
   noise: number(

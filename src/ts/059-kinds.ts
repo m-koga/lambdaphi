@@ -48,6 +48,7 @@ export const CARD_NAMES = {
   disturbance: 'Disturbance',
   noise: 'Measurement noise',
   saturation: 'Actuator saturation',
+  spec: 'Design specifications',
 };
 /** A section of the settings */
 export type CardKey = keyof typeof CARD_NAMES;

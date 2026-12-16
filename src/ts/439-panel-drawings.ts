@@ -16,6 +16,8 @@ import { clearViews, drawEigs, drawPhase, drawSystem, drawTime } from './430-vie
 import { setMotion } from './435-animation.ts';
 import { drawTask } from './437-task-view.ts';
 import { drawQuiz } from './431-quiz-view.ts';
+import { drawSpecs } from './429-spec-view.ts';
+import { specRegion, timeGuides } from './109-specs.ts';
 import { drawCo, drawTf } from './438-analysis-views.ts';
 
 // the views when the settings have an error: emptied, and the panels that need a system hidden
@@ -27,6 +29,7 @@ function showNothing() {
   $('coPanel').hidden = true;
   drawTask();
   drawQuiz();
+  drawSpecs(null);
 }
 
 // what each panel draws from the run of the settings and its results (when the settings have no error)
@@ -35,7 +38,17 @@ const DRAW: Partial<Record<PanelId, Drawing>> = {
   taskPanel: () => drawTask(),
   quizPanel: () => drawQuiz(),
   timePanel: (run, r) =>
-    drawTime(r.sys, r.response, S, r.nonlinear, r.time.servo, run.sim!.actServo, r.time.ks, r.time.continuous),
+    drawTime(
+      r.sys,
+      r.response,
+      S,
+      r.nonlinear,
+      r.time.servo,
+      run.sim!.actServo,
+      r.time.ks,
+      r.time.continuous,
+      timeGuides(r, S),
+    ),
   motionPanel: (_run, r) => setMotion(S.model, S.params[S.model] ?? {}, r.response, r.nonlinear ?? undefined),
   phasePanel: (run, r) => {
     const { sys, dig, closed, closedEigs, eigs } = r;
@@ -50,7 +63,11 @@ const DRAW: Partial<Record<PanelId, Drawing>> = {
         run.sim!.joined || !!dig,
       );
   },
-  eigPanel: (_run, r) => (r.dig ? drawEigs(r.eigs) : drawEigs(r.eigs, r.closedEigs, r.obsEigs, r.loopEigs)),
+  eigPanel: (_run, r) =>
+    r.dig
+      ? drawEigs(r.eigs, null, null, null, specRegion(S))
+      : drawEigs(r.eigs, r.closedEigs, r.obsEigs, r.loopEigs, specRegion(S)),
+  specPanel: (_run, r) => drawSpecs(r),
   coPanel: (_run, r) => {
     $('coPanel').hidden = false;
     drawCo(r.sys, r.eigs);

@@ -129,10 +129,6 @@
         <div id="servoBox">
           <label class="row"><span data-i18n>Output followed</span><select id="track"></select></label>
           <p class="note" data-i18n>The input set in “Reference (input)” is the reference r of the output followed. Precompensation: u = −Kx + Nr. Integrator: u = −Kx + kI∫(r − y)dt, with n + 1 poles (the states and the integrator).</p>
-          <p class="sub" data-i18n>Specifications (blank: not checked)</p>
-          <label class="row"><span data-i18n>Overshoot ≤ (%)</span><input id="specOs" type="number" step="any" min="0"></label>
-          <label class="row"><span data-i18n>Settling time ≤ (s)</span><input id="specTs" type="number" step="any" min="0"></label>
-          <label class="row"><span data-i18n>Largest |u| ≤</span><input id="specU" type="number" step="any" min="0"></label>
         </div>
       </div>
       <h3 data-i18n>Observer</h3>
@@ -182,6 +178,19 @@
       <label class="check"><input type="checkbox" id="satOn"> <span data-i18n>Limit each input to |u| ≤ u_max</span></label>
       <label class="row"><span data-i18n>Largest input u_max</span><input id="satMax" type="number" step="any" min="0"></label>
       <p class="note" data-i18n>The input the controller computes is limited before it enters the plant, on every input; the observer and the response use the limited input. There is no anti-windup: an integrator goes on integrating while the input is limited.</p>
+    </div>
+    <div class="scard" data-card="spec" hidden>
+      <h2 data-i18n>Design specifications</h2>
+      <h3 data-i18n>Response</h3>
+      <label class="row"><span data-i18n>Overshoot ≤ (%)</span><input id="specOs" type="number" step="any" min="0"></label>
+      <label class="row"><span data-i18n>Rise time ≤ (s)</span><input id="specTr" type="number" step="any" min="0"></label>
+      <label class="row"><span data-i18n>Settling time ≤ (s)</span><input id="specTs" type="number" step="any" min="0"></label>
+      <label class="row"><span data-i18n>Error |r − y| at the end ≤</span><input id="specErr" type="number" step="any" min="0"></label>
+      <label class="row"><span data-i18n>Largest |u| ≤</span><input id="specU" type="number" step="any" min="0"></label>
+      <h3 data-i18n>Poles</h3>
+      <label class="row"><span data-i18n>Damping ratio ζ ≥</span><input id="specZeta" type="number" step="any" min="0" max="1"></label>
+      <label class="row"><span data-i18n>Real parts ≤ −σ, σ =</span><input id="specSigma" type="number" step="any" min="0"></label>
+      <p class="note" data-i18n>Blank: not checked. A servo system is measured on the output followed; otherwise the step response from the input to the output of the panel Transfer function is measured (the error then not). The poles are those of the closed loop (with an observer, of the whole loop); the region they are allowed in is drawn on the eigenvalues. The panel Design specifications (menu Analysis and design) shows each ✓ or ✗.</p>
     </div>
   </section>
   </div>
@@ -286,6 +295,13 @@
           <span class="axes"><select id="codeLang" aria-label="Language of the program"></select> <button type="button" id="copyCode" data-i18n>Copy</button></span>
         </div>
         <pre id="code" class="code"></pre>
+      </div>
+    </section>
+    <section class="card" id="specPanel">
+      <h2 data-i18n>Design specifications</h2>
+      <div class="pbody">
+        <div id="specInfo"></div>
+        <button type="button" id="specEdit" data-i18n>Set the specifications</button>
       </div>
     </section>
     <section class="card" id="tfPanel">

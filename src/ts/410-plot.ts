@@ -41,7 +41,14 @@ interface PlotSpec {
   field?: (x: number, y: number) => [number, number];
   /** straight lines through the origin in the direction (dx, dy) (the eigenvectors) */
   lines?: { dx: number; dy: number; color: string }[];
+  /** the limits of the design specifications: a horizontal line at y or a vertical one at x, dashed */
+  guides?: { x?: number; y?: number }[];
+  /** with plane: the region of the poles the specifications allow, its edges dashed: a damping ratio of at least
+   *  zeta (the rays from the origin) and real parts of at most −sigma (NaN: not asked) */
+  region?: { zeta: number; sigma: number };
 }
+/** The colour of the limits of the design specifications */
+const SPEC_COLOR = '#2e7d32';
 /** The place of the last plot drawn on each canvas: from the values to the pixels (CSS) and back */
 interface Frame {
   X: (x: number) => number;
@@ -123,8 +130,14 @@ function plotBox(canvas: HTMLCanvasElement, spec: PlotSpec): Box {
       ...(spec.curves ?? []).flatMap(c => c.x),
       ...(spec.marks ?? []).map(m => m.x),
       ...(spec.unit ? [-1, 1] : []),
+      ...(spec.region && spec.region.sigma > 0 ? [-spec.region.sigma] : []),
     ],
-    ys = [...(spec.curves ?? []).flatMap(c => c.y), ...(spec.marks ?? []).map(m => m.y), ...(spec.unit ? [-1, 1] : [])];
+    ys = [
+      ...(spec.curves ?? []).flatMap(c => c.y),
+      ...(spec.marks ?? []).map(m => m.y),
+      ...(spec.unit ? [-1, 1] : []),
+      ...(spec.guides ?? []).flatMap(l => (l.y === undefined ? [] : [l.y])),
+    ];
   const zero = spec.plane || spec.origin ? [0] : [];
   let [x0, x1] = range([...xs, ...zero], spec.plane ? 0.15 : spec.origin ? 0.08 : 0),
     [y0, y1] = range([...ys, ...zero], spec.plane ? 0.15 : 0.05);
@@ -256,6 +269,39 @@ function drawLines({ g, x0, x1, y0, y1, X, Y }: Box, spec: PlotSpec) {
     g.stroke();
   }
 }
+// the limits of the specifications: the guides, and the edges of the region of the poles allowed
+function drawSpecs({ g, L, Tp, pw, ph, x0, x1, y0, y1, X, Y }: Box, spec: PlotSpec) {
+  g.strokeStyle = SPEC_COLOR;
+  g.lineWidth = 1.3;
+  g.setLineDash([6, 4]);
+  g.beginPath();
+  for (const l of spec.guides ?? []) {
+    if (l.y !== undefined) {
+      g.moveTo(L, Y(l.y));
+      g.lineTo(L + pw, Y(l.y));
+    }
+    if (l.x !== undefined) {
+      g.moveTo(X(l.x), Tp);
+      g.lineTo(X(l.x), Tp + ph);
+    }
+  }
+  const z = spec.region?.zeta ?? NaN,
+    s = spec.region?.sigma ?? NaN,
+    far = 2 * (Math.abs(x1 - x0) + Math.abs(y1 - y0));
+  if (z > 0 && z <= 1) {
+    const w = Math.sqrt(1 - z * z);
+    for (const sign of [1, -1]) {
+      g.moveTo(X(0), Y(0));
+      g.lineTo(X(-far * z), Y(sign * far * w));
+    }
+  }
+  if (s > 0) {
+    g.moveTo(X(-s), Y(y1));
+    g.lineTo(X(-s), Y(y0));
+  }
+  g.stroke();
+  g.setLineDash([]);
+}
 // the curves: lines (solid, dashed, dotted, faint) or dots
 function drawCurves({ g, X, Y }: Box, curves: NonNullable<PlotSpec['curves']>) {
   for (const c of curves) {
@@ -327,6 +373,7 @@ export function drawPlot(canvas: HTMLCanvasElement, spec: PlotSpec) {
   g.clip();
   if (spec.field) drawField(b, spec.field);
   drawLines(b, spec);
+  drawSpecs(b, spec);
   drawCurves(b, spec.curves ?? []);
   drawMarks(b, spec.marks ?? []);
   g.restore();

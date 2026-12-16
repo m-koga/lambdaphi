@@ -21,6 +21,7 @@ export function drawTime(
   servo = false,
   ks: number[] | null = null,
   cont: Response | null = null,
+  guides: { x?: number; y?: number }[] = [],
 ) {
   const curves: Curve[] = [],
     legend: string[] = [];
@@ -68,7 +69,12 @@ export function drawTime(
   };
   if (joined && servo && st.plot.y) grey(joined.r, T('r (reference)'), false);
   if (joined && st.dist.kind !== 'none' && st.plot.u) grey(joined.d, T('d (disturbance)'), true);
-  drawPlot($<HTMLCanvasElement>('timePlot'), { curves, xLabel: T('Time t (s)'), yLabel: '' });
+  drawPlot($<HTMLCanvasElement>('timePlot'), {
+    curves,
+    xLabel: T('Time t (s)'),
+    yLabel: '',
+    guides: st.plot.y ? guides : [],
+  });
   $('timeLegend').innerHTML = legend.join('');
 }
 
@@ -82,6 +88,7 @@ export function drawEigs(
   closed: Complex[] | null = null,
   observer: Complex[] | null = null,
   loop: Complex[] | null = null,
+  region: { zeta: number; sigma: number } | undefined = undefined,
 ) {
   // the table: the poles of the whole loop with an observer, else those of the closed loop, else of A
   const eigs = loop ?? closed ?? open;
@@ -99,6 +106,7 @@ export function drawEigs(
     xLabel: T('Real part'),
     yLabel: T('Imaginary part'),
     plane: true,
+    region,
   });
   $('eigNote').textContent = observer
     ? closed

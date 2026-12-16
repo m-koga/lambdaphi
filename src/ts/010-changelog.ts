@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.3.0',
+    d: '2026-12-16',
+    en: [
+      'Design specifications: a section of their own in System setup (the overshoot, rise time, settling time, error |r − y| at the end and largest |u| of the response, the damping ratio ζ of the poles and their real parts ≤ −σ; blank: not checked), and a panel Design specifications (Analysis and design) that shows each value with ✓ or ✗ and whether all are met. A servo system is measured on the output followed, otherwise the step response from the input to the output of the panel Transfer function; the poles are those of the closed loop (of the whole loop with an observer, mapped back to s with digital control). The region of the poles allowed is drawn on the eigenvalues, and the limits of the overshoot and of the settling time on the time response of a servo. The three specifications of the servo move from the section Controller to this section.',
+    ],
+    ja: [
+      '設計仕様：「系の設定」に専用の区画（応答の行き過ぎ量，立ち上がり時間，整定時間，終端の偏差 |r − y|，|u| の最大値，極の減衰係数 ζ と実部 ≤ −σ。空欄は判定しない）を作り，「設計仕様」の区画（「解析・設計」）で値ごとに ✓／✗ と，すべて満たすかを示す。サーボ系は追従する出力で，それ以外は「伝達関数」の区画の入力から出力へのステップ応答で測る。極は閉ループの極（オブザーバがあれば全体，ディジタル制御では s に戻した極）。固有値の図に極の許される領域を，サーボ系の時間応答に行き過ぎ量と整定時間の限界を描く。サーボ系の 3 つの仕様は「制御器」の区画からこの区画に移した。',
+    ],
+  },
+  {
     v: '1.2.0',
     d: '2026-12-16',
     en: [

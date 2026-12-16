@@ -40,6 +40,16 @@ export interface Sampling {
   /** the step of the A/D conversion of the measurements (0: none) */
   quant: number;
 }
+/** The design specifications: each a limit (NaN: not checked) */
+export interface Spec {
+  overshoot: number;
+  rise: number;
+  settling: number;
+  error: number;
+  umax: number;
+  zeta: number;
+  sigma: number;
+}
 export interface Settings {
   model: ModelKey;
   /** the values of the parameters of each model, by the key of the model and the symbol of the parameter */
@@ -90,8 +100,9 @@ export interface Settings {
   /** whether the plant simulated has parameters of its own (plantParams), while the design uses params */
   mismatch: boolean;
   plantParams: Record<string, Record<string, number>>;
-  /** the specifications checked in a servo system: overshoot (%), settling time (s), largest |u|; NaN: not checked */
-  spec: { overshoot: number; settling: number; umax: number };
+  /** the design specifications (NaN: not checked): overshoot (%), rise time (s), settling time (s), error r − y at
+   *  the end (its size), largest |u|, the smallest damping ratio of the poles, and −(the largest real part) */
+  spec: Spec;
   /** the observer, its poles (as the poles of the control), the initial estimate x̂(0), and the standard deviation
    *  of the noise added to every measured output */
   observer: ObserverKind;
@@ -145,7 +156,7 @@ export const defaultSettings = (): Settings => ({
   dist: { kind: 'none', amp: 1, t0: 1, freq: 1, ch: 0 },
   mismatch: false,
   plantParams: defaultParams(),
-  spec: { overshoot: NaN, settling: NaN, umax: NaN },
+  spec: { overshoot: NaN, rise: NaN, settling: NaN, error: NaN, umax: NaN, zeta: NaN, sigma: NaN },
   observer: 'none',
   obsPoles: '',
   xhat0: '',
@@ -312,9 +323,9 @@ function applyGroups(o: Record<string, unknown>, next: Settings) {
         next.dist[k] = d[k] as number;
   }
   if (o.spec && typeof o.spec === 'object')
-    for (const k of ['overshoot', 'settling', 'umax'] as const) {
+    for (const k of Object.keys(next.spec) as (keyof Spec)[]) {
       const v = (o.spec as Record<string, unknown>)[k];
-      if (typeof v === 'number' && v > 0) next.spec[k] = v;
+      if (typeof v === 'number' && v > 0 && (k !== 'zeta' || v <= 1)) next.spec[k] = v;
     }
   if (o.task && typeof o.task === 'object') {
     const t = o.task as Record<string, unknown>;

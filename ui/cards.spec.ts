@@ -22,7 +22,15 @@ test('one section at a time, chosen in the menu System setup; the plant at first
   await expect(page.locator('#sysMenuList')).toBeHidden();
   await page.click('#sysMenuBtn');
   const items = page.locator('#sysMenuList [role="menuitemradio"]');
-  await expect(items).toHaveText(['制御対象', '制御器', '目標値（入力）', '外乱', '観測ノイズ', '操作量の飽和']);
+  await expect(items).toHaveText([
+    '制御対象',
+    '制御器',
+    '目標値（入力）',
+    '外乱',
+    '観測ノイズ',
+    '操作量の飽和',
+    '設計仕様',
+  ]);
   await expect(items.first()).toHaveAttribute('aria-checked', 'true');
   await expect(items.first()).toBeFocused();
   await items.nth(1).click();

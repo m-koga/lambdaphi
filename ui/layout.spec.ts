@@ -157,6 +157,7 @@ test('the menus Plots to show and Analysis and design: the time response, the bl
     '状態フィードバック',
     'オブザーバ',
     'ディジタル制御',
+    '設計仕様',
   ]);
   await page.click('#analysisMenuList [data-panel="eigPanel"]');
   await expect(page.locator('#analysisMenuList [data-panel="eigPanel"]')).toHaveAttribute('aria-checked', 'true');

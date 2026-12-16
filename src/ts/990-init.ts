@@ -14,10 +14,12 @@ import { listenForLinks } from './470-link-tab.ts';
 import { initManual } from './480-manual.ts';
 import { initLayout } from './490-panel-layout.ts';
 import { initPanelMenus } from './492-panel-menus.ts';
+import { initSpecs } from './429-spec-view.ts';
 
 $('ver').textContent = 'v' + CHANGELOG[0].v;
 initLayout(update);
 initPanelMenus(update);
+initSpecs();
 initLanguage();
 initSettings();
 initTask(update);
