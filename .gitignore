@@ -3,3 +3,4 @@ test-results/
 playwright-report/
 core/
 coverage/
+*.tmp.mjs
