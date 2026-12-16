@@ -5,6 +5,7 @@
    or the matrices written by the user), the initial state, the input and the time span. systemOf() reads the system
    from the settings: the matrices with their sizes and the names of the states, inputs and outputs, or the errors of
    the texts, by field. */
+import { SPEC_KEYS, type SpecKey, specMax } from './054-spec-kinds.ts';
 import { eye, type Mat, rows, cols, zeros } from './030-matrix.ts';
 import { asError, InputError, parseMatrix } from './040-parser.ts';
 import { defaultParams, isModelKey, type ModelKey, modelOf } from './050-models.ts';
@@ -40,16 +41,8 @@ export interface Sampling {
   /** the step of the A/D conversion of the measurements (0: none) */
   quant: number;
 }
-/** The design specifications: each a limit (NaN: not checked) */
-export interface Spec {
-  overshoot: number;
-  rise: number;
-  settling: number;
-  error: number;
-  umax: number;
-  zeta: number;
-  sigma: number;
-}
+/** The design specifications (054-spec-kinds.ts): each a limit (NaN: not checked) */
+type Spec = Record<SpecKey, number>;
 export interface Settings {
   model: ModelKey;
   /** the values of the parameters of each model, by the key of the model and the symbol of the parameter */
@@ -161,7 +154,7 @@ export const defaultSettings = (): Settings => ({
   dist: { kind: 'none', amp: 1, t0: 1, freq: 1, ch: 0 },
   mismatch: false,
   plantParams: defaultParams(),
-  spec: { overshoot: NaN, rise: NaN, settling: NaN, error: NaN, umax: NaN, zeta: NaN, sigma: NaN },
+  spec: Object.fromEntries(SPEC_KEYS.map(k => [k, NaN])) as Spec,
   observer: 'none',
   obsPoles: '',
   xhat0: '',
@@ -329,9 +322,9 @@ function applyGroups(o: Record<string, unknown>, next: Settings) {
         next.dist[k] = d[k] as number;
   }
   if (o.spec && typeof o.spec === 'object')
-    for (const k of Object.keys(next.spec) as (keyof Spec)[]) {
+    for (const k of SPEC_KEYS) {
       const v = (o.spec as Record<string, unknown>)[k];
-      if (typeof v === 'number' && v > 0 && (k !== 'zeta' || v <= 1)) next.spec[k] = v;
+      if (typeof v === 'number' && v > 0 && v <= specMax(k)) next.spec[k] = v;
     }
   if (o.task && typeof o.task === 'object') {
     const t = o.task as Record<string, unknown>;

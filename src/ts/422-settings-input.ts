@@ -5,6 +5,7 @@
    setting through that file, writes S back into the inputs (what the change filled in) and tells the change
    (changed(), 420-settings.ts). The lists are built from the tables of names (CHOICES). fillSettings writes S into
    every input (after a scenario is opened, a reset or a change of the language). */
+import { SPEC_GROUPS, SPEC_KEYS, SPEC_KINDS, specMax } from './054-spec-kinds.ts';
 import { T } from './020-i18n.ts';
 import { MODEL_KEYS, MODELS } from './050-models.ts';
 import { S, systemOf } from './060-state.ts';
@@ -62,17 +63,12 @@ const CHOICE_INPUTS: Record<string, keyof typeof CHOICE_SETTINGS> = {
   distKind: 'distKind',
   sampleDesign: 'design',
 };
+// the inputs of the design specifications, made from their table (054-spec-kinds.ts) by specInputs
 const NUMBER_INPUTS: Record<string, keyof typeof NUMBER_SETTINGS> = {
+  ...Object.fromEntries(SPEC_KEYS.map(k => [SPEC_KINDS[k].id, SPEC_KINDS[k].setting])),
   amp: 'amp',
   freq: 'freq',
   tEnd: 'tEnd',
-  specOs: 'overshoot',
-  specTs: 'settling',
-  specU: 'umax',
-  specTr: 'rise',
-  specErr: 'specError',
-  specZeta: 'zeta',
-  specSigma: 'sigma',
   noise: 'noise',
   distAmp: 'distAmp',
   distT0: 'distT0',
@@ -213,7 +209,25 @@ export function editMatrices(m: Parameters<typeof useMatrices>[0]) {
 }
 
 /** Connects the inputs of the panel to S (once, at start-up) */
+// the inputs of the section Design specifications, by group, from their table (054-spec-kinds.ts)
+function specInputs() {
+  const html = (Object.keys(SPEC_GROUPS) as (keyof typeof SPEC_GROUPS)[])
+    .map(
+      g =>
+        `<h3 data-i18n data-en="${esc(SPEC_GROUPS[g])}">${esc(T(SPEC_GROUPS[g]))}</h3>` +
+        SPEC_KEYS.filter(k => SPEC_KINDS[k].group === g)
+          .map(k => {
+            const d = SPEC_KINDS[k],
+              max = Number.isFinite(specMax(k)) ? ` max="${specMax(k)}"` : '';
+            return `<label class="row"><span data-i18n data-en="${esc(d.label)}">${esc(T(d.label))}</span><input id="${d.id}" type="number" step="any" min="0"${max}></label>`;
+          })
+          .join(''),
+    )
+    .join('');
+  $('specInputs').innerHTML = html;
+}
 export function initSettings() {
+  specInputs();
   fillChoices();
   bindSystem();
   bindSettings();

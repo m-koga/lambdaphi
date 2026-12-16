@@ -214,20 +214,57 @@ export function servoOf(
   return { servo: makeServo('precomp', fb.K, tracks, ref, Nm), poles: fb.poles, lqr: fb.lqr, g: fb.g, errors: {} };
 }
 
+/** The loop of a designed control, as one system: the plant the gain is designed for (the plant itself, or with the
+ *  integrators of an integral servo, whose states come after its own, z(0) = 0), the whole gain on it (K, or [K Kz]),
+ *  the closed loop dz/dt = A z + B r, y = C z + D r from the input of the closed loop (v of a state feedback, the
+ *  references of a servo) and its states. Every view of the closed loop (its poles, its modes, its frequency response
+ *  and its loop gain) is made from it, so that a new kind of servo is added here. */
+interface ServoLoop {
+  design: Pick<System, 'A' | 'B' | 'states'>;
+  gain: Mat;
+  A: Mat;
+  B: Mat;
+  C: Mat;
+  D: Mat;
+  /** whether its states are those of the plant alone */
+  plain: boolean;
+}
+export function servoLoop(sys: System, s: Servo & { K: Mat }): ServoLoop {
+  const K = s.K;
+  if (s.mode !== 'integral') {
+    // the input of the closed loop: v (a state feedback) or the reference through the precompensation Nm
+    const N = s.mode === 'precomp' && s.Nm ? s.Nm : sys.B[0].map((_, j) => sys.B[0].map((__, k) => (j === k ? 1 : 0)));
+    return {
+      design: sys,
+      gain: K,
+      A: sub(sys.A, mul(sys.B, K)),
+      B: mul(sys.B, N),
+      C: sub(sys.C, mul(sys.D, K)),
+      D: mul(sys.D, N),
+      plain: true,
+    };
+  }
+  const aug = augmented(sys, s.tracks),
+    q = s.tracks.length,
+    gain = K.map((row, i) => [...row, ...s.Kz![i]]),
+    B = zeros(sys.n + q, q);
+  for (let l = 0; l < q; l++) B[sys.n + l][l] = 1;
+  return {
+    design: aug,
+    gain,
+    A: sub(aug.A, mul(aug.B, gain)),
+    B,
+    C: sub(
+      sys.C.map(row => [...row, ...new Array<number>(q).fill(0)]),
+      mul(sys.D, gain),
+    ),
+    D: zeros(sys.p, q),
+    plain: false,
+  };
+}
 /** The poles of the closed loop of a controller with the model: eig(A − BK), or of the augmented system */
 export function servoPoles(sys: System, s: Servo): Complex[] {
-  if (!s.K) return eig(sys.A);
-  if (s.mode !== 'integral') return eig(sub(sys.A, mul(sys.B, s.K)));
-  const aug = augmented(sys, s.tracks);
-  return eig(
-    sub(
-      aug.A,
-      mul(
-        aug.B,
-        s.K.map((r, i) => [...r, ...s.Kz![i]]),
-      ),
-    ),
-  );
+  return s.K ? eig(servoLoop(sys, s as Servo & { K: Mat }).A) : eig(sys.A);
 }
 
 // the value of the reference (or of the input v) and of the disturbance at the time t (t0 already rounded)

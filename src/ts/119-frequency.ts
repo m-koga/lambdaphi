@@ -7,9 +7,9 @@
    input of a plant of one input, L(s) = K (sI − A)⁻¹ B (with the integrator, of the augmented system; with an
    observer, −C(s) P(s) with the controller C(s) from the outputs to the input), whose crossings give the gain and
    phase margins. Digital control: the plant only (the loops are of the continuous-time design). */
-import { type Complex, eig, type Mat, mul, solve, sub, zeros } from './030-matrix.ts';
+import { type Complex, eig, type Mat, mul, solve, zeros } from './030-matrix.ts';
 import type { Settings, System } from './060-state.ts';
-import { augmented } from './097-servo.ts';
+import { servoLoop } from './097-servo.ts';
 import { controllerSystem } from './098-observer.ts';
 import type { Result } from './102-results.ts';
 
@@ -109,33 +109,9 @@ export function marginsOf(w: number[], mag: number[], phase: number[]): NonNulla
 function closedOf(r: Result, st: Settings): { sys: Pick<System, 'A' | 'B' | 'C' | 'D'>; input: number } | null {
   const { sys, servo } = r;
   if (!servo?.K || r.dig) return null;
-  const K = servo.K;
-  if (servo.mode === 'statefb') return { sys: r.closed ?? sys, input: Math.min(st.io.in, sys.m - 1) };
-  const input = Math.max(0, servo.tracks.indexOf(servo.track));
-  if (servo.mode !== 'integral') {
-    const Nm = servo.Nm!;
-    return {
-      sys: { A: sub(sys.A, mul(sys.B, K)), B: mul(sys.B, Nm), C: sub(sys.C, mul(sys.D, K)), D: mul(sys.D, Nm) },
-      input,
-    };
-  }
-  const aug = augmented(sys, servo.tracks),
-    q = servo.tracks.length,
-    KK = K.map((row, i) => [...row, ...servo.Kz![i]]),
-    B = zeros(sys.n + q, q);
-  for (let l = 0; l < q; l++) B[sys.n + l][l] = 1;
-  return {
-    sys: {
-      A: sub(aug.A, mul(aug.B, KK)),
-      B,
-      C: sub(
-        sys.C.map(row => [...row, ...new Array<number>(q).fill(0)]),
-        mul(sys.D, KK),
-      ),
-      D: zeros(sys.p, q),
-    },
-    input,
-  };
+  const input =
+    servo.mode === 'statefb' ? Math.min(st.io.in, sys.m - 1) : Math.max(0, servo.tracks.indexOf(servo.track));
+  return { sys: servoLoop(sys, servo as typeof servo & { K: Mat }), input };
 }
 // L(jω) at the input of a plant of one input (null: no loop)
 function loopAt(r: Result): ((w: number) => Complex) | null {
@@ -156,10 +132,8 @@ function loopAt(r: Result): ((w: number) => Complex) | null {
       return { re, im };
     };
   }
-  const integral = servo.mode === 'integral',
-    plant = integral ? augmented(sys, servo.tracks) : sys,
-    K = integral ? servo.K.map((row, i) => [...row, ...servo.Kz![i]]) : servo.K,
-    loop = { A: plant.A, B: plant.B, C: K, D: [[0]] };
+  const l = servoLoop(sys, servo as typeof servo & { K: Mat }),
+    loop = { A: l.design.A, B: l.design.B, C: l.gain, D: [[0]] };
   return w => {
     const g = responseAt(loop, w);
     return { re: g.re[0][0], im: g.im[0][0] };

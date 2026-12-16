@@ -8,10 +8,10 @@
    has terms t e^{λt}: no decomposition is given then. With an observer, the modes of the state feedback (the
    separation principle: the error e = x − x̂ has the modes of A − LC); with digital control, those of the
    continuous-time design. */
-import { type Complex, eig, type Mat, mul, solve, sub } from './030-matrix.ts';
+import { type Complex, eig, type Mat, solve } from './030-matrix.ts';
 import { initialState, type Settings } from './060-state.ts';
 import type { Result } from './102-results.ts';
-import { augmented } from './097-servo.ts';
+import { servoLoop } from './097-servo.ts';
 
 /** A mode: its eigenvalue (of a pair, the one with the positive imaginary part), whether it stands for a pair, its
  *  eigenvector (real and imaginary parts, unit length, the largest element real and positive) and its coefficient */
@@ -39,24 +39,14 @@ export function modeSystemOf(r: Result, st: Settings): ModeSystem {
   const { sys, servo } = r,
     x0 = initialState(sys.n, st);
   if (!servo?.K) return { F: sys.A, x0, states: sys.states, C: sys.C, closed: false, plain: true };
-  if (servo.mode !== 'integral')
-    return { F: sub(sys.A, mul(sys.B, servo.K)), x0, states: sys.states, C: sys.C, closed: true, plain: true };
-  const aug = augmented(sys, servo.tracks),
-    q = servo.tracks.length,
-    F = sub(
-      aug.A,
-      mul(
-        aug.B,
-        servo.K.map((row, i) => [...row, ...servo.Kz![i]]),
-      ),
-    );
+  const l = servoLoop(sys, servo as typeof servo & { K: Mat });
   return {
-    F,
-    x0: [...x0, ...new Array<number>(q).fill(0)],
-    states: aug.states,
-    C: sys.C.map(row => [...row, ...new Array<number>(q).fill(0)]),
+    F: l.A,
+    x0: [...x0, ...new Array<number>(l.A.length - sys.n).fill(0)],
+    states: l.design.states,
+    C: l.C,
     closed: true,
-    plain: false,
+    plain: l.plain,
   };
 }
 

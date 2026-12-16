@@ -2,12 +2,13 @@
 // Copyright 2026 Masanobu Koga
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { SPEC_KEYS, SPEC_KINDS } from '../src/ts/054-spec-kinds.ts';
 import { applySettings, defaultSettings, type Settings } from '../src/ts/060-state.ts';
 import { specChecks, specLimits } from '../src/ts/109-specs.ts';
 
 const timeGuides = (r: Parameters<typeof specLimits>[0], st: Settings) => specLimits(r, st).guides;
 import { NUMBER_SETTINGS, setNumber } from '../src/ts/110-settings-changes.ts';
-import { runWith as run } from './helpers.ts';
+import { runWith as run, settingsWith, SECOND_ORDER } from './helpers.ts';
 
 const NONE = { overshoot: NaN, rise: NaN, settling: NaN, error: NaN, umax: NaN, zeta: NaN, sigma: NaN };
 // the matrices of a second-order system ẍ + 2ζωn ẋ + ωn² x = ωn² u, ζ = 0.3, ωn = 2
@@ -101,4 +102,22 @@ test('the limits of the specifications: blank or not positive is not checked, ζ
   applySettings({ spec: { zeta: 2, sigma: 1, rise: -1 } }, next);
   assert.ok(Number.isNaN(next.spec.zeta) && Number.isNaN(next.spec.rise));
   assert.equal(next.spec.sigma, 1);
+});
+
+test('every specification of the table has its setting, its limit read from a scenario and its measure', () => {
+  const { st, r } = run({ ...SECOND_ORDER, control: 'precomp', gainBy: 'poles', poles: '-3, -4' });
+  for (const k of SPEC_KEYS) {
+    const setting = SPEC_KINDS[k].setting;
+    assert.equal(setNumber(setting, '0.5', st), true, k);
+    assert.equal(st.spec[k], 0.5, k);
+    assert.equal(NUMBER_SETTINGS[setting].get(st), 0.5, k);
+  }
+  const checks = specChecks(r, st);
+  assert.deepEqual(
+    checks.map(c => c.key),
+    SPEC_KEYS,
+  );
+  assert.ok(checks.every(c => Number.isFinite(c.value)));
+  const back = settingsWith({ spec: { ...st.spec, zeta: 2 } });
+  assert.ok(Number.isNaN(back.spec.zeta), 'ζ above its largest value is refused');
 });

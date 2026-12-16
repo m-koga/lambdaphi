@@ -37,6 +37,9 @@ description: Use when changing, testing or releasing the LambdaPhi (State-Space 
   - 自己採点の演習の種類：056 の `QUIZ_KINDS`・`QUIZ_NAMES` と 125 の `QUIZZES` に 1 項目（問題を作る `make`、問い `ask`、答え `answers`、シミュレーターで確かめる設定 `use` と区画 `panel`）、126 の `quizSteps` に解き方。文と答えの名前は英語のまま書き（`t:`・`ask:`・`label:` の値を `tests/i18n.test.ts` が拾う）、`src/i18n.json` に訳を足す。`tests/quiz.test.ts` が答えをシミュレーターの計算と比べる
   - 設計仕様：109 の `SPECS` に 1 項目（名前、≤ か ≥、測るもの）、060 の `Spec`、110 の `NUMBER_SETTINGS`、`src/index.html` の「設計仕様」の区画の入力と 422 の id の表
   - 区画：057 の表 `PANELS` に 1 項目（見出し、メニュー「解析・設計」の項目名 `analysis`、最小の幅 `min`、初めに表示 `first`、初めの配置 `top`・`beside`・`share`）、`src/index.html` に `<section class="card" id="…Panel">`、描き方はその区画のファイルで `addView`（411）。メニュー・配置・設定 `S.panels` は表から作る（`tests/kinds.test.ts` が確かめる）
+  - 設計仕様：054 の表 `SPEC_KINDS` に 1 項目（入力の群・ラベル・区画での名前・≤/≥・最大値・入力の id・設定のキー）と、109 の `MEASURES` にその測り方。型・初期値・例題の読み込み（060）、数の設定（110）、設定パネルの入力（422 が作る）は表から作る
+  - 結果の書き出し：448 の表 `EXPORTS` に 1 項目（メニューのラベルと、ファイル名・本文・種類を返す関数。本文は 118 で作る）。メニュー「ファイル」の項目は表から作る
+  - サーボ系の種類：閉ループ（設計する系、ゲイン全体、r から y への A・B・C・D）は 097 の `servoLoop` 1 か所で作り、極（`servoPoles`）、モード（116）、周波数応答（119）、LQR の情報（102）はそこから作る
   - 制御器のプログラムの言語：`CODE_LANGS`（101。書き出す関数）
   - 設計課題の種類：種類ごとのファイル（104–106 のように。`TaskKindDef`：名前と目標の文（前の行に `// T:`）、種、仕様の量、作り方）を足し、`TASKS`（107）と `TASK_KINDS`（059）に 1 項目。要求する構造を足すなら `Requirement`（103）と 108 の表
 - UI の文字列は英語で `T('…')`（HTML は `data-i18n`）。表に置いて後で `T()` に渡す文字列は、その表の前の行に `// T: …` と書く（`tests/i18n.test.ts` がそこから拾う）。

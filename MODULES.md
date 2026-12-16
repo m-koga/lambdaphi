@@ -20,12 +20,12 @@ flowchart TD
   startup["start-up 990–999"]
   model -->|4| basics
   computing -->|32| basics
-  computing -->|51| model
+  computing -->|53| model
   pagebasics -->|5| basics
   pagebasics -->|2| model
   pagebasics -->|6| computing
   page -->|37| basics
-  page -->|43| model
+  page -->|44| model
   page -->|74| computing
   page -->|59| pagebasics
   startup -->|1| basics
@@ -48,12 +48,13 @@ flowchart TD
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
 | `050-models.ts` | The example systems: their parameters and state equations | 030 | 6 | 060 100 112 114 420 422 425 435 437 |
+| `054-spec-kinds.ts` | The kinds of design specifications |  | 6 | 060 109 110 422 |
 | `055-poly.ts` | Polynomials, and the realizations of a transfer function | 030 | 12 | 059 060 090 095 430 432 433 438 439 |
 | `056-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 3 | 060 112 125 126 431 436 |
 | `057-panels.ts` | The panels of the views: one table |  | 8 | 060 112 115 125 411 426 448 490 492 |
 | `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 11 | 060 070 097 098 099 110 125 |
 | `059-kinds.ts` | The kinds of the settings and their names | 055 | 15 | 060 097 099 103 110 112 120 424 436 |
-| `060-state.ts` | The settings S, and the system they define | 030 040 050 055 056 057 058 059 | 13 | 54 files |
+| `060-state.ts` | The settings S, and the system they define | 030 040 050 054 055 056 057 058 059 | 12 | 54 files |
 
 ## computing (070–399)
 
@@ -64,7 +65,7 @@ flowchart TD
 | `090-analysis.ts` | Analysis: transfer functions, step-response measures, controllability and observability | 030 055 060 070 | 8 | 095 098 109 433 438 439 |
 | `093-lqr.ts` | Optimal control (LQR) | 030 040 060 | 9 | 095 097 099 102 |
 | `095-feedback.ts` | State feedback u = −K x + v and pole placement | 030 040 055 060 070 080 090 093 | 12 | 097 098 099 100 102 110 421 423 427 428 445 |
-| `097-servo.ts` | Servo systems, disturbances and a plant that differs from the model (Chapter 8) | 030 040 058 059 060 070 093 095 | 14 | 13 files |
+| `097-servo.ts` | Servo systems, disturbances and a plant that differs from the model (Chapter 8) | 030 040 058 059 060 070 093 095 | 15 | 13 files |
 | `098-observer.ts` | Observers and the control that uses their estimate (Chapters 9 and 10) | 030 040 058 060 070 090 095 097 | 9 | 099 100 102 119 439 |
 | `099-digital.ts` | Digital control: discretization and the controller at the sampling times | 030 040 058 059 060 070 093 095 097 098 | 9 | 100 101 102 109 110 113 433 |
 | `100-run.ts` | The settings run: the system, its controller and its response | 040 050 060 070 095 097 098 099 | 2 | 102 103 108 117 411 440 448 |
@@ -76,8 +77,8 @@ flowchart TD
 | `106-task-pendulum.ts` | Design task on the cart inverted pendulum: an integral servo | 060 103 | 1 | 107 |
 | `107-task.ts` | Design tasks: the kinds, and a task made from its kind and number | 060 103 104 105 106 | 5 | 108 436 437 |
 | `108-task-grade.ts` | Grading a design task | 060 100 103 107 | 2 | 437 |
-| `109-specs.ts` | The design specifications: each limit checked, ✓ or ✗ | 030 060 090 097 099 102 | 4 | 117 428 429 430 |
-| `110-settings-changes.ts` | The changes of the settings: the one way the page changes S | 040 058 059 060 095 097 099 | 12 | 112 421 422 423 424 427 428 445 |
+| `109-specs.ts` | The design specifications: each limit checked, ✓ or ✗ | 030 054 060 090 097 099 102 | 4 | 117 428 429 430 |
+| `110-settings-changes.ts` | The changes of the settings: the one way the page changes S | 040 054 058 059 060 095 097 099 | 12 | 112 421 422 423 424 427 428 445 |
 | `112-settings-actions.ts` | The changes of a whole part of the settings: model, matrices, task, panels, reset | 030 040 050 056 057 059 060 110 | 8 | 420 421 422 427 431 436 446 450 492 |
 | `113-dominant.ts` | Dominant poles: the second-order approximation | 030 060 097 099 | 7 | 428 |
 | `114-locus.ts` | The locus of the poles as a parameter changes | 030 040 050 060 097 | 5 | 117 421 427 |
@@ -107,7 +108,7 @@ flowchart TD
 |---|---|---|---|---|
 | `420-settings.ts` | The settings panel: the rows each setting needs, and the errors of the texts | 020 050 060 112 400 | 9 | 422 440 |
 | `421-sweep-view.ts` | The panel of the parameter sweep | 020 060 080 095 110 112 114 117 400 410 411 | 0 |  |
-| `422-settings-input.ts` | The settings panel: its inputs, connected to the settings S | 020 050 060 101 110 112 400 420 | 5 | 431 433 436 438 450 460 990 |
+| `422-settings-input.ts` | The settings panel: its inputs, connected to the settings S | 020 050 054 060 101 110 112 400 420 | 5 | 431 433 436 438 450 460 990 |
 | `423-mode-view.ts` | The panel of the modes: the free motion as a sum of modes | 020 030 040 060 080 095 102 110 116 400 410 411 | 0 |  |
 | `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 110 400 405 | 3 | 426 429 434 446 490 |
 | `425-motion.ts` | The motion of the example systems, drawn at one time of their response | 015 020 050 070 080 410 | 2 | 435 |

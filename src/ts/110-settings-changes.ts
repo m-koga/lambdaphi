@@ -8,6 +8,7 @@
    the files of the page do not assign S) and then writes S back into its inputs; every change can be tested without
    the page (tests/settings.test.ts). The changes of a whole part of the settings (the model, the matrices, the task,
    the panels, a reset) are in 112-settings-actions.ts. */
+import { SPEC_KEYS, SPEC_KINDS, type SpecKey, type SpecSetting, specMax } from './054-spec-kinds.ts';
 import { parseMatrix } from './040-parser.ts';
 import { DIST_NAMES, INPUT_NAMES } from './058-signals.ts';
 import {
@@ -207,9 +208,18 @@ const when = (ok: (x: number) => boolean) => (text: string) =>
   // a specification left empty (or not positive) is not checked (NaN); a noise or a step of the A/D conversion left
   // empty (or negative) is none (0)
   orNaN = (text: string) => (given(text) > 0 ? given(text) : NaN),
-  orZero = (text: string) => (given(text) >= 0 ? given(text) : 0),
-  // a damping ratio: at most 1 (above: refused)
-  ratio = (text: string) => (given(text) > 1 ? null : orNaN(text));
+  orZero = (text: string) => (given(text) >= 0 ? given(text) : 0);
+// the numbers of the design specifications (054-spec-kinds.ts), by the keys of their settings: positive, at most their
+// largest value (above: refused), empty for none
+function specNumbers() {
+  const entry = (k: SpecKey) =>
+    number(
+      st => st.spec[k],
+      (st, v) => void (st.spec[k] = v),
+      text => (given(text) > specMax(k) ? null : orNaN(text)),
+    );
+  return Object.fromEntries(SPEC_KEYS.map(k => [SPEC_KINDS[k].setting, entry(k)])) as Record<SpecSetting, NumberEntry>;
+}
 /** The numbers of the settings, each with the values it takes */
 export const NUMBER_SETTINGS = {
   amp: number(
@@ -227,41 +237,7 @@ export const NUMBER_SETTINGS = {
     (st, v) => void (st.tEnd = v),
     when(x => x > 0 && x <= 1e6),
   ),
-  overshoot: number(
-    st => st.spec.overshoot,
-    (st, v) => void (st.spec.overshoot = v),
-    orNaN,
-  ),
-  settling: number(
-    st => st.spec.settling,
-    (st, v) => void (st.spec.settling = v),
-    orNaN,
-  ),
-  umax: number(
-    st => st.spec.umax,
-    (st, v) => void (st.spec.umax = v),
-    orNaN,
-  ),
-  rise: number(
-    st => st.spec.rise,
-    (st, v) => void (st.spec.rise = v),
-    orNaN,
-  ),
-  specError: number(
-    st => st.spec.error,
-    (st, v) => void (st.spec.error = v),
-    orNaN,
-  ),
-  zeta: number(
-    st => st.spec.zeta,
-    (st, v) => void (st.spec.zeta = v),
-    ratio,
-  ),
-  sigma: number(
-    st => st.spec.sigma,
-    (st, v) => void (st.spec.sigma = v),
-    orNaN,
-  ),
+  ...specNumbers(),
   noise: number(
     st => st.noise,
     (st, v) => void (st.noise = v),

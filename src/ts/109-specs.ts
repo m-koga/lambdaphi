@@ -7,9 +7,10 @@
    the damping ratio and the real parts on the poles of the closed loop (with an observer, of the whole loop; with
    digital control, the poles of its loop mapped back to s = ln z / T). The limits drawn on the plots: the overshoot and
    the settling time on the time response of a servo, the region of the poles on the eigenvalues. A new specification
-   is an entry of SPECS, of Spec (060-state.ts), of NUMBER_SETTINGS (110-settings-changes.ts) and an input. */
+   is an entry of SPEC_KINDS (054-spec-kinds.ts) and its measure in MEASURES here. */
 import type { Complex } from './030-matrix.ts';
-import type { Settings, Spec } from './060-state.ts';
+import { SPEC_KEYS, SPEC_KINDS, type SpecKey } from './054-spec-kinds.ts';
+import type { Settings } from './060-state.ts';
 import { stepMeasures } from './090-analysis.ts';
 import type { ServoMeasures } from './097-servo.ts';
 import { sOfZ } from './099-digital.ts';
@@ -21,33 +22,27 @@ interface Measured {
   maxU: number;
   poles: Complex[] | null;
 }
-/** A specification: its label (an English key), whether its value must be at most (≤) or at least (≥) the limit,
- *  and its value from what is measured (NaN: cannot be measured, as a response that does not settle) */
-interface SpecDef {
-  label: string;
-  at: '≤' | '≥';
-  value(x: Measured): number;
-}
 // the smallest damping ratio of the poles, and −(their largest real part): a pole at the origin or on the right
 // has none (0)
 const zetaOf = (ps: Complex[]) =>
   Math.min(...ps.map(p => (Math.hypot(p.re, p.im) < 1e-12 ? 0 : Math.max(0, -p.re / Math.hypot(p.re, p.im)))));
 const sigmaOf = (ps: Complex[]) => -Math.max(...ps.map(p => p.re));
 
-// T: the labels of the specifications in the panel
-const SPECS: Record<keyof Spec, SpecDef> = {
-  overshoot: { label: 'Overshoot (%)', at: '≤', value: x => x.m.overshoot },
-  rise: { label: 'Rise time (s)', at: '≤', value: x => x.m.rise },
-  settling: { label: 'Settling time (s)', at: '≤', value: x => x.m.settling },
-  error: { label: 'Error |r − y| at the end', at: '≤', value: x => (x.m.error === null ? NaN : Math.abs(x.m.error)) },
-  umax: { label: 'Largest |u|', at: '≤', value: x => x.maxU },
-  zeta: { label: 'Damping ratio ζ of the poles', at: '≥', value: x => (x.poles ? zetaOf(x.poles) : NaN) },
-  sigma: { label: '−(largest real part of the poles)', at: '≥', value: x => (x.poles ? sigmaOf(x.poles) : NaN) },
+/** The measure of each specification of SPEC_KINDS (054-spec-kinds.ts) from what is measured (NaN: cannot be
+ *  measured, as a response that does not settle) */
+const MEASURES: Record<SpecKey, (x: Measured) => number> = {
+  overshoot: x => x.m.overshoot,
+  rise: x => x.m.rise,
+  settling: x => x.m.settling,
+  error: x => (x.m.error === null ? NaN : Math.abs(x.m.error)),
+  umax: x => x.maxU,
+  zeta: x => (x.poles ? zetaOf(x.poles) : NaN),
+  sigma: x => (x.poles ? sigmaOf(x.poles) : NaN),
 };
 
 /** One specification checked: its key, label, limit, value (NaN: not measured) and whether it is met */
 interface SpecCheck {
-  key: keyof Spec;
+  key: SpecKey;
   label: string;
   at: '≤' | '≥';
   limit: number;
@@ -101,18 +96,18 @@ function measuredOf(r: Result, st: Settings): Measured {
 
 /** The specifications set, each checked on the results (none set: an empty list) */
 export function specChecks(r: Result, st: Settings): SpecCheck[] {
-  const keys = (Object.keys(SPECS) as (keyof Spec)[]).filter(k => Number.isFinite(st.spec[k]));
+  const keys = SPEC_KEYS.filter(k => Number.isFinite(st.spec[k]));
   if (!keys.length) return [];
   const x = measuredOf(r, st);
   return keys.map(key => {
-    const d = SPECS[key],
+    const d = SPEC_KINDS[key],
       limit = st.spec[key],
-      value = d.value(x),
+      value = MEASURES[key](x),
       // a value equal to its limit to 4 digits meets it (as shown)
       tol = 1e-4 * Math.max(1, Math.abs(limit));
     return {
       key,
-      label: d.label,
+      label: d.name,
       at: d.at,
       limit,
       value,

@@ -11,7 +11,7 @@ import { eigenvalues, type Response } from './070-response.ts';
 import { lqrCost, returnDifference } from './093-lqr.ts';
 import { maxInput } from './095-feedback.ts';
 import {
-  augmented,
+  servoLoop,
   type Servo,
   type ServoMeasures,
   servoMeasures,
@@ -69,7 +69,7 @@ function lqrInfoOf(run: Run, sys: System, x0: number[]): LqrInfo | null {
     { dig, servo } = run.sim!;
   if (dig?.lqr) return { P: dig.lqr.P, J: lqrCost(dig.lqr.P, dig.mode === 'integral' ? [...x0, 0] : x0), rd: null };
   if (dig || !fb?.lqr || !servo) return null;
-  const design = servo.mode === 'integral' ? augmented(sys, servo.tracks) : sys,
+  const design = servo.K ? servoLoop(sys, servo as typeof servo & { K: Mat }).design : sys,
     xs = servo.mode === 'integral' ? [...x0, ...servo.tracks.map(() => 0)] : x0;
   return {
     P: fb.lqr.P,

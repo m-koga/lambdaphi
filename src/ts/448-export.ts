@@ -62,18 +62,30 @@ function results(): Result | null {
   if (!r) toast(T('The settings have an error: nothing to export.'));
   return r;
 }
-// the files of the menu: their names and texts
-const EXPORTS: Record<string, () => [string, string, string] | null> = {
-  time: () => {
-    const r = results();
-    return r && ['lambdaphi_time_response.csv', timeCSV(r), 'text/csv'];
+/** An item of Export results: its label in the menu and the file it makes (its name, text and type; null: nothing,
+ *  the settings having an error). A new export is an entry here (its text made in 118-export.ts). */
+interface Export {
+  label: string;
+  file: () => [string, string, string] | null;
+}
+// T: the items of Export results in the menu File, in their order
+const EXPORTS: Record<string, Export> = {
+  time: {
+    label: 'Time response (CSV)',
+    file: () => {
+      const r = results();
+      return r && ['lambdaphi_time_response.csv', timeCSV(r), 'text/csv'];
+    },
   },
-  poles: () => {
-    const r = results();
-    return r && ['lambdaphi_poles.csv', polesCSV(r, T), 'text/csv'];
+  poles: {
+    label: 'Eigenvalues and poles (CSV)',
+    file: () => {
+      const r = results();
+      return r && ['lambdaphi_poles.csv', polesCSV(r, T), 'text/csv'];
+    },
   },
-  matlab: () => matrices('matlab'),
-  python: () => matrices('python'),
+  matlab: { label: 'Matrices (MATLAB/Octave)', file: () => matrices('matlab') },
+  python: { label: 'Matrices (Python/NumPy)', file: () => matrices('python') },
 };
 function matrices(lang: MatrixLanguage): [string, string, string] | null {
   const r = results();
@@ -138,11 +150,22 @@ async function plotTool(z: string, c: HTMLCanvasElement) {
 
 /** Connects the items Export results of the menu File, the zoom and the buttons of the plots (once, at start-up) */
 export function initExport() {
-  for (const b of document.querySelectorAll<HTMLElement>('[data-export]'))
+  // the items of Export results, after its heading in the menu File
+  const items = Object.entries(EXPORTS).map(([key, x]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('role', 'menuitem');
+    b.dataset.export = key;
+    b.dataset.i18n = '';
+    b.dataset.en = x.label;
+    b.textContent = T(x.label);
     b.addEventListener('click', () => {
-      const f = EXPORTS[b.dataset.export ?? '']?.();
+      const f = x.file();
       if (f) void saveFile(...f);
     });
+    return b;
+  });
+  $('exportHead').after(...items);
   initPlotZoom();
   document.addEventListener('pointermove', placeTools);
   window.addEventListener('scroll', () => ($('plotTools').hidden = true), true);

@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.12.5',
+    d: '2026-12-16',
+    en: [
+      'Development: extensibility. The design specifications are one table (054-spec-kinds.ts) from which their type, defaults, reading from a scenario, numbers of the settings and inputs in the settings panel are made; a new specification is an entry there and its measure (109-specs.ts). The items of Export results are made from the table of the exports (448-export.ts). The closed loop of every kind of control (the plant designed for, the whole gain, and the system from the reference) is built in one place (servoLoop, 097-servo.ts), from which the poles, the modes, the frequency response and the information of the LQR are made.',
+      'Fix: the modes panel shows an output with the feedthrough D of the closed loop (y = (C − DK)x); it left D out.',
+    ],
+    ja: [
+      '開発：拡張性の改善。設計仕様を 1 つの表（054-spec-kinds.ts）にし、型、初期値、例題の読み込み、設定の数、設定パネルの入力をそこから作る。新しい設計仕様は表の 1 項目とその測り方（109-specs.ts）で足せる。「結果の書き出し」の項目を書き出しの表（448-export.ts）から作る。すべての種類の制御の閉ループ（設計する系、ゲイン全体、目標値からの系）を 1 か所（097-servo.ts の servoLoop）で作り、極、モード、周波数応答、LQR の情報をそこから作る。',
+      '修正：モードの区画で出力を示すとき、閉ループの直達項 D を含める（y = (C − DK)x）。D を落としていた。',
+    ],
+  },
+  {
     v: '1.12.4',
     d: '2026-12-16',
     en: [
