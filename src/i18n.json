@@ -1,9 +1,6 @@
 {
   "State-Space Control Simulator": {
-    "ja": "状態空間 制御シミュレーター"
-  },
-  "Enter a state equation and see its response and eigenvalues": {
-    "ja": "状態方程式を入れて、応答と固有値を見る"
+    "ja": "現代制御シミュレーター"
   },
   "Copy link": {
     "ja": "リンクをコピー"
@@ -1543,5 +1540,11 @@
   },
   "Show the window": {
     "ja": "ウィンドウを表示"
+  },
+  "Change log": {
+    "ja": "更新履歴"
+  },
+  "Show the change log": {
+    "ja": "更新履歴を表示"
   }
 }

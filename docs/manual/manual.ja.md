@@ -2,10 +2,10 @@
 <!-- Copyright 2026 Masanobu Koga -->
 # LambdaPhi 利用者マニュアル
 
-状態空間 制御シミュレーター
+現代制御シミュレーター
 
 <!-- BEGIN:version -->
-**版 1.17.0**（2026-12-16）
+**版 1.17.1**（2026-12-16）
 <!-- END:version -->
 
 古賀 雅伸（Masanobu Koga）、九州工業大学（Kyushu Institute of Technology）

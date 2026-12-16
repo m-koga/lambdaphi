@@ -4,7 +4,7 @@
 
 English | [日本語](PERFORMANCE.ja.md)
 
-LambdaPhi computes everything in your browser, again after every change. This document states how long that takes, how this was measured and where the limits lie, so that you know what to expect on your computer or phone. It describes version 1.17.0. Every table under [Results](#results) is printed by `npm run performance` (`scripts/performance.ts`), and `tests/performance.test.ts` checks on every change that the computations stay fast.
+LambdaPhi computes everything in your browser, again after every change. This document states how long that takes, how this was measured and where the limits lie, so that you know what to expect on your computer or phone. It describes version 1.17.1. Every table under [Results](#results) is printed by `npm run performance` (`scripts/performance.ts`), and `tests/performance.test.ts` checks on every change that the computations stay fast.
 
 ## Summary
 

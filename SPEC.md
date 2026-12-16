@@ -4,7 +4,7 @@
 
 English | [日本語](SPEC.ja.md)
 
-LambdaPhi (State-Space Control Simulator) is teaching software for modern (state-space) control that runs entirely in the browser. When you enter a state equation, or choose an example system, and a controller, the time response, the eigenvalues and the analyses are computed and drawn again at once. It is the sister app of SigmaOmega (classical control) and is built on the same principles. This document describes version 1.17.0 (16 December 2026).
+LambdaPhi (State-Space Control Simulator) is teaching software for modern (state-space) control that runs entirely in the browser. When you enter a state equation, or choose an example system, and a controller, the time response, the eigenvalues and the analyses are computed and drawn again at once. It is the sister app of SigmaOmega (classical control) and is built on the same principles. This document describes version 1.17.1 (16 December 2026).
 
 ## 1. Overview
 
@@ -24,7 +24,7 @@ Terms: ẋ = Ax + Bu, y = Cx + Du is the state equation; K is the gain of a stat
 
 ## 2. Screen layout
 
-From top to bottom the screen has the header, the menu bar, the banner of a scenario (when it has a name or a task) and the settings panel (left) beside the panels (right). The header holds the icon (Λ and Φ in white on deep teal, a phase-plane trajectory spiralling into the origin inside Φ; `src/icon.svg`, also the favicon and, as `src/icon-180.png` made by `npm run icon`, the home-screen icon), the name with its subtitle and a line of description, the language selector and the version number.
+From top to bottom the screen has the header, the menu bar, the banner of a scenario (when it has a name or a task) and the settings panel (left) beside the panels (right). The header holds the icon (Λ and Φ in white on deep teal, a phase-plane trajectory spiralling into the origin inside Φ; `src/icon.svg`, also the favicon and, as `src/icon-180.png` made by `npm run icon`, the home-screen icon), the name with its subtitle, the language selector and the version number, which opens the change log (newest first, in the language of the page).
 
 ### 2.1 Menu bar
 
@@ -182,7 +182,7 @@ The numerical accuracy of these methods is in [ACCURACY.md](ACCURACY.md) (`npm r
 
 ## 11. Development and quality assurance
 
-The source is TypeScript in `src/ts` (87 files, about 13,200 lines), bundled by esbuild into `index.html` (`npm run build`). The number of a file says its layer; a file imports only files with a lower number, and the files below 400 (the computing layers) do not touch the page; a file has at most 600 lines, a function at most 80, at most 14 imports and 16 exports, every export is used elsewhere, and only `110-settings-changes.ts` and `112-settings-actions.ts` change the settings (`tests/modules.test.ts`; `MODULES.md` from `npm run docs`). `npm run core` builds the computing layers as `LambdaPhiCore` for the textbook.
+The source is TypeScript in `src/ts` (88 files, about 13,200 lines), bundled by esbuild into `index.html` (`npm run build`). The number of a file says its layer; a file imports only files with a lower number, and the files below 400 (the computing layers) do not touch the page; a file has at most 600 lines, a function at most 80, at most 14 imports and 16 exports, every export is used elsewhere, and only `110-settings-changes.ts` and `112-settings-actions.ts` change the settings (`tests/modules.test.ts`; `MODULES.md` from `npm run docs`). `npm run core` builds the computing layers as `LambdaPhiCore` for the textbook.
 
 ### 11.1 Source layout
 

@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.17.1',
+    d: '2026-12-16',
+    en: [
+      'The header: the Japanese subtitle is now 現代制御シミュレーター (modern control simulator), the line of description is removed, and the version number at the top right opens the change log.',
+    ],
+    ja: [
+      'ヘッダー：副題を「現代制御シミュレーター」にし、説明の 1 行を削除した。右上の版番号をクリックすると更新履歴を表示する。',
+    ],
+  },
+  {
     v: '1.17.0',
     d: '2026-12-16',
     en: [

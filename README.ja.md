@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Copyright 2026 Masanobu Koga -->
-# LambdaPhi — 状態空間 制御シミュレーター
+# LambdaPhi — 現代制御シミュレーター
 
 [English](README.md)
 

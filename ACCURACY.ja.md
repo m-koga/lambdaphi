@@ -4,7 +4,7 @@
 
 [English](ACCURACY.md) | 日本語
 
-LambdaPhi は結果を倍精度の浮動小数点（約 16 桁）で数値的に計算するので、小さな誤差を含みます。この文書は、その誤差の大きさ、それをどう確かめたか、どこに限界があるかを示し、画面の数をどこまで信頼できるかを判断できるようにします。版 1.17.0 について書いています。[結果](#結果) の表はすべて `npm run accuracy -- --lang=ja`（`scripts/accuracy.ts`。例は `scripts/accuracy-cases.ts`）が出力し、`tests/accuracy.test.ts` が変更のたびに下の上限を確かめます。
+LambdaPhi は結果を倍精度の浮動小数点（約 16 桁）で数値的に計算するので、小さな誤差を含みます。この文書は、その誤差の大きさ、それをどう確かめたか、どこに限界があるかを示し、画面の数をどこまで信頼できるかを判断できるようにします。版 1.17.1 について書いています。[結果](#結果) の表はすべて `npm run accuracy -- --lang=ja`（`scripts/accuracy.ts`。例は `scripts/accuracy-cases.ts`）が出力し、`tests/accuracy.test.ts` が変更のたびに下の上限を確かめます。
 
 ## まとめ
 

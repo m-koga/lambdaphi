@@ -127,3 +127,17 @@ test('a narrow window: the panels stay at the right of the settings, which narro
   await page.setViewportSize({ width: 600, height: 800 });
   await expect(page.locator('#phoneBar')).toBeVisible();
 });
+
+test('the header: the name and its subtitle; the version opens the change log', async ({ page }) => {
+  await open(page, '', 'one');
+  await expect(page.locator('header .app-sub')).toHaveText('現代制御シミュレーター');
+  await expect(page.locator('header p')).toHaveCount(0);
+  const v = await page.locator('#ver').textContent();
+  await page.click('#ver');
+  await expect(page.locator('#logDlg')).toBeVisible();
+  await expect(page.locator('#logHead')).toHaveText('更新履歴');
+  await expect(page.locator('#logBody h3').first()).toContainText(v!);
+  expect(await page.locator('#logBody h3').count()).toBeGreaterThan(10);
+  await page.click('#closeLog');
+  await expect(page.locator('#logDlg')).toBeHidden();
+});

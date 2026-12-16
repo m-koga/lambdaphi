@@ -24,22 +24,21 @@ flowchart TD
   pagebasics -->|7| basics
   pagebasics -->|3| model
   pagebasics -->|4| computing
-  page -->|52| basics
+  page -->|54| basics
   page -->|48| model
   page -->|62| computing
-  page -->|62| pagebasics
-  startup -->|1| basics
-  startup -->|2| pagebasics
-  startup -->|9| page
+  page -->|63| pagebasics
+  startup -->|1| pagebasics
+  startup -->|10| page
 ```
 
 ## basics (010–049)
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `010-changelog.ts` | Change log: one entry per version, the newest first |  | 1 | 118 990 |
+| `010-changelog.ts` | Change log: one entry per version, the newest first |  | 1 | 118 482 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 425 460 |
-| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 28 files |
+| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 29 files |
 | `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 19 | 33 files |
 | `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 5 | 16 files |
 | `045-format.ts` | The format of numbers on the page and in the exported text |  | 3 | 18 files |
@@ -138,6 +137,7 @@ flowchart TD
 | `460-language.ts` | The language of the page | 015 020 400 422 440 | 3 | 470 990 |
 | `470-link-tab.ts` | A running page opened by links (the textbook's “open in LambdaPhi”) | 020 450 460 | 1 | 990 |
 | `480-manual.ts` | The user manual | 020 400 | 3 | 990 |
+| `482-change-log.ts` | The change log | 010 020 400 | 1 | 990 |
 | `488-panel-handles.ts` | The handles of the panels: dragged with the pointer, stepped with the arrow keys |  | 4 | 490 |
 | `489-phone-bar.ts` | The bar at the bottom of a smartphone: the settings or the views | 400 | 3 | 490 492 |
 | `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 060 115 121 400 406 424 488 489 | 3 | 494 990 |
@@ -148,7 +148,7 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `990-init.ts` | Start-up: builds the page and opens the settings of the address | 010 400 411 422 440 450 460 470 480 490 492 494 | 0 |  |
+| `990-init.ts` | Start-up: builds the page and opens the settings of the address | 411 422 440 450 460 470 480 482 490 492 494 | 0 |  |
 
 ## Elements of the page shown by one file and handled by another
 

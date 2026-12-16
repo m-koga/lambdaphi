@@ -78,6 +78,21 @@ header p {
   border-radius: 12px;
   padding: 3px 10px;
 }
+/* the version opens the change log (482-change-log.ts) */
+button.ver {
+  background: none;
+  cursor: pointer;
+}
+button.ver:hover,
+button.ver:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.manual-body h3 small {
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 6px;
+}
 .toolbar {
   display: flex;
   gap: 8px;

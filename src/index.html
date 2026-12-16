@@ -19,9 +19,8 @@
 <body>
 <header>
   <h1><span class="app-logo" aria-hidden="true">@@ICON@@</span><span class="app-name">LambdaPhi</span><span class="app-sub" data-i18n>State-Space Control Simulator</span></h1>
-  <p data-i18n>Enter a state equation and see its response and eigenvalues</p>
   <select id="langSel" class="lang-sel" aria-label="Language / 言語"></select>
-  <span class="ver" id="ver"></span>
+  <button type="button" class="ver" id="ver" data-i18n-title="Show the change log"></button>
 </header>
 <nav class="toolbar" aria-label="Toolbar">
   <div class="menu" id="fileMenu">
@@ -403,6 +402,10 @@
 <dialog id="manualDlg" class="manual" aria-labelledby="manualHead">
   <div class="manual-bar"><span id="manualHead" data-i18n>User manual</span><button type="button" id="closeManual" data-i18n>Close</button></div>
   <div id="manualBody" class="manual-body"></div>
+</dialog>
+<dialog id="logDlg" class="manual" aria-labelledby="logHead">
+  <div class="manual-bar"><span id="logHead" data-i18n>Change log</span><button type="button" id="closeLog" data-i18n>Close</button></div>
+  <div id="logBody" class="manual-body"></div>
 </dialog>
 <footer><span>@@COPYRIGHT@@</span> · <a href="https://github.com/m-koga/lambdaphi">GitHub</a></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
