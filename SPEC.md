@@ -4,7 +4,7 @@
 
 English | [日本語](SPEC.ja.md)
 
-LambdaPhi (State-Space Control Simulator) is teaching software for modern (state-space) control that runs entirely in the browser. When you enter a state equation, or choose an example system, and a controller, the time response, the eigenvalues and the analyses are computed and drawn again at once. It is the sister app of SigmaOmega (classical control) and is built on the same principles. This document describes version 1.13.0 (16 December 2026).
+LambdaPhi (State-Space Control Simulator) is teaching software for modern (state-space) control that runs entirely in the browser. When you enter a state equation, or choose an example system, and a controller, the time response, the eigenvalues and the analyses are computed and drawn again at once. It is the sister app of SigmaOmega (classical control) and is built on the same principles. This document describes version 1.14.0 (16 December 2026).
 
 ## 1. Overview
 
@@ -35,7 +35,7 @@ From top to bottom the screen has the header, the menu bar, the banner of a scen
 | Exercises | The design tasks (four kinds), the self-check exercises (seven kinds), None |
 | Analysis and design | The panels of analysis and design (several may be chosen; the list stays open): Stability (poles), Modes (eigenmodes), Frequency response (Bode plot), Controllability and observability, State feedback, Observer, Digital control, Design specifications, Pole locus as a parameter changes, Dominant poles (second-order approximation), Parameter sweep |
 | Plots to show | The other panels: Design task, Self-check exercise, Time response, Animation, Block diagram, Phase plane, Transfer function, State equation |
-| View settings | Arrangement of the panels: 1 column, 2 columns, Side by side; Reset the layout |
+| View settings | Arrangement of the panels: 1 column, 2 columns, Side by side; Reset the layout; Reopen the separate windows (when there are some) |
 | Help | Opens the user manual in a dialog |
 
 Each menu button has a line icon. Below 1100 px wide the icons are left out; below 760 px the menus have short names (System, Analysis, Plots, View) and Help is a ? icon. The menus are drop-down lists operated by mouse, touch or keyboard (arrows, Enter, Esc).
@@ -46,7 +46,7 @@ The settings panel shows one section at a time, chosen in System setup (or in th
 
 ### 2.3 Panels
 
-The panels are in rows of up to four side by side. Each has ⠿ at its top left (drag to move it into another row or a new row; with the arrow keys, one step), a × at its top right (close it), a bottom edge (the height of its drawing or body) and a border with its neighbour (the share of their widths). As in SigmaOmega, ⇤ beside × (or dragging ⠿ onto the settings panel) places a panel under the settings panel, at its width; there ⇥ (or dragging it into the views) returns it to its place in the rows, and the arrow keys order the panels there. The views always keep one panel, and the panels under the settings panel are hidden while it is folded. Each panel has a smallest width of its own; a row that does not fit the window at those widths is shown one panel above the other. The first layout has the block diagram at the top, then one panel a row, with the phase plane and the eigenvalues side by side; at first only the block diagram, the time response and the state equation are shown. The panels shown are part of the settings (kept in files and links); the layout is kept in the browser.
+The panels are in rows of up to four side by side. Each has ⠿ at its top left (drag to move it into another row or a new row; with the arrow keys, one step), a × at its top right (close it), a bottom edge (the height of its drawing or body) and a border with its neighbour (the share of their widths). As in SigmaOmega, ⇤ beside × (or dragging ⠿ onto the settings panel) places a panel under the settings panel, at its width; there ⇥ (or dragging it into the views) returns it to its place in the rows, and the arrow keys order the panels there. The views always keep one panel, and the panels under the settings panel are hidden while it is folded. ⧉ (as in SigmaOmega) moves a panel into a new window of the browser, kept up to date with the settings, its plots zoomed as in the page; ↩ in the window, closing it, or hiding the panel brings it back. The windows close with the page; the places of those open then are kept in the browser, and View settings › Reopen the separate windows opens them again. Each panel has a smallest width of its own; a row that does not fit the window at those widths is shown one panel above the other. The first layout has the block diagram at the top, then one panel a row, with the phase plane and the eigenvalues side by side; at first only the block diagram, the time response and the state equation are shown. The panels shown are part of the settings (kept in files and links); the layout is kept in the browser.
 
 Every plot can be zoomed by the wheel (Shift: horizontally, Alt: vertically; a plane keeps its scale), moved by a drag, and shown whole by a double-click; the range zoomed is kept until the whole plot is shown again. With the pointer on a plot, the buttons ＋, −, Fit (marked while the plot is zoomed) and PNG appear at its top right; near a point of a curve or a mark, a tooltip gives its values and the name of its curve.
 
@@ -180,7 +180,7 @@ The numerical accuracy of these methods is in [ACCURACY.md](ACCURACY.md) (`npm r
 
 ## 11. Development and quality assurance
 
-The source is TypeScript in `src/ts` (85 files, about 12,900 lines), bundled by esbuild into `index.html` (`npm run build`). The number of a file says its layer; a file imports only files with a lower number, and the files below 400 (the computing layers) do not touch the page; a file has at most 600 lines, a function at most 80, at most 14 imports and 16 exports, every export is used elsewhere, and only `110-settings-changes.ts` and `112-settings-actions.ts` change the settings (`tests/modules.test.ts`; `MODULES.md` from `npm run docs`). `npm run core` builds the computing layers as `LambdaPhiCore` for the textbook.
+The source is TypeScript in `src/ts` (87 files, about 13,200 lines), bundled by esbuild into `index.html` (`npm run build`). The number of a file says its layer; a file imports only files with a lower number, and the files below 400 (the computing layers) do not touch the page; a file has at most 600 lines, a function at most 80, at most 14 imports and 16 exports, every export is used elsewhere, and only `110-settings-changes.ts` and `112-settings-actions.ts` change the settings (`tests/modules.test.ts`; `MODULES.md` from `npm run docs`). `npm run core` builds the computing layers as `LambdaPhiCore` for the textbook.
 
 ### 11.1 Source layout
 

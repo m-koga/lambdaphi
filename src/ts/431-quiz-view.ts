@@ -119,7 +119,7 @@ function drawQuiz() {
   } else {
     // another language: the labels, the result and the steps in it, the entries kept
     answers().forEach((a, i) => {
-      const l = document.querySelector(`label[for="quizIn${i}"]`);
+      const l = $('quizPanel').querySelector(`label[for="quizIn${i}"]`);
       if (l) l.textContent = T(a.label);
     });
     if (answerShown) showAnswer();

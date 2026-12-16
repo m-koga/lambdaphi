@@ -1525,5 +1525,17 @@
   },
   "Return to the views": {
     "ja": "図の区画に戻す"
+  },
+  "Open in a separate window": {
+    "ja": "別のウィンドウで開く"
+  },
+  "Return to the page": {
+    "ja": "ページに戻す"
+  },
+  "The browser did not open a new window (pop-up windows are blocked here).": {
+    "ja": "ブラウザが新しいウィンドウを開きませんでした（ここではポップアップウィンドウがブロックされています）。"
+  },
+  "Reopen the separate windows": {
+    "ja": "別のウィンドウを開き直す"
   }
 }

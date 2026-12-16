@@ -30,6 +30,7 @@ import {
 } from './115-layout.ts';
 import { canLeaveViews, moveUnder, stepUnder } from './121-layout-under.ts';
 import { $ } from './400-dom.ts';
+import { inWindow } from './406-windows.ts';
 import { initCards } from './424-settings-cards.ts';
 import { dragFrom, handleEl, onArrows, smallest } from './488-panel-handles.ts';
 import { initPhoneBar, settingsOnPhone } from './489-phone-bar.ts';
@@ -63,8 +64,8 @@ const panelEl = (id: PanelId) => $(id),
   drawingOf = (id: PanelId) => panelEl(id).querySelector<HTMLElement>('canvas.plot, canvas.scene, .diagram, .pbody'),
   // a panel on the page: shown in the menu Plots to show, and used by the settings
   isShown = (el: HTMLElement) => !el.hidden && !el.classList.contains('off'),
-  // the panels on the page (in the views or under the settings)
-  visible = () => PANEL_IDS.filter(id => isShown(panelEl(id)));
+  // the panels on the page (in the views or under the settings; not those in separate windows)
+  visible = () => PANEL_IDS.filter(id => isShown(panelEl(id)) && !inWindow(id));
 
 // the sizes of the layout written into the page: the share of each panel in its row, the height of its drawing, the
 // width of the settings
@@ -89,14 +90,14 @@ function applySizes() {
   markUnder();
   fitRows();
 }
-// the panels under the settings marked (which of the buttons ⇤ ⇥ shows), and ⇤ disabled when the panel is the last
-// one in the views
+// the panels under the settings marked (which of the buttons ⇤ ⇥ shows), and ⇤ and ⧉ (a separate window) disabled
+// when the panel is the last one in the views
 function markUnder() {
   const shown = visible();
   for (const id of PANEL_IDS) {
     panelEl(id).classList.toggle('under', layout.under.includes(id));
-    const b = panelEl(id).querySelector<HTMLButtonElement>('.pside-in');
-    if (b) b.disabled = !canLeaveViews(layout, id, shown);
+    for (const b of panelEl(id).querySelectorAll<HTMLButtonElement>('.pside-in, .pwin-out'))
+      b.disabled = !canLeaveViews(layout, id, shown);
   }
 }
 // the panels of a row side by side when their smallest widths fit in the width of the views, else one above the other
@@ -132,12 +133,13 @@ const wideNow = () => wideSide(window.innerWidth, VIEWS_MIN);
 // the layout written into the page: the rows, each a flex box of its panels, and the panels under the settings
 function apply() {
   // (taken before the rows are written: a panel out of the page is not found by its id)
-  const under = layout.under.map(panelEl);
+  const here = (id: PanelId) => !inWindow(id),
+    under = layout.under.filter(here).map(panelEl);
   viewsEl().replaceChildren(
     ...layout.rows.map(r => {
       const row = document.createElement('div');
       row.className = 'prow';
-      row.append(...r.filter(id => !layout.under.includes(id)).map(panelEl));
+      row.append(...r.filter(id => here(id) && !layout.under.includes(id)).map(panelEl));
       return row;
     }),
   );
@@ -444,10 +446,18 @@ export function initLayout(draw: () => void) {
         presetLayout(
           layout,
           b.dataset.preset as Preset,
-          S.panels.filter(id => !layout.under.includes(id)),
+          S.panels.filter(id => !layout.under.includes(id) && !inWindow(id)),
         ),
         true,
       ),
     );
   initPhoneBar(draw, () => commit(setFolded(layout, false)));
 }
+/** The panels laid out again (a panel went into a separate window or came back: 494-panel-windows.ts), and drawn
+ *  again unless draw is false */
+export function relayout(draw = true) {
+  apply();
+  if (draw) redraw();
+}
+/** Whether a panel may leave the page for a separate window: one panel stays in the views */
+export const mayLeave = (id: PanelId) => canLeaveViews(layout, id, visible());

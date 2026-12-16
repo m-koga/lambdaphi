@@ -109,3 +109,39 @@ main.side-folded .side-open:hover {
 .card:not(.under) .pside-out {
   display: none;
 }
+
+/* a panel in a separate window (494-panel-windows.ts): ⧉ before ⇤ in the page; in the window only ↩, at the top right */
+.pwin-out {
+  right: 48px;
+}
+.card:not(.popped) .pwin-in,
+.popped .pwin-out,
+.popped .pside-in,
+.popped .pside-out,
+.popped .pclose,
+.popped .grip,
+.popped .hgrip,
+.popped .wgrip {
+  display: none;
+}
+.popped .pwin-in {
+  right: 8px;
+}
+body.popwin {
+  margin: 0;
+  padding: 12px;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+.popwin > .card {
+  margin: 0;
+}
+.popwin > .card > h2:first-child,
+.popwin > .card > .h2row:first-child {
+  margin-right: 24px;
+}
+@media (max-width: 640px) {
+  .pwin-out {
+    display: none;
+  }
+}

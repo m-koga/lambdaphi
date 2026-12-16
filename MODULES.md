@@ -24,13 +24,13 @@ flowchart TD
   pagebasics -->|7| basics
   pagebasics -->|3| model
   pagebasics -->|4| computing
-  page -->|51| basics
-  page -->|46| model
+  page -->|52| basics
+  page -->|47| model
   page -->|62| computing
-  page -->|59| pagebasics
+  page -->|62| pagebasics
   startup -->|1| basics
   startup -->|2| pagebasics
-  startup -->|8| page
+  startup -->|9| page
 ```
 
 ## basics (010–049)
@@ -39,7 +39,7 @@ flowchart TD
 |---|---|---|---|---|
 | `010-changelog.ts` | Change log: one entry per version, the newest first |  | 1 | 118 990 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 425 460 |
-| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 27 files |
+| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 28 files |
 | `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 19 | 33 files |
 | `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 5 | 16 files |
 | `045-format.ts` | The format of numbers on the page and in the exported text |  | 3 | 18 files |
@@ -52,7 +52,7 @@ flowchart TD
 | `054-spec-kinds.ts` | The kinds of design specifications |  | 6 | 060 109 110 422 |
 | `055-poly.ts` | Polynomials, and the realizations of a transfer function | 030 | 12 | 059 060 090 095 430 432 433 438 439 |
 | `056-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 3 | 060 112 125 126 431 436 |
-| `057-panels.ts` | The panels of the views: one table |  | 8 | 060 112 115 121 125 411 426 448 490 492 |
+| `057-panels.ts` | The panels of the views: one table |  | 8 | 060 112 115 121 125 411 426 448 490 492 494 |
 | `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 11 | 060 070 097 098 099 110 125 |
 | `059-kinds.ts` | The kinds of the settings and their names | 055 | 16 | 20 files |
 | `060-state.ts` | The settings S, and the system they define | 030 040 050 054 055 056 057 058 059 | 12 | 55 files |
@@ -98,8 +98,9 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 3 | 32 files |
+| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 5 | 33 files |
 | `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 1 | 424 436 450 492 |
+| `406-windows.ts` | The separate windows open now: which panel each holds |  | 4 | 490 494 |
 | `410-plot.ts` | Plots on a canvas: axes with round ticks, curves and marks; zoom and the point near | 015 020 | 9 | 412 415 421 423 425 427 428 430 433 438 445 448 |
 | `411-panel-views.ts` | The views of the panels: one table they register in | 057 100 102 | 6 | 18 files |
 | `412-plot-zoom.ts` | The zoom of the plots and their tooltips | 020 045 400 410 | 2 | 448 |
@@ -139,14 +140,15 @@ flowchart TD
 | `480-manual.ts` | The user manual | 020 400 | 3 | 990 |
 | `488-panel-handles.ts` | The handles of the panels: dragged with the pointer, stepped with the arrow keys |  | 4 | 490 |
 | `489-phone-bar.ts` | The bar at the bottom of a smartphone: the settings or the views | 400 | 3 | 490 492 |
-| `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 060 115 121 400 424 488 489 | 1 | 990 |
+| `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 060 115 121 400 406 424 488 489 | 3 | 494 990 |
 | `492-panel-menus.ts` | The menus of the panels: Plots to show, Analysis and design, View settings | 057 060 112 400 405 489 | 1 | 990 |
+| `494-panel-windows.ts` | Panels in separate windows (as in SigmaOmega) | 020 057 400 406 490 | 1 | 990 |
 
 ## start-up (990–999, the page)
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `990-init.ts` | Start-up: builds the page and opens the settings of the address | 010 400 411 422 440 450 460 470 480 490 492 | 0 |  |
+| `990-init.ts` | Start-up: builds the page and opens the settings of the address | 010 400 411 422 440 450 460 470 480 490 492 494 | 0 |  |
 
 ## Elements of the page shown by one file and handled by another
 

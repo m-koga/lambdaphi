@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.14.0',
+    d: '2026-12-16',
+    en: [
+      'As in SigmaOmega, a panel can be opened in a pop-up of its own (the button ⧉ in its title). There it is drawn again as the settings change, and its plots zoom, move and show tooltips as in the page. ↩ in the pop-up, closing it, or hiding the panel brings it back to its place; the views always keep one panel. The pop-ups close with the page; those open then are opened again at their places by a new item of View settings.',
+    ],
+    ja: [
+      'SigmaOmega と同じように、区画をブラウザの別のウィンドウで開けるようにした（区画の題の ⧉）。そこでも設定に合わせて描き直し、図の拡大・移動・ツールチップも使える。ウィンドウの ↩、ウィンドウを閉じる、区画を隠すのいずれかで元の場所に戻る。図の区画には常に 1 つの区画が残る。ページを閉じるとウィンドウも閉じ、そのとき開いていたウィンドウは「表示の設定 › 別のウィンドウを開き直す」で同じ場所に開き直せる。',
+    ],
+  },
+  {
     v: '1.13.0',
     d: '2026-12-16',
     en: [

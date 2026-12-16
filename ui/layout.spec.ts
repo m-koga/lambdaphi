@@ -109,12 +109,15 @@ test('the height of a drawing, the widths side by side and the width of the sett
   expect(Math.abs((await box(page, '#timePlot')).height - h0 - 90)).toBeLessThan(2);
   // reset in the menu View settings: the first layout and sizes, the menu closed
   await page.click('#viewMenuBtn');
+  // (and Reopen the separate windows, hidden while there are none)
   await expect(page.locator('#viewMenuList [role="menuitem"]')).toHaveText([
     '1 列',
     '2 列',
     '横一列',
     '配置を元に戻す',
+    '別のウィンドウを開き直す',
   ]);
+  await expect(page.locator('#reopenWindows')).toBeHidden();
   await page.click('#resetLayout');
   await expect(page.locator('#viewMenuList')).toBeHidden();
   expect(await rows(page)).toMatch(
@@ -247,13 +250,13 @@ test('the smallest width of each panel: a border stops there, and a narrow windo
   // the block diagram at its own smallest width (260 px), not narrower
   expect(Math.abs((await box(page, '#blockPanel')).width - 260)).toBeLessThan(3);
   // and dragged far to the right: the time response at its smallest (220 px, widened by its title row, which keeps
-  // clear of the buttons ⇤ and ×: 232 px)
+  // clear of the buttons ⧉, ⇤ and ×: 252 px)
   const c = await box(page, '#blockPanel .wgrip');
   await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
   await page.mouse.down();
   await page.mouse.move(1399, c.y + c.height / 2, { steps: 8 });
   await page.mouse.up();
-  expect(Math.abs((await box(page, '#timePanel')).width - 232)).toBeLessThan(3);
+  expect(Math.abs((await box(page, '#timePanel')).width - 252)).toBeLessThan(3);
 });
 
 test('every panel has a height: the block diagram drawn taller, the state equation scrolled within its own', async ({

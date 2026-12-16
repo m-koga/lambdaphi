@@ -12,10 +12,12 @@ import { listenForLinks } from './470-link-tab.ts';
 import { initManual } from './480-manual.ts';
 import { initLayout } from './490-panel-layout.ts';
 import { initPanelMenus } from './492-panel-menus.ts';
+import { initPanelWindows } from './494-panel-windows.ts';
 
 $('ver').textContent = 'v' + CHANGELOG[0].v;
 initLayout(update);
 initPanelMenus(update);
+initPanelWindows(update);
 initLanguage();
 initSettings();
 // the views of the panels and the other set-ups that registered (411-panel-views.ts): the menu Exercises, the

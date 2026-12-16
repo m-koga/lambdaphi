@@ -9,7 +9,7 @@
    whole plot, PNG) are in 448-export.ts. */
 import { T } from './020-i18n.ts';
 import { fmt } from './045-format.ts';
-import { $ } from './400-dom.ts';
+import { $, eachDocument } from './400-dom.ts';
 import { fitPlot, panPlot, pointNear, zoomPlot } from './410-plot.ts';
 
 // the drag that moves a plot: its canvas, the last place of the pointer, and whether it moved
@@ -25,9 +25,11 @@ function at(canvas: HTMLCanvasElement, e: MouseEvent) {
   return { px: e.clientX - r.left, py: e.clientY - r.top };
 }
 
+// the tooltip in the document of an element (the page, or a separate window with a panel: a copy there)
+const tipOf = (n: EventTarget | null) => (n as Node | null)?.ownerDocument?.getElementById('plotTip') ?? $('plotTip');
 // the tooltip of the point near the pointer, beside it
 function showTip(canvas: HTMLCanvasElement, e: PointerEvent) {
-  const tip = $('plotTip'),
+  const tip = tipOf(canvas),
     { px, py } = at(canvas, e),
     p = pointNear(canvas, px, py);
   if (!p) {
@@ -42,7 +44,10 @@ function showTip(canvas: HTMLCanvasElement, e: PointerEvent) {
   // beside the pointer, kept in the window
   const w = tip.offsetWidth,
     h = tip.offsetHeight,
-    x = e.clientX + 14 + w > innerWidth ? e.clientX - 14 - w : e.clientX + 14,
+    x =
+      e.clientX + 14 + w > (canvas.ownerDocument.defaultView ?? window).innerWidth
+        ? e.clientX - 14 - w
+        : e.clientX + 14,
     y = Math.max(4, e.clientY - h - 10);
   tip.style.left = `${x}px`;
   tip.style.top = `${y}px`;
@@ -55,7 +60,7 @@ function onWheel(e: WheelEvent) {
   const { px, py } = at(c, e),
     f = Math.exp(Math.max(-0.5, Math.min(0.5, -e.deltaY * 0.0015)));
   zoomPlot(c, f, px, py, { x: !e.altKey, y: !e.shiftKey });
-  $('plotTip').hidden = true;
+  tipOf(c).hidden = true;
 }
 function onDown(e: PointerEvent) {
   const c = plotAt(e);
@@ -72,12 +77,12 @@ function onMove(e: PointerEvent) {
     panPlot(drag.canvas, dx, dy);
     drag.x = e.clientX;
     drag.y = e.clientY;
-    $('plotTip').hidden = true;
+    tipOf(drag.canvas).hidden = true;
     return;
   }
   const c = plotAt(e);
   if (c) showTip(c, e);
-  else $('plotTip').hidden = true;
+  else tipOf(e.target).hidden = true;
 }
 function onUp() {
   if (!drag) return;
@@ -90,8 +95,13 @@ function onUp() {
   drag = null;
 }
 
-/** Sets up the zoom and the tooltips of every plot (once, at start-up) */
+/** Sets up the zoom and the tooltips of every plot (once, at start-up): in the page, and in each separate window */
 export function initPlotZoom() {
+  eachDocument(zoomIn);
+}
+// the listeners of the zoom in a document, and its tooltip
+function zoomIn(document: Document) {
+  if (!document.getElementById('plotTip')) document.body.append($('plotTip').cloneNode());
   document.addEventListener('wheel', onWheel, { passive: false });
   document.addEventListener('pointerdown', onDown);
   document.addEventListener('pointermove', onMove);

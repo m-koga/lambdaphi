@@ -12,7 +12,7 @@ import { S } from './060-state.ts';
 import { runSettings } from './100-run.ts';
 import { type Result, resultOf } from './102-results.ts';
 import { type MatrixLanguage, matricesText, polesCSV, timeCSV } from './118-export.ts';
-import { $, toast } from './400-dom.ts';
+import { $, eachDocument, toast } from './400-dom.ts';
 import { fitPlot, zoomed, zoomPlot } from './410-plot.ts';
 import { initPlotZoom, plotAt } from './412-plot-zoom.ts';
 
@@ -119,7 +119,7 @@ async function plotImage(c: HTMLCanvasElement): Promise<Blob | null> {
 }
 // the buttons at the top right of the plot under the pointer (kept while the pointer is on them)
 function placeTools(e: PointerEvent) {
-  const tools = $('plotTools');
+  const tools = toolsOf(e.target);
   if (tools.contains(e.target as Node)) return;
   const c = plotAt(e);
   if (!c || !c.offsetWidth) {
@@ -145,7 +145,21 @@ async function plotTool(z: string, c: HTMLCanvasElement) {
     const blob = await plotImage(c);
     if (blob) await saveFile(imageName(c), blob, 'image/png');
   }
-  $('plotTools').querySelector('[data-z="fit"]')?.classList.toggle('on', zoomed(c));
+  toolsOf(c).querySelector('[data-z="fit"]')?.classList.toggle('on', zoomed(c));
+}
+// the buttons of the plots in the document of an element (the page, or a separate window with a panel: a copy there)
+const toolsOf = (n: EventTarget | null) =>
+  (n as Node | null)?.ownerDocument?.getElementById('plotTools') ?? $('plotTools');
+// the buttons of the plots in a document: placed as the pointer moves, hidden when it scrolls
+function toolsIn(d: Document) {
+  if (!d.getElementById('plotTools')) d.body.append($('plotTools').cloneNode(true));
+  const tools = toolsOf(d.body);
+  d.addEventListener('pointermove', placeTools);
+  d.defaultView?.addEventListener('scroll', () => (tools.hidden = true), true);
+  for (const b of tools.querySelectorAll<HTMLElement>('button[data-z]'))
+    b.addEventListener('click', () => {
+      if (target) void plotTool(b.dataset.z ?? '', target);
+    });
 }
 
 /** Connects the items Export results of the menu File, the zoom and the buttons of the plots (once, at start-up) */
@@ -167,10 +181,5 @@ export function initExport() {
   });
   $('exportHead').after(...items);
   initPlotZoom();
-  document.addEventListener('pointermove', placeTools);
-  window.addEventListener('scroll', () => ($('plotTools').hidden = true), true);
-  for (const b of $('plotTools').querySelectorAll<HTMLElement>('button[data-z]'))
-    b.addEventListener('click', () => {
-      if (target) void plotTool(b.dataset.z ?? '', target);
-    });
+  eachDocument(toolsIn);
 }

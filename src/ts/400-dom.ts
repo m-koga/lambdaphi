@@ -3,14 +3,33 @@
 /* ================= The page: its elements, the translation of its texts, messages ================= */
 import { T } from './020-i18n.ts';
 
-/** The element of an id (throws if the page has none) */
+/** The element of an id, in the page or in one of its separate windows (throws if there is none) */
 export function $<E extends HTMLElement = HTMLElement>(id: string): E {
-  const el = document.getElementById(id);
+  let el = document.getElementById(id);
+  for (const d of otherDocs) el ??= d.getElementById(id);
   if (!el) throw new Error(`no element #${id}`);
   return el as E;
 }
+// the documents of the separate windows that hold panels of the page (494-panel-windows.ts), and what each
+// document needs (the listeners of the zoom of the plots, for one): set up in the page and in each of them
+const otherDocs = new Set<Document>(),
+  setups: ((d: Document) => void)[] = [];
+/** A document of a separate window joins the page (its ids found by $, its texts translated, its setups made), or
+ *  leaves it */
+export function addDocument(d: Document, on = true) {
+  if (!on) return void otherDocs.delete(d);
+  otherDocs.add(d);
+  for (const f of setups) f(d);
+}
+/** What every document of the page needs: made now in the page, and in each separate window when it opens */
+export function eachDocument(f: (d: Document) => void) {
+  setups.push(f);
+  f(document);
+}
 /** Translates the texts of the page marked data-i18n: the English text is kept in data-en the first time */
 export function applyI18n(root: ParentNode = document) {
+  // (the page: its separate windows too)
+  if (root === document) for (const d of otherDocs) applyI18n(d);
   root.querySelectorAll<HTMLElement>('[data-i18n]').forEach(el => {
     el.dataset.en ??= el.textContent ?? '';
     el.textContent = T(el.dataset.en);
