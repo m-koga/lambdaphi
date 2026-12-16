@@ -4,7 +4,7 @@
 
 English | [日本語](SPEC.ja.md)
 
-LambdaPhi (State-Space Control Simulator) is teaching software for modern (state-space) control that runs entirely in the browser. When you enter a state equation, or choose an example system, and a controller, the time response, the eigenvalues and the analyses are computed and drawn again at once. It is the sister app of SigmaOmega (classical control) and is built on the same principles. This document describes version 1.15.1 (16 December 2026).
+LambdaPhi (State-Space Control Simulator) is teaching software for modern (state-space) control that runs entirely in the browser. When you enter a state equation, or choose an example system, and a controller, the time response, the eigenvalues and the analyses are computed and drawn again at once. It is the sister app of SigmaOmega (classical control) and is built on the same principles. This document describes version 1.16.0 (16 December 2026).
 
 ## 1. Overview
 
@@ -27,6 +27,8 @@ Terms: ẋ = Ax + Bu, y = Cx + Du is the state equation; K is the gain of a stat
 From top to bottom the screen has the header, the menu bar, the banner of a scenario (when it has a name or a task) and the settings panel (left) beside the panels (right). The header holds the logo ΛΦ, the name with its subtitle and a line of description, the language selector and the version number.
 
 ### 2.1 Menu bar
+
+A dark tool bar in deep teal (as in SigmaOmega, in colours of its own): each menu has a line icon, the open menu is lit and underlined in amber, and its list fades in below it; Help is at the right end.
 
 | Menu | Items |
 | --- | --- |

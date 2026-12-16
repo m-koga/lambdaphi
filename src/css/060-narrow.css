@@ -25,8 +25,8 @@
 }
 @media (max-width: 760px) {
   .toolbar {
-    gap: 4px;
-    padding: 6px 8px;
+    gap: 0;
+    padding: 0 6px;
     flex-wrap: wrap;
   }
   .toolbar .mb-full {
@@ -40,7 +40,8 @@
   }
   .toolbar > .menu > button,
   .toolbar > .mb-help {
-    padding: 4px 7px;
+    height: 40px;
+    padding: 0 8px;
   }
   .toolbar .mb-help > span {
     display: none;

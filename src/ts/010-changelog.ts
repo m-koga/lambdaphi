@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.16.0',
+    d: '2026-12-16',
+    en: [
+      'A new look of the menu bar, as in SigmaOmega but in colours of its own: a dark bar in deep teal under the header, the open menu lit and underlined in amber, its list rounded and fading in below it, Help at the right end.',
+    ],
+    ja: [
+      'メニューバーの見た目を、SigmaOmega と同じ作りで色を変えて新しくした。ヘッダーの下の濃い青緑の帯で、開いたメニューは明るくなって下に琥珀色の線が付き、角の丸い一覧が下にふわりと現れる。使い方は右端に置く。',
+    ],
+  },
+  {
     v: '1.15.1',
     d: '2026-12-16',
     en: [
