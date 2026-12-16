@@ -4,6 +4,12 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.19.1',
+    d: '2026-12-17',
+    en: ['Fix: more room between the rows of the transfer function matrix and below it, for the typeset fractions.'],
+    ja: ['修正：組んだ分数のために、伝達関数行列の行の間とその下を広げた。'],
+  },
+  {
     v: '1.19.0',
     d: '2026-12-17',
     en: [

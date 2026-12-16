@@ -108,8 +108,11 @@ h3.sub {
   font-size: 13px;
   margin: 12px 0 4px;
 }
+table.tfm {
+  margin-bottom: 10px;
+}
 table.tfm td {
-  padding: 2px 10px;
+  padding: 6px 10px;
   text-align: center;
 }
 .settings .buttons {
