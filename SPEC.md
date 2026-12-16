@@ -4,7 +4,7 @@
 
 English | [日本語](SPEC.ja.md)
 
-LambdaPhi (State-Space Control Simulator) is teaching software for modern (state-space) control that runs entirely in the browser. When you enter a state equation, or choose an example system, and a controller, the time response, the eigenvalues and the analyses are computed and drawn again at once. It is the sister app of SigmaOmega (classical control) and is built on the same principles. This document describes version 1.16.0 (16 December 2026).
+LambdaPhi (State-Space Control Simulator) is teaching software for modern (state-space) control that runs entirely in the browser. When you enter a state equation, or choose an example system, and a controller, the time response, the eigenvalues and the analyses are computed and drawn again at once. It is the sister app of SigmaOmega (classical control) and is built on the same principles. This document describes version 1.17.0 (16 December 2026).
 
 ## 1. Overview
 
@@ -24,7 +24,7 @@ Terms: ẋ = Ax + Bu, y = Cx + Du is the state equation; K is the gain of a stat
 
 ## 2. Screen layout
 
-From top to bottom the screen has the header, the menu bar, the banner of a scenario (when it has a name or a task) and the settings panel (left) beside the panels (right). The header holds the logo ΛΦ, the name with its subtitle and a line of description, the language selector and the version number.
+From top to bottom the screen has the header, the menu bar, the banner of a scenario (when it has a name or a task) and the settings panel (left) beside the panels (right). The header holds the icon (Λ and Φ in white on deep teal, a phase-plane trajectory spiralling into the origin inside Φ; `src/icon.svg`, also the favicon and, as `src/icon-180.png` made by `npm run icon`, the home-screen icon), the name with its subtitle and a line of description, the language selector and the version number.
 
 ### 2.1 Menu bar
 
@@ -54,7 +54,7 @@ Every plot can be zoomed by the wheel (Shift: horizontally, Alt: vertically; a p
 
 ### 2.4 Narrow screens and smartphones
 
-Below 900 px the settings panel is above the panels. At most 640 px wide, a bar at the bottom (Settings, Views) shows either the settings panel or the panels; choosing a section of the settings shows the settings, choosing a panel shows the views. The handles of the layout are not shown there.
+On a narrow screen the panels stay at the right of the settings panel as long as they can: the settings panel narrows first (down to 220 px), so that the panels keep at least 300 px beside it (and the panels of a row go one above the other when their smallest widths do not fit). At most 640 px wide, a bar at the bottom (Settings, Views) shows either the settings panel or the panels; choosing a section of the settings shows the settings, choosing a panel shows the views. The handles of the layout are not shown there.
 
 ## 3. System settings
 

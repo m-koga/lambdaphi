@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.17.0',
+    d: '2026-12-16',
+    en: [
+      'An icon of its own: Λ and Φ in white on deep teal, with a trajectory of the phase plane spiralling into the origin inside Φ. It is in the header, the favicon of the page and its home-screen icon (src/icon.svg; npm run icon makes the PNG icons from it).',
+      'On a narrow screen the panels stay at the right of the settings panel as long as they can: the settings panel narrows first (down to 220 px) so that the panels keep at least 300 px beside it; only a smartphone (640 px or less) shows one column, chosen in the bar at the bottom.',
+    ],
+    ja: [
+      'アイコンを作った：濃い青緑に白い Λ と Φ、Φ の中に原点へ渦を巻いて収束する位相面の軌道。ヘッダー、ページのファビコン、ホーム画面のアイコンになる（src/icon.svg。npm run icon で PNG を作る）。',
+      '狭い画面でも、区画はできる限り設定パネルの右に置く：まず設定パネルを狭くして（220 px まで）、区画にはその右に少なくとも 300 px を残す。1 列にするのはスマートフォン（640 px 以下）だけで、下のバーで選ぶ。',
+    ],
+  },
+  {
     v: '1.16.0',
     d: '2026-12-16',
     en: [

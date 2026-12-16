@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 // Build the single-file index.html from the sources in src/
-//   src/index.html   page template (placeholders: @@VERSION@@, @@COPYRIGHT@@, /*@@CSS@@*/, //@@JS@@)
+//   src/index.html   page template (placeholders: @@VERSION@@, @@COPYRIGHT@@, @@ICON@@, @@ICON_URI@@, @@TOUCH_ICON@@,
+//                    /*@@CSS@@*/, //@@JS@@)
+//   src/icon.svg     the icon (header and favicon); src/icon-180.png made from it by npm run icon (home screen)
 //   src/css/*.css    style sheet, one file for each part of the page, joined in the order of their numbers
 //   src/i18n.json    translation dictionary (keys are the English strings), put at '@@I18N@@' of 020-i18n.ts
 //   docs/manual/manual.<lang>.md  the user manual, as HTML (scripts/manual-html.ts) at '@@MANUAL@@' of 480-manual.ts
@@ -153,6 +155,20 @@ export function copyright(): string {
   return `Copyright © ${y0 === y1 ? y0 : `${y0}–${y1}`} ${author}`;
 }
 
+/** The icon (src/icon.svg): in the header at @@ICON@@ (without its comments and line breaks) and as the favicon at
+ *  @@ICON_URI@@ (a data: URI); the home-screen icon src/icon-180.png (npm run icon) at @@TOUCH_ICON@@ */
+export function icon() {
+  const svg = read('icon.svg')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/>\s+</g, '><')
+    .trim();
+  return {
+    svg,
+    uri: 'data:image/svg+xml,' + encodeURIComponent(svg).replace(/%20/g, ' '),
+    touch: 'data:image/png;base64,' + fs.readFileSync(path.join(SRC, 'icon-180.png')).toString('base64'),
+  };
+}
+
 /** The page */
 export function build(): { html: string; version: string; files: number } {
   const files = scriptFiles(),
@@ -160,11 +176,15 @@ export function build(): { html: string; version: string; files: number } {
     // the script, with the dictionary and the user manual (at the placeholder of 480-manual.ts)
     { js } = pageScript();
   let html = read('index.html');
-  for (const ph of ['@@VERSION@@', '/*@@CSS@@*/\n', '//@@JS@@\n'])
+  for (const ph of ['@@VERSION@@', '/*@@CSS@@*/\n', '//@@JS@@\n', '@@ICON@@', '@@ICON_URI@@', '@@TOUCH_ICON@@'])
     if (html.split(ph).length !== 2) throw new Error(`the placeholder ${ph.trim()} must appear exactly once`);
+  const ic = icon();
   html = html
     .replaceAll('@@COPYRIGHT@@', copyright())
     .replace('@@VERSION@@', v)
+    .replace('@@ICON_URI@@', () => ic.uri)
+    .replace('@@TOUCH_ICON@@', () => ic.touch)
+    .replace('@@ICON@@', () => ic.svg)
     .replace('/*@@CSS@@*/\n', () => styleSheet())
     .replace('//@@JS@@\n', () => js);
   return { html, version: v, files: files.length };

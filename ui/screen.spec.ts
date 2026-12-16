@@ -89,3 +89,41 @@ test('a smartphone: the bar at the bottom shows the settings or the views; the m
   await expect(page.locator('#side')).toBeVisible();
   await expect(page.locator('#timePanel')).toBeVisible();
 });
+
+test('the icon: in the header, as the favicon and as the home-screen icon', async ({ page }) => {
+  await open(page, '', 'one');
+  await expect(page.locator('header .app-logo svg')).toBeVisible();
+  expect(await page.getAttribute('link[rel="icon"]', 'href')).toMatch(/^data:image\/svg\+xml,/);
+  expect(await page.getAttribute('link[rel="apple-touch-icon"]', 'href')).toMatch(/^data:image\/png;base64,/);
+});
+
+test('a narrow window: the panels stay at the right of the settings, which narrow first; one column on a smartphone', async ({
+  page,
+}) => {
+  const place = () =>
+    page.evaluate(() => {
+      const s = document.getElementById('settings')!.getBoundingClientRect(),
+        v = document.querySelector('main > .views')!.getBoundingClientRect();
+      return {
+        side: s.width,
+        right: s.right,
+        left: v.left,
+        views: v.width,
+        scroll: document.documentElement.scrollWidth,
+      };
+    });
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await open(page, '', 'one');
+  for (const w of [1100, 800, 660]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    await expect.poll(async () => (await place()).left > (await place()).right).toBe(true);
+    const p = await place();
+    expect(p.side).toBeGreaterThanOrEqual(219);
+    expect(p.views).toBeGreaterThanOrEqual(299);
+    expect(p.scroll).toBeLessThanOrEqual(w);
+  }
+  expect((await place()).side).toBeLessThan(340);
+  // a smartphone: the settings or the views, chosen in the bar at the bottom
+  await page.setViewportSize({ width: 600, height: 800 });
+  await expect(page.locator('#phoneBar')).toBeVisible();
+});

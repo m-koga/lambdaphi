@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Copyright 2026 Masanobu Koga */
 /* The layout: the settings on the left, the views on the right (one column on narrow screens) */
+/* the settings (their width, --side) and the views beside them; on a narrow screen the settings narrow first (to
+   220 px), so that the views keep 300 px at their right as long as they can (one column only on a smartphone) */
 main {
   display: grid;
-  grid-template-columns: var(--side, 340px) 1fr;
+  grid-template-columns: clamp(220px, var(--side, 340px), max(220px, 100vw - 360px)) minmax(0, 1fr);
   gap: 14px;
   padding: 14px 22px;
   align-items: start;

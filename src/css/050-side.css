@@ -37,7 +37,7 @@
   display: none;
 }
 main.side-folded {
-  grid-template-columns: 42px 1fr;
+  grid-template-columns: 42px minmax(0, 1fr);
 }
 main.side-folded .side > :not(.side-open) {
   display: none;

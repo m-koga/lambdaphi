@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.16.0** (2026-12-16)
+**Version 1.17.0** (2026-12-16)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -157,6 +157,7 @@ As in SigmaOmega, the panels can be moved and their sizes changed. They are in r
 - **Closing**: the **×** at the top right of a panel closes it (choose it in **Plots to show** or **Analysis and design** to show it again).
 - **Presets**: **1 column** (one panel shown a row), **2 columns** (two a row) and **Side by side** (up to four a row) in **View settings**. The block diagram, when shown, is in the top row, and the panels not shown come after. The widths are made equal; the heights are kept.
 - **Moving**: drag the ⠿ at the top left of a panel. Dropped beside another panel, it joins that row; dropped between two rows (near the top or bottom edge of a panel), it gets a row of its own. A blue line shows where it goes. With ⠿ chosen, the arrow keys move it too (← → within its row, ↑ ↓ to the row above or below).
+- **Narrow screens**: as the window narrows, the panels stay at the right of the settings panel as long as they can (the settings panel narrows first, down to 220 px). At most 640 px wide, the bar at the bottom switches between the settings and the views.
 - **Under the settings panel**: as in SigmaOmega, the **⇤** at the right of the title of a panel places it under the settings panel, at its width; dragging its ⠿ onto the settings panel does the same, between the panels already there. There, **⇥** returns it to its place in the views, as does dragging it into the views (↑↓ change its order under the settings panel). The views always keep one panel (the **⇤** of the last one is disabled). Folding the settings panel hides the panels under it.
 - **In a separate window**: as in SigmaOmega, the **⧉** at the right of the title of a panel moves it into a new window of the browser. The sections of the settings panel (Plant, Controller, Reference, …) move the same way by the **⧉** at their top right; each leaves a note in the settings panel, seen when the section is chosen in System setup, with buttons to show its window or bring it back. There it fills the window (its width and its height), is drawn again as the settings change, and its plots zoom, move and show tooltips as in the page. **↩** in the window, or closing the window, returns it to its place (so does hiding it, or the settings no longer using it). The views always keep one panel. The windows close with the page; those open then are opened again at their places by **View settings › Reopen the separate windows** (a browser may open only one window per click: choose it again for the rest). A message says so when the browser blocks pop-up windows.
 - **Height**: drag the bottom edge of a panel to change its height: the height of its drawing (the block diagram too), or of the body of a panel of text and tables, which scrolls within it when shorter than its content.

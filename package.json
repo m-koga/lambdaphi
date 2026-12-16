@@ -20,7 +20,8 @@
     "docs": "node scripts/modules.ts && node scripts/gen-docs.ts",
     "coverage": "node scripts/coverage.ts",
     "accuracy": "node scripts/accuracy.ts",
-    "performance": "node scripts/performance.ts"
+    "performance": "node scripts/performance.ts",
+    "icon": "node scripts/icon-png.ts"
   },
   "engines": {
     "node": ">=22.18"

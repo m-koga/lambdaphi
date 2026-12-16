@@ -1,17 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Copyright 2026 Masanobu Koga */
-/* Narrow screens (one column: the settings above the views) */
+/* Narrow screens: the views still at the right of the settings (020-layout.css), the eigenvalues below their plot */
 @media (max-width: 900px) {
-  main,
-  main.side-folded {
-    grid-template-columns: 1fr;
-  }
-  #sideWide {
-    display: none;
-  }
-  .sgrip {
-    display: none;
-  }
   .eig-wrap {
     grid-template-columns: 1fr;
   }
@@ -88,8 +78,15 @@
     width: 18px;
     height: 18px;
   }
-  main {
+  /* one column: the settings or the views, chosen in the bar */
+  main,
+  main.side-folded {
+    grid-template-columns: minmax(0, 1fr);
     padding: 10px 10px 74px;
+  }
+  #sideWide,
+  .sgrip {
+    display: none;
   }
   body.m-plot .side {
     display: none;

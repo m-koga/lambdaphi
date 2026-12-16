@@ -42,9 +42,13 @@ header h1 {
   gap: 10px;
 }
 .app-logo {
-  font-family: 'JetBrains Mono', monospace;
-  color: var(--accent);
-  font-size: 20px;
+  display: inline-flex;
+  align-self: center;
+}
+.app-logo svg {
+  width: 28px;
+  height: 28px;
+  display: block;
 }
 .app-sub {
   font-size: 14px;
