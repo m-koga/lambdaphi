@@ -200,6 +200,26 @@
         <div id="taskInfo"></div>
       </div>
     </section>
+    <section class="card" id="quizPanel" hidden>
+      <h2 id="quizTitle"></h2>
+      <div class="pbody">
+        <div class="taskctl">
+          <label class="row"><span data-i18n>Number</span><input id="quizN" type="number" min="1" max="9999" step="1"></label>
+          <div class="buttons"><button type="button" id="quizNew" data-i18n>New problem</button></div>
+        </div>
+        <p id="quizAsk" class="quiz-ask"></p>
+        <div id="quizData" class="quiz-data"></div>
+        <div id="quizInputs" class="quiz-inputs"></div>
+        <div class="buttons">
+          <button type="button" id="quizCheck" data-i18n>Check</button>
+          <button type="button" id="quizShow" data-i18n>Show the answer</button>
+          <button type="button" id="quizStepsBtn"></button>
+          <button type="button" id="quizUse" title="Put this system in the simulator and show the panel with the answer" data-i18n-title="Put this system in the simulator and show the panel with the answer" data-i18n>Try it in the simulator</button>
+        </div>
+        <div id="quizOut" class="quiz-out" aria-live="polite"></div>
+        <ol id="quizSteps" class="quiz-steps"></ol>
+      </div>
+    </section>
     <section class="card" id="timePanel">
       <div class="h2row"><h2 data-i18n>Time response</h2>
         <span class="shows">

@@ -2,11 +2,12 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The changes of a whole part of the settings: model, matrices, task, panels, reset =================
    With the changes of one value (110-settings-changes.ts), the one way the page changes S: the system chosen, a
-   parameter of a model, matrices made the user's own system, the design task, a panel shown, every setting back to
+   parameter of a model, matrices made the user's own system, the design task, the self-check exercise, a panel shown, every setting back to
    its default (tests/settings.test.ts). */
 import type { Mat } from './030-matrix.ts';
 import { matrixText } from './040-parser.ts';
 import { isModelKey, modelOf } from './050-models.ts';
+import { QUIZ_KINDS } from './056-quiz-kinds.ts';
 import { PANEL_IDS, type PanelId } from './057-panels.ts';
 import { TASK_KINDS } from './059-kinds.ts';
 import { defaultSettings, S, type Settings } from './060-state.ts';
@@ -35,6 +36,12 @@ export function useMatrices(m: { A: Mat; B: Mat; C: Mat; D: Mat }, st: Settings 
 export function setTask(kind: string, n: number, st: Settings = S): boolean {
   if (!(TASK_KINDS as readonly string[]).includes(kind) || !Number.isInteger(n) || n < 1 || n > 9999) return false;
   st.task = { kind: kind as Settings['task']['kind'], n };
+  return true;
+}
+/** Sets the self-check exercise worked on: its kind and number (1–9999; another number is refused, false) */
+export function setQuiz(kind: string, n: number, st: Settings = S): boolean {
+  if (!(QUIZ_KINDS as readonly string[]).includes(kind) || !Number.isInteger(n) || n < 1 || n > 9999) return false;
+  st.quiz = { kind: kind as Settings['quiz']['kind'], n };
   return true;
 }
 /** Shows a panel or not (the menu Plots to show); the panels stay in the order of the page */

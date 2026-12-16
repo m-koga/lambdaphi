@@ -10,6 +10,7 @@ import { asError, InputError, parseMatrix } from './040-parser.ts';
 import { defaultParams, isModelKey, type ModelKey, modelOf } from './050-models.ts';
 import { type Realization, realize } from './055-poly.ts';
 import { DIST_KINDS, type DistKind, INPUT_KINDS, type InputKind } from './058-signals.ts';
+import { QUIZ_KINDS, type QuizKind } from './056-quiz-kinds.ts';
 import { FIRST_PANELS, PANEL_IDS, type PanelId } from './057-panels.ts';
 import {
   type Control,
@@ -102,6 +103,8 @@ export interface Settings {
   sample: Sampling;
   /** the design task worked on (graded on every change), and its number */
   task: { kind: TaskKind; n: number };
+  /** the self-check exercise worked on, and its number (the same number always gives the same problem) */
+  quiz: { kind: QuizKind; n: number };
   /** the section of the settings shown (the menu System setup) */
   card: CardKey;
   /** the panels shown (the menu Plots to show), in the order of the page */
@@ -150,6 +153,7 @@ export const defaultSettings = (): Settings => ({
   sat: { on: false, max: 1 },
   sample: { on: false, T: 0.1, design: 'continuous', delay: false, quant: 0 },
   task: { kind: 'none', n: 1 },
+  quiz: { kind: 'none', n: 1 },
   card: 'plant',
   panels: [...FIRST_PANELS],
 });
@@ -316,6 +320,11 @@ function applyGroups(o: Record<string, unknown>, next: Settings) {
     const t = o.task as Record<string, unknown>;
     if ((TASK_KINDS as readonly unknown[]).includes(t.kind)) next.task.kind = t.kind as TaskKind;
     if (typeof t.n === 'number' && Number.isInteger(t.n) && t.n >= 1 && t.n <= 9999) next.task.n = t.n;
+  }
+  if (o.quiz && typeof o.quiz === 'object') {
+    const q = o.quiz as Record<string, unknown>;
+    if ((QUIZ_KINDS as readonly unknown[]).includes(q.kind)) next.quiz.kind = q.kind as QuizKind;
+    if (typeof q.n === 'number' && Number.isInteger(q.n) && q.n >= 1 && q.n <= 9999) next.quiz.n = q.n;
   }
   if (o.sample && typeof o.sample === 'object') {
     const v = o.sample as Record<string, unknown>;

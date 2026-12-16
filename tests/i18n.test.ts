@@ -23,8 +23,10 @@ export function texts(): Set<string> {
     const src = fs.readFileSync(path.join(SRC, 'ts', f), 'utf8');
     for (const m of src.matchAll(/\b(?:T|new InputError)\(\s*'((?:[^'\\]|\\.)*)'/g)) out.add(unq(m[1]));
     for (const m of src.matchAll(/\b(?:T|new InputError)\(\s*"((?:[^"\\]|\\.)*)"/g)) out.add(unq(m[1]));
+    // the sentences and labels of the self-check exercises (125-quiz.ts, 126-quiz-steps.ts): the values of their
+    // properties t, ask and label
+    for (const m of src.matchAll(/\b(?:t|ask|label):\s*'((?:[^'\\]|\\.)*)'/g)) out.add(unq(m[1]));
     // the texts of a table translated later: the values of an object literal marked "// T: …" on the line before
-    // (they may hold {names})
     // (they may hold {names}); in a table of objects, the values of their properties name and analysis
     for (const m of src.matchAll(/\/\/ T:[^\n]*\n\s*[^{]*\{((?:[^{}]|\{\w+\}|\{[^{}]*:[^{}]*\})*)\}/g)) {
       const flat = m[1].replace(/\{[^{}]*:[^{}]*\}/g, o => {

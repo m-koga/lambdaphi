@@ -26,7 +26,14 @@ test('a task of the integral servo: start, design by hand, the reference design'
     'オブザーバを使う状態フィードバック',
     '台車型倒立振子（積分型サーボ系）',
     'DC モーターのディジタル制御',
-    'なし（設計課題を解かない）',
+    '固有値と安定性',
+    '状態方程式の伝達関数',
+    '可制御性と可観測性',
+    '状態フィードバックによる極配置',
+    'オブザーバのゲイン',
+    '1 次系の最適制御（LQR）',
+    '零次ホールドによる離散化',
+    'なし（演習をしない）',
   ]);
   // a task chosen is started at once: the plant and the conditions of task 1 set, the control removed
   await page.click('#designMenuList [data-task="servo"]');

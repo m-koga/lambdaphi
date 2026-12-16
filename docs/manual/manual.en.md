@@ -5,7 +5,7 @@
 State-Space Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.1.21** (2026-12-16)
+**Version 1.2.0** (2026-12-16)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -49,11 +49,12 @@ Masanobu Koga, Kyushu Institute of Technology
   - [6.6 Digital control](#66-digital-control)
   - [6.7 Several inputs and outputs](#67-several-inputs-and-outputs)
 - [7. Writing the inputs: a summary](#7-writing-the-inputs-a-summary)
-- [8. Design tasks](#8-design-tasks)
+- [8. Design tasks and self-check exercises](#8-design-tasks-and-self-check-exercises)
   - [8.1 The kinds of task](#81-the-kinds-of-task)
   - [8.2 Working on a task](#82-working-on-a-task)
   - [8.3 The reference design](#83-the-reference-design)
   - [8.4 In a class](#84-in-a-class)
+  - [8.5 Self-check exercises](#85-self-check-exercises)
 - [9. Saving and sharing](#9-saving-and-sharing)
 - [10. The textbook](#10-the-textbook)
 <!-- END:toc -->
@@ -99,7 +100,7 @@ The header has the name, the choice of the language (日本語, English) and the
 |---|---|
 | **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Reset to defaults** (puts every setting back to its first value) |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation) (3.2) |
-| **Exercises** | a menu: chooses a kind of **Design task** (four) or **None (no design task)**; a kind chosen sets the plant and the conditions of the task (the control is removed) and shows the panel **Design task** (Chapter 8) |
+| **Exercises** | a menu: chooses a kind of **Design task** (four), a kind of **Self-check exercise** (seven) or **None (no exercise)**; a design task sets its plant and conditions (the control is removed) and shows the panel **Design task**; a self-check exercise shows the panel **Self-check exercise** (Chapter 8) |
 | **Analysis and design** | chooses the panels of analysis and design: **Stability (poles)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
 | **Plots to show** | chooses the other panels shown (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones; a design task chosen in **Exercises** shows **Design task** too |
 | **View settings** | a menu: **Reset the layout** (puts the arrangement and the sizes of the panels and the width of the settings back as they were at first) (3.4) |
@@ -116,6 +117,7 @@ The panels on the right; some appear with the features that use them.
 | Panel | What it shows |
 |---|---|
 | **Design task n: …** | the number of a design task, the buttons **Start the task** and **Reference design**, its statement, its requirements and specifications, graded (Chapter 8) |
+| **Self-check exercise n: …** | the number of a self-check exercise, its problem, the entries of the answers, Check, the steps, Try it in the simulator (8.5) |
 | **Time response** | the states, outputs and inputs against time; the boxes above choose which are drawn |
 | **Animation** | a picture of the example system moving; **Play** and the slider move the time |
 | **Block diagram** | the block diagram of the whole system: the plant (A, B, C, D), the controller (state feedback, observer), the reference, the disturbance, the noise and the zero-order hold. Only the parts the settings use are drawn; with digital control the controller is in a dashed box. A click on a part shows its settings |
@@ -276,7 +278,7 @@ For a system with several inputs or outputs (the four-tank system, or matrices),
 | Weights g | one element for each input | `[1 2]` |
 | Numbers | expressions too | `2*pi`, `sqrt(2)`, `1e-3` |
 
-## 8. Design tasks
+## 8. Design tasks and self-check exercises
 
 ### 8.1 The kinds of task
 
@@ -306,7 +308,7 @@ Every specification is an upper limit:
 | Largest \|θ\| (rad) | the largest absolute value of the angle of the pendulum |
 | Time until \|x\| stays within 5 % of x(0) (s) | the time after which \|x\| ≤ 0.05 \|x(0)\| holds |
 
-If the parameters of the plant or the conditions of the task (input, disturbance, initial state, noise, end time, sampling) are changed, the panel says so and the task is not met; **Start the task** sets them again (and removes the control). To leave the task, choose **None (no design task)** in **Exercises**.
+If the parameters of the plant or the conditions of the task (input, disturbance, initial state, noise, end time, sampling) are changed, the panel says so and the task is not met; **Start the task** sets them again (and removes the control). To leave the task, choose **None (no exercise)** in **Exercises**.
 
 ### 8.3 The reference design
 
@@ -319,6 +321,25 @@ If the parameters of the plant or the conditions of the task (input, disturbance
 
 - Give the kind and the number of a task. Students hand in their design by **Copy link** or **Save to file** of the menu **File**: the link or the file holds the task (kind and number) and the whole design, and opening it shows the same grading.
 - The grading is done in the browser; no marks are recorded or sent anywhere.
+
+### 8.5 Self-check exercises
+
+Choose a kind under **Self-check exercise** in **Exercises**: the panel **Self-check exercise** appears. Unlike a design task, the settings do not change (an exercise and a design task are not chosen together: choosing one puts the other away).
+
+| Kind | Problem | Answers |
+| --- | --- | --- |
+| Eigenvalues and stability | a 2 × 2 A | the eigenvalues (separated by commas, in any order), asymptotically stable or not (1/0) |
+| Transfer function of a state equation | A, B, C | b₁, b₀, a₁, a₀ of G(s) = (b₁s + b₀)/(s² + a₁s + a₀) |
+| Controllability and observability | A, B, C | the ranks of [B AB] and [C; CA] |
+| Pole placement by state feedback | A, B = (0 1)ᵀ, the poles wanted | K = (k₁ k₂) |
+| Gain of an observer | A, C = (1 0), the poles wanted | L = (l₁, l₂)ᵀ |
+| LQR of a first-order system | ẋ = ax + bu, q, r | the solution P of the Riccati equation, the gain K, the pole of the closed loop |
+| Discretization with a zero-order hold | ẋ = ax + bu, T | a_d, b_d |
+
+1. The number gives the problem, the same number always the same one (small whole numbers, to solve by hand). Change it in **Number**, or press **New problem** for a number at random.
+2. Enter the answers and press **Check**: each answer gets ✓ or ✗, and the number right is shown (an answer with decimals is right within 1 %).
+3. **Show the steps** shows the solution one step at a time with the numbers of the problem (**Next step**); **Show the answer** shows the true values.
+4. **Try it in the simulator** puts the system of the problem (with its poles, weights or sampling period) in the settings and shows the panel with the answer (the eigenvalues, the transfer function, controllability and observability, state feedback, the observer, digital control): compare the answers found by hand with the simulator's.
 
 ## 9. Saving and sharing
 

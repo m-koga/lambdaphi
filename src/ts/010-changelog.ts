@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.2.0',
+    d: '2026-12-16',
+    en: [
+      'Self-check exercises in the menu Exercises, under a heading of their own beside the design tasks: eigenvalues and stability, the transfer function of a state equation, controllability and observability, pole placement by state feedback, the gain of an observer, the LQR of a first-order system and discretization with a zero-order hold. Each number gives a problem to solve by hand (New problem: a number at random); Check marks each answer right or wrong, Show the answer gives the true values, the steps of the solution are shown one at a time with the numbers of the problem, and Try it in the simulator puts the system of the problem in the settings with the panel that shows its answer. One exercise at a time: a design task or a self-check exercise.',
+      'Development: the answers of the exercises are checked against the computing layers of the simulator (tests/quiz.test.ts); the pseudo-random numbers of the noise and of the exercises come from one function (uniformOf).',
+    ],
+    ja: [
+      'メニュー「演習」に，設計課題と並べて「自己採点の演習」を作った：固有値と安定性，状態方程式の伝達関数，可制御性と可観測性，状態フィードバックによる極配置，オブザーバのゲイン，1 次系の最適制御（LQR），零次ホールドによる離散化。番号ごとに手で解ける問題を作り（「新しい問題」で乱数の番号），「答え合わせ」で答えごとに正誤を示し，「答えを見る」で正解を，「解き方を見る」で解き方をその数値で 1 手順ずつ示す。「シミュレーターで確かめる」で問題の系を設定に入れ，答えを示す区画を表示する。演習は 1 つずつ（設計課題か自己採点の演習）。',
+      '開発：演習の答えをシミュレーターの計算と比べるテスト（tests/quiz.test.ts）。雑音と演習の乱数を 1 つの関数（uniformOf）にまとめた。',
+    ],
+  },
+  {
     v: '1.1.21',
     d: '2026-12-16',
     en: [

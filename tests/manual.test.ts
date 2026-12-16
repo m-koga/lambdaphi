@@ -46,5 +46,5 @@ test('the HTML of the page: headings with ids, tables, no images, bars in cells'
   assert.equal(slug('6.2 最適制御（LQR）'), '62-最適制御lqr');
   const pages = manualHtml();
   assert.deepEqual(Object.keys(pages).sort(), ['en', 'ja']);
-  assert.match(pages.ja, /<h2 id="8-設計課題">/);
+  assert.match(pages.ja, /<h2 id="8-設計課題と自己採点の演習">/);
 });

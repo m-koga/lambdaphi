@@ -51,6 +51,7 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
   and conditions of its own; the panel of the task grades the requirements and specifications (✓/✗) at every
   change, and "Reference design" puts a design that meets the task. The task is chosen in the menu **Exercises**,
   which sets its plant and conditions; its panel holds the number and the buttons.
+- **Self-check exercises** (menu Exercises): eigenvalues and stability, the transfer function of a state equation, controllability and observability, pole placement by state feedback, the gain of an observer, the LQR of a first-order system, discretization with a zero-order hold. Each number gives a problem to solve by hand; the answers are checked, the steps of the solution shown one at a time with its numbers, and "Try it in the simulator" puts the system of the problem in the settings.
 - **User manual** in Japanese and English ([docs/manual](docs/manual/manual.en.md)), also opened by "Help" in the
   page.
 - **System setup**: a menu as in SigmaOmega shows one section of the settings at a time (plant, controller, reference (input), disturbance, measurement noise, actuator saturation).

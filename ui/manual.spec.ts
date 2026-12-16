@@ -12,8 +12,8 @@ test('the manual opens in the language of the page and its links stay inside it'
   await expect(dlg).toBeVisible();
   await expect(page.locator('#manualBody h1')).toHaveText('LambdaPhi 利用者マニュアル');
   const url = page.url();
-  await page.locator('#manualBody a[href="#8-設計課題"]').click();
-  await expect(page.locator('#manualBody h2[id="8-設計課題"]')).toBeInViewport();
+  await page.locator('#manualBody a[href="#8-設計課題と自己採点の演習"]').click();
+  await expect(page.locator('#manualBody h2[id="8-設計課題と自己採点の演習"]')).toBeInViewport();
   expect(page.url()).toBe(url);
   await page.click('#closeManual');
   await expect(dlg).toBeHidden();

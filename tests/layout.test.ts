@@ -38,6 +38,7 @@ const inPageOrder = () => ({
     ['tfPanel'],
     ['coPanel'],
     ['sysPanel'],
+    ['quizPanel'],
   ] as PanelId[][],
 });
 
@@ -49,7 +50,7 @@ test('the first layout: the block diagram at the top, then one panel a row, the 
     l.rows.slice(1).flat(),
     PANEL_IDS.filter(id => id !== 'blockPanel'),
   );
-  assert.deepEqual(l.rows[4], ['phasePanel', 'eigPanel']);
+  assert.deepEqual(l.rows[5], ['phasePanel', 'eigPanel']);
   assert.equal(l.rows.length, PANEL_IDS.length - 1);
   assert.equal(weightOf(l, 'eigPanel'), 1.4);
   assert.equal(weightOf(l, 'timePanel'), 1);

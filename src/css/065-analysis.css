@@ -127,3 +127,33 @@ table.tfm td {
   font-family: inherit;
   padding-top: 8px;
 }
+/* the panel of a self-check exercise (431-quiz-view.ts): the data of the problem, the entries of the answers in a
+   grid, the result and the steps */
+.quiz-ask {
+  margin: 8px 0 4px;
+}
+.quiz-data {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  margin: 4px 0 10px;
+}
+.quiz-inputs {
+  display: grid;
+  grid-template-columns: max-content minmax(90px, 160px);
+  justify-content: start;
+  gap: 6px 10px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.quiz-out {
+  margin: 8px 0;
+  line-height: 1.6;
+}
+.quiz-steps li {
+  margin: 4px 0;
+}
+.quiz-mat {
+  margin: 4px 0;
+}

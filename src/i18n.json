@@ -884,9 +884,6 @@
   "Plots to show": {
     "ja": "表示する図"
   },
-  "None (no design task)": {
-    "ja": "なし（設計課題を解かない）"
-  },
   "Each number gives a plant and conditions of its own, set when the task or its number is chosen (the control is removed); then design the controller in the settings. Every change is graded below. “Start the task” sets the plant and conditions again; “Reference design” replaces your design by one that meets the task.": {
     "ja": "番号ごとに制御対象と条件が変わり，課題か番号を選ぶとそれらが設定される（制御は外れる）．設定パネルで制御器を設計する．変更のたびに下で採点する．「課題を始める」は制御対象と条件を設定し直す．「参考の設計」は，設計を課題を満たす一つの設計に置き換える．"
   },
@@ -925,5 +922,224 @@
   },
   "Height of the panel (drag, or the arrow keys; double-click: back)": {
     "ja": "区画の高さ（ドラッグ、または矢印キー。ダブルクリックで元に戻す）"
+  },
+  "New problem": {
+    "ja": "新しい問題"
+  },
+  "Check": {
+    "ja": "答え合わせ"
+  },
+  "Show the answer": {
+    "ja": "答えを見る"
+  },
+  "Try it in the simulator": {
+    "ja": "シミュレーターで確かめる"
+  },
+  "Put this system in the simulator and show the panel with the answer": {
+    "ja": "この系をシミュレーターに設定し，答えを示す区画を表示する"
+  },
+  "Eigenvalues and stability": {
+    "ja": "固有値と安定性"
+  },
+  "Transfer function of a state equation": {
+    "ja": "状態方程式の伝達関数"
+  },
+  "Pole placement by state feedback": {
+    "ja": "状態フィードバックによる極配置"
+  },
+  "Gain of an observer": {
+    "ja": "オブザーバのゲイン"
+  },
+  "LQR of a first-order system": {
+    "ja": "1 次系の最適制御（LQR）"
+  },
+  "Discretization with a zero-order hold": {
+    "ja": "零次ホールドによる離散化"
+  },
+  "Self-check exercise": {
+    "ja": "自己採点の演習"
+  },
+  "Find the eigenvalues of A, and whether the system ẋ = Ax is asymptotically stable.": {
+    "ja": "A の固有値を求め，系 ẋ = Ax が漸近安定かどうかを答えよ．"
+  },
+  "Eigenvalues λ (separated by commas)": {
+    "ja": "固有値 λ（コンマで区切る）"
+  },
+  "Stable? (1: yes, 0: no)": {
+    "ja": "漸近安定か（1：はい，0：いいえ）"
+  },
+  "Find the transfer function G(s) = C(sI − A)⁻¹B = (b₁s + b₀)/(s² + a₁s + a₀) of the system.": {
+    "ja": "系の伝達関数 G(s) = C(sI − A)⁻¹B = (b₁s + b₀)/(s² + a₁s + a₀) を求めよ．"
+  },
+  "b₁": {
+    "ja": "b₁"
+  },
+  "b₀": {
+    "ja": "b₀"
+  },
+  "a₁": {
+    "ja": "a₁"
+  },
+  "a₀": {
+    "ja": "a₀"
+  },
+  "Find the ranks of the controllability matrix [B AB] and of the observability matrix [C; CA].": {
+    "ja": "可制御性行列 [B AB] と可観測性行列 [C; CA] のランクを求めよ．"
+  },
+  "rank [B AB]": {
+    "ja": "rank [B AB]"
+  },
+  "rank [C; CA]": {
+    "ja": "rank [C; CA]"
+  },
+  "Find the gain K = (k₁ k₂) of the state feedback u = −Kx that gives A − BK the poles wanted.": {
+    "ja": "A − BK が指定の極をもつような状態フィードバック u = −Kx のゲイン K = (k₁ k₂) を求めよ．"
+  },
+  "k₁": {
+    "ja": "k₁"
+  },
+  "k₂": {
+    "ja": "k₂"
+  },
+  "Find the gain L = (l₁, l₂)ᵀ of the full-order observer that gives A − LC the poles wanted.": {
+    "ja": "A − LC が指定の極をもつような同一次元オブザーバのゲイン L = (l₁, l₂)ᵀ を求めよ．"
+  },
+  "l₁": {
+    "ja": "l₁"
+  },
+  "l₂": {
+    "ja": "l₂"
+  },
+  "Find the solution P > 0 of the Riccati equation, the gain K of u = −Kx and the pole of the closed loop that minimize J = ∫(q x² + r u²) dt.": {
+    "ja": "評価関数 J = ∫(q x² + r u²) dt を最小にするリカッチ方程式の解 P > 0，u = −Kx のゲイン K，閉ループの極を求めよ．"
+  },
+  "P": {
+    "ja": "P"
+  },
+  "K": {
+    "ja": "K"
+  },
+  "The pole of the closed loop": {
+    "ja": "閉ループの極"
+  },
+  "Find a_d and b_d of the discrete-time model x[k+1] = a_d x[k] + b_d u[k] with a zero-order hold and the sampling period T.": {
+    "ja": "零次ホールドとサンプリング周期 T による離散時間モデル x[k+1] = a_d x[k] + b_d u[k] の a_d と b_d を求めよ．"
+  },
+  "a_d": {
+    "ja": "a_d"
+  },
+  "b_d": {
+    "ja": "b_d"
+  },
+  "The eigenvalues are the roots of the characteristic equation det(sI − A) = s² − (tr A)s + det A = 0.": {
+    "ja": "固有値は特性方程式 det(sI − A) = s² − (tr A)s + det A = 0 の根である．"
+  },
+  "tr A = {tr}, det A = {det}: {poly} = 0.": {
+    "ja": "tr A = {tr}，det A = {det} より {poly} = 0．"
+  },
+  "Its roots: λ = {ls}.": {
+    "ja": "その根は λ = {ls}．"
+  },
+  "Every eigenvalue has a negative real part: the system is asymptotically stable.": {
+    "ja": "すべての固有値の実部が負なので，系は漸近安定である．"
+  },
+  "An eigenvalue has a real part of zero or more: the system is not asymptotically stable.": {
+    "ja": "実部が 0 以上の固有値があるので，系は漸近安定でない．"
+  },
+  "The denominator: det(sI − A) = s² − (tr A)s + det A = {den}, so a₁ = {a1} and a₀ = {a0}.": {
+    "ja": "分母は det(sI − A) = s² − (tr A)s + det A = {den} なので，a₁ = {a1}，a₀ = {a0}．"
+  },
+  "The adjugate of the 2 × 2 matrix sI − A: adj(sI − A) = sI + M, with M below.": {
+    "ja": "2 × 2 行列 sI − A の余因子行列は adj(sI − A) = sI + M（M は下のとおり）．"
+  },
+  "The numerator: C adj(sI − A) B = (CB)s + CMB, so b₁ = CB = {b1} and b₀ = CMB = {b0}.": {
+    "ja": "分子は C adj(sI − A) B = (CB)s + CMB なので，b₁ = CB = {b1}，b₀ = CMB = {b0}．"
+  },
+  "G(s) = ({num})/({den}).": {
+    "ja": "G(s) = ({num})/({den})．"
+  },
+  "The controllability matrix [B AB]: its determinant is {det}, so its rank is {rank}.": {
+    "ja": "可制御性行列 [B AB] の行列式は {det} なので，ランクは {rank}．"
+  },
+  "The observability matrix [C; CA]: its determinant is {det}, so its rank is {rank}.": {
+    "ja": "可観測性行列 [C; CA] の行列式は {det} なので，ランクは {rank}．"
+  },
+  "The rank of [B AB] is 2 (= n): the system is controllable.": {
+    "ja": "[B AB] のランクが 2（= n）なので，系は可制御である．"
+  },
+  "The rank of [B AB] is below 2 (= n): the system is not controllable.": {
+    "ja": "[B AB] のランクが 2（= n）より小さいので，系は可制御でない．"
+  },
+  "The rank of [C; CA] is 2 (= n): the system is observable.": {
+    "ja": "[C; CA] のランクが 2（= n）なので，系は可観測である．"
+  },
+  "The rank of [C; CA] is below 2 (= n): the system is not observable.": {
+    "ja": "[C; CA] のランクが 2（= n）より小さいので，系は可観測でない．"
+  },
+  "With C = (1 0), only the first column changes: A − LC = [a₁₁ − l₁, a₁₂; a₂₁ − l₂, a₂₂].": {
+    "ja": "C = (1 0) なので第 1 列だけが変わる：A − LC = [a₁₁ − l₁, a₁₂; a₂₁ − l₂, a₂₂]．"
+  },
+  "With B = (0 1)ᵀ, only the second row changes: A − BK = [a₁₁, a₁₂; a₂₁ − k₁, a₂₂ − k₂].": {
+    "ja": "B = (0 1)ᵀ なので第 2 行だけが変わる：A − BK = [a₁₁, a₁₂; a₂₁ − k₁, a₂₂ − k₂]．"
+  },
+  "det(sI − A + LC) = s² − ({a11} − l₁ + {a22})s + ({a11} − l₁)·{a22} − {a12}·({a21} − l₂).": {
+    "ja": "det(sI − A + LC) = s² − ({a11} − l₁ + {a22})s + ({a11} − l₁)·{a22} − {a12}·({a21} − l₂)．"
+  },
+  "det(sI − A + BK) = s² − ({a11} + {a22} − k₂)s + {a11}·({a22} − k₂) − {a12}·({a21} − k₁).": {
+    "ja": "det(sI − A + BK) = s² − ({a11} + {a22} − k₂)s + {a11}·({a22} − k₂) − {a12}·({a21} − k₁)．"
+  },
+  "The poles wanted {p1}, {p2} give (s − p₁)(s − p₂) = {poly}.": {
+    "ja": "指定の極 {p1}，{p2} から (s − p₁)(s − p₂) = {poly}．"
+  },
+  "Comparing the coefficients of s, then the constants: l₁ = {g1}, l₂ = {g2}.": {
+    "ja": "s の係数，次に定数項を比べて l₁ = {g1}，l₂ = {g2}．"
+  },
+  "Comparing the coefficients of s, then the constants: k₂ = {g2}, k₁ = {g1}.": {
+    "ja": "s の係数，次に定数項を比べて k₂ = {g2}，k₁ = {g1}．"
+  },
+  "The Riccati equation of ẋ = ax + bu: 2aP − (b²/r)P² + q = 0, here {eq} = 0.": {
+    "ja": "ẋ = ax + bu のリカッチ方程式は 2aP − (b²/r)P² + q = 0．ここでは {eq} = 0．"
+  },
+  "Its positive root: P = r(a + √(a² + b²q/r))/b² = {P}.": {
+    "ja": "その正の根は P = r(a + √(a² + b²q/r))/b² = {P}．"
+  },
+  "The gain: K = bP/r = {K}.": {
+    "ja": "ゲインは K = bP/r = {K}．"
+  },
+  "The pole of the closed loop: a − bK = −√(a² + b²q/r) = {pole}.": {
+    "ja": "閉ループの極は a − bK = −√(a² + b²q/r) = {pole}．"
+  },
+  "a_d = e^(aT) = e^({aT}) = {ad}.": {
+    "ja": "a_d = e^(aT) = e^({aT}) = {ad}．"
+  },
+  "b_d = (∫₀ᵀ e^(aτ) dτ)·b = (e^(aT) − 1)/a·b = ({ad} − 1)/({a})·{b} = {bd}.": {
+    "ja": "b_d = (∫₀ᵀ e^(aτ) dτ)·b = (e^(aT) − 1)/a·b = ({ad} − 1)/({a})·{b} = {bd}．"
+  },
+  "The poles wanted: {p}": {
+    "ja": "指定の極：{p}"
+  },
+  "Show the steps": {
+    "ja": "解き方を見る"
+  },
+  "Next step": {
+    "ja": "次の手順"
+  },
+  ": ": {
+    "ja": "："
+  },
+  "All right: well done!": {
+    "ja": "すべて正解！"
+  },
+  "{n} of {m} right.": {
+    "ja": "{m} 問中 {n} 問正解．"
+  },
+  "Answer": {
+    "ja": "答え"
+  },
+  "Self-check exercise {n}: {name}": {
+    "ja": "自己採点の演習 {n}：{name}"
+  },
+  "None (no exercise)": {
+    "ja": "なし（演習をしない）"
   }
 }

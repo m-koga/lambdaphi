@@ -72,17 +72,20 @@ export function generatorOf(input: { kind: string; freq: number }): Generator {
   return make ? make(input.freq) : { G: [], g0: [] };
 }
 
-/** A normal pseudo-random sequence with a fixed seed: the same settings, the same noise */
-export function noiseSequence(N: number, p: number, sd: number, seed = 1): number[][] {
+/** Uniform pseudo-random numbers in [0, 1) from a seed (mulberry32): the same seed, the same numbers */
+export function uniformOf(seed: number): () => number {
   let a = seed >>> 0;
-  const uniform = () => {
-    // mulberry32
+  return () => {
     a = (a + 0x6d2b79f5) >>> 0;
     let t = a;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+/** A normal pseudo-random sequence with a fixed seed: the same settings, the same noise */
+export function noiseSequence(N: number, p: number, sd: number, seed = 1): number[][] {
+  const uniform = uniformOf(seed);
   const normal = () => {
     const u = Math.max(uniform(), 1e-300),
       v = uniform();

@@ -15,6 +15,7 @@ import { drawDigital } from './433-digital-view.ts';
 import { clearViews, drawEigs, drawPhase, drawSystem, drawTime } from './430-views.ts';
 import { setMotion } from './435-animation.ts';
 import { drawTask } from './437-task-view.ts';
+import { drawQuiz } from './431-quiz-view.ts';
 import { drawCo, drawTf } from './438-analysis-views.ts';
 
 // the views when the settings have an error: emptied, and the panels that need a system hidden
@@ -25,12 +26,14 @@ function showNothing() {
   $('tfPanel').hidden = true;
   $('coPanel').hidden = true;
   drawTask();
+  drawQuiz();
 }
 
 // what each panel draws from the run of the settings and its results (when the settings have no error)
 type Drawing = (run: Run, r: Result) => void;
 const DRAW: Partial<Record<PanelId, Drawing>> = {
   taskPanel: () => drawTask(),
+  quizPanel: () => drawQuiz(),
   timePanel: (run, r) =>
     drawTime(r.sys, r.response, S, r.nonlinear, r.time.servo, run.sim!.actServo, r.time.ks, r.time.continuous),
   motionPanel: (_run, r) => setMotion(S.model, S.params[S.model] ?? {}, r.response, r.nonlinear ?? undefined),

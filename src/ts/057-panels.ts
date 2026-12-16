@@ -28,6 +28,7 @@ interface PanelDef {
 // T: the panels: their headings and the names of their items in the menu Analysis and design
 export const PANELS = {
   taskPanel: { name: 'Design task', min: 200 },
+  quizPanel: { name: 'Self-check exercise', min: 240 },
   timePanel: { name: 'Time response', min: 220, first: true },
   motionPanel: { name: 'Animation', min: 180 },
   blockPanel: { name: 'Block diagram', min: 260, first: true, top: true },
