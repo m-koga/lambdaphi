@@ -13,6 +13,8 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 - **System**: an example system with its physical parameters (DC motor, mass-spring-damper, cart inverted pendulum
   linearized about the upright position, four-tank system with two pumps linearized about its operating point), or the matrices A, B, C, D written as `[0 1; -2 -3]` (with expressions
   and `pi`). "Edit as matrices" copies the matrices of an example to edit them.
+- **Formulas** of the panels (matrices, polynomials, transfer functions) typeset in TeX by MathJax, as in SigmaOmega
+  (shown as HTML without the network).
 - **Time response** of the states, outputs and inputs, from an initial state x(0), to no input, a step, an impulse or
   a sine applied to one input. The solution at the sample times is exact (the matrix exponential of the system joined
   with the generator of the input).

@@ -23,7 +23,7 @@ import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
 import { addView } from './411-panel-views.ts';
 import { editMatrices } from './422-settings-input.ts';
-import { complexList, factRow, matHtml, polyHtml } from './430-views.ts';
+import { complexList, factRow, matHtml, fracHtml } from './430-views.ts';
 
 /** A polynomial in s as HTML: 2s<sup>2</sup> − 3s + 1 */
 /** The transfer function chosen in the settings: its formula, poles and zeros (also in the complex plane), its gain
@@ -32,7 +32,10 @@ function drawTf(sys: System, eigs: Complex[], st: Settings) {
   const i = Math.min(st.io.out, sys.p - 1),
     j = Math.min(st.io.in, sys.m - 1),
     g = transferFunction(sys, i, j),
-    name = sys.m * sys.p > 1 ? `G<sub>${i + 1}${j + 1}</sub>(s)` : 'G(s)',
+    name =
+      sys.m * sys.p > 1
+        ? { html: `G<sub>${i + 1}${j + 1}</sub>(s)`, tex: `G_{${i + 1}${j + 1}}(s)` }
+        : { html: 'G(s)', tex: 'G(s)' },
     near = (a: Complex, b: Complex) => Math.hypot(a.re - b.re, a.im - b.im) < 1e-6 * (1 + Math.hypot(b.re, b.im)),
     cancel = g.zeros.some(z => g.poles.some(p => near(z, p))),
     m = stepMeasures(sys, eigs, i, j);
@@ -47,7 +50,7 @@ function drawTf(sys: System, eigs: Complex[], st: Settings) {
   });
   const gain = Number.isFinite(g.dcGain) ? fmt(g.dcGain) : Number.isNaN(g.dcGain) ? '—' : '∞';
   $('tfInfo').innerHTML =
-    `<div class="tf">${name} = <span class="frac"><span>${polyHtml(g.num)}</span><span>${polyHtml(g.den)}</span></span></div>` +
+    `<div class="tf">${fracHtml(g.num, g.den, 's', name)}</div>` +
     `<table class="facts">${factRow(T('Poles (×)'), complexList(g.poles))}${factRow(T('Zeros (○)'), complexList(g.zeros))}${factRow(T('Gain at s = 0'), gain)}` +
     (m
       ? factRow(T('Final value of the step response'), fmt(m.final)) +
@@ -89,7 +92,7 @@ function tfMatrixHtml(sys: System): string {
         lead = g.num[k] / g.den[0],
         num = fromRoots(zs).map(c => c * lead),
         den = fromRoots(ps);
-      return `<span class="frac"><span>${polyHtml(clean(num))}</span><span>${polyHtml(clean(den))}</span></span>`;
+      return fracHtml(clean(num), clean(den));
     },
     G0 = gs.map(r => r.map(g => g.dcGain)),
     head = `<tr><th></th>${sys.inputs.map(u => `<th>${esc(u)}</th>`).join('')}</tr>`,

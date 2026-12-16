@@ -147,7 +147,8 @@ test(`no file exports more than ${MAX_EXPORTS} names, but the shared toolkits`, 
   for (const f of Object.keys(MANY_EXPORTS)) assert.ok(files().includes(f), `${f} exists`);
 });
 
-/* A file exports only what is used outside it: by another file, a test, a browser test or a script (the textbook
+/* A file exports only what is used outside it: by another file, a test, a browser test, a script or the page (src/index.html: MathJax calls
+   renderTeX when it has loaded) (the textbook
    reads the computing layers through LambdaPhiCore, scripts/build-core.ts). The rest is its own, and can be changed
    without looking elsewhere. */
 test('every export is used outside its file', () => {
@@ -159,6 +160,7 @@ test('every export is used outside its file', () => {
           .filter(f => f.endsWith('.ts'))
           .map(f => fs.readFileSync(path.join(ROOT, d, f), 'utf8')),
       )
+      .concat(fs.readFileSync(path.join(ROOT, 'src', 'index.html'), 'utf8'))
       .join('\n');
   const unused = files().flatMap(f =>
     exportsOf(f)

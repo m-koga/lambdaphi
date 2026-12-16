@@ -21,6 +21,8 @@ export function addDocument(d: Document, on = true) {
   otherDocs.add(d);
   for (const f of setups) f(d);
 }
+/** The page and the documents of its separate windows */
+export const allDocuments = (): Document[] => [document, ...otherDocs];
 /** What every document of the page needs: made now in the page, and in each separate window when it opens */
 export function eachDocument(f: (d: Document) => void) {
   setups.push(f);

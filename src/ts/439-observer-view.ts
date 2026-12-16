@@ -17,7 +17,7 @@ import type { Servo } from './097-servo.ts';
 import { controllerSystem, type ObserverResponse } from './098-observer-loop.ts';
 import { $, esc } from './400-dom.ts';
 import { addView } from './411-panel-views.ts';
-import { complexList, errorHtml, matHtml, polyHtml } from './430-views.ts';
+import { fracHtml, complexList, errorHtml, matHtml, polyHtml } from './430-views.ts';
 
 /** Shows the error of the observer (or nothing) in place of the observer */
 const observerError = (e: InputError | undefined) => void ($('obsInfo').innerHTML = errorHtml(e));
@@ -43,7 +43,7 @@ function drawObserver(sys: System, o: Observer, s: Servo | null, loop: Complex[]
             return sys.outputs
               .map((y, j) => {
                 const tf = transferFunction(c, 0, j);
-                return `<tr><th>${esc(T('Controller from {y} to {u}', { y, u: sys.inputs[0] }))}</th><td colspan="2"><span class="frac"><span>${polyHtml(tf.num)}</span><span>${polyHtml(tf.den)}</span></span></td></tr>`;
+                return `<tr><th>${esc(T('Controller from {y} to {u}', { y, u: sys.inputs[0] }))}</th><td colspan="2">${fracHtml(tf.num, tf.den)}</td></tr>`;
               })
               .join('');
           })()

@@ -52,6 +52,8 @@ The panels are in rows of up to four side by side. Each has ⠿ at its top left 
 
 Every plot can be zoomed by the wheel (Shift: horizontally, Alt: vertically; a plane keeps its scale), moved by a drag, and shown whole by a double-click; the range zoomed is kept until the whole plot is shown again. With the pointer on a plot, the buttons ＋, −, Fit (marked while the plot is zoomed) and PNG appear at its top right; near a point of a curve or a mark, a tooltip gives its values and the name of its curve.
 
+As in SigmaOmega, the formulas of the panels (the matrices, the polynomials and the transfer functions) are typeset in TeX by MathJax, loaded from jsDelivr: each is shown at once as HTML, and replaced by the typeset formula when MathJax has loaded and the changes stop for a moment (a formula typeset before is put in place at once). Without the network they stay as HTML. The names of the screen, the menus, the plots, the texts the user writes and the exported files stay text.
+
 ### 2.4 Narrow screens and smartphones
 
 On a narrow screen the panels stay at the right of the settings panel as long as they can: the settings panel narrows first (down to 220 px), so that the panels keep at least 300 px beside it (and the panels of a row go one above the other when their smallest widths do not fit). At most 640 px wide, a bar at the bottom (Settings, Views) shows either the settings panel or the panels; choosing a section of the settings shows the settings, choosing a panel shows the views. The handles of the layout are not shown there.
@@ -171,7 +173,7 @@ The numerical accuracy of these methods is in [ACCURACY.md](ACCURACY.md) (`npm r
 | Item | Requirement |
 | --- | --- |
 | Distribution | One HTML file (about 600 KB, 170 KB with gzip) with the style sheet, script, dictionary, change log and user manual |
-| External dependencies | The web fonts (Google Fonts) only; without them the page uses the fonts of the system |
+| External dependencies | The web fonts (Google Fonts) and MathJax 3.2.2 (jsDelivr); without them the page uses the fonts of the system and shows the formulas as HTML |
 | Server | None for computing. All computation and storage happens in the browser, and nothing about the settings or results is sent anywhere. A link keeps the settings after `#`, which is not sent to the server |
 | Environment | Current browsers (tested with Chromium); desktop, tablet and smartphone widths (2.4) |
 | Responsiveness | A change is computed and drawn again at once (PERFORMANCE.md) |

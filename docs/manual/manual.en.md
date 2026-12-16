@@ -5,7 +5,7 @@
 Modern Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.18.0** (2026-12-16)
+**Version 1.19.0** (2026-12-17)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -79,7 +79,7 @@ It was made for a course of modern control and the textbook *Hands-On Modern Con
 
 ### 1.2 What it runs on
 
-It is one HTML file and runs in a recent Chrome, Edge, Firefox or Safari, with nothing to install. Everything is computed in the browser; the settings are sent nowhere. A link of the Web edition of the textbook opens it with the settings of its example or problem.
+It is one HTML file and runs in a recent Chrome, Edge, Firefox or Safari, with nothing to install. Everything is computed in the browser; the settings are sent nowhere. A link of the Web edition of the textbook opens it with the settings of its example or problem. The formulas of the panels (matrices, transfer functions, …) are typeset by MathJax when the network can be reached, and shown as text when it cannot.
 
 ### 1.3 How names are written
 

@@ -11,8 +11,8 @@ authors:
   - family-names: Koga
     given-names: Masanobu
     affiliation: Kyushu Institute of Technology
-version: 1.18.0
-date-released: 2026-12-16
+version: 1.19.0
+date-released: 2026-12-17
 license: Apache-2.0
 repository-code: "https://github.com/m-koga/lambdaphi"
 keywords:

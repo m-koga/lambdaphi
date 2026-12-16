@@ -81,3 +81,22 @@ table.eig th {
   font-size: 12.5px;
   margin-top: 8px;
 }
+/* a formula typeset by MathJax (407-tex.ts), a little larger than the text around it */
+.tex > mjx-container {
+  font-size: 108%;
+  margin: 0 !important;
+}
+.tex {
+  max-width: 100%;
+  overflow-x: auto;
+  display: inline-block;
+  vertical-align: middle;
+}
+.matv > .tex {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+table.tfm td {
+  padding-block: 6px;
+}

@@ -79,6 +79,7 @@ function drawServo(
             : matHtml(
                 'K<sub>I</sub> = −K<sub>z</sub>',
                 s.Kz!.map(r => r.map(x => -x)),
+                'K_I = -K_z',
               )
         }</div></td></tr>`
       : traitsOf(s.mode).precomp

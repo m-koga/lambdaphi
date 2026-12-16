@@ -16,7 +16,7 @@ import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
 import { addView } from './411-panel-views.ts';
 import { codeLang } from './422-settings-input.ts';
-import { complexList, factRow, matHtml, OBS_COLOR, OPEN_COLOR, polyHtml } from './430-views.ts';
+import { complexList, factRow, matHtml, OBS_COLOR, OPEN_COLOR, fracHtml } from './430-views.ts';
 
 /** Shows the digital control: the z-plane (the eigenvalues of A_d, the poles of the sampled loop and of the
  *  observer, the unit circle), A_d and B_d, the pulse transfer function, the gains, the poles with their largest |z|
@@ -44,7 +44,10 @@ function drawDigital(sys: System, dig: Digital, loop: Complex[] | null, withPlan
   const i = Math.min(st.io.out, sys.p - 1),
     j = Math.min(st.io.in, sys.m - 1),
     g = transferFunction(dig.sysd, i, j),
-    name = sys.m * sys.p > 1 ? `G<sub>${i + 1}${j + 1}</sub>(z)` : 'G(z)',
+    name =
+      sys.m * sys.p > 1
+        ? { html: `G<sub>${i + 1}${j + 1}</sub>(z)`, tex: `G_{${i + 1}${j + 1}}(z)` }
+        : { html: 'G(z)', tex: 'G(z)' },
     clean = (p: Poly) => {
       const big = Math.max(...p.map(Math.abs));
       return p.map(c => (Math.abs(c) < 1e-10 * big ? 0 : c));
@@ -56,10 +59,7 @@ function drawDigital(sys: System, dig: Digital, loop: Complex[] | null, withPlan
     rowsHtml =
       factRow(T('Sampling period T (s)'), fmt(dig.T)) +
       factRow(T('Eigenvalues of A_d'), complexList(open)) +
-      factRow(
-        T('Pulse transfer function'),
-        `${name} = <span class="frac"><span>${polyHtml(clean(g.num), 'z')}</span><span>${polyHtml(clean(g.den), 'z')}</span></span>`,
-      ) +
+      factRow(T('Pulse transfer function'), fracHtml(clean(g.num), clean(g.den), 'z', name)) +
       (control
         ? factRow(
             T('Design'),
@@ -81,7 +81,7 @@ function drawDigital(sys: System, dig: Digital, loop: Complex[] | null, withPlan
           factRow(T('Largest |z| with the plant'), radiusRow(withPlant))
         : '');
   $('dtInfo').innerHTML =
-    `<div class="mats">${matHtml('<span>A<sub>d</sub></span>', dig.sysd.A)}${matHtml('<span>B<sub>d</sub></span>', dig.sysd.B)}${
+    `<div class="mats">${matHtml('<span>A<sub>d</sub></span>', dig.sysd.A, 'A_d')}${matHtml('<span>B<sub>d</sub></span>', dig.sysd.B, 'B_d')}${
       dig.L ? matHtml('L', dig.L) : ''
     }</div>` + `<table class="facts">${rowsHtml}</table>`;
   $('codeBox').hidden = !control;

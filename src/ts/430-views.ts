@@ -10,6 +10,8 @@ import { S, type Settings, type System } from './060-state.ts';
 import { stabilityOf, type Response } from './070-response.ts';
 import { specLimits } from './109-specs.ts';
 import { $, esc } from './400-dom.ts';
+import { texFrac, texMatrix, texPoly } from './046-tex.ts';
+import { texSpan } from './407-tex.ts';
 import { COLORS, type Curve, drawPlot } from './410-plot.ts';
 import { addView } from './411-panel-views.ts';
 
@@ -184,7 +186,7 @@ function drawPhase(sys: System, eigs: Complex[], r: Response, st: Settings, nl: 
 }
 
 /** The HTML of a polynomial in v, of a list of complex numbers (or "none") and of a row of a table of facts */
-export function polyHtml(p: Poly, v = 's'): string {
+function polyPlain(p: Poly, v = 's'): string {
   const n = p.length - 1,
     terms = p
       .map((c, k) => ({ c, e: n - k }))
@@ -198,14 +200,30 @@ export function polyHtml(p: Poly, v = 's'): string {
       });
   return terms.length ? terms.join('') : '0';
 }
+/** A polynomial in v: its HTML, typeset in TeX when MathJax has loaded (407-tex.ts) */
+export const polyHtml = (p: Poly, v = 's'): string => texSpan(texPoly(p, v), polyPlain(p, v));
+/** A fraction of two polynomials in v; name: the HTML and the TeX of what it is (G(s) = …), if any */
+export const fracHtml = (num: Poly, den: Poly, v = 's', name?: { html: string; tex: string }): string =>
+  texSpan(
+    (name ? `${name.tex} = ` : '') + texFrac(num, den, v),
+    (name ? `${name.html} = ` : '') +
+      `<span class="frac"><span>${polyPlain(num, v)}</span><span>${polyPlain(den, v)}</span></span>`,
+  );
 /** An error of a text, in place of what its panel shows (nothing when there is none) */
 export const errorHtml = (e: InputError | undefined) => (e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : '');
 export const complexList = (zs: Complex[]) =>
   zs.length ? zs.map(z => esc(fmtComplex(z.re, z.im))).join(', ') : esc(T('none'));
 export const factRow = (name: string, value: string) => `<tr><th>${esc(name)}</th><td>${value}</td></tr>`;
 
-export const matHtml = (name: string, M: Mat) =>
-  `<span class="matv">${name} =<table>${M.map(r => `<tr>${r.map(x => `<td>${fmt(x)}</td>`).join('')}</tr>`).join('')}</table></span>`;
+/** A matrix with its name: name is the HTML of the name, tex its TeX; a name of one letter (A, G(0), …) is its own
+ *  TeX, and a name in words (Controllability matrix) stays text before the typeset matrix */
+export function matHtml(name: string, M: Mat, tex?: string): string {
+  const table = `<table>${M.map(r => `<tr>${r.map(x => `<td>${fmt(x)}</td>`).join('')}</tr>`).join('')}</table>`;
+  tex ??= /^(?:[A-Za-z]|Λ)(?:\(\d\))?$/.test(name) ? name.replace('Λ', '\\Lambda') : undefined;
+  return tex === undefined
+    ? `<span class="matv">${name} ${texSpan(`= ${texMatrix(M)}`, `=${table}`)}</span>`
+    : `<span class="matv">${texSpan(`${tex} = ${texMatrix(M)}`, `${name} =${table}`)}</span>`;
+}
 /** Shows the matrices of the system and its sizes */
 function drawSystem(sys: System) {
   $('sysInfo').innerHTML =

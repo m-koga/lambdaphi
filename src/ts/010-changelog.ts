@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.19.0',
+    d: '2026-12-17',
+    en: [
+      'The formulas of the panels are typeset in TeX, as in SigmaOmega: the matrices (A, B, C, D, K, P, L, A_d, B_d, G(0), Λ, the controllability and observability matrices, the canonical forms), the polynomials, and the transfer functions and pulse transfer functions (also the transfer function matrix and the controller with an observer). MathJax is loaded from jsDelivr; each formula is shown at once as before and typeset when the changes stop for a moment, at once when typeset before. Without the network the formulas stay as before. The names of the screen, the menus, the plots and the exported files stay text.',
+    ],
+    ja: [
+      'SigmaOmega と同じように、区画の数式を TeX で組むようにした：行列（A、B、C、D、K、P、L、A_d、B_d、G(0)、Λ、可制御行列と可観測行列、正準形）、多項式、伝達関数とパルス伝達関数（伝達関数行列とオブザーバを使う制御器も）。MathJax は jsDelivr から読み込む。各式はまず今までどおり表示し、変更が少し止まったところで組む（一度組んだ式はすぐに）。ネットワークがなければ今までどおりの表示のまま。画面の名前、メニュー、図、書き出すファイルは文字のまま。',
+    ],
+  },
+  {
     v: '1.18.0',
     d: '2026-12-16',
     en: [

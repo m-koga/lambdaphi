@@ -24,10 +24,10 @@ flowchart TD
   pagebasics -->|7| basics
   pagebasics -->|3| model
   pagebasics -->|4| computing
-  page -->|54| basics
+  page -->|55| basics
   page -->|48| model
   page -->|62| computing
-  page -->|64| pagebasics
+  page -->|65| pagebasics
   startup -->|1| pagebasics
   startup -->|10| page
 ```
@@ -39,9 +39,10 @@ flowchart TD
 | `010-changelog.ts` | Change log: one entry per version, the newest first |  | 1 | 118 482 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 425 460 |
 | `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 29 files |
-| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 19 | 33 files |
+| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 19 | 34 files |
 | `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 5 | 16 files |
-| `045-format.ts` | The format of numbers on the page and in the exported text |  | 3 | 18 files |
+| `045-format.ts` | The format of numbers on the page and in the exported text |  | 3 | 19 files |
+| `046-tex.ts` | The TeX of numbers, matrices and polynomials | 030 045 | 4 | 430 |
 
 ## model (050–069)
 
@@ -97,9 +98,10 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 5 | 33 files |
+| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 6 | 34 files |
 | `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 1 | 424 436 450 492 |
 | `406-windows.ts` | The separate windows open now: which panel each holds |  | 4 | 480 490 494 |
+| `407-tex.ts` | Formulas typeset in TeX (MathJax), as in SigmaOmega | 400 | 3 | 430 |
 | `410-plot.ts` | Plots on a canvas: axes with round ticks, curves and marks; zoom and the point near | 015 020 | 9 | 412 415 421 423 425 427 428 430 433 438 445 448 |
 | `411-panel-views.ts` | The views of the panels: one table they register in | 057 100 102 | 6 | 18 files |
 | `412-plot-zoom.ts` | The zoom of the plots and their tooltips | 020 045 400 410 | 2 | 448 |
@@ -119,7 +121,7 @@ flowchart TD
 | `427-locus-view.ts` | The panel of the pole locus: the poles as a parameter changes | 020 030 045 060 095 110 112 114 400 410 411 | 0 |  |
 | `428-dominant-view.ts` | The panel of the dominant poles: the second-order approximation | 020 045 060 095 102 109 110 113 400 410 411 | 0 |  |
 | `429-spec-view.ts` | The panel of the design specifications: each limit, the value, ✓ or ✗ | 020 045 060 102 109 400 411 424 | 0 |  |
-| `430-views.ts` | The views: the time response, the eigenvalues and the state equation | 020 030 040 045 055 060 070 109 400 410 411 | 7 | 431 432 433 438 439 |
+| `430-views.ts` | The views: the time response, the eigenvalues and the state equation | 020 030 040 045 046 055 060 070 109 400 407 410 411 | 8 | 431 432 433 438 439 |
 | `431-quiz-view.ts` | The panel of a self-check exercise: the problem, the entries, the check, the steps | 020 030 045 056 060 112 125 126 400 411 422 430 | 1 | 436 |
 | `432-control-views.ts` | The views of the control: state feedback and servo | 020 030 040 045 055 059 060 097 102 400 411 430 | 0 |  |
 | `433-digital-view.ts` | The view of the digital control | 020 030 045 055 060 090 099 101 400 410 411 422 430 | 0 |  |
