@@ -135,3 +135,14 @@ test('each kind of control has traits, and the servo systems are those whose ref
   assert.deepEqual(t.integral, { feedback: true, servo: true, precomp: false, integrator: true });
   for (const v of Object.values(t)) assert.equal(v.servo, v.precomp || v.integrator);
 });
+
+test('the menu Exercises lists every self-check exercise and design task exactly once, under a topic', async () => {
+  const { EXER_TOPICS, TOPIC_NAMES } = await import('../src/ts/061-topics.ts');
+  const { QUIZ_KINDS } = await import('../src/ts/056-quiz-kinds.ts');
+  const { TASK_KINDS } = await import('../src/ts/059-kinds.ts');
+  const quiz = EXER_TOPICS.flatMap(t => t.quiz ?? []),
+    task = EXER_TOPICS.flatMap(t => t.task ?? []);
+  assert.deepEqual([...quiz].sort(), QUIZ_KINDS.filter(k => k !== 'none').sort());
+  assert.deepEqual([...task].sort(), TASK_KINDS.filter(k => k !== 'none').sort());
+  assert.equal(new Set(EXER_TOPICS.map(t => t.topic)).size, Object.keys(TOPIC_NAMES).length);
+});

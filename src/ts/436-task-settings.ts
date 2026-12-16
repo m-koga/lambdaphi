@@ -3,11 +3,14 @@
 /* ================= The menu "Exercises" and the controls of the design task =================
    The menu chooses one exercise: a design task (a task chosen, or another number, is started at once: its plant and
    conditions set; the panel Design task shows its number and the buttons that start it again and show its reference
-   design, 437-task-view.ts), a self-check exercise (its panel: 431-quiz-view.ts), or none. syncTask writes the
+   design, 437-task-view.ts), a self-check exercise (its panel: 431-quiz-view.ts), or none. As in SigmaOmega the
+   exercises are grouped by topic in the order of the chapters of the textbook (EXER_TOPICS), the topics numbered and
+   side by side in as many columns as fit, the list scrolling when it is taller than the window. syncTask writes the
    exercise of the settings into the menu and the panel (after every change: a scenario, a file or a reset may change
    it). */
-import { QUIZ_KINDS, QUIZ_NAMES, type QuizKind } from './056-quiz-kinds.ts';
-import { TASK_KINDS, type TaskKind } from './059-kinds.ts';
+import { QUIZ_NAMES, type QuizKind } from './056-quiz-kinds.ts';
+import type { TaskKind } from './059-kinds.ts';
+import { EXER_TOPICS, TOPIC_NAMES } from './061-topics.ts';
 import { applySettings, S } from './060-state.ts';
 import type { TaskType } from './103-task-base.ts';
 import { referenceDesign, startTask, TASK_NAMES } from './107-task.ts';
@@ -37,8 +40,8 @@ export function syncTask() {
   if (document.activeElement !== numIn()) numIn().value = String(S.task.n);
 }
 
-// T: the headings of the menu and its last item
-const MENU_TEXTS = { task: 'Design task', quiz: 'Self-check exercise', none: 'None (no exercise)' };
+// T: the last item of the menu
+const MENU_TEXTS = { none: 'None (no exercise)' };
 
 // the settings of the task (its plant and conditions, or its reference design), with the panels and the section shown
 // kept, and the panel of the task shown
@@ -95,16 +98,22 @@ function heading(text: string) {
   h.textContent = text;
   return h;
 }
-// the menu: the design tasks, the self-check exercises (each under its heading), then none
+// the menu: the topics side by side in columns (each topic kept whole), then none
 function buildMenu(change: () => void) {
-  const list = $('designMenuList');
-  list.append(heading(MENU_TEXTS.task));
-  for (const k of TASK_KINDS.filter(k => k !== 'none'))
-    list.append(item(TASK_NAMES[k], { task: k }, () => choose(k, S.task.n, change)));
-  list.append(heading(MENU_TEXTS.quiz));
-  for (const k of QUIZ_KINDS.filter(k => k !== 'none'))
-    list.append(item(QUIZ_NAMES[k], { quiz: k }, () => chooseQuiz(k, change)));
-  list.append(item(MENU_TEXTS.none, { task: 'none' }, () => choose('none', S.task.n, change)));
+  const list = $('designMenuList'),
+    cols = Object.assign(document.createElement('div'), { className: 'menu-cols' });
+  for (const t of EXER_TOPICS) {
+    const group = Object.assign(document.createElement('div'), { className: 'menu-group' });
+    group.setAttribute('role', 'group');
+    group.append(heading(TOPIC_NAMES[t.topic]));
+    for (const k of t.quiz ?? []) group.append(item(QUIZ_NAMES[k], { quiz: k }, () => chooseQuiz(k, change)));
+    for (const k of t.task ?? []) group.append(item(TASK_NAMES[k], { task: k }, () => choose(k, S.task.n, change)));
+    cols.append(group);
+  }
+  list.append(
+    cols,
+    item(MENU_TEXTS.none, { task: 'none' }, () => choose('none', S.task.n, change)),
+  );
   applyI18n(list);
   dropdown('designMenu', 'designMenuBtn', 'designMenuList', items, () =>
     items().find(b => b.getAttribute('aria-checked') === 'true'),

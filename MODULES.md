@@ -25,7 +25,7 @@ flowchart TD
   pagebasics -->|3| model
   pagebasics -->|4| computing
   page -->|55| basics
-  page -->|48| model
+  page -->|49| model
   page -->|62| computing
   page -->|65| pagebasics
   startup -->|1| pagebasics
@@ -51,11 +51,12 @@ flowchart TD
 | `050-models.ts` | The example systems: their parameters and state equations | 030 | 6 | 060 100 112 114 420 422 425 435 437 |
 | `054-spec-kinds.ts` | The kinds of design specifications |  | 6 | 060 109 110 422 |
 | `055-poly.ts` | Polynomials, and the realizations of a transfer function | 030 | 12 | 059 060 090 095 430 432 433 438 439 |
-| `056-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 3 | 060 112 125 126 431 436 |
+| `056-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 3 | 060 061 112 125 126 431 436 |
 | `057-panels.ts` | The panels of the views: one table |  | 8 | 060 112 115 121 125 411 426 448 490 492 494 |
 | `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 11 | 060 070 097 098 099 110 125 |
-| `059-kinds.ts` | The kinds of the settings and their names | 055 | 16 | 21 files |
+| `059-kinds.ts` | The kinds of the settings and their names | 055 | 16 | 22 files |
 | `060-state.ts` | The settings S, and the system they define | 030 040 050 054 055 056 057 058 059 | 12 | 55 files |
+| `061-topics.ts` | The topics of the menu Exercises | 056 059 | 2 | 436 |
 
 ## computing (070–399)
 
@@ -128,7 +129,7 @@ flowchart TD
 | `433-digital-view.ts` | The view of the digital control | 020 030 045 055 060 090 099 101 400 410 411 422 430 | 0 |  |
 | `434-block-view.ts` | The panel of the block diagram | 020 060 120 400 411 424 | 0 |  |
 | `435-animation.ts` | The motion panel: the scene of the example system, played along its response | 020 045 050 060 070 400 411 425 | 0 |  |
-| `436-task-settings.ts` | The menu "Exercises" and the controls of the design task | 056 059 060 103 107 112 400 405 422 431 | 2 | 437 |
+| `436-task-settings.ts` | The menu "Exercises" and the controls of the design task | 056 059 060 061 103 107 112 400 405 422 431 | 2 | 437 |
 | `437-task-view.ts` | The panel of the design task | 020 045 050 060 107 108 400 411 436 | 0 |  |
 | `438-analysis-views.ts` | The views of the analysis: the transfer functions, controllability and observability | 020 030 045 055 060 090 400 410 411 422 430 | 0 |  |
 | `439-observer-view.ts` | The view of the observer | 020 030 040 045 055 060 070 090 096 097 098 400 411 430 | 0 |  |

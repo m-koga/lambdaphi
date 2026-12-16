@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.21.0',
+    d: '2026-12-17',
+    en: [
+      'The menu Exercises, as in SigmaOmega: the self-check exercises and design tasks under nine topics numbered in the order of the chapters of the textbook, side by side in as many columns as fit the screen.',
+      'Every menu stays on the screen: no lower than its bottom (above the bar at the bottom of a phone), the rest scrolling, and moved left when it would pass the right edge.',
+    ],
+    ja: [
+      'SigmaOmega と同じように、メニュー「演習」で自己採点の演習と設計課題を、教科書の章の順に番号を付けた 9 つの話題に分け、ウィンドウに入るだけの列に並べるようにした。',
+      'どのメニューもウィンドウの中に収まるようにした：下端（スマートフォンでは下のバーの上）より下には出さず、残りはスクロールし、右端からはみ出すときは左にずらす。',
+    ],
+  },
+  {
     v: '1.20.0',
     d: '2026-12-17',
     en: [

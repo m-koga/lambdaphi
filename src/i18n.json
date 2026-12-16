@@ -1744,5 +1744,26 @@
   },
   "x(t) = c₁e^(λ₁t)v₁ + c₂e^(λ₂t)v₂ = ({x1}, {x2}).": {
     "ja": "x(t) = c₁e^(λ₁t)v₁ + c₂e^(λ₂t)v₂ = ({x1}, {x2})．"
+  },
+  "Models and their solutions": {
+    "ja": "モデルと状態方程式の解"
+  },
+  "Eigenvalues, transfer functions and responses": {
+    "ja": "固有値・伝達関数と応答"
+  },
+  "State feedback and servo systems": {
+    "ja": "状態フィードバックとサーボ系"
+  },
+  "Observers": {
+    "ja": "オブザーバ"
+  },
+  "Optimal control": {
+    "ja": "最適制御"
+  },
+  "Several inputs and outputs": {
+    "ja": "多入出力系"
+  },
+  "Design tasks": {
+    "ja": "設計課題"
   }
 }

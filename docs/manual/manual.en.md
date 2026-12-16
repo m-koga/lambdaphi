@@ -5,7 +5,7 @@
 Modern Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.20.0** (2026-12-17)
+**Version 1.21.0** (2026-12-17)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -106,7 +106,7 @@ The header has the name, the choice of the language (日本語, English) and the
 |---|---|
 | **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Name and task of the scenario** (chapter 9), **Reset to defaults** (puts every setting back to its first value), **Export results** (the time response, eigenvalues and poles and matrices in files; chapter 9) |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation, design specifications) (3.2) |
-| **Exercises** | a menu: chooses a kind of **Design task** (four), a kind of **Self-check exercise** (fifteen) or **None (no exercise)**; a design task sets its plant and conditions (the control is removed) and shows the panel **Design task**; a self-check exercise shows the panel **Self-check exercise** (Chapter 8) |
+| **Exercises** | a menu: the self-check exercises (fifteen) and the design tasks (four), under topics numbered in the order of the chapters of the textbook (**1. Models and their solutions** to **9. Design tasks**); choose one, or **None (no exercise)**. In a small window it has fewer columns, and the rest scrolls; a design task sets its plant and conditions (the control is removed) and shows the panel **Design task**; a self-check exercise shows the panel **Self-check exercise** (Chapter 8) |
 | **Analysis and design** | chooses the panels of analysis and design: **Stability (poles)**, **Modes (eigenmodes)**, **Frequency response (Bode plot)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Pole locus as a parameter changes**, **Dominant poles (second-order approximation)**, **Parameter sweep** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
 | **Plots to show** | chooses the other panels shown (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones; a design task chosen in **Exercises** shows **Design task** too |
 | **View settings** | a menu: the arrangements **1 column**, **2 columns** and **Side by side**, and **Reset the layout** (puts the arrangement and the sizes of the panels and the width of the settings back as they were at first) (3.4) |

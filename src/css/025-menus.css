@@ -52,8 +52,28 @@
   left: 9px;
   color: var(--accent);
 }
-#designMenuList button {
-  white-space: nowrap;
+/* an open list stays inside the window: its height set by keepOnScreen (405-menu.ts), the rest scrolling */
+.menu-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* the menu Exercises (436-task-settings.ts), as in SigmaOmega: the topics numbered in the order of the chapters, side
+   by side in as many columns of at least 250 px as fit, each topic whole, an item wrapped under its check */
+#designMenuList {
+  width: min(860px, calc(100vw - 24px));
+  counter-reset: topic;
+}
+.menu-cols {
+  columns: 250px;
+  column-gap: 8px;
+}
+.menu-group {
+  break-inside: avoid;
+  padding-bottom: 6px;
+}
+#designMenuList .menu-head::before {
+  counter-increment: topic;
+  content: counter(topic) '. ';
 }
 
 /* The buttons at the top right of the plot under the pointer (448-export.ts) and the tooltip of a point (412) */

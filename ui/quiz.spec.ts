@@ -145,3 +145,29 @@ test('the new kinds: their data, their steps to the end, and the problem in the 
   await chooseQuiz(page, 'sep');
   await expect(page.locator('#quizData .tex')).toHaveCount(5);
 });
+
+test('the menu Exercises stays inside a small window: its topics in columns, the rest scrolled to', async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [1000, 420],
+    [390, 600],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await open(page, '', 'one');
+    await page.click('#designMenuBtn');
+    const list = page.locator('#designMenuList');
+    await expect(list).toBeVisible();
+    const box = (await list.boundingBox())!;
+    expect(box.y + box.height, `${width}×${height}`).toBeLessThanOrEqual(height);
+    expect(box.x + box.width, `${width}×${height}`).toBeLessThanOrEqual(width);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    // the last item can be reached and chosen
+    const last = page.locator('#designMenuList [data-task="digital"]');
+    await last.scrollIntoViewIfNeeded();
+    await last.click();
+    await expect(page.locator('#taskPanel')).toBeVisible();
+    await page.click('#designMenuBtn');
+    await page.click('#designMenuList [data-task="none"]');
+  }
+});

@@ -20,12 +20,7 @@ test('a task of the integral servo: start, design by hand, the reference design'
   await page.selectOption('#control', 'statefb');
   await expect(page.locator('#designMenuBtn .mb-full')).toHaveText('演習');
   await page.click('#designMenuBtn');
-  await expect(page.locator('#designMenuList')).toContainText('設計課題');
   await expect(page.locator('#designMenuList [role="menuitemradio"]')).toHaveText([
-    'DC モーターの積分型サーボ系',
-    'オブザーバを使う状態フィードバック',
-    '台車型倒立振子（積分型サーボ系）',
-    'DC モーターのディジタル制御',
     '平衡点のまわりの線形化',
     '行列指数関数と零入力応答',
     '固有値と安定性',
@@ -41,8 +36,15 @@ test('a task of the integral servo: start, design by hand, the reference design'
     '離散時間系の安定性',
     '有限整定制御',
     '相対ゲイン行列',
+    'DC モーターの積分型サーボ系',
+    'オブザーバを使う状態フィードバック',
+    '台車型倒立振子（積分型サーボ系）',
+    'DC モーターのディジタル制御',
     'なし（演習をしない）',
   ]);
+  // the topics numbered in the order of the chapters
+  await expect(page.locator('#designMenuList .menu-head').first()).toHaveText('モデルと状態方程式の解');
+  await expect(page.locator('#designMenuList .menu-head')).toHaveCount(9);
   // a task chosen is started at once: the plant and the conditions of task 1 set, the control removed
   await page.click('#designMenuList [data-task="servo"]');
   await expect(page.locator('#taskPanel')).toBeVisible();
