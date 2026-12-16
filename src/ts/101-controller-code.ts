@@ -4,6 +4,7 @@
    The update equations of a digital controller (099-digital.ts) written as a program to run once every sampling
    period: in C (for a microcontroller) or in Python (to check them). A new language is an entry of CODE_LANGS (its
    name and the function that writes the program from the parts both languages share). */
+import { traitsOf } from './059-kinds.ts';
 import { type Mat, zeros } from './030-matrix.ts';
 import type { System } from './060-state.ts';
 import type { Digital } from './099-digital.ts';
@@ -16,11 +17,11 @@ function codeParts(dig: Digital, lang: CodeLang, sys: System) {
       return lang === 'c' && /^-?\d+$/.test(s) ? `${s}.0` : s;
     },
     obs = !!dig.L,
-    q = dig.mode === 'integral',
+    q = traitsOf(dig.mode).integrator,
     K = dig.K ?? zeros(m, n),
     rIn = new Array<number>(m).fill(0);
-  if (dig.mode === 'statefb' || dig.mode === 'none') rIn[0] = 1;
-  if (dig.mode === 'precomp') rIn[0] = dig.N!;
+  if (!traitsOf(dig.mode).servo) rIn[0] = 1;
+  if (traitsOf(dig.mode).precomp) rIn[0] = dig.N!;
   const mats: [string, Mat][] = [['K', K]];
   if (obs) mats.push(['Ad', dig.sysd.A], ['Bd', dig.sysd.B], ['C', dig.sysd.C], ['D', dig.sysd.D], ['L', dig.L!]);
   const ins = obs ? `y[${p}] (${sys.outputs.join(', ')})` : `x[${n}] (${sys.states.join(', ')})`,

@@ -4,6 +4,7 @@
    The inputs (422-settings-input.ts) change S through 110-settings-changes.ts and call changed(), which calls the
    function set by setOnChange (440-update.ts); the functions here build the rows of the parameters and of the
    inputs, outputs and states of the system, show the rows the settings need and the errors of the texts. */
+import { traitsOf } from './059-kinds.ts';
 import { T } from './020-i18n.ts';
 import { modelOf } from './050-models.ts';
 import { type Errors, S, systemOf } from './060-state.ts';
@@ -71,7 +72,7 @@ export function renderChannels() {
   const { sys } = systemOf(),
     sel = $<HTMLSelectElement>('inputCh'),
     // a servo following several outputs: the reference goes to one of them
-    multi = !!sys && sys.p > 1 && S.track < 0 && (S.control === 'precomp' || S.control === 'integral'),
+    multi = !!sys && sys.p > 1 && S.track < 0 && traitsOf(S.control).servo,
     names = sys ? (multi ? sys.outputs.map(o => `r → ${o}`) : sys.inputs) : [];
   sel.innerHTML = names.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
   sel.value = String(Math.min(S.ch, Math.max(0, names.length - 1)));
@@ -121,8 +122,8 @@ export function showInputFields() {
   $('polesRow').hidden = S.gainBy !== 'poles';
   $('gainRow').hidden = S.gainBy !== 'gain';
   $('lqrRow').hidden = S.gainBy !== 'lqr';
-  $('vNote').hidden = S.control !== 'statefb';
-  $('servoBox').hidden = S.control !== 'precomp' && S.control !== 'integral';
+  $('vNote').hidden = !traitsOf(S.control).feedback || traitsOf(S.control).servo;
+  $('servoBox').hidden = !traitsOf(S.control).servo;
   $('distBox').hidden = S.dist.kind === 'none';
   $('distFreqRow').hidden = S.dist.kind !== 'sine';
   $('plantParams').hidden = !S.mismatch;

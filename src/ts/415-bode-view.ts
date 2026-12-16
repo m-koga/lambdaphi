@@ -4,6 +4,7 @@
    The gain (dB) and the phase (degrees) against the angular frequency on a log axis (119-frequency.ts), of the plant,
    the closed loop or the loop broken at the input; for the loop, the gain and phase margins and their crossovers,
    marked on the plots. The input and the output are those of the panel Transfer function (S.io), chosen here too. */
+import { traitsOf } from './059-kinds.ts';
 import { T } from './020-i18n.ts';
 import { S } from './060-state.ts';
 import { fmt } from './080-scenario.ts';
@@ -61,7 +62,7 @@ function info(b: Bode | null, r: Result) {
   if (!b)
     return `<p class="note">${esc(T('No frequency response for these settings (a pole on the imaginary axis).'))}</p>`;
   const notes: string[] = [];
-  if (chosen === 'closed' && r.servo && r.servo.mode !== 'statefb')
+  if (chosen === 'closed' && r.servo && traitsOf(r.servo.mode).servo)
     notes.push(T('From the reference r to the output (the input chosen is not used).'));
   if (r.dig) notes.push(T('With digital control: the plant only (the loops are those of the continuous-time design).'));
   const m = b.margins,

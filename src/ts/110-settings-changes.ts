@@ -19,6 +19,7 @@ import {
   OBSERVER_NAMES,
   PLACE_BY_NAMES,
   REALIZATION_NAMES,
+  traitsOf,
 } from './059-kinds.ts';
 import { S, type Settings, systemOf } from './060-state.ts';
 import { parsePoles, polesText } from './095-feedback.ts';
@@ -40,7 +41,7 @@ export const discreteDesign = (st: Settings = S) => st.sample.on && st.sample.de
 // the number of poles the control needs: n, or n + its integrators
 const ordersOf = (st: Settings) => {
   const { sys } = systemOf(st);
-  return sys ? { sys, n: sys.n + (st.control === 'integral' ? tracksOf(sys, st).length : 0) } : null;
+  return sys ? { sys, n: sys.n + (traitsOf(st.control).integrator ? tracksOf(sys, st).length : 0) } : null;
 };
 
 // when the feedback is turned on with nothing written: the poles −1, −2, …, −n (as z when designed in discrete time),

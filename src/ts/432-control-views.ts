@@ -4,6 +4,7 @@
    The panel of the state feedback and of the servo (the gain, the poles of the closed loop, the optimal regulator,
    the measures of the response against the specifications), or the error of its text. The observer has its own
    panel (439-observer-view.ts). */
+import { traitsOf } from './059-kinds.ts';
 import { T } from './020-i18n.ts';
 import { type Complex, type Mat, mul, sub } from './030-matrix.ts';
 import { charPoly, fromRoots } from './055-poly.ts';
@@ -73,14 +74,14 @@ function drawServo(
     out = s.tracks.length > 1 ? s.tracks.map(i => sys.outputs[i]).join(', ') : sys.outputs[s.track],
     gain = many
       ? `<tr><th></th><td colspan="2"><div class="mats">${
-          s.mode === 'precomp'
+          traitsOf(s.mode).precomp
             ? matHtml('N', s.Nm!)
             : matHtml(
                 'K<sub>I</sub> = −K<sub>z</sub>',
                 s.Kz!.map(r => r.map(x => -x)),
               )
         }</div></td></tr>`
-      : s.mode === 'precomp'
+      : traitsOf(s.mode).precomp
         ? `<tr><th>N</th><td colspan="2">${fmt(s.N!)}</td></tr>`
         : `<tr><th>k<sub>I</sub> = −k<sub>z</sub></th><td colspan="2">${fmt(-s.kz!)}</td></tr>`,
     cell = (v: number, unit = '') => fmtValue(v, 4, unit),

@@ -7,6 +7,7 @@
    input of a plant of one input, L(s) = K (sI − A)⁻¹ B (with the integrator, of the augmented system; with an
    observer, −C(s) P(s) with the controller C(s) from the outputs to the input), whose crossings give the gain and
    phase margins. Digital control: the plant only (the loops are of the continuous-time design). */
+import { traitsOf } from './059-kinds.ts';
 import { type Complex, eig, type Mat, mul, solve, zeros } from './030-matrix.ts';
 import type { Settings, System } from './060-state.ts';
 import { servoLoop } from './097-servo.ts';
@@ -109,8 +110,9 @@ export function marginsOf(w: number[], mag: number[], phase: number[]): NonNulla
 function closedOf(r: Result, st: Settings): { sys: Pick<System, 'A' | 'B' | 'C' | 'D'>; input: number } | null {
   const { sys, servo } = r;
   if (!servo?.K || r.dig) return null;
-  const input =
-    servo.mode === 'statefb' ? Math.min(st.io.in, sys.m - 1) : Math.max(0, servo.tracks.indexOf(servo.track));
+  const input = !traitsOf(servo.mode).servo
+    ? Math.min(st.io.in, sys.m - 1)
+    : Math.max(0, servo.tracks.indexOf(servo.track));
   return { sys: servoLoop(sys, servo as typeof servo & { K: Mat }), input };
 }
 // L(jω) at the input of a plant of one input (null: no loop)

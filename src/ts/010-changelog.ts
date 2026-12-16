@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.12.6',
+    d: '2026-12-16',
+    en: [
+      'Development: extensibility. The computations and views ask a kind of control for its traits (traitsOf in 059-kinds.ts: has a gain, follows the reference, precompensation, integrators) instead of comparing its name: the names of the kinds are left only in the data of the design tasks and exercises and in the design of the gains (097, 099).',
+    ],
+    ja: [
+      '開発：拡張性の改善。計算と表示は制御の種類を名前で比べず、その性質（059-kinds.ts の traitsOf：ゲインがある、参照入力に追従する、前置補償、積分器）で分ける。種類の名前が残るのは設計課題と演習のデータと、ゲインの設計（097、099）だけにした。',
+    ],
+  },
+  {
     v: '1.12.5',
     d: '2026-12-16',
     en: [

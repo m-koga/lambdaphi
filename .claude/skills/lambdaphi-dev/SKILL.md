@@ -35,11 +35,11 @@ description: Use when changing, testing or releasing the LambdaPhi (State-Space 
   - 制御・ゲインの決め方・複数入力の配置・オブザーバ・ディジタル制御の設計・実現：`CONTROL_NAMES`、`GAIN_BY_NAMES`、`PLACE_BY_NAMES`、`OBSERVER_NAMES`、`DESIGN_NAMES`、`REALIZATION_NAMES`（059。計算の側はそれぞれの層で扱う。設定の変更とその後の補完は 110 の `CHOICE_SETTINGS`）
   - 設定の欄：110 の表（`CHOICE_SETTINGS`・`NUMBER_SETTINGS`・`FLAG_SETTINGS`・`INDEX_SETTINGS`、文字の設定は `setText`）に 1 項目、422 の要素の id の表（`CHOICE_INPUTS` など）に 1 項目。新しいリストは HTML に空の `<select>` を置く（`CHOICES` は 422 の表から作る）
   - 自己採点の演習の種類：056 の `QUIZ_KINDS`・`QUIZ_NAMES` と 125 の `QUIZZES` に 1 項目（問題を作る `make`、問い `ask`、答え `answers`、シミュレーターで確かめる設定 `use` と区画 `panel`）、126 の `quizSteps` に解き方。文と答えの名前は英語のまま書き（`t:`・`ask:`・`label:` の値を `tests/i18n.test.ts` が拾う）、`src/i18n.json` に訳を足す。`tests/quiz.test.ts` が答えをシミュレーターの計算と比べる
-  - 設計仕様：109 の `SPECS` に 1 項目（名前、≤ か ≥、測るもの）、060 の `Spec`、110 の `NUMBER_SETTINGS`、`src/index.html` の「設計仕様」の区画の入力と 422 の id の表
   - 区画：057 の表 `PANELS` に 1 項目（見出し、メニュー「解析・設計」の項目名 `analysis`、最小の幅 `min`、初めに表示 `first`、初めの配置 `top`・`beside`・`share`）、`src/index.html` に `<section class="card" id="…Panel">`、描き方はその区画のファイルで `addView`（411）。メニュー・配置・設定 `S.panels` は表から作る（`tests/kinds.test.ts` が確かめる）
   - 設計仕様：054 の表 `SPEC_KINDS` に 1 項目（入力の群・ラベル・区画での名前・≤/≥・最大値・入力の id・設定のキー）と、109 の `MEASURES` にその測り方。型・初期値・例題の読み込み（060）、数の設定（110）、設定パネルの入力（422 が作る）は表から作る
   - 結果の書き出し：448 の表 `EXPORTS` に 1 項目（メニューのラベルと、ファイル名・本文・種類を返す関数。本文は 118 で作る）。メニュー「ファイル」の項目は表から作る
   - サーボ系の種類：閉ループ（設計する系、ゲイン全体、r から y への A・B・C・D）は 097 の `servoLoop` 1 か所で作り、極（`servoPoles`）、モード（116）、周波数応答（119）、LQR の情報（102）はそこから作る
+  - 制御の種類：059 の `CONTROL_NAMES` に 1 項目と、`traitsOf` の表 `REFERENCE` に参照入力の入り方（v として入力へ・前置補償 N・積分器）。計算と表示は名前でなく性質（`feedback`・`servo`・`precomp`・`integrator`）で分ける。既存の種類と同じ性質なら、ほかは変えなくてよい。新しい入り方なら、097（設計と `servoLoop`）・098・099・101 の参照入力 `rIn`、120 のブロック線図を足す
   - 制御器のプログラムの言語：`CODE_LANGS`（101。書き出す関数）
   - 設計課題の種類：種類ごとのファイル（104–106 のように。`TaskKindDef`：名前と目標の文（前の行に `// T:`）、種、仕様の量、作り方）を足し、`TASKS`（107）と `TASK_KINDS`（059）に 1 項目。要求する構造を足すなら `Requirement`（103）と 108 の表
 - UI の文字列は英語で `T('…')`（HTML は `data-i18n`）。表に置いて後で `T()` に渡す文字列は、その表の前の行に `// T: …` と書く（`tests/i18n.test.ts` がそこから拾う）。

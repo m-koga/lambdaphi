@@ -5,6 +5,7 @@
    them, and the tests and the console read them (lastResult): the eigenvalues, the poles of the closed loop, of the
    observer, of the whole loop and of the sampled loop, the optimal regulator, the largest inputs, the measures of a
    servo, and the responses the time plot compares. */
+import { traitsOf } from './059-kinds.ts';
 import { type Complex, eig, type Mat } from './030-matrix.ts';
 import type { Settings, System } from './060-state.ts';
 import { eigenvalues, type Response } from './070-response.ts';
@@ -67,10 +68,11 @@ export interface Result {
 function lqrInfoOf(run: Run, sys: System, x0: number[]): LqrInfo | null {
   const { fb } = run,
     { dig, servo } = run.sim!;
-  if (dig?.lqr) return { P: dig.lqr.P, J: lqrCost(dig.lqr.P, dig.mode === 'integral' ? [...x0, 0] : x0), rd: null };
+  if (dig?.lqr)
+    return { P: dig.lqr.P, J: lqrCost(dig.lqr.P, traitsOf(dig.mode).integrator ? [...x0, 0] : x0), rd: null };
   if (dig || !fb?.lqr || !servo) return null;
   const design = servo.K ? servoLoop(sys, servo as typeof servo & { K: Mat }).design : sys,
-    xs = servo.mode === 'integral' ? [...x0, ...servo.tracks.map(() => 0)] : x0;
+    xs = traitsOf(servo.mode).integrator ? [...x0, ...servo.tracks.map(() => 0)] : x0;
   return {
     P: fb.lqr.P,
     J: lqrCost(fb.lqr.P, xs),

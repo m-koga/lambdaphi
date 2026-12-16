@@ -53,3 +53,21 @@ export const CARD_NAMES = {
 };
 /** A section of the settings */
 export type CardKey = keyof typeof CARD_NAMES;
+
+// how the reference enters each kind of control: on an input as v (none, state feedback), through the precompensation
+// N, or into integrators ż = r − y
+const REFERENCE = {
+  none: 'input',
+  statefb: 'input',
+  precomp: 'precomp',
+  integral: 'integrator',
+} as const satisfies Record<Control, 'input' | 'precomp' | 'integrator'>;
+/** The traits of a kind of control, which the computations and views ask instead of its name (a new kind with the
+ *  traits of an existing one needs no other change): whether it has a gain K (feedback), whether its output follows
+ *  the reference (servo: precompensation or integrators), and how the reference enters (precomp, integrator) */
+export const traitsOf = (c: Control) => ({
+  feedback: c !== 'none',
+  servo: REFERENCE[c] !== 'input',
+  precomp: REFERENCE[c] === 'precomp',
+  integrator: REFERENCE[c] === 'integrator',
+});

@@ -7,6 +7,7 @@
    (10–90 %); a real pole −1/τ gives that of a first-order system. How far the next pole is (the ratio of the real
    parts) says whether the approximation holds. The other way round: the overshoot and the settling time wanted give
    ζ and ωn, and so the poles to place (the dominant pair and the other poles five times farther). */
+import { traitsOf } from './059-kinds.ts';
 import type { Complex } from './030-matrix.ts';
 import { type Settings, systemOf } from './060-state.ts';
 import { tracksOf } from './097-servo.ts';
@@ -93,7 +94,7 @@ export function fromSpecs(overshoot: number, settling: number): { zeta: number; 
 export function designPoles(zeta: number, wn: number, st: Settings): Complex[] | null {
   const sys = systemOf(st).sys;
   if (!sys || !(zeta > 0 && zeta < 1 && wn > 0)) return null;
-  const count = sys.n + (st.control === 'integral' ? tracksOf(sys, st).length : 0),
+  const count = sys.n + (traitsOf(st.control).integrator ? tracksOf(sys, st).length : 0),
     sigma = zeta * wn,
     wd = wn * Math.sqrt(1 - zeta * zeta),
     ps: Complex[] = [

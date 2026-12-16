@@ -19,7 +19,7 @@
 import { type Complex, eig, expm, eye, type Mat, mul, mulVec, rows, solve, sub, zeros } from './030-matrix.ts';
 import { asError, InputError, parseMatrix } from './040-parser.ts';
 import type { Settings, System } from './060-state.ts';
-import type { Control, Design } from './059-kinds.ts';
+import { type Control, type Design, traitsOf } from './059-kinds.ts';
 import { generatorOf, noiseSequence, signalAt } from './058-signals.ts';
 import { type Input, STEPS, SUBSTEPS } from './070-response.ts';
 import { type Lqr, dlqrOf, parseWeight } from './093-lqr.ts';
@@ -173,15 +173,15 @@ export function digitalOf(sys: System, st: Settings): { dig: Digital | null; err
     return { dig: errors.obsPoles ? null : base, errors };
   }
   try {
-    if (st.control !== 'statefb' && (sys.m !== 1 || tracksOf(sys, st).length > 1))
+    if (traitsOf(st.control).servo && (sys.m !== 1 || tracksOf(sys, st).length > 1))
       throw new InputError('With an observer or digital control, a servo system has one input and follows one output');
-    if (st.control === 'integral') {
+    if (traitsOf(st.control).integrator) {
       const g = gainD(augmentedD(sysd, track, T), st);
       Object.assign(base, { K: [g.K[0].slice(0, sys.n)], kz: g.K[0][sys.n], poles: g.poles, lqr: g.lqr });
     } else {
       const g = gainD(sysd, st);
       Object.assign(base, { K: g.K, poles: g.poles, lqr: g.lqr });
-      if (st.control === 'precomp') {
+      if (traitsOf(st.control).precomp) {
         const dc = dcGainD(sysd, g.K, track);
         if (!(Math.abs(dc) > 1e-12))
           throw new InputError('The closed loop has no DC gain to the output followed: no N makes it follow');
@@ -217,7 +217,7 @@ function dcGainD(sysd: System, K: Mat, i: number): number {
 function loopParts(dig: Digital) {
   const { n, m } = dig.sysd,
     no = dig.L ? n : 0,
-    q = dig.mode === 'integral' ? 1 : 0,
+    q = traitsOf(dig.mode).integrator ? 1 : 0,
     nd = dig.delay ? m : 0;
   return { n, m, no, q, nd, N: n + no + q + nd };
 }
@@ -377,7 +377,7 @@ export function simulateDigital(
     total = Math.max(1, Math.round(tEnd / h)),
     ch = Math.min(Math.max(0, r.ch), m - 1),
     dch = Math.min(Math.max(0, d.ch), m - 1),
-    q = dig.mode === 'integral',
+    q = traitsOf(dig.mode).integrator,
     K = dig.K ?? zeros(m, n),
     rIn = new Array<number>(m).fill(0),
     nu = noiseSequence(samples + 1, p, sd),
@@ -385,8 +385,8 @@ export function simulateDigital(
     k0 = d.kind === 'none' ? Infinity : Math.round(d.t0 / h),
     t0 = k0 * h,
     distAt = (t: number) => (t < t0 - 1e-12 ? 0 : signalAt(d.kind, d.amp, d.freq, t - t0));
-  if (dig.mode === 'none' || dig.mode === 'statefb') rIn[ch] = 1;
-  if (dig.mode === 'precomp') rIn[0] = dig.N!;
+  if (!traitsOf(dig.mode).servo) rIn[ch] = 1;
+  if (traitsOf(dig.mode).precomp) rIn[0] = dig.N!;
   const { E, gd, nd } = heldStep(plant, d, dch, h),
     f = plant.nonlinear;
   let x = x0.slice(),

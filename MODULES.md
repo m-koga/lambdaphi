@@ -20,12 +20,12 @@ flowchart TD
   startup["start-up 990–999"]
   model -->|4| basics
   computing -->|32| basics
-  computing -->|53| model
+  computing -->|61| model
   pagebasics -->|5| basics
-  pagebasics -->|2| model
+  pagebasics -->|3| model
   pagebasics -->|6| computing
+  page -->|46| model
   page -->|37| basics
-  page -->|44| model
   page -->|74| computing
   page -->|59| pagebasics
   startup -->|1| basics
@@ -53,7 +53,7 @@ flowchart TD
 | `056-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 3 | 060 112 125 126 431 436 |
 | `057-panels.ts` | The panels of the views: one table |  | 8 | 060 112 115 125 411 426 448 490 492 |
 | `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 11 | 060 070 097 098 099 110 125 |
-| `059-kinds.ts` | The kinds of the settings and their names | 055 | 15 | 060 097 099 103 110 112 120 424 436 |
+| `059-kinds.ts` | The kinds of the settings and their names | 055 | 16 | 20 files |
 | `060-state.ts` | The settings S, and the system they define | 030 040 050 054 055 056 057 058 059 | 12 | 54 files |
 
 ## computing (070–399)
@@ -64,13 +64,13 @@ flowchart TD
 | `080-scenario.ts` | Scenarios: the settings as data, in a file or in a link | 060 | 9 | 19 files |
 | `090-analysis.ts` | Analysis: transfer functions, step-response measures, controllability and observability | 030 055 060 070 | 8 | 095 098 109 433 438 439 |
 | `093-lqr.ts` | Optimal control (LQR) | 030 040 060 | 9 | 095 097 099 102 |
-| `095-feedback.ts` | State feedback u = −K x + v and pole placement | 030 040 055 060 070 080 090 093 | 12 | 097 098 099 100 102 110 421 423 427 428 445 |
+| `095-feedback.ts` | State feedback u = −K x + v and pole placement | 030 040 055 059 060 070 080 090 093 | 12 | 097 098 099 100 102 110 421 423 427 428 445 |
 | `097-servo.ts` | Servo systems, disturbances and a plant that differs from the model (Chapter 8) | 030 040 058 059 060 070 093 095 | 15 | 13 files |
-| `098-observer.ts` | Observers and the control that uses their estimate (Chapters 9 and 10) | 030 040 058 060 070 090 095 097 | 9 | 099 100 102 119 439 |
+| `098-observer.ts` | Observers and the control that uses their estimate (Chapters 9 and 10) | 030 040 058 059 060 070 090 095 097 | 9 | 099 100 102 119 439 |
 | `099-digital.ts` | Digital control: discretization and the controller at the sampling times | 030 040 058 059 060 070 093 095 097 098 | 9 | 100 101 102 109 110 113 433 |
-| `100-run.ts` | The settings run: the system, its controller and its response | 040 050 060 070 095 097 098 099 | 2 | 102 103 108 117 411 440 448 |
-| `101-controller-code.ts` | The digital controller as a program (Chapter 12) | 030 060 099 | 3 | 422 433 |
-| `102-results.ts` | The results of a run: what the views show | 030 060 070 093 095 097 098 099 100 | 3 | 13 files |
+| `100-run.ts` | The settings run: the system, its controller and its response | 040 050 059 060 070 095 097 098 099 | 2 | 102 103 108 117 411 440 448 |
+| `101-controller-code.ts` | The digital controller as a program (Chapter 12) | 030 059 060 099 | 3 | 422 433 |
+| `102-results.ts` | The results of a run: what the views show | 030 059 060 070 093 095 097 098 099 100 | 3 | 13 files |
 | `103-task-base.ts` | Design tasks: what a task is, and the parts every kind of task uses | 059 060 070 097 100 | 14 | 104 105 106 107 108 436 |
 | `104-task-motor.ts` | Design tasks on the DC motor: the integral servo, and its digital control | 060 103 | 2 | 107 |
 | `105-task-observer.ts` | Design task on the mass-spring-damper: state feedback with an observer | 060 103 | 1 | 107 |
@@ -80,13 +80,13 @@ flowchart TD
 | `109-specs.ts` | The design specifications: each limit checked, ✓ or ✗ | 030 054 060 090 097 099 102 | 4 | 117 428 429 430 |
 | `110-settings-changes.ts` | The changes of the settings: the one way the page changes S | 040 054 058 059 060 095 097 099 | 12 | 112 421 422 423 424 427 428 445 |
 | `112-settings-actions.ts` | The changes of a whole part of the settings: model, matrices, task, panels, reset | 030 040 050 056 057 059 060 110 | 8 | 420 421 422 427 431 436 446 450 492 |
-| `113-dominant.ts` | Dominant poles: the second-order approximation | 030 060 097 099 | 7 | 428 |
-| `114-locus.ts` | The locus of the poles as a parameter changes | 030 040 050 060 097 | 5 | 117 421 427 |
+| `113-dominant.ts` | Dominant poles: the second-order approximation | 030 059 060 097 099 | 7 | 428 |
+| `114-locus.ts` | The locus of the poles as a parameter changes | 030 040 050 059 060 097 | 5 | 117 421 427 |
 | `115-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 16 | 490 |
 | `116-modes.ts` | The decomposition of the free motion into modes | 030 060 097 102 | 5 | 423 |
 | `117-sweep.ts` | The sweep of a parameter: the settings run for several values | 030 060 070 100 102 109 114 | 5 | 421 |
 | `118-export.ts` | The results as files: the time response, the poles, the matrices | 010 030 040 060 102 | 4 | 448 |
-| `119-frequency.ts` | The frequency response: the Bode plot and the stability margins | 030 060 097 098 102 | 7 | 415 |
+| `119-frequency.ts` | The frequency response: the Bode plot and the stability margins | 030 059 060 097 098 102 | 7 | 415 |
 | `120-block-diagram.ts` | The block diagram of the whole system | 020 059 060 | 3 | 434 |
 | `125-quiz.ts` | Self-check exercises: the problems, their answers, the checking and the system to try | 030 040 056 057 058 060 | 15 | 126 431 |
 | `126-quiz-steps.ts` | Self-check exercises: the steps of the solution, with the numbers of the problem | 030 056 080 125 | 1 | 431 |
@@ -100,13 +100,13 @@ flowchart TD
 | `410-plot.ts` | Plots on a canvas: axes with round ticks, curves and marks; zoom and the point near | 015 020 | 9 | 412 415 421 423 425 427 428 430 433 438 445 448 |
 | `411-panel-views.ts` | The views of the panels: one table they register in | 057 100 102 | 6 | 18 files |
 | `412-plot-zoom.ts` | The zoom of the plots and their tooltips | 020 080 400 410 | 2 | 448 |
-| `415-bode-view.ts` | The panel of the frequency response: the Bode plot | 020 060 080 102 119 400 410 411 | 0 |  |
+| `415-bode-view.ts` | The panel of the frequency response: the Bode plot | 020 059 060 080 102 119 400 410 411 | 0 |  |
 
 ## page (420–989, the page)
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `420-settings.ts` | The settings panel: the rows each setting needs, and the errors of the texts | 020 050 060 112 400 | 9 | 422 440 |
+| `420-settings.ts` | The settings panel: the rows each setting needs, and the errors of the texts | 020 050 059 060 112 400 | 9 | 422 440 |
 | `421-sweep-view.ts` | The panel of the parameter sweep | 020 060 080 095 110 112 114 117 400 410 411 | 0 |  |
 | `422-settings-input.ts` | The settings panel: its inputs, connected to the settings S | 020 050 054 060 101 110 112 400 420 | 5 | 431 433 436 438 450 460 990 |
 | `423-mode-view.ts` | The panel of the modes: the free motion as a sum of modes | 020 030 040 060 080 095 102 110 116 400 410 411 | 0 |  |
@@ -118,7 +118,7 @@ flowchart TD
 | `429-spec-view.ts` | The panel of the design specifications: each limit, the value, ✓ or ✗ | 020 060 080 102 109 400 411 424 | 0 |  |
 | `430-views.ts` | The views: the time response, the eigenvalues and the state equation | 020 030 040 055 060 070 080 109 400 410 411 | 7 | 431 432 433 438 439 |
 | `431-quiz-view.ts` | The panel of a self-check exercise: the problem, the entries, the check, the steps | 020 030 056 060 080 112 125 126 400 411 422 430 | 1 | 436 |
-| `432-control-views.ts` | The views of the control: state feedback and servo | 020 030 040 055 060 080 097 102 400 411 430 | 0 |  |
+| `432-control-views.ts` | The views of the control: state feedback and servo | 020 030 040 055 059 060 080 097 102 400 411 430 | 0 |  |
 | `433-digital-view.ts` | The view of the digital control | 020 030 055 060 080 090 099 101 400 410 411 422 430 | 0 |  |
 | `434-block-view.ts` | The panel of the block diagram | 020 060 120 400 411 424 | 0 |  |
 | `435-animation.ts` | The motion panel: the scene of the example system, played along its response | 020 050 060 070 080 400 411 425 | 0 |  |

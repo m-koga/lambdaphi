@@ -7,6 +7,7 @@
    controller kept (how robust the design is). The value of a point can be put in the settings: K × k as the gain
    written, R × ρ as the weight, or the parameter. Digital control is not drawn: these are the poles in s of the
    continuous-time design. */
+import { traitsOf } from './059-kinds.ts';
 import { type Complex, eig, type Mat } from './030-matrix.ts';
 import { matrixText, parseMatrix } from './040-parser.ts';
 import { modelOf } from './050-models.ts';
@@ -118,7 +119,7 @@ export function locusChange(
     const s = servoNow(st);
     if (!s?.K) return null;
     const k = scaled(s, f),
-      M = s.mode === 'integral' ? k.K!.map((r, i) => [...r, ...k.Kz![i]]) : k.K!;
+      M = traitsOf(s.mode).integrator ? k.K!.map((r, i) => [...r, ...k.Kz![i]]) : k.K!;
     return { K: matrixText(M, x => String(Number(x.toPrecision(6)))) };
   }
   const sym = key.slice(2),

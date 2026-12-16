@@ -9,7 +9,7 @@
    zero-order hold where u leaves it. Each part names the input of the settings it is set by (data-go: its id), so
    that the page can go there (434-block-view.ts). */
 import { T } from './020-i18n.ts';
-import type { Control, ObserverKind } from './059-kinds.ts';
+import { type Control, type ObserverKind, traitsOf } from './059-kinds.ts';
 import type { Settings } from './060-state.ts';
 
 /** The parts of the block diagram the settings use */
@@ -121,10 +121,10 @@ function controller(d: Pen, p: DiagramParts) {
   d.text(14, Y - 8, p.control === 'none' ? 'u' : 'r', IT);
   d.go(4, Y - 26, 26, 30, 'inputKind', 'Reference (input)');
   let ex: number | null = null;
-  if (p.control === 'precomp') {
+  if (traitsOf(p.control).precomp) {
     d.line([cur, Y, cur + 32, Y]);
     cur = block(d, cur + 34, Y, 44, 'N', 'control', 'Control');
-  } else if (p.control === 'integral') {
+  } else if (traitsOf(p.control).integrator) {
     ex = cur + 44;
     d.line([cur, Y, ex - 13, Y]);
     sumPoint(d, ex, Y);
@@ -261,7 +261,7 @@ export function diagramOf(p: DiagramParts): { svg: string; w: number; h: number 
   const h = ex !== null ? FB2 + 24 : sx !== null || obs ? FB + 40 : Y + 50;
   if (p.zoh && (sx !== null || obs)) {
     // the digital controller and its sampling period
-    const left = ex !== null ? ex - 26 : p.control === 'precomp' ? 50 : sx !== null ? sx - 26 : obsL - 60;
+    const left = ex !== null ? ex - 26 : traitsOf(p.control).precomp ? 50 : sx !== null ? sx - 26 : obsL - 60;
     d.dashed(left, 26, f.boxR - left, h - 30);
     d.text(left + 4, 20, esc(T('Digital controller (T = {T} s)', { T: String(p.T) })), SMALL);
   }

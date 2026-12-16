@@ -27,6 +27,7 @@ import {
   PLACE_BY_NAMES,
   REALIZATION_NAMES,
   TASK_KINDS,
+  traitsOf,
 } from '../src/ts/059-kinds.ts';
 import { digitalOf } from '../src/ts/099-digital.ts';
 import { CODE_LANGS, controllerCode } from '../src/ts/101-controller-code.ts';
@@ -124,4 +125,13 @@ test('each panel of the table has its section on the page, a menu, a smallest wi
     if (d.beside) assert.ok((PANEL_IDS as string[]).includes(d.beside), d.beside);
   assert.ok(FIRST_PANELS.length > 0);
   assert.ok(ANALYSIS_PANELS.length > 0);
+});
+
+test('each kind of control has traits, and the servo systems are those whose reference does not enter as v', () => {
+  const t = Object.fromEntries(Object.keys(CONTROL_NAMES).map(c => [c, traitsOf(c as keyof typeof CONTROL_NAMES)]));
+  assert.deepEqual(t.none, { feedback: false, servo: false, precomp: false, integrator: false });
+  assert.deepEqual(t.statefb, { feedback: true, servo: false, precomp: false, integrator: false });
+  assert.deepEqual(t.precomp, { feedback: true, servo: true, precomp: true, integrator: false });
+  assert.deepEqual(t.integral, { feedback: true, servo: true, precomp: false, integrator: true });
+  for (const v of Object.values(t)) assert.equal(v.servo, v.precomp || v.integrator);
 });

@@ -9,6 +9,7 @@
      a servo, a disturbance or a plant of its own   the joined simulation (Chapter 8)
      otherwise                 the response of Chapters 1–7
    The design tasks grade with it, so that a task is graded by the very response the page shows. */
+import { traitsOf } from './059-kinds.ts';
 import { asError } from './040-parser.ts';
 import { modelOf } from './050-models.ts';
 import { type Errors, initialState, type Settings, type System, systemOf } from './060-state.ts';
@@ -103,7 +104,7 @@ function simulationOf(run: Run, st: Settings): NonNullable<Run['sim']> {
   const input = { kind: st.input, amp: st.amp, freq: st.freq, ch: st.ch },
     servo = fb?.servo ?? null,
     K = servo?.K ?? null,
-    isServo = servo?.mode === 'precomp' || servo?.mode === 'integral',
+    isServo = !!servo && traitsOf(servo.mode).servo,
     closed = K && !isServo ? closedLoop(sys, K) : null,
     withNl = st.compare && !!plant.nonlinear,
     obs = ob?.obs && xh0 ? ob.obs : null,
@@ -154,7 +155,7 @@ function simulationOf(run: Run, st: Settings): NonNullable<Run['sim']> {
           )
         : null
       : servo,
-    actServo = act?.mode === 'precomp' || act?.mode === 'integral',
+    actServo = !!act && traitsOf(act.mode).servo,
     // the measures of a servo: before a disturbance starts, if it does within the time shown
     until = st.dist.kind !== 'none' ? st.dist.t0 : Infinity,
     measures = actServo ? servoMeasures(response as ServoResponse, act!.track, until) : null;

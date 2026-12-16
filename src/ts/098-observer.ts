@@ -17,6 +17,7 @@
      noise held constant over each time step (a pseudo-random normal sequence with a fixed seed, so that the same
      settings give the same response): z(t + h) = e^{Fh} z(t) + Γ ν_k. The model before linearization is
      integrated by the Runge–Kutta method, with the same observer. */
+import { traitsOf } from './059-kinds.ts';
 import {
   type Complex,
   eig,
@@ -245,7 +246,7 @@ function loopOf(
 ): Loop & { gr: number[]; gd: number[] } {
   const { A, B, C, D, n, m, p } = plant,
     mode = s?.mode ?? 'none',
-    q = mode === 'integral' ? 1 : 0,
+    q = traitsOf(mode).integrator ? 1 : 0,
     no = o?.no ?? 0,
     gr = r.kind === 'impulse' || r.kind === 'none' ? { G: [], g0: [] } : generatorOf(r),
     gd = d.kind === 'none' ? { G: [], g0: [] } : generatorOf(d),
@@ -262,8 +263,8 @@ function loopOf(
     track = s ? Math.min(s.track, p - 1) : 0,
     K = s?.K ?? null;
   const rIn = new Array<number>(m).fill(0);
-  if (mode === 'none' || mode === 'statefb') rIn[ch] = 1;
-  if (mode === 'precomp') rIn[0] = s!.N!;
+  if (!traitsOf(mode).servo) rIn[ch] = 1;
+  if (traitsOf(mode).precomp) rIn[0] = s!.N!;
   const Xh = estimateRows(plant, o, io, NX, W);
   // the input: u = −K x̂ − kz z + rIn · r
   const U = zeros(m, W);
@@ -324,7 +325,7 @@ export function loopMatrix(sys: System, s: Servo | null, o: Observer | null): Ma
  *  observer and the gains seen as one system with the transfer function from each y_j to u */
 export function controllerSystem(sys: System, s: Servo, o: Observer): System {
   const { m, p } = sys,
-    q = s.mode === 'integral' ? 1 : 0,
+    q = traitsOf(s.mode).integrator ? 1 : 0,
     no = o.no,
     K = s.K!,
     track = Math.min(s.track, p - 1),
@@ -370,7 +371,7 @@ function initialLoop(
 ): number[] {
   const { n, m } = plant,
     { iz, io } = lp,
-    q = s?.mode === 'integral' ? 1 : 0,
+    q = s && traitsOf(s.mode).integrator ? 1 : 0,
     no = o?.no ?? 0,
     nd = lp.gd.length;
   const xi0 = !o
@@ -387,8 +388,8 @@ function initialLoop(
     if (q) X[iz] += r.amp;
     else {
       const rIn = new Array<number>(m).fill(0);
-      if (!s || s.mode === 'statefb') rIn[Math.min(Math.max(0, r.ch), m - 1)] = 1;
-      else if (s.mode === 'precomp') rIn[0] = s.N!;
+      if (!s || !traitsOf(s.mode).servo) rIn[Math.min(Math.max(0, r.ch), m - 1)] = 1;
+      else if (traitsOf(s.mode).precomp) rIn[0] = s.N!;
       for (let i = 0; i < n; i++) X[i] += plant.B[i].reduce((acc, b, j) => acc + b * rIn[j] * r.amp, 0);
       for (let i = 0; i < no; i++) X[io + i] += o!.Bu[i].reduce((acc, b, j) => acc + b * rIn[j] * r.amp, 0);
     }

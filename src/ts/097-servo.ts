@@ -29,7 +29,7 @@ import {
 } from './030-matrix.ts';
 import { asError, InputError, parseMatrix } from './040-parser.ts';
 import type { Settings, System } from './060-state.ts';
-import type { Control } from './059-kinds.ts';
+import { type Control, traitsOf } from './059-kinds.ts';
 import { type DistKind, generatorOf, signalAt } from './058-signals.ts';
 import { type Input, type Response, STEPS, SUBSTEPS } from './070-response.ts';
 import type { Lqr } from './093-lqr.ts';
@@ -149,11 +149,11 @@ export function servoOf(
       lqr: null,
       errors: { [field]: asError(e) },
     });
-  if (st.control !== 'statefb' && (sys.m > 1 || q > 1) && (st.observer !== 'none' || st.sample.on))
+  if (traitsOf(st.control).servo && (sys.m > 1 || q > 1) && (st.observer !== 'none' || st.sample.on))
     return fail(
       new InputError('With an observer or digital control, a servo system has one input and follows one output'),
     );
-  if (st.control === 'integral') {
+  if (traitsOf(st.control).integrator) {
     if (q > sys.m) return fail(new InputError('An integral servo follows no more outputs than it has inputs'));
     const aug = augmented(sys, tracks),
       split = (Ke: Mat) =>
@@ -196,8 +196,8 @@ export function servoOf(
   // K of the state feedback, from the poles or written
   const fb = feedbackOf(sys, { ...st, control: 'statefb' })!;
   if (!fb.K) return { servo: null, poles: fb.poles, lqr: null, errors: fb.errors };
-  if (st.control === 'statefb')
-    return { servo: makeServo('statefb', fb.K, tracks, ref), poles: fb.poles, lqr: fb.lqr, g: fb.g, errors: {} };
+  if (!traitsOf(st.control).servo)
+    return { servo: makeServo(st.control, fb.K, tracks, ref), poles: fb.poles, lqr: fb.lqr, g: fb.g, errors: {} };
   // N: the inverse (q = m) or the least-norm right inverse (q < m) of the DC gains to the outputs followed
   if (q > sys.m) return fail(new InputError('Precompensation follows no more outputs than it has inputs'));
   const G = tracks.map(i => Array.from({ length: sys.m }, (_, j) => closedDcGain(sys, fb.K!, i, j)));
@@ -231,9 +231,10 @@ interface ServoLoop {
 }
 export function servoLoop(sys: System, s: Servo & { K: Mat }): ServoLoop {
   const K = s.K;
-  if (s.mode !== 'integral') {
+  if (!traitsOf(s.mode).integrator) {
     // the input of the closed loop: v (a state feedback) or the reference through the precompensation Nm
-    const N = s.mode === 'precomp' && s.Nm ? s.Nm : sys.B[0].map((_, j) => sys.B[0].map((__, k) => (j === k ? 1 : 0)));
+    const N =
+      traitsOf(s.mode).precomp && s.Nm ? s.Nm : sys.B[0].map((_, j) => sys.B[0].map((__, k) => (j === k ? 1 : 0)));
     return {
       design: sys,
       gain: K,
@@ -288,7 +289,7 @@ function servoSim(
     h = tEnd / N,
     mode = s?.mode ?? 'none',
     tracks = s ? s.tracks.map(t => Math.min(t, plant.p - 1)) : [0],
-    q = mode === 'integral' ? tracks.length : 0,
+    q = traitsOf(mode).integrator ? tracks.length : 0,
     ref = s?.ref ?? 0,
     ch = Math.min(Math.max(0, r.ch), m - 1),
     dch = Math.min(Math.max(0, d.ch), m - 1),
@@ -298,8 +299,8 @@ function servoSim(
     dist: Disturbance = { ...d, t0: k0 * h };
   // how the reference enters: on the input ch (v) or through Nm; and the controller u = −K x − Kz z + (that) r
   const rIn = new Array<number>(m).fill(0);
-  if (mode === 'none' || mode === 'statefb') rIn[ch] = 1;
-  if (mode === 'precomp') for (let i = 0; i < m; i++) rIn[i] = s!.Nm![i][ref];
+  if (!traitsOf(mode).servo) rIn[ch] = 1;
+  if (traitsOf(mode).precomp) for (let i = 0; i < m; i++) rIn[i] = s!.Nm![i][ref];
   // (each |u_i| at most sat: the saturation of the input)
   const ctrl = (x: number[], z: number[], rv: number) =>
     K.map((row, i) =>

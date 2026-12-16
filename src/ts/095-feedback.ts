@@ -8,6 +8,7 @@
      are reported. Several inputs come in a later version.
    - The closed loop: dx/dt = (A − B K) x + B v, y = (C − D K) x + D v; its response is that of the closed loop with
      the input v, and the input of the plant u = v − K x. The model before linearization gets the same feedback. */
+import { traitsOf } from './059-kinds.ts';
 import {
   add,
   cols,
@@ -190,7 +191,8 @@ export function lqrOfSettings(
   }
 }
 export function feedbackOf(sys: System, st: Settings): Feedback | null {
-  if (st.control !== 'statefb') return null;
+  // the state feedback alone: the gain of a servo system is designed in 097-servo.ts
+  if (!traitsOf(st.control).feedback || traitsOf(st.control).servo) return null;
   const fb: Feedback = { K: null, poles: null, lqr: null, g: null, errors: {} };
   if (st.gainBy === 'lqr') {
     const l = lqrOfSettings(sys, st);
