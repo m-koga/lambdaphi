@@ -3,6 +3,7 @@
 /* ================= The views: the time response, the eigenvalues and the state equation ================= */
 import { T } from './020-i18n.ts';
 import { type Complex, eigenvector, type Mat } from './030-matrix.ts';
+import type { InputError } from './040-parser.ts';
 import type { Poly } from './055-poly.ts';
 import { S, type Settings, type System } from './060-state.ts';
 import { stabilityOf, type Response } from './070-response.ts';
@@ -197,6 +198,8 @@ export function polyHtml(p: Poly, v = 's'): string {
       });
   return terms.length ? terms.join('') : '0';
 }
+/** An error of a text, in place of what its panel shows (nothing when there is none) */
+export const errorHtml = (e: InputError | undefined) => (e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : '');
 export const complexList = (zs: Complex[]) =>
   zs.length ? zs.map(z => esc(fmtComplex(z.re, z.im))).join(', ') : esc(T('none'));
 export const factRow = (name: string, value: string) => `<tr><th>${esc(name)}</th><td>${value}</td></tr>`;

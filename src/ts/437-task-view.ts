@@ -11,7 +11,7 @@ import { TASK_NAMES } from './107-task.ts';
 import { gradeTask } from './108-task-grade.ts';
 import { $, esc } from './400-dom.ts';
 import { addView } from './411-panel-views.ts';
-import { syncTask } from './436-task-settings.ts';
+import { initTask, syncTask } from './436-task-settings.ts';
 
 // a value far below its limit (an error below the accuracy of the response) is shown as 0
 const value = (v: number, limit: number) => (!Number.isFinite(v) ? '—' : fmt(Math.abs(v) < 1e-3 * limit ? 0 : v));
@@ -57,4 +57,5 @@ function drawTask() {
     )}</p>`;
 }
 
-addView('taskPanel', { draw: () => drawTask() });
+// the menu Exercises and the number and buttons of the panel (436-task-settings.ts)
+addView('taskPanel', { draw: () => drawTask(), init: ({ change }) => initTask(change) });

@@ -8,9 +8,9 @@ import type { Complex } from './030-matrix.ts';
 import { S } from './060-state.ts';
 import { parsePoles, polesText } from './095-feedback.ts';
 import { setText } from './110-settings-changes.ts';
+import { addSetup } from './411-panel-views.ts';
 import { $ } from './400-dom.ts';
 import { frameOf } from './410-plot.ts';
-import { update } from './440-update.ts';
 
 /** The pixels within which a press picks a pole */
 const PICK = 10;
@@ -30,8 +30,8 @@ const fields = (): Field[] =>
         ...(S.observer !== 'none' ? (['obsPoles'] as const) : []),
       ];
 
-/** Connects the plot of the poles to the dragging (once, at start-up) */
-export function initPoleDrag() {
+// the plot of the poles connected to the dragging (once, at start-up); update: what draws the page again
+function initPoleDrag(update: () => void) {
   const canvas = $<HTMLCanvasElement>('eigPlot');
   let drag: { field: Field; poles: Complex[]; k: number; pair: number } | null = null;
   const at = (e: PointerEvent) => {
@@ -102,3 +102,5 @@ export function initPoleDrag() {
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
 }
+
+addSetup(({ change }) => initPoleDrag(change));

@@ -1,23 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= The views of the control: state feedback, servo and observer =================
-   The panels of the state feedback and of the servo (the gain, the poles of the closed loop, the optimal regulator,
-   the measures of the response against the specifications) and of the observer (its gain and poles, the controller
-   it makes with the control), or the error of their texts. */
+/* ================= The views of the control: state feedback and servo =================
+   The panel of the state feedback and of the servo (the gain, the poles of the closed loop, the optimal regulator,
+   the measures of the response against the specifications), or the error of its text. The observer has its own
+   panel (439-observer-view.ts). */
 import { T } from './020-i18n.ts';
-import { type Complex, eig, type Mat, mul, sub } from './030-matrix.ts';
+import { type Complex, type Mat, mul, sub } from './030-matrix.ts';
 import { charPoly, fromRoots } from './055-poly.ts';
 import type { InputError } from './040-parser.ts';
 import { S, type Settings, type System } from './060-state.ts';
-import type { Response } from './070-response.ts';
 import { fmt, fmtValue } from './080-scenario.ts';
-import { transferFunction } from './090-analysis.ts';
 import type { Servo, ServoMeasures } from './097-servo.ts';
-import { controllerSystem, type Observer, type ObserverResponse } from './098-observer.ts';
 import type { LqrInfo, Result } from './102-results.ts';
 import { $, esc } from './400-dom.ts';
 import { addView } from './411-panel-views.ts';
-import { complexList, matHtml, polyHtml } from './430-views.ts';
+import { complexList, errorHtml, matHtml, polyHtml } from './430-views.ts';
 
 /** Shows the state feedback: the gain K, the poles of the closed loop and its characteristic polynomial, and the
  *  largest input of the response (of the model before linearization too, if shown) */
@@ -133,53 +130,8 @@ function drawControl(r: Result, act: Servo & { K: Mat }, servo: boolean, sampled
       `<p class="note">${esc(T('Weights of the inputs'))}: g = [${g.map(v => fmt(v, 4)).join(' ')}]</p>`,
     );
 }
-// an error of a text, in place of what its panel shows
-const errorHtml = (e: InputError | undefined) => (e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : '');
 /** Shows the error of the gain (or nothing) in place of the state feedback */
 const feedbackError = (e: InputError | undefined) => void ($('fbInfo').innerHTML = errorHtml(e));
-/** Shows the error of the observer (or nothing) in place of the observer */
-const observerError = (e: InputError | undefined) => void ($('obsInfo').innerHTML = errorHtml(e));
-
-/** Shows the observer: its gain L (and the weights of the outputs used), its poles and characteristic polynomial,
- *  the largest estimation error at the end; with a control, the poles of the whole loop and the controller from
- *  each measured output to the input as a transfer function */
-function drawObserver(sys: System, o: Observer, s: Servo | null, loop: Complex[] | null, response: Response) {
-  const r = response as ObserverResponse,
-    p = fromRoots(eig(o.Ao)),
-    big = Math.max(...p.map(Math.abs)),
-    clean = p.map(c => (Math.abs(c) < 1e-10 * big ? 0 : c)),
-    // an error below the accuracy of the response (relative to the size of the state) is shown as 0
-    err = sys.states.map((_, i) => {
-      const e = Math.abs(r.x.at(-1)![i] - r.xhat.at(-1)![i]),
-        size = Math.max(1, ...r.x.map(x => Math.abs(x[i])));
-      return e < 1e-6 * size ? 0 : e;
-    }),
-    rowsTf =
-      s && s.K
-        ? (() => {
-            const c = controllerSystem(sys, s, o);
-            return sys.outputs
-              .map((y, j) => {
-                const tf = transferFunction(c, 0, j);
-                return `<tr><th>${esc(T('Controller from {y} to {u}', { y, u: sys.inputs[0] }))}</th><td colspan="2"><span class="frac"><span>${polyHtml(tf.num)}</span><span>${polyHtml(tf.den)}</span></span></td></tr>`;
-              })
-              .join('');
-          })()
-        : '';
-  $('obsInfo').innerHTML =
-    `<div class="mats">${matHtml('L', o.L)}</div>` +
-    `<table class="facts">` +
-    `<tr><th>${esc(T('Kind'))}</th><td colspan="2">${esc(o.kind === 'full' ? T('Full-order observer') : T('Reduced-order observer'))} (${esc(T('{n} states', { n: o.no }))})</td></tr>` +
-    (o.g.length > 1
-      ? `<tr><th>${esc(T('Weights of the outputs'))}</th><td colspan="2">[${o.g.map(v => fmt(v)).join(', ')}]</td></tr>`
-      : '') +
-    `<tr><th>${esc(T('Poles of the observer'))}</th><td colspan="2">${complexList(eig(o.Ao))}</td></tr>` +
-    `<tr><th>${esc(T('Characteristic polynomial'))}</th><td colspan="2">${polyHtml(clean)}</td></tr>` +
-    `<tr><th>${esc(T('|x − x̂| at the end'))}</th><td colspan="2">${err.map((e, i) => `${esc(sys.states[i])}: ${fmt(e)}`).join(', ')}</td></tr>` +
-    (loop ? `<tr><th>${esc(T('Poles of the whole loop'))}</th><td colspan="2">${complexList(loop)}</td></tr>` : '') +
-    rowsTf +
-    `</table>`;
-}
 
 // the state feedback: shown with a control; its gain and closed loop, or the error of its design
 addView('fbPanel', {
@@ -190,14 +142,5 @@ addView('fbPanel', {
     if (act?.K && (r.dig || r.closedEigs))
       drawControl(r, act as typeof act & { K: NonNullable<typeof act.K> }, actServo, !!r.dig, S);
     else feedbackError(run.fb?.errors.poles ?? run.fb?.errors.K);
-  },
-});
-// the observer: shown with an observer of the continuous-time control (that of digital control is in its own panel)
-addView('obsPanel', {
-  draw: (r, run) => {
-    $('obsPanel').hidden = !run.ob || !!run.dg;
-    if (!r || r.dig) return;
-    if (r.obs) drawObserver(r.sys, r.obs, r.servo && r.K ? r.servo : null, r.loopEigs, r.response);
-    else observerError(run.ob?.errors.obsPoles ?? run.ob?.errors.xhat0);
   },
 });

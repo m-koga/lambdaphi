@@ -64,7 +64,7 @@ function setMotion(model: ModelKey, p: Record<string, number>, r: Response | nul
   frame();
 }
 /** The controls of the motion panel (once, at start-up) */
-export function initMotion() {
+function initMotion() {
   $('play').addEventListener('click', () => shown && setPlaying(!playing));
   slider().addEventListener('input', () => {
     if (playing) setPlaying(false);
@@ -78,4 +78,5 @@ addView('motionPanel', {
     r
       ? setMotion(S.model, S.params[S.model] ?? {}, r.response, r.nonlinear ?? undefined)
       : setMotion(S.model, {}, null),
+  init: () => initMotion(),
 });

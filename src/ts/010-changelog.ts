@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.12.4',
+    d: '2026-12-16',
+    en: [
+      'Development: the start-up (990-init.ts) no longer names the menu Exercises, the animation or the dragging of the poles: they are set up by the table of the views (the init of their panels, or addSetup for a set-up that belongs to no one panel), and the dragging of the poles draws the page again through it. The view of the observer has a file of its own (439-observer-view.ts), apart from that of the state feedback (432-control-views.ts); the HTML of an error of a text is shared (430-views.ts).',
+    ],
+    ja: [
+      '開発：起動（990-init.ts）が「演習」メニュー、アニメーション、極のドラッグを名指ししなくてよくした。これらはビューの表が初期化する（区画の init、区画に属さないものは addSetup）。極のドラッグもその表を通して描き直す。オブザーバの表示を状態フィードバックの表示（432-control-views.ts）から分けて専用のファイル（439-observer-view.ts）にし、入力の誤りの HTML を共通にした（430-views.ts）。',
+    ],
+  },
+  {
     v: '1.12.3',
     d: '2026-12-16',
     en: [

@@ -5,9 +5,6 @@ import { CHANGELOG } from './010-changelog.ts';
 import { $ } from './400-dom.ts';
 import { initViews } from './411-panel-views.ts';
 import { fillSettings, initSettings } from './422-settings-input.ts';
-import { initMotion } from './435-animation.ts';
-import { initTask } from './436-task-settings.ts';
-import { initPoleDrag } from './445-pole-drag.ts';
 import { update } from './440-update.ts';
 import { initFiles, loadScenarioFromURL } from './450-files.ts';
 import { initLanguage, startLanguage } from './460-language.ts';
@@ -19,7 +16,10 @@ import { initPanelMenus } from './492-panel-menus.ts';
 $('ver').textContent = 'v' + CHANGELOG[0].v;
 initLayout(update);
 initPanelMenus(update);
-// the panels that registered their view (411-panel-views.ts)
+initLanguage();
+initSettings();
+// the views of the panels and the other set-ups that registered (411-panel-views.ts): the menu Exercises, the
+// animation, dragging the poles, the inputs of the panels
 initViews({
   change: update,
   apply: () => {
@@ -27,11 +27,6 @@ initViews({
     update();
   },
 });
-initLanguage();
-initSettings();
-initTask(update);
-initMotion();
-initPoleDrag();
 initFiles();
 listenForLinks();
 initManual();
