@@ -2,20 +2,13 @@
 // Copyright 2026 Masanobu Koga
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { eig } from '../src/ts/030-matrix.ts';
+import { eig, expm } from '../src/ts/030-matrix.ts';
 import { QUIZ_KINDS, QUIZ_NAMES } from '../src/ts/056-quiz-kinds.ts';
 import { defaultSettings, systemOf } from '../src/ts/060-state.ts';
-import { ctrbMatrix, obsvMatrix, rank, transferFunction } from '../src/ts/090-analysis.ts';
+import { ctrbMatrix, obsvMatrix, rank, stepMeasures, transferFunction } from '../src/ts/090-analysis.ts';
 import { runSettings } from '../src/ts/100-run.ts';
-import {
-  parseEntry,
-  quizAnswers,
-  quizAsk,
-  quizOk,
-  quizProblem,
-  quizSettings,
-  withEigenvalues,
-} from '../src/ts/125-quiz.ts';
+import { parseEntry, quizAnswers, quizAsk, quizOk, quizProblem, quizSettings } from '../src/ts/125-quiz.ts';
+import { loopPoles, withEigenvalues } from '../src/ts/124-quiz-formulas.ts';
 import { quizSteps } from '../src/ts/126-quiz-steps.ts';
 
 const KINDS = QUIZ_KINDS.filter(k => k !== 'none');
@@ -117,8 +110,67 @@ test('the system to try gives the same answer in the simulator', () => {
       } else if (k === 'c2d') {
         const d = run.dg!.dig!.sysd;
         assert.ok(near(d.A[0][0], ans[0].v as number, 1e-6) && near(d.B[0][0], ans[1].v as number, 1e-6), `c2d ${n}`);
+      } else if (k === 'servo') {
+        const sv = run.fb!.servo!;
+        assert.ok(near(sv.K![0][0], ans[0].v as number, 1e-4) && near(-sv.kz!, ans[1].v as number, 1e-4), `servo ${n}`);
+      } else if (k === 'deadbeat') {
+        const K = run.dg!.dig!.K!.flat();
+        ans.forEach((a, i) => assert.ok(near(K[i], a.v as number, 1e-4), `deadbeat ${n}`));
+      } else if (k === 'dstab') {
+        assert.ok(quizOk(ans[0], eigsOf(run.dg!.dig!.sysd.A)), `dstab ${n}`);
+      } else if (k === 'lin') {
+        assert.ok(near(sys.A[1][0], ans[0].v as number) && near(sys.A[1][1], ans[1].v as number), `lin ${n}`);
+        assert.ok(near(sys.B[1][0], ans[2].v as number), `lin ${n}`);
+      } else if (k === 'sep') {
+        // the observer of the simulator, made from the poles of A − LC, has the gain L of the problem
+        const p = quizProblem(k, n);
+        assert.deepEqual(run.fb!.servo!.K, p.K);
+        run.ob!.obs!.L.flat().forEach((l, i) => assert.ok(near(l, p.L![i][0], 1e-6), `sep ${n} L`));
+      } else if (k === 'rga') {
+        const p = quizProblem(k, n);
+        [0, 1].forEach(i => [0, 1].forEach(j => assert.ok(near(transferFunction(sys, i, j).dcGain, p.G0![i][j]))));
       } else assert.equal(sys.n, 2);
     }
+});
+
+test('the answers of the kinds of chapters 2, 3, 5, 8, 10, 12, 13 and 14 agree with the computing layers', () => {
+  for (let n = 1; n <= 40; n++) {
+    // the matrix exponential
+    let p = quizProblem('expm', n);
+    const E = expm(p.A.map(r => r.map(x => x * p.t!))),
+      x = E.map(r => r[0] * p.x0![0] + r[1] * p.x0![1]);
+    quizAnswers('expm', p).forEach((a, i) => assert.ok(near(a.v as number, x[i], 1e-9), `expm ${n}`));
+    // the second-order system: the overshoot and the peak time are exact, the settling time a guide
+    p = quizProblem('spec2', n);
+    const sys = { A: p.A, B: p.B!, C: p.C!, D: [[0]], n: 2, m: 1, p: 1 } as Parameters<typeof stepMeasures>[0],
+      m = stepMeasures(sys, eig(p.A), 0, 0)!,
+      a = quizAnswers('spec2', p);
+    assert.ok(Math.abs((a[0].v as number) - m.overshoot) < 0.05, `spec2 ${n} overshoot`);
+    assert.ok(Math.abs((a[2].v as number) / m.settling - 1) < 0.3, `spec2 ${n} settling`);
+    // the loop with an observer: the eigenvalues of the joined system
+    p = quizProblem('sep', n);
+    const A = p.A,
+      K = p.K![0],
+      L = p.L!.map(r => r[0]),
+      // (x, x̂): ẋ = Ax − BKx̂, x̂' = Ax̂ − BKx̂ + LC(x − x̂), with B = (0, 1)ᵀ and C = (1, 0)
+      joined = [
+        [A[0][0], A[0][1], 0, 0],
+        [A[1][0], A[1][1], -K[0], -K[1]],
+        [L[0], 0, A[0][0] - L[0], A[0][1]],
+        [L[1], 0, A[1][0] - L[1] - K[0], A[1][1] - K[1]],
+      ];
+    assert.ok(quizOk({ label: '', v: loopPoles(p.A, K, L), abs: 1e-6 }, eigsOf(joined)), `sep ${n}`);
+    // the relative gain: a row of Λ sums to 1, the pairing follows λ₁₁
+    p = quizProblem('rga', n);
+    const g = quizAnswers('rga', p);
+    assert.ok(near((g[0].v as number) + (g[1].v as number), 1));
+    assert.equal(g[2].v, (g[0].v as number) > 0.5 ? 1 : 2);
+  }
+  // the linearization gives both stable and unstable equilibria; some sampled systems are not stable
+  const lin = Array.from({ length: 40 }, (_, i) => quizProblem('lin', i + 1).A[1][0]);
+  assert.ok(lin.some(v => v > 0) && lin.some(v => v < 0));
+  const st = Array.from({ length: 40 }, (_, i) => quizAnswers('dstab', quizProblem('dstab', i + 1))[1].v);
+  assert.ok(st.includes(0) && st.includes(1));
 });
 
 test('an entry: numbers in any order, within the tolerance; empty or not a number is wrong', () => {

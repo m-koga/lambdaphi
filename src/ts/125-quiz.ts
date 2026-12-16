@@ -12,6 +12,23 @@ import type { QuizKind } from './056-quiz-kinds.ts';
 import type { PanelId } from './057-panels.ts';
 import { uniformOf } from './058-signals.ts';
 import { defaultSettings, type Settings } from './060-state.ts';
+import {
+  ctrbTwo,
+  deadbeatTwo,
+  eigsTwo,
+  expmTwo,
+  loopPoles,
+  lqrOne,
+  observerTwo,
+  obsvTwo,
+  placeTwo,
+  rank2,
+  rga11,
+  secondOrder,
+  servoOne,
+  tfTwo,
+  withEigenvalues,
+} from './124-quiz-formulas.ts';
 
 /** The data of a problem: the matrices of its statement, and the poles, weights or sampling period it gives */
 export interface QuizProblem {
@@ -25,6 +42,19 @@ export interface QuizProblem {
   r?: number;
   /** the sampling period (s) */
   T?: number;
+  /** the gains given: of the state feedback and of the observer (the loop with an observer) */
+  K?: Mat;
+  L?: Mat;
+  /** the initial state and the time asked, and the eigenvectors of A (columns of V) (the matrix exponential) */
+  x0?: number[];
+  t?: number;
+  V?: Mat;
+  /** the DC gain matrix (the relative gain array) */
+  G0?: Mat;
+  /** a statement in words with its values (an English key of the dictionary), shown before the data */
+  eq?: { t: string; v: Record<string, number | string> };
+  /** which of A, B and C the statement shows (all of those given if left out) */
+  shown?: ('A' | 'B' | 'C')[];
 }
 /** One answer: the label of its entry (an English key of the dictionary), its true value (a list: entered in any
  *  order, separated by commas) and how close an entry must be (abs: in its own unit, rel: relative) */
@@ -61,22 +91,8 @@ function twoOf(r: () => number, lo: number, hi: number): [number, number] {
   if (b >= a) b++;
   return a < b ? [a, b] : [b, a];
 }
-/** A 2 × 2 matrix of whole numbers with the eigenvalues l1, l2, and its eigenvectors (the columns of V, whole
- *  numbers, det V = 1): A = V diag(l1, l2) V⁻¹ */
-export function withEigenvalues(r: () => number, l1: number, l2: number): { A: Mat; V: Mat } {
-  const a = int(r, -2, 2),
-    c = int(r, -1, 1),
-    V = [
-      [1, a],
-      [c, 1 + a * c],
-    ],
-    W = [
-      [1 + a * c, -a],
-      [-c, 1],
-    ];
-  const A = [0, 1].map(i => [0, 1].map(j => V[i][0] * l1 * W[0][j] + V[i][1] * l2 * W[1][j]));
-  return { A, V };
-}
+// a coefficient in a statement: none for 1
+const coef = (x: number) => (x === 1 ? '' : String(x));
 // a matrix as the text of a setting, its numbers exact to 12 digits
 const text = (M: Mat) => matrixText(M, x => String(Number(x.toPrecision(12)) + 0));
 // the poles as the text of a setting
@@ -87,65 +103,84 @@ function asSystem(st: Settings, A: Mat, B: Mat, C: Mat) {
   st.x0 = A.length === 2 ? '1, 0' : '1';
   st.input = 'none';
 }
-// the gains of pole placement for A, B = (0, 1)ᵀ (or of an observer for Aᵀ, C = (1, 0) by duality), with the
-// characteristic polynomial s² + d1 s + d0 of the poles wanted
+// the input and output of the second-order problems: B = (0, 1)ᵀ, C = (1, 0)
 const BU = [[0], [1]],
   CX = [[1, 0]];
-const charOf = (ps: number[]) => ({ d1: -(ps[0] + ps[1]), d0: ps[0] * ps[1] });
-/** The gain K = (k1, k2) that places the poles of A − BK with B = (0, 1)ᵀ (a12 ≠ 0) */
-export function placeTwo(A: Mat, ps: number[]): [number, number] {
-  const { d1, d0 } = charOf(ps),
-    k2 = A[0][0] + A[1][1] + d1,
-    k1 = A[1][0] + (d0 - A[0][0] * (A[1][1] - k2)) / A[0][1];
-  return [k1, k2];
-}
-/** The gain L = (l1, l2)ᵀ that places the poles of A − LC with C = (1, 0) (a12 ≠ 0) */
-export function observerTwo(A: Mat, ps: number[]): [number, number] {
-  const { d1, d0 } = charOf(ps),
-    l1 = A[0][0] + A[1][1] + d1,
-    l2 = A[1][0] + (d0 - (A[0][0] - l1) * A[1][1]) / A[0][1];
-  return [l1, l2];
-}
-/** The LQR of ẋ = ax + bu with J = ∫(q x² + r u²) dt: the solution P of the Riccati equation, the gain K, the pole */
-export function lqrOne(a: number, b: number, q: number, r: number) {
-  const root = Math.sqrt(a * a + (b * b * q) / r),
-    P = (r * (a + root)) / (b * b);
-  return { P, K: (b * P) / r, pole: -root };
-}
 // a 2 × 2 matrix of small whole numbers with a12 ≠ 0 (pole placement with B = (0, 1)ᵀ, an observer with C = (1, 0))
 const withA12 = (r: () => number): Mat => [
   [int(r, -3, 3), nonzero(r, -2, 2)],
   [int(r, -3, 3), int(r, -3, 3)],
 ];
-// the transfer function of ẋ = Ax + Bu, y = Cx (2 × 2): (b1 s + b0)/(s² + a1 s + a0)
-export function tfTwo(A: Mat, B: Mat, C: Mat) {
-  const c = C[0],
-    b = [B[0][0], B[1][0]],
-    adj0 = [
-      [-A[1][1], A[0][1]],
-      [A[1][0], -A[0][0]],
-    ];
-  return {
-    b1: c[0] * b[0] + c[1] * b[1],
-    b0: c[0] * (adj0[0][0] * b[0] + adj0[0][1] * b[1]) + c[1] * (adj0[1][0] * b[0] + adj0[1][1] * b[1]),
-    a1: -(A[0][0] + A[1][1]),
-    a0: A[0][0] * A[1][1] - A[0][1] * A[1][0],
-  };
-}
-// the rank of a 2 × 2 matrix
-const rank2 = (M: Mat) =>
-  Math.abs(M[0][0] * M[1][1] - M[0][1] * M[1][0]) > 1e-9 ? 2 : M.flat().some(x => Math.abs(x) > 1e-9) ? 1 : 0;
-/** The controllability and observability matrices of a 2 × 2 system: [B AB] and [C; CA] */
-export const ctrbTwo = (A: Mat, B: Mat): Mat => [
-  [B[0][0], A[0][0] * B[0][0] + A[0][1] * B[1][0]],
-  [B[1][0], A[1][0] * B[0][0] + A[1][1] * B[1][0]],
-];
-export const obsvTwo = (A: Mat, C: Mat): Mat => [
-  [C[0][0], C[0][1]],
-  [C[0][0] * A[0][0] + C[0][1] * A[1][0], C[0][0] * A[0][1] + C[0][1] * A[1][1]],
-];
-
 const QUIZZES: Record<Exclude<QuizKind, 'none'>, QuizDef> = {
+  // linearization: ẍ + cẋ + a sin x = bu about x = 0 (hanging) or x = π (upright)
+  lin: {
+    seed: 1597334677,
+    make: r => {
+      const a = int(r, 1, 6),
+        c = int(r, 1, 3),
+        b = pick(r, [1, 2, 4]),
+        up = r() < 0.5;
+      return {
+        A: [
+          [0, 1],
+          [up ? a : -a, -c],
+        ],
+        B: [[0], [b]],
+        C: CX,
+        eq: {
+          t: 'ẍ + {c}ẋ + {a} sin x = {b}u, about the equilibrium x = {xb}, ẋ = 0, u = 0, with x₁ = x and x₂ = ẋ.',
+          // a coefficient of 1 is not written (sin x, not 1 sin x)
+          v: { a: coef(a), c: coef(c), b: coef(b), xb: up ? 'π' : '0' },
+        },
+        shown: [],
+      };
+    },
+    ask: 'Linearize the system about the equilibrium: find the entries a₂₁ and a₂₂ of A and b₂ of B of ẋ = Ax + Bu.',
+    answers: p => [
+      { label: 'a₂₁', v: p.A[1][0], abs: 1e-6 },
+      { label: 'a₂₂', v: p.A[1][1], abs: 1e-6 },
+      { label: 'b₂', v: p.B![1][0], abs: 1e-6 },
+    ],
+    use: (p, st) => {
+      asSystem(st, p.A, p.B!, p.C!);
+      st.x0 = '0.1, 0';
+    },
+    panel: 'sysPanel',
+  },
+  // the matrix exponential: distinct whole eigenvalues from −3 to −1, the state at t = 0.5 or 1
+  expm: {
+    seed: 3432918353,
+    make: r => {
+      const [l1, l2] = twoOf(r, -3, -1),
+        { A, V } = withEigenvalues(r, l1, l2);
+      return {
+        A,
+        V,
+        x0: pick(r, [
+          [1, 0],
+          [0, 1],
+          [1, 1],
+          [2, -1],
+        ]),
+        t: pick(r, [0.5, 1]),
+      };
+    },
+    ask: 'Find the state x(t) = e^(At)x(0) of ẋ = Ax at the time t (zero input).',
+    answers: p => {
+      const x = expmTwo(p.V!, eigsTwo(p.A), p.x0!, p.t!);
+      return [
+        { label: 'x₁(t)', v: x[0], abs: 0.001, rel: 0.01 },
+        { label: 'x₂(t)', v: x[1], abs: 0.001, rel: 0.01 },
+      ];
+    },
+    use: (p, st) => {
+      asSystem(st, p.A, BU, CX);
+      st.x0 = p.x0!.join(', ');
+      st.tEnd = 3;
+      st.plot = { ...st.plot, x: true };
+    },
+    panel: 'timePanel',
+  },
   // eigenvalues: whole numbers from −6 to 3, distinct
   eig: {
     seed: 2654435761,
@@ -197,6 +232,39 @@ const QUIZZES: Record<Exclude<QuizKind, 'none'>, QuizDef> = {
     use: (p, st) => asSystem(st, p.A, p.B!, p.C!),
     panel: 'tfPanel',
   },
+  // the specifications of a second-order system from ζ and ωn (the formulas of the book)
+  spec2: {
+    seed: 2869860233,
+    make: r => {
+      const z = pick(r, [0.2, 0.3, 0.4, 0.5, 0.6, 0.7]),
+        wn = pick(r, [1, 2, 4, 5]);
+      return {
+        A: [
+          [0, 1],
+          [-wn * wn, -2 * z * wn],
+        ],
+        B: [[0], [wn * wn]],
+        C: CX,
+        eq: { t: 'G(s) = ωₙ²/(s² + 2ζωₙs + ωₙ²) with ζ = {z} and ωₙ = {wn}.', v: { z, wn } },
+        shown: [],
+      };
+    },
+    ask: 'Find the overshoot M_p (%), the peak time t_p and the settling time t_s ≈ 4/(ζωₙ) of the step response by the formulas of the second-order system.',
+    answers: p => {
+      const s = secondOrder(Number(p.eq!.v.z), Number(p.eq!.v.wn));
+      return [
+        { label: 'Overshoot M_p (%)', v: 100 * s.Mp, abs: 0.5, rel: 0.01 },
+        { label: 'Peak time t_p (s)', v: s.tp, abs: 0.01, rel: 0.01 },
+        { label: 'Settling time t_s (s)', v: s.ts, abs: 0.01, rel: 0.01 },
+      ];
+    },
+    use: (p, st) => {
+      asSystem(st, p.A, p.B!, p.C!);
+      Object.assign(st, { x0: '0, 0', input: 'step', amp: 1 });
+      st.tEnd = Math.ceil(1.5 * secondOrder(Number(p.eq!.v.z), Number(p.eq!.v.wn)).ts);
+    },
+    panel: 'tfPanel',
+  },
   // controllability and observability: B or C along an eigenvector (or a left one) in one problem of three each
   co: {
     seed: 3266489917,
@@ -246,6 +314,25 @@ const QUIZZES: Record<Exclude<QuizKind, 'none'>, QuizDef> = {
     },
     panel: 'fbPanel',
   },
+  // an integral servo of ẋ = ax + bu, y = x: the poles wanted two distinct whole numbers from −6 to −1
+  servo: {
+    seed: 1013904223,
+    make: r => ({ A: [[int(r, -2, 2)]], B: [[pick(r, [1, 2])]], C: [[1]], poles: twoOf(r, -6, -1) }),
+    ask: 'For the integral servo system u = −kx + k_I z, ż = r − y (y = x), find the gains k and k_I that give the closed loop the poles wanted.',
+    answers: p => {
+      const [k, kI] = servoOne(p.A[0][0], p.B![0][0], p.poles!);
+      return [
+        { label: 'k', v: k, abs: 0.01, rel: 0.01 },
+        { label: 'k_I', v: kI, abs: 0.01, rel: 0.01 },
+      ];
+    },
+    use: (p, st) => {
+      asSystem(st, p.A, p.B!, p.C!);
+      Object.assign(st, { control: 'integral', gainBy: 'poles', poles: polesText(p.poles!), input: 'step', amp: 1 });
+      st.x0 = '0';
+    },
+    panel: 'fbPanel',
+  },
   // an observer: C = (1, 0), the poles wanted two distinct whole numbers from −8 to −2
   observer: {
     seed: 374761393,
@@ -263,6 +350,52 @@ const QUIZZES: Record<Exclude<QuizKind, 'none'>, QuizDef> = {
       Object.assign(st, { observer: 'full', obsPoles: polesText(p.poles!), xhat0: '0, 0' });
     },
     panel: 'obsPanel',
+  },
+  // the loop with an observer: A with a₁₂ = 1 (whole gains), the poles of the control and of the observer apart
+  sep: {
+    seed: 2971215073,
+    make: r => {
+      const A = [
+          [int(r, -3, 3), 1],
+          [int(r, -3, 3), int(r, -3, 3)],
+        ],
+        kp = twoOf(r, -4, -1),
+        lp = twoOf(r, -9, -5);
+      return { A, B: BU, C: CX, K: [placeTwo(A, kp)], L: observerTwo(A, lp).map(x => [x]) };
+    },
+    ask: 'The state feedback u = −Kx̂ uses the estimate x̂ of the full-order observer with the gain L. Find the poles of the whole closed loop.',
+    answers: p => [
+      {
+        label: 'Poles (separated by commas)',
+        v: loopPoles(
+          p.A,
+          p.K![0],
+          p.L!.map(r => r[0]),
+        ),
+        abs: 0.01,
+      },
+    ],
+    use: (p, st) => {
+      asSystem(st, p.A, p.B!, p.C!);
+      Object.assign(st, {
+        control: 'statefb',
+        gainBy: 'gain',
+        K: text(p.K!),
+        // the observer by its poles (one output: they give the same L)
+        observer: 'full',
+        obsPoles: polesText(
+          loopPoles(
+            p.A,
+            p.K![0],
+            p.L!.map(r => r[0]),
+          )
+            .slice(2)
+            .map(x => Number(x.toFixed(9))),
+        ),
+        xhat0: '0, 0',
+      });
+    },
+    panel: 'eigPanel',
   },
   // LQR of ẋ = ax + bu
   lqr: {
@@ -307,6 +440,92 @@ const QUIZZES: Record<Exclude<QuizKind, 'none'>, QuizDef> = {
       st.sample = { ...st.sample, on: true, T: p.T! };
     },
     panel: 'dtPanel',
+  },
+  // the stability of a sampled system: whole eigenvalues of A from −3 to 2, z = e^{λT}
+  dstab: {
+    seed: 4027569919,
+    make: r => {
+      const [l1, l2] = twoOf(r, -3, 2);
+      return { A: withEigenvalues(r, l1, l2).A, T: pick(r, [0.1, 0.2, 0.5]) };
+    },
+    ask: 'With the sampling period T, find the eigenvalues of A_d = e^(AT) and whether the discrete-time system x[k+1] = A_d x[k] is asymptotically stable.',
+    answers: p => {
+      const zs = eigsTwo(p.A).map(l => Math.exp(l * p.T!));
+      return [
+        { label: 'Eigenvalues of A_d (separated by commas)', v: zs, abs: 0.001, rel: 0.01 },
+        { label: 'Stable? (1: yes, 0: no)', v: zs.every(z => Math.abs(z) < 1 - 1e-9) ? 1 : 0, abs: 0 },
+      ];
+    },
+    use: (p, st) => {
+      asSystem(st, p.A, BU, CX);
+      st.sample = { ...st.sample, on: true, T: p.T! };
+    },
+    panel: 'dtPanel',
+  },
+  // deadbeat control of the double integrator ẋ₁ = x₂, ẋ₂ = bu
+  deadbeat: {
+    seed: 1640531527,
+    make: r => ({
+      A: [
+        [0, 1],
+        [0, 0],
+      ],
+      B: [[0], [pick(r, [1, 2, 4])]],
+      T: pick(r, [0.1, 0.2, 0.5, 1]),
+    }),
+    ask: 'Sampled with a zero-order hold and the period T, find the gain K = (k₁ k₂) of u[k] = −Kx[k] that puts both poles of A_d − B_dK at 0 (deadbeat control).',
+    answers: p => {
+      const [k1, k2] = deadbeatTwo(p.B![1][0], p.T!);
+      return [
+        { label: 'k₁', v: k1, abs: 0.01, rel: 0.01 },
+        { label: 'k₂', v: k2, abs: 0.01, rel: 0.01 },
+      ];
+    },
+    use: (p, st) => {
+      asSystem(st, p.A, p.B!, CX);
+      st.sample = { ...st.sample, on: true, T: p.T!, design: 'discrete' };
+      Object.assign(st, { control: 'statefb', gainBy: 'poles', poles: '0, 0' });
+      st.tEnd = 8 * p.T!;
+    },
+    panel: 'fbPanel',
+  },
+  // the relative gain array of a DC gain matrix of whole numbers (λ₁₁ not close to 1/2)
+  rga: {
+    seed: 3735928559,
+    make: r => {
+      for (;;) {
+        const G0 = [
+            [int(r, 1, 4), nonzero(r, -2, 3)],
+            [nonzero(r, -2, 3), int(r, 1, 4)],
+          ],
+          det = G0[0][0] * G0[1][1] - G0[0][1] * G0[1][0];
+        if (det !== 0 && Math.abs(rga11(G0) - 0.5) > 0.05)
+          return {
+            A: [
+              [-1, 0],
+              [0, -1],
+            ],
+            B: G0,
+            C: [
+              [1, 0],
+              [0, 1],
+            ],
+            G0,
+            shown: [],
+          };
+      }
+    },
+    ask: 'Find the elements λ₁₁ and λ₁₂ of the relative gain array Λ of the DC gain matrix G(0), and the pairing with less interaction (1: u₁ to y₁ and u₂ to y₂; 2: u₁ to y₂ and u₂ to y₁).',
+    answers: p => {
+      const l11 = rga11(p.G0!);
+      return [
+        { label: 'λ₁₁', v: l11, abs: 0.001, rel: 0.01 },
+        { label: 'λ₁₂', v: 1 - l11, abs: 0.001, rel: 0.01 },
+        { label: 'Pairing (1 or 2)', v: l11 > 0.5 ? 1 : 2, abs: 0 },
+      ];
+    },
+    use: (p, st) => asSystem(st, p.A, p.B!, p.C!),
+    panel: 'tfPanel',
   },
 };
 

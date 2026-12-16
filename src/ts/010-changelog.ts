@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.20.0',
+    d: '2026-12-17',
+    en: [
+      'Eight new kinds of self-check exercise, fifteen in all, one or two for each chapter of the textbook from the second: linearization about an equilibrium, the matrix exponential and the zero-input response, the specifications of a second-order system, the gains of an integral servo system, the poles of the loop with an observer, the stability of a discrete-time system, deadbeat control and the relative gain array. Each has its steps of the solution with the numbers of the problem, and Try it in the simulator puts its system in the settings with the panel that shows the answer.',
+      'Development: the formulas of the hand solutions in a module of their own (124-quiz-formulas.ts).',
+    ],
+    ja: [
+      '自己採点の演習に 8 種類を加え、15 種類にした（教科書の第 2 章から各章に 1〜2 種類）：平衡点のまわりの線形化、行列指数関数と零入力応答、2 次系の応答の仕様、積分型サーボ系のゲイン、オブザーバを使う閉ループの極、離散時間系の安定性、有限整定制御、相対ゲイン行列。どれも解き方を問題の数値で示し、「シミュレーターで確かめる」で問題の系を設定に入れ、答えを示す区画を表示する。',
+      '開発：手で解く公式を別のモジュールにした（124-quiz-formulas.ts）。',
+    ],
+  },
+  {
     v: '1.19.1',
     d: '2026-12-17',
     en: ['Fix: more room between the rows of the transfer function matrix and below it, for the typeset fractions.'],

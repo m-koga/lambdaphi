@@ -34,7 +34,7 @@ A dark tool bar in deep teal (as in SigmaOmega, in colours of its own): each men
 | --- | --- |
 | File | Open file, Save to file, Copy link, Name and task of the scenario, Reset to defaults; Export results: Time response (CSV), Eigenvalues and poles (CSV), Matrices (MATLAB/Octave), Matrices (Python/NumPy) |
 | System setup | The section of the settings shown: Plant, Controller, Reference (input), Disturbance, Measurement noise, Actuator saturation, Design specifications (one at a time) |
-| Exercises | The design tasks (four kinds), the self-check exercises (seven kinds), None |
+| Exercises | The design tasks (four kinds), the self-check exercises (fifteen kinds), None |
 | Analysis and design | The panels of analysis and design (several may be chosen; the list stays open): Stability (poles), Modes (eigenmodes), Frequency response (Bode plot), Controllability and observability, State feedback, Observer, Digital control, Design specifications, Pole locus as a parameter changes, Dominant poles (second-order approximation), Parameter sweep |
 | Plots to show | The other panels: Design task, Self-check exercise, Time response, Animation, Block diagram, Phase plane, Transfer function, State equation |
 | View settings | Arrangement of the panels: 1 column, 2 columns, Side by side; Reset the layout; Reopen the separate windows (when there are some) |
@@ -122,7 +122,7 @@ Four kinds: an integral servo of a DC motor, a state feedback with an observer, 
 
 ### 5.2 Self-check exercises
 
-Seven kinds: eigenvalues and stability, the transfer function of a state equation, controllability and observability, pole placement by state feedback, the gain of an observer, the LQR of a first-order system, discretization with a zero-order hold. Each number gives the same problem every time (a seeded generator). Check marks each answer, Show the answer gives the values, the steps of the solution are shown one at a time with the numbers of the problem, and Try it in the simulator puts the system of the problem in the settings.
+Fifteen kinds, one or two for each chapter of the textbook but the first: linearization about an equilibrium, the matrix exponential and the zero-input response, eigenvalues and stability, the transfer function of a state equation, the specifications of a second-order system, controllability and observability, pole placement by state feedback, the gains of an integral servo system, the gain of an observer, the poles of the loop with an observer, the LQR of a first-order system, discretization with a zero-order hold, the stability of a discrete-time system, deadbeat control, the relative gain array. Each number gives the same problem every time (a seeded generator). Check marks each answer, Show the answer gives the values, the steps of the solution are shown one at a time with the numbers of the problem, and Try it in the simulator puts the system of the problem in the settings.
 
 ## 6. Files and links
 

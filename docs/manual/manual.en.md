@@ -5,7 +5,7 @@
 Modern Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.19.1** (2026-12-17)
+**Version 1.20.0** (2026-12-17)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -106,7 +106,7 @@ The header has the name, the choice of the language (日本語, English) and the
 |---|---|
 | **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Name and task of the scenario** (chapter 9), **Reset to defaults** (puts every setting back to its first value), **Export results** (the time response, eigenvalues and poles and matrices in files; chapter 9) |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation, design specifications) (3.2) |
-| **Exercises** | a menu: chooses a kind of **Design task** (four), a kind of **Self-check exercise** (seven) or **None (no exercise)**; a design task sets its plant and conditions (the control is removed) and shows the panel **Design task**; a self-check exercise shows the panel **Self-check exercise** (Chapter 8) |
+| **Exercises** | a menu: chooses a kind of **Design task** (four), a kind of **Self-check exercise** (fifteen) or **None (no exercise)**; a design task sets its plant and conditions (the control is removed) and shows the panel **Design task**; a self-check exercise shows the panel **Self-check exercise** (Chapter 8) |
 | **Analysis and design** | chooses the panels of analysis and design: **Stability (poles)**, **Modes (eigenmodes)**, **Frequency response (Bode plot)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Pole locus as a parameter changes**, **Dominant poles (second-order approximation)**, **Parameter sweep** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
 | **Plots to show** | chooses the other panels shown (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones; a design task chosen in **Exercises** shows **Design task** too |
 | **View settings** | a menu: the arrangements **1 column**, **2 columns** and **Side by side**, and **Reset the layout** (puts the arrangement and the sizes of the panels and the width of the settings back as they were at first) (3.4) |
@@ -409,13 +409,21 @@ Choose a kind under **Self-check exercise** in **Exercises**: the panel **Self-c
 
 | Kind | Problem | Answers |
 | --- | --- | --- |
+| Linearization about an equilibrium | ẍ + cẋ + a sin x = bu and an equilibrium (x = 0 or π) | a₂₁, a₂₂ of A and b₂ of B of the linearized system |
+| The matrix exponential and the zero-input response | a 2 × 2 A, x(0), a time t | x₁(t), x₂(t) of x(t) = e^(At)x(0) |
 | Eigenvalues and stability | a 2 × 2 A | the eigenvalues (separated by commas, in any order), asymptotically stable or not (1/0) |
 | Transfer function of a state equation | A, B, C | b₁, b₀, a₁, a₀ of G(s) = (b₁s + b₀)/(s² + a₁s + a₀) |
+| Specifications of a second-order system | ζ, ωₙ | the overshoot M_p (%), the peak time t_p, the settling time t_s ≈ 4/(ζωₙ) |
 | Controllability and observability | A, B, C | the ranks of [B AB] and [C; CA] |
 | Pole placement by state feedback | A, B = (0 1)ᵀ, the poles wanted | K = (k₁ k₂) |
+| Gains of an integral servo system | ẋ = ax + bu, y = x, the poles wanted | k, k_I of u = −kx + k_I z |
 | Gain of an observer | A, C = (1 0), the poles wanted | L = (l₁, l₂)ᵀ |
+| Poles of the loop with an observer | A, B, C, K, L | the poles of the whole loop (four) |
 | LQR of a first-order system | ẋ = ax + bu, q, r | the solution P of the Riccati equation, the gain K, the pole of the closed loop |
 | Discretization with a zero-order hold | ẋ = ax + bu, T | a_d, b_d |
+| Stability of a discrete-time system | a 2 × 2 A, T | the eigenvalues of A_d = e^(AT), asymptotically stable or not (1/0) |
+| Deadbeat control | ẋ₁ = x₂, ẋ₂ = bu, T | K = (k₁ k₂) that puts both poles at 0 |
+| Relative gain array | a DC gain matrix G(0) | λ₁₁, λ₁₂, the pairing with less interaction (1/2) |
 
 1. The number gives the problem, the same number always the same one (small whole numbers, to solve by hand). Change it in **Number**, or press **New problem** for a number at random.
 2. Enter the answers and press **Check**: each answer gets ✓ or ✗, and the number right is shown (an answer with decimals is right within 1 %).

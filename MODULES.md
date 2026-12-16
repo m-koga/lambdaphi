@@ -19,7 +19,7 @@ flowchart TD
   page["page 420–989"]
   startup["start-up 990–999"]
   model -->|4| basics
-  computing -->|35| basics
+  computing -->|36| basics
   computing -->|63| model
   pagebasics -->|7| basics
   pagebasics -->|3| model
@@ -39,7 +39,7 @@ flowchart TD
 | `010-changelog.ts` | Change log: one entry per version, the newest first |  | 1 | 118 482 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 425 460 |
 | `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 29 files |
-| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 19 | 34 files |
+| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 19 | 35 files |
 | `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 5 | 16 files |
 | `045-format.ts` | The format of numbers on the page and in the exported text |  | 3 | 19 files |
 | `046-tex.ts` | The TeX of numbers, matrices and polynomials | 030 045 | 4 | 430 |
@@ -91,8 +91,9 @@ flowchart TD
 | `119-frequency.ts` | The frequency response: the Bode plot and the stability margins | 030 059 060 097 098 102 | 7 | 415 |
 | `120-block-diagram.ts` | The block diagram of the whole system | 020 059 060 | 3 | 434 |
 | `121-layout-under.ts` | Panels under the settings panel (as in SigmaOmega) | 057 115 | 3 | 490 |
-| `125-quiz.ts` | Self-check exercises: the problems, their answers, the checking and the system to try | 030 040 056 057 058 060 | 15 | 126 431 |
-| `126-quiz-steps.ts` | Self-check exercises: the steps of the solution, with the numbers of the problem | 030 045 056 125 | 1 | 431 |
+| `124-quiz-formulas.ts` | Self-check exercises: the formulas of the hand solutions | 030 | 15 | 125 126 |
+| `125-quiz.ts` | Self-check exercises: the problems, their answers, the checking and the system to try | 030 040 056 057 058 060 124 | 8 | 126 431 |
+| `126-quiz-steps.ts` | Self-check exercises: the steps of the solution, with the numbers of the problem | 030 045 056 124 125 | 1 | 431 |
 
 ## page basics (400–419, the page)
 

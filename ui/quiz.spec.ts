@@ -89,10 +89,59 @@ test('Try it in the simulator: the problem in the settings, the panel with the a
 
 test('every kind of exercise is answered right with its true values', async ({ page }) => {
   await open(page, '', 'one');
-  for (const kind of ['eig', 'tf', 'co', 'place', 'observer', 'lqr', 'c2d']) {
+  for (const kind of [
+    'lin',
+    'expm',
+    'eig',
+    'tf',
+    'spec2',
+    'co',
+    'place',
+    'servo',
+    'observer',
+    'sep',
+    'lqr',
+    'c2d',
+    'dstab',
+    'deadbeat',
+    'rga',
+  ]) {
     await chooseQuiz(page, kind);
     for (const [i, v] of (await answers(page)).entries()) await page.fill(`#quizIn${i}`, v);
     await page.click('#quizCheck');
     await expect(page.locator('#quizOut'), kind).toContainText('すべて正解');
   }
+});
+
+test('the new kinds: their data, their steps to the end, and the problem in the simulator with its panel', async ({
+  page,
+}) => {
+  await open(page, '', 'one');
+  const panels: Record<string, string> = {
+    lin: '#sysPanel',
+    expm: '#timePanel',
+    spec2: '#tfPanel',
+    servo: '#fbPanel',
+    sep: '#eigPanel',
+    dstab: '#dtPanel',
+    deadbeat: '#fbPanel',
+    rga: '#tfPanel',
+  };
+  for (const [kind, panel] of Object.entries(panels)) {
+    await chooseQuiz(page, kind);
+    await expect(page.locator('#quizData'), kind).not.toBeEmpty();
+    while (await page.locator('#quizStepsBtn').isEnabled()) await page.click('#quizStepsBtn');
+    expect(await page.locator('#quizSteps li').count(), kind).toBeGreaterThanOrEqual(3);
+    await expect(page.locator('#quizSteps'), kind).not.toContainText('{');
+    await page.click('#quizUse');
+    await expect(page.locator(panel), kind).toBeVisible();
+    await expect(page.locator('.err:visible'), kind).toHaveCount(0);
+  }
+  // the statement in words: no coefficient 1 written, the equilibrium named
+  await chooseQuiz(page, 'lin');
+  await expect(page.locator('#quizData')).toContainText('平衡点 x =');
+  await expect(page.locator('#quizData')).not.toContainText(' 1 sin');
+  // the gains of the loop with an observer are part of the data
+  await chooseQuiz(page, 'sep');
+  await expect(page.locator('#quizData .tex')).toHaveCount(5);
 });

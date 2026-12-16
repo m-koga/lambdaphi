@@ -30,18 +30,37 @@ const kind = () => S.quiz.kind as Kind,
 // a number of the problem, with the minus sign
 const num = (x: number) => fmt(x).replace('-', '−');
 
-// the data of the problem: its matrices (a first-order system as ẋ = ax + bu), the poles wanted, the weights, T
+// the data of the problem: a statement in words, its matrices (a first-order system as ẋ = ax + bu), the gains given,
+// the DC gain matrix, the initial state and time, the poles wanted, the weights, T
 function dataHtml(): string {
   const p = problem(),
     one = p.A.length === 1,
+    shown = p.shown ?? ['A', 'B', 'C'],
     mats: [string, Mat | undefined][] = [
       ['A', p.A],
       ['B', p.B],
       ['C', p.C],
     ];
-  const parts = one
-    ? [`ẋ = ax + bu: a = ${num(p.A[0][0])}, b = ${num(p.B![0][0])}`]
-    : mats.filter(([, M]) => M).map(([n, M]) => matHtml(n, M!));
+  const parts = p.eq
+    ? [
+        esc(
+          T(
+            p.eq.t,
+            Object.fromEntries(Object.entries(p.eq.v).map(([k, v]) => [k, typeof v === 'number' ? num(v) : v])),
+          ),
+        ),
+      ]
+    : [];
+  if (shown.length)
+    parts.push(
+      ...(one
+        ? [`ẋ = ax + bu: a = ${num(p.A[0][0])}, b = ${num(p.B![0][0])}`]
+        : mats.filter(([n, M]) => M && shown.includes(n as 'A')).map(([n, M]) => matHtml(n, M!))),
+    );
+  if (p.K) parts.push(matHtml('K', p.K));
+  if (p.L) parts.push(matHtml('L', p.L));
+  if (p.G0) parts.push(matHtml('G(0)', p.G0));
+  if (p.x0) parts.push(`x(0) = (${p.x0.map(num).join(', ')})ᵀ, t = ${num(p.t!)}`);
   if (p.poles) parts.push(esc(T('The poles wanted: {p}', { p: p.poles.map(num).join(', ') })));
   if (p.q !== undefined) parts.push(`q = ${num(p.q)}, r = ${num(p.r!)}`);
   if (p.T !== undefined) parts.push(`T = ${num(p.T)} s`);
@@ -66,7 +85,7 @@ function renderSteps() {
     .slice(0, stepN)
     .map(
       s =>
-        `<li>${esc(T(s.t, s.v))}${(s.mats ?? []).map(m => `<div class="quiz-mat">${matHtml(m.name, m.M)}</div>`).join('')}</li>`,
+        `<li>${esc(T(s.t, s.v))}${(s.mats ?? []).map(m => `<div class="quiz-mat">${matHtml(m.name, m.M, m.tex)}</div>`).join('')}</li>`,
     )
     .join('');
   $('quizStepsBtn').textContent = stepN === 0 ? T('Show the steps') : T('Next step');

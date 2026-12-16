@@ -1546,5 +1546,203 @@
   },
   "Show the change log": {
     "ja": "更新履歴を表示"
+  },
+  "Linearization about an equilibrium": {
+    "ja": "平衡点のまわりの線形化"
+  },
+  "The matrix exponential and the zero-input response": {
+    "ja": "行列指数関数と零入力応答"
+  },
+  "Specifications of a second-order system": {
+    "ja": "2 次系の応答の仕様"
+  },
+  "Gains of an integral servo system": {
+    "ja": "積分型サーボ系のゲイン"
+  },
+  "Poles of the loop with an observer": {
+    "ja": "オブザーバを使う閉ループの極"
+  },
+  "Stability of a discrete-time system": {
+    "ja": "離散時間系の安定性"
+  },
+  "Deadbeat control": {
+    "ja": "有限整定制御"
+  },
+  "Relative gain array": {
+    "ja": "相対ゲイン行列"
+  },
+  "ẍ + {c}ẋ + {a} sin x = {b}u, about the equilibrium x = {xb}, ẋ = 0, u = 0, with x₁ = x and x₂ = ẋ.": {
+    "ja": "ẍ + {c}ẋ + {a} sin x = {b}u を，平衡点 x = {xb}，ẋ = 0，u = 0 のまわりで考える．x₁ = x，x₂ = ẋ とする．"
+  },
+  "Linearize the system about the equilibrium: find the entries a₂₁ and a₂₂ of A and b₂ of B of ẋ = Ax + Bu.": {
+    "ja": "系を平衡点のまわりで線形化し，ẋ = Ax + Bu の A の要素 a₂₁，a₂₂ と B の要素 b₂ を求めよ．"
+  },
+  "a₂₁": {
+    "ja": "a₂₁"
+  },
+  "a₂₂": {
+    "ja": "a₂₂"
+  },
+  "b₂": {
+    "ja": "b₂"
+  },
+  "x₁(t)": {
+    "ja": "x₁(t)"
+  },
+  "x₂(t)": {
+    "ja": "x₂(t)"
+  },
+  "G(s) = ωₙ²/(s² + 2ζωₙs + ωₙ²) with ζ = {z} and ωₙ = {wn}.": {
+    "ja": "G(s) = ωₙ²/(s² + 2ζωₙs + ωₙ²)，ζ = {z}，ωₙ = {wn}．"
+  },
+  "Find the overshoot M_p (%), the peak time t_p and the settling time t_s ≈ 4/(ζωₙ) of the step response by the formulas of the second-order system.": {
+    "ja": "ステップ応答の行き過ぎ量 M_p（%），行き過ぎ時間 t_p，整定時間 t_s ≈ 4/(ζωₙ) を 2 次系の公式で求めよ．"
+  },
+  "Overshoot M_p (%)": {
+    "ja": "行き過ぎ量 M_p（%）"
+  },
+  "Peak time t_p (s)": {
+    "ja": "行き過ぎ時間 t_p（s）"
+  },
+  "Settling time t_s (s)": {
+    "ja": "整定時間 t_s（s）"
+  },
+  "For the integral servo system u = −kx + k_I z, ż = r − y (y = x), find the gains k and k_I that give the closed loop the poles wanted.": {
+    "ja": "積分型サーボ系 u = −kx + k_I z，ż = r − y（y = x）で，閉ループの極を指定の極にするゲイン k と k_I を求めよ．"
+  },
+  "k": {
+    "ja": "k"
+  },
+  "k_I": {
+    "ja": "k_I"
+  },
+  "The state feedback u = −Kx̂ uses the estimate x̂ of the full-order observer with the gain L. Find the poles of the whole closed loop.": {
+    "ja": "状態フィードバック u = −Kx̂ に，ゲイン L の同一次元オブザーバの推定値 x̂ を使う．閉ループ全体の極を求めよ．"
+  },
+  "Poles (separated by commas)": {
+    "ja": "極（コンマで区切る）"
+  },
+  "Eigenvalues of A_d (separated by commas)": {
+    "ja": "A_d の固有値（コンマで区切る）"
+  },
+  "Sampled with a zero-order hold and the period T, find the gain K = (k₁ k₂) of u[k] = −Kx[k] that puts both poles of A_d − B_dK at 0 (deadbeat control).": {
+    "ja": "零次ホールドと周期 T でサンプリングするとき，A_d − B_dK の極を両方 0 にする u[k] = −Kx[k] のゲイン K = (k₁ k₂) を求めよ（有限整定制御）．"
+  },
+  "Find the elements λ₁₁ and λ₁₂ of the relative gain array Λ of the DC gain matrix G(0), and the pairing with less interaction (1: u₁ to y₁ and u₂ to y₂; 2: u₁ to y₂ and u₂ to y₁).": {
+    "ja": "直流ゲイン行列 G(0) の相対ゲイン行列 Λ の要素 λ₁₁，λ₁₂ を求め，干渉の小さい組み合わせを答えよ（1：u₁ と y₁，u₂ と y₂．2：u₁ と y₂，u₂ と y₁）．"
+  },
+  "λ₁₁": {
+    "ja": "λ₁₁"
+  },
+  "λ₁₂": {
+    "ja": "λ₁₂"
+  },
+  "Pairing (1 or 2)": {
+    "ja": "組み合わせ（1 または 2）"
+  },
+  "With x₁ = x and x₂ = ẋ: ẋ₁ = x₂, ẋ₂ = −{a} sin x₁ − {c}x₂ + {b}u.": {
+    "ja": "x₁ = x，x₂ = ẋ とすると ẋ₁ = x₂，ẋ₂ = −{a} sin x₁ − {c}x₂ + {b}u．"
+  },
+  "The derivative of −{a} sin x₁ by x₁ at x₁ = {xb} is −{a} cos {xb} = {a21}; the other terms are linear already.": {
+    "ja": "−{a} sin x₁ の x₁ = {xb} での x₁ による微分は −{a} cos {xb} = {a21}．ほかの項はもともと線形である．"
+  },
+  "So A and B are as below: a₂₁ = {a21}, a₂₂ = {a22}, b₂ = {b2}.": {
+    "ja": "よって A と B は下のとおりで，a₂₁ = {a21}，a₂₂ = {a22}，b₂ = {b2}．"
+  },
+  "About x = 0 (hanging down) both eigenvalues of A have negative real parts: the equilibrium is stable.": {
+    "ja": "x = 0（ぶら下がった位置）のまわりでは A の固有値の実部がどちらも負なので，平衡点は安定である．"
+  },
+  "About x = π (upright) det A = {det} < 0, so A has a positive eigenvalue: the equilibrium is unstable.": {
+    "ja": "x = π（倒立した位置）のまわりでは det A = {det} < 0 なので A は正の固有値をもち，平衡点は不安定である．"
+  },
+  "The eigenvalues of A are λ₁ = {l1}, λ₂ = {l2}; their eigenvectors v₁, v₂ are the columns of V, with V⁻¹ below.": {
+    "ja": "A の固有値は λ₁ = {l1}，λ₂ = {l2}．固有ベクトル v₁，v₂ を列とする V と V⁻¹ は下のとおり．"
+  },
+  "ω_d = ωₙ√(1 − ζ²) = {wd}.": {
+    "ja": "ω_d = ωₙ√(1 − ζ²) = {wd}．"
+  },
+  "M_p = e^(−πζ/√(1 − ζ²)) = {mp}, that is {mpp} %.": {
+    "ja": "M_p = e^(−πζ/√(1 − ζ²)) = {mp}，すなわち {mpp} %．"
+  },
+  "t_p = π/ω_d = {tp} s.": {
+    "ja": "t_p = π/ω_d = {tp} s．"
+  },
+  "t_s ≈ 4/(ζωₙ) = {ts} s (a guide: the simulator measures the settling time itself).": {
+    "ja": "t_s ≈ 4/(ζωₙ) = {ts} s（目安である．シミュレーターは整定時間を応答から測る）．"
+  },
+  "The closed loop: ẋ = ({a} − {b}k)x + {b}k_I z, ż = r − x. Its characteristic polynomial is s² − ({a} − {b}k)s + {b}k_I.": {
+    "ja": "閉ループは ẋ = ({a} − {b}k)x + {b}k_I z，ż = r − x．その特性多項式は s² − ({a} − {b}k)s + {b}k_I．"
+  },
+  "Comparing the coefficients: {b}k − {a} = {d1}, so k = {k}; {b}k_I = {d0}, so k_I = {kI}.": {
+    "ja": "係数を比べて，{b}k − {a} = {d1} より k = {k}，{b}k_I = {d0} より k_I = {kI}．"
+  },
+  "With the integrator, y follows a step of r with no steady-state error.": {
+    "ja": "積分器があるので，y はステップ状の r に定常偏差なく追従する．"
+  },
+  "By the separation theorem, the poles of the whole loop are those of A − BK together with those of A − LC.": {
+    "ja": "分離定理により，閉ループ全体の極は A − BK の極と A − LC の極を合わせたものである．"
+  },
+  "A − BK (below): det(sI − A + BK) = {poly} = 0, so its poles are {ps}.": {
+    "ja": "A − BK（下）は det(sI − A + BK) = {poly} = 0 より，極が {ps}．"
+  },
+  "A − LC (below): det(sI − A + LC) = {poly} = 0, so its poles are {ps}.": {
+    "ja": "A − LC（下）は det(sI − A + LC) = {poly} = 0 より，極が {ps}．"
+  },
+  "The poles of the whole loop: {ps}.": {
+    "ja": "閉ループ全体の極は {ps}．"
+  },
+  "The eigenvalues of A: {poly} = 0 gives λ = {ls}.": {
+    "ja": "A の固有値は {poly} = 0 より λ = {ls}．"
+  },
+  "Every eigenvalue is inside the unit circle (|z| < 1): the system is asymptotically stable.": {
+    "ja": "すべての固有値が単位円の内側（|z| < 1）にあるので，系は漸近安定である．"
+  },
+  "An eigenvalue is not inside the unit circle (|z| ≥ 1): the system is not asymptotically stable.": {
+    "ja": "単位円の内側にない固有値（|z| ≥ 1）があるので，系は漸近安定ではない．"
+  },
+  "Deadbeat control: A_d − B_dK must have the characteristic polynomial z², that is a trace and a determinant of 0.": {
+    "ja": "有限整定制御では A_d − B_dK の特性多項式を z² にする．すなわち，トレースと行列式を 0 にする．"
+  },
+  "tr(A_d − B_dK) = 2 − {al}k₁ − {be}k₂ = 0 and det(A_d − B_dK) = 1 + {al}k₁ − {be}k₂ = 0.": {
+    "ja": "tr(A_d − B_dK) = 2 − {al}k₁ − {be}k₂ = 0，det(A_d − B_dK) = 1 + {al}k₁ − {be}k₂ = 0．"
+  },
+  "Subtracting: 1 − 2·{al}k₁ = 0, so k₁ = {k1}; then k₂ = (1 + {al}k₁)/{be} = {k2}. The state reaches 0 in two samples.": {
+    "ja": "差をとると 1 − 2·{al}k₁ = 0 より k₁ = {k1}，続いて k₂ = (1 + {al}k₁)/{be} = {k2}．状態は 2 サンプルで 0 になる．"
+  },
+  "λ₁₁ = g₁₁g₂₂/(g₁₁g₂₂ − g₁₂g₂₁) = {num}/({num} − {off}) = {l11}.": {
+    "ja": "λ₁₁ = g₁₁g₂₂/(g₁₁g₂₂ − g₁₂g₂₁) = {num}/({num} − {off}) = {l11}．"
+  },
+  "Each row and each column of Λ sums to 1: λ₁₂ = 1 − λ₁₁ = {l12}, and Λ is as below.": {
+    "ja": "Λ の各行・各列の和は 1 なので λ₁₂ = 1 − λ₁₁ = {l12}．Λ は下のとおり．"
+  },
+  "λ₁₁ is the closer to 1: pair u₁ with y₁ and u₂ with y₂ (pairing 1).": {
+    "ja": "λ₁₁ のほうが 1 に近いので，u₁ と y₁，u₂ と y₂ を組み合わせる（組み合わせ 1）．"
+  },
+  "λ₁₂ is the closer to 1: pair u₁ with y₂ and u₂ with y₁ (pairing 2).": {
+    "ja": "λ₁₂ のほうが 1 に近いので，u₁ と y₂，u₂ と y₁ を組み合わせる（組み合わせ 2）．"
+  },
+  "With the sampling period T, find the eigenvalues of A_d = e^(AT) and whether the discrete-time system x[k+1] = A_d x[k] is asymptotically stable.": {
+    "ja": "サンプリング周期 T のとき，A_d = e^(AT) の固有値を求め，離散時間系 x[k+1] = A_d x[k] が漸近安定かどうかを答えよ．"
+  },
+  "Find the state x(t) = e^(At)x(0) of ẋ = Ax at the time t (zero input).": {
+    "ja": "ẋ = Ax の時刻 t の状態 x(t) = e^(At)x(0) を求めよ（零入力）．"
+  },
+  "At t = {t}: e^(λ₁t) = {e1}, e^(λ₂t) = {e2}.": {
+    "ja": "t = {t} では e^(λ₁t) = {e1}，e^(λ₂t) = {e2}．"
+  },
+  "λ with a negative real part gives |z| = e^(Re λ·T) < 1: the left half-plane goes into the unit circle.": {
+    "ja": "実部が負の λ では |z| = e^(Re λ·T) < 1 となる．左半平面は単位円の内側に写る．"
+  },
+  "A_d = e^(AT) and B_d = (∫₀ᵀ e^(Aτ)dτ)B are as below.": {
+    "ja": "A_d = e^(AT) と B_d = (∫₀ᵀ e^(Aτ)dτ)B は下のとおり．"
+  },
+  "e^(At) = V diag(e^(λ₁t), e^(λ₂t)) V⁻¹, and x(0) = c₁v₁ + c₂v₂ with (c₁, c₂) = V⁻¹x(0) = ({c1}, {c2}).": {
+    "ja": "e^(At) = V diag(e^(λ₁t), e^(λ₂t)) V⁻¹ であり，x(0) = c₁v₁ + c₂v₂，(c₁, c₂) = V⁻¹x(0) = ({c1}, {c2})．"
+  },
+  "The eigenvalues of A_d = e^(AT) are z = e^(λT): {zs}.": {
+    "ja": "A_d = e^(AT) の固有値は z = e^(λT) で，{zs}．"
+  },
+  "x(t) = c₁e^(λ₁t)v₁ + c₂e^(λ₂t)v₂ = ({x1}, {x2}).": {
+    "ja": "x(t) = c₁e^(λ₁t)v₁ + c₂e^(λ₂t)v₂ = ({x1}, {x2})．"
   }
 }
