@@ -4,7 +4,7 @@
 
 English | [日本語](ACCURACY.ja.md)
 
-LambdaPhi computes its results numerically, in double-precision floating point (about 16 significant digits), so they carry small errors. This document states how large those errors are, how this was found and where the limits lie, so that you can judge how far to trust a number on the screen. It describes version 1.12.7. Every table in [Results](#results) is printed by `npm run accuracy` (`scripts/accuracy.ts`, from the cases of `scripts/accuracy-cases.ts`), and `tests/accuracy.test.ts` checks the bounds below on every change.
+LambdaPhi computes its results numerically, in double-precision floating point (about 16 significant digits), so they carry small errors. This document states how large those errors are, how this was found and where the limits lie, so that you can judge how far to trust a number on the screen. It describes version 1.13.0. Every table in [Results](#results) is printed by `npm run accuracy` (`scripts/accuracy.ts`, from the cases of `scripts/accuracy-cases.ts`), and `tests/accuracy.test.ts` checks the bounds below on every change.
 
 ## Summary
 

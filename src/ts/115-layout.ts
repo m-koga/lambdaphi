@@ -25,6 +25,9 @@ export interface Layout {
   side: number;
   /** The settings panel folded into a narrow button (as in SigmaOmega) */
   folded: boolean;
+  /** The panels placed under the settings panel, at its width, in their order (121-layout-under.ts); each keeps its
+   *  place in the rows, where it goes back */
+  under: PanelId[];
 }
 
 /** The first layout: one panel in a row, but the phase plane and the eigenvalues side by side */
@@ -37,6 +40,7 @@ export function defaultLayout(): Layout {
     heights: {},
     side: 0,
     folded: false,
+    under: [],
   };
 }
 /** The share of a panel in the width of its row */
@@ -47,6 +51,7 @@ const copy = (l: Layout): Layout => ({
   heights: { ...l.heights },
   side: l.side,
   folded: l.folded,
+  under: [...l.under],
 });
 const isPanel = (x: unknown): x is PanelId => (PANEL_IDS as readonly unknown[]).includes(x);
 const within = (x: unknown, lim: { min: number; max: number }) =>
@@ -83,6 +88,7 @@ export function layoutOf(saved: unknown): Layout {
   }
   if (within(o.side, SIDE)) l.side = o.side as number;
   l.folded = o.folded === true;
+  if (Array.isArray(o.under)) l.under = o.under.filter((id, i, a): id is PanelId => isPanel(id) && a.indexOf(id) === i);
   return l;
 }
 
@@ -93,7 +99,8 @@ const placeOf = (l: Layout, id: PanelId) => {
 };
 /** Moves a panel into the row `row` before the panel at `at` (at the end when `at` is past it), or, with newRow, into a
  *  new row put before the row `row` (row = the number of rows: at the end); in another row it takes an equal share.
- *  A row that is full refuses the panel (the layout is returned unchanged); a row left empty is removed. */
+ *  A row that is full refuses the panel (the layout is returned unchanged); a row left empty is removed. A panel
+ *  under the settings panel comes back into the views. */
 export function movePanel(l: Layout, id: PanelId, to: { row: number; at?: number; newRow?: boolean }): Layout {
   const from = placeOf(l, id);
   if (from.row < 0 || to.row < 0 || to.row > l.rows.length) return l;
@@ -111,6 +118,7 @@ export function movePanel(l: Layout, id: PanelId, to: { row: number; at?: number
     marker.splice(Math.min(at, marker.length), 0, id);
   }
   n.rows = n.rows.filter(r => r.length);
+  n.under = n.under.filter(p => p !== id);
   return n;
 }
 /** Moves a panel one step (the arrow keys): left or right within its row; up or down into the row above or below (at
@@ -159,7 +167,8 @@ export function setHeight(l: Layout, id: PanelId, h: number | null): Layout {
   else n.heights[id] = Math.round(Math.min(Math.max(h, HEIGHT.min), HEIGHT.max));
   return n;
 }
-/** The presets of the menu View settings: one panel a row, two side by side, or all side by side (rows of MAX_IN_ROW) */
+/** The presets of the menu View settings (the page passes the panels shown in the views: those under the settings
+ *  panel stay there): one panel a row, two side by side, or all side by side (rows of MAX_IN_ROW) */
 export type Preset = '1' | '2' | 'row';
 /** The panels shown arranged by a preset, in the order they have now: the block diagram (when shown) alone at the
  *  top, then the others n by n with equal widths; the panels not shown after them, one a row. The heights are kept. */

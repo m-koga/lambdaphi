@@ -66,3 +66,46 @@ main.side-folded .side-open:hover {
   writing-mode: vertical-rl;
   letter-spacing: 0.15em;
 }
+
+/* the panels placed under the settings panel, at its width (121-layout-under.ts); hidden with the folded panel */
+.under-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+.under-settings:not(:has(> section:not([hidden]):not(.off))) {
+  display: none;
+}
+.under-settings > section {
+  min-width: 0;
+  overflow-x: auto;
+}
+/* the buttons ⇤ (in the views) and ⇥ (under the settings), left of × */
+.pside {
+  position: absolute;
+  top: 9px;
+  right: 28px;
+  z-index: 3;
+  border: 0;
+  background: none;
+  padding: 0 4px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: pointer;
+}
+.pside:hover:not(:disabled),
+.pside:focus-visible {
+  opacity: 1;
+  color: var(--accent);
+}
+.pside:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+.card.under .pside-in,
+.card:not(.under) .pside-out {
+  display: none;
+}

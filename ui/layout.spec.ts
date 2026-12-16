@@ -246,13 +246,14 @@ test('the smallest width of each panel: a border stops there, and a narrow windo
   await page.mouse.up();
   // the block diagram at its own smallest width (260 px), not narrower
   expect(Math.abs((await box(page, '#blockPanel')).width - 260)).toBeLessThan(3);
-  // and dragged far to the right: the time response at its smallest (220 px)
+  // and dragged far to the right: the time response at its smallest (220 px, widened by its title row, which keeps
+  // clear of the buttons ⇤ and ×: 232 px)
   const c = await box(page, '#blockPanel .wgrip');
   await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
   await page.mouse.down();
   await page.mouse.move(1399, c.y + c.height / 2, { steps: 8 });
   await page.mouse.up();
-  expect(Math.abs((await box(page, '#timePanel')).width - 220)).toBeLessThan(3);
+  expect(Math.abs((await box(page, '#timePanel')).width - 232)).toBeLessThan(3);
 });
 
 test('every panel has a height: the block diagram drawn taller, the state equation scrolled within its own', async ({
@@ -314,4 +315,46 @@ test('every panel has its view registered (411-panel-views.ts)', async ({ page }
   expect(await page.evaluate(() => (globalThis as unknown as { missingViews: () => string[] }).missingViews())).toEqual(
     [],
   );
+});
+
+test('a panel under the settings panel, as in SigmaOmega: ⇤ or a drag onto it, ⇥ or a drag back; the views keep one', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  await open(page, '', 'one');
+  const under = () => page.evaluate(() => [...document.querySelectorAll('#underSettings > section')].map(c => c.id));
+  // ⇤: under the settings, at their width; only ⇥ shown there
+  await page.click('#sysPanel .pside-in');
+  expect(await under()).toEqual(['sysPanel']);
+  const s = await box(page, '#settings');
+  const p = await box(page, '#sysPanel');
+  expect(Math.abs(p.width - s.width)).toBeLessThan(2);
+  expect(p.y).toBeGreaterThan(s.y + s.height);
+  await expect(page.locator('#sysPanel .pside-in')).toBeHidden();
+  await expect(page.locator('#sysPanel .pside-out')).toBeVisible();
+  // dragging ⠿ of the time response onto the settings: under it, before the state equation
+  await drag(page, '#timePanel .grip', s.x + 100, s.y + s.height / 2);
+  expect(await under()).toEqual(['timePanel', 'sysPanel']);
+  // the time response drawn at the width of the settings
+  expect((await box(page, '#timePanel canvas.plot')).width).toBeLessThan(s.width);
+  // the block diagram is the last panel in the views: it cannot leave them
+  await expect(page.locator('#blockPanel .pside-in')).toBeDisabled();
+  // the arrow keys order them; kept after a reload
+  await page.focus('#timePanel .grip');
+  await page.keyboard.press('ArrowDown');
+  expect(await under()).toEqual(['sysPanel', 'timePanel']);
+  await page.reload();
+  expect(await under()).toEqual(['sysPanel', 'timePanel']);
+  // hidden with the folded settings panel
+  await page.click('#sideHide');
+  await expect(page.locator('#sysPanel')).toBeHidden();
+  await page.click('#sideOpen');
+  // ⇥: back to its place in the views; a drag into the views too
+  await page.click('#sysPanel .pside-out');
+  expect(await under()).toEqual(['timePanel']);
+  expect(await rows(page)).toContain('sysPanel');
+  const v = await box(page, '#blockPanel');
+  await drag(page, '#timePanel .grip', v.x + v.width / 2, v.y + v.height + 6);
+  expect(await under()).toEqual([]);
+  await expect(page.locator('#underSettings')).toBeHidden();
 });

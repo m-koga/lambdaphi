@@ -4,7 +4,7 @@
 
 English | [日本語](SPEC.ja.md)
 
-LambdaPhi (State-Space Control Simulator) is teaching software for modern (state-space) control that runs entirely in the browser. When you enter a state equation, or choose an example system, and a controller, the time response, the eigenvalues and the analyses are computed and drawn again at once. It is the sister app of SigmaOmega (classical control) and is built on the same principles. This document describes version 1.12.7 (16 December 2026).
+LambdaPhi (State-Space Control Simulator) is teaching software for modern (state-space) control that runs entirely in the browser. When you enter a state equation, or choose an example system, and a controller, the time response, the eigenvalues and the analyses are computed and drawn again at once. It is the sister app of SigmaOmega (classical control) and is built on the same principles. This document describes version 1.13.0 (16 December 2026).
 
 ## 1. Overview
 
@@ -46,7 +46,7 @@ The settings panel shows one section at a time, chosen in System setup (or in th
 
 ### 2.3 Panels
 
-The panels are in rows of up to four side by side. Each has ⠿ at its top left (drag to move it into another row or a new row; with the arrow keys, one step), a × at its top right (close it), a bottom edge (the height of its drawing or body) and a border with its neighbour (the share of their widths). Each panel has a smallest width of its own; a row that does not fit the window at those widths is shown one panel above the other. The first layout has the block diagram at the top, then one panel a row, with the phase plane and the eigenvalues side by side; at first only the block diagram, the time response and the state equation are shown. The panels shown are part of the settings (kept in files and links); the layout is kept in the browser.
+The panels are in rows of up to four side by side. Each has ⠿ at its top left (drag to move it into another row or a new row; with the arrow keys, one step), a × at its top right (close it), a bottom edge (the height of its drawing or body) and a border with its neighbour (the share of their widths). As in SigmaOmega, ⇤ beside × (or dragging ⠿ onto the settings panel) places a panel under the settings panel, at its width; there ⇥ (or dragging it into the views) returns it to its place in the rows, and the arrow keys order the panels there. The views always keep one panel, and the panels under the settings panel are hidden while it is folded. Each panel has a smallest width of its own; a row that does not fit the window at those widths is shown one panel above the other. The first layout has the block diagram at the top, then one panel a row, with the phase plane and the eigenvalues side by side; at first only the block diagram, the time response and the state equation are shown. The panels shown are part of the settings (kept in files and links); the layout is kept in the browser.
 
 Every plot can be zoomed by the wheel (Shift: horizontally, Alt: vertically; a plane keeps its scale), moved by a drag, and shown whole by a double-click; the range zoomed is kept until the whole plot is shown again. With the pointer on a plot, the buttons ＋, −, Fit (marked while the plot is zoomed) and PNG appear at its top right; near a point of a curve or a mark, a tooltip gives its values and the name of its curve.
 
@@ -180,7 +180,7 @@ The numerical accuracy of these methods is in [ACCURACY.md](ACCURACY.md) (`npm r
 
 ## 11. Development and quality assurance
 
-The source is TypeScript in `src/ts` (84 files, about 12,700 lines), bundled by esbuild into `index.html` (`npm run build`). The number of a file says its layer; a file imports only files with a lower number, and the files below 400 (the computing layers) do not touch the page; a file has at most 600 lines, a function at most 80, at most 14 imports and 16 exports, every export is used elsewhere, and only `110-settings-changes.ts` and `112-settings-actions.ts` change the settings (`tests/modules.test.ts`; `MODULES.md` from `npm run docs`). `npm run core` builds the computing layers as `LambdaPhiCore` for the textbook.
+The source is TypeScript in `src/ts` (85 files, about 12,900 lines), bundled by esbuild into `index.html` (`npm run build`). The number of a file says its layer; a file imports only files with a lower number, and the files below 400 (the computing layers) do not touch the page; a file has at most 600 lines, a function at most 80, at most 14 imports and 16 exports, every export is used elsewhere, and only `110-settings-changes.ts` and `112-settings-actions.ts` change the settings (`tests/modules.test.ts`; `MODULES.md` from `npm run docs`). `npm run core` builds the computing layers as `LambdaPhiCore` for the textbook.
 
 ### 11.1 Source layout
 

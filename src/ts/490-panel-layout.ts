@@ -5,7 +5,9 @@
    between two rows for a row of its own; or the arrow keys), the border between two panels side by side shares their
    widths, the bottom edge of a panel sets the height of its drawing (or of its body), and the right edge of the settings their width
    (drag, the arrow keys; a double-click goes back to the first size; Esc stops a drag). Above the settings, as in
-   SigmaOmega, ≪ folds them into a narrow button (≫ shows them again) and ⇔ widens them. The layout (115-layout.ts) is
+   SigmaOmega, ≪ folds them into a narrow button (≫ shows them again) and ⇔ widens them. A panel is placed under the
+   settings, at their width, by ⇤ in its title or by dragging ⠿ onto them, and goes back by ⇥ or by dragging it into
+   the views (121-layout-under.ts); the views keep one panel. The layout (115-layout.ts) is
    kept in the browser, and "Reset the layout" brings back the first one. The handles themselves: 488-panel-handles.ts;
    the menus that choose the panels shown: 492-panel-menus.ts. */
 import { minWidth, PANEL_IDS, type PanelId } from './057-panels.ts';
@@ -26,6 +28,7 @@ import {
   wideSide,
   weightOf,
 } from './115-layout.ts';
+import { canLeaveViews, moveUnder, stepUnder } from './121-layout-under.ts';
 import { $ } from './400-dom.ts';
 import { initCards } from './424-settings-cards.ts';
 import { dragFrom, handleEl, onArrows, smallest } from './488-panel-handles.ts';
@@ -59,7 +62,9 @@ const panelEl = (id: PanelId) => $(id),
   // of text and tables, its body (scrolled when shorter than its content)
   drawingOf = (id: PanelId) => panelEl(id).querySelector<HTMLElement>('canvas.plot, canvas.scene, .diagram, .pbody'),
   // a panel on the page: shown in the menu Plots to show, and used by the settings
-  isShown = (el: HTMLElement) => !el.hidden && !el.classList.contains('off');
+  isShown = (el: HTMLElement) => !el.hidden && !el.classList.contains('off'),
+  // the panels on the page (in the views or under the settings)
+  visible = () => PANEL_IDS.filter(id => isShown(panelEl(id)));
 
 // the sizes of the layout written into the page: the share of each panel in its row, the height of its drawing, the
 // width of the settings
@@ -69,7 +74,8 @@ function applySizes() {
       h = layout.heights[id];
     // a basis in proportion to the share makes the widths those shares of the row, paddings included (as the
     // columns of a grid), whether the row grows or shrinks
-    el.style.flex = `${weightOf(layout, id)} 1 ${300 * weightOf(layout, id)}px`;
+    // (under the settings, at their width: no share)
+    el.style.flex = layout.under.includes(id) ? '' : `${weightOf(layout, id)} 1 ${300 * weightOf(layout, id)}px`;
     // its smallest width (or its content's, if wider: 020-layout.css)
     el.style.setProperty('--minw', `${minWidth(id)}px`);
     if (h) el.style.setProperty('--ph', `${h}px`);
@@ -80,7 +86,18 @@ function applySizes() {
   else mainEl().style.removeProperty('--side');
   mainEl().classList.toggle('side-folded', layout.folded);
   $('sideWide').setAttribute('aria-pressed', String(!!layout.side && layout.side >= wideNow() - 1));
+  markUnder();
   fitRows();
+}
+// the panels under the settings marked (which of the buttons ⇤ ⇥ shows), and ⇤ disabled when the panel is the last
+// one in the views
+function markUnder() {
+  const shown = visible();
+  for (const id of PANEL_IDS) {
+    panelEl(id).classList.toggle('under', layout.under.includes(id));
+    const b = panelEl(id).querySelector<HTMLButtonElement>('.pside-in');
+    if (b) b.disabled = !canLeaveViews(layout, id, shown);
+  }
 }
 // the panels of a row side by side when their smallest widths fit in the width of the views, else one above the other
 // (the class stack); true when a row changed
@@ -100,23 +117,31 @@ function fitRows() {
 // the rows fitted again when the panels shown change (a panel the settings use or not) or the window changes; the
 // views drawn again at their new sizes
 function watchRows() {
-  new MutationObserver(records => {
-    if (records.some(r => (r.target as HTMLElement).tagName === 'SECTION') && fitRows()) redraw();
-  }).observe(viewsEl(), { subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+  const watch = new MutationObserver(records => {
+    if (!records.some(r => (r.target as HTMLElement).tagName === 'SECTION')) return;
+    markUnder();
+    if (fitRows()) redraw();
+  });
+  for (const el of [viewsEl(), $('underSettings')])
+    watch.observe(el, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  for (const id of PANEL_IDS) watch.observe(panelEl(id), { attributes: true, attributeFilter: ['class'] });
   addEventListener('resize', () => fitRows());
 }
 // the width of the widened settings at the size of the window now
 const wideNow = () => wideSide(window.innerWidth, VIEWS_MIN);
-// the layout written into the page: the rows, each a flex box of its panels
+// the layout written into the page: the rows, each a flex box of its panels, and the panels under the settings
 function apply() {
+  // (taken before the rows are written: a panel out of the page is not found by its id)
+  const under = layout.under.map(panelEl);
   viewsEl().replaceChildren(
     ...layout.rows.map(r => {
       const row = document.createElement('div');
       row.className = 'prow';
-      row.append(...r.map(panelEl));
+      row.append(...r.filter(id => !layout.under.includes(id)).map(panelEl));
       return row;
     }),
   );
+  $('underSettings').replaceChildren(...under);
   applySizes();
 }
 // a new layout: written into the page, kept, and the views drawn again at their new sizes
@@ -192,6 +217,36 @@ function showMark(to: ReturnType<typeof dropAt>) {
   });
 }
 const hideMark = () => mark?.remove();
+// where under the settings a panel dragged to (x, y) goes: before the index-th panel shown there (others than it);
+// null outside the settings, when they are folded, or when the panel is the last one in the views
+function dropUnder(id: PanelId, x: number, y: number): number | null {
+  const r = $('settings').getBoundingClientRect();
+  if (layout.folded || x < r.left || x > r.right || !canLeaveViews(layout, id, visible())) return null;
+  return underShown(id).filter(c => {
+    const cr = c.getBoundingClientRect();
+    return cr.top + cr.height / 2 < y;
+  }).length;
+}
+// the panels shown under the settings, but the one moved
+const underShown = (id: PanelId) =>
+  ([...$('underSettings').children] as HTMLElement[]).filter(c => isShown(c) && c.id !== id);
+// the mark of the place under the settings: a line above the index-th panel there, or below the last (or the settings)
+function showUnderMark(id: PanelId, index: number) {
+  mark ??= Object.assign(document.createElement('div'), { className: 'dropmark' });
+  if (!mark.isConnected) document.body.append(mark);
+  const on = underShown(id),
+    s = $('settings').getBoundingClientRect(),
+    y =
+      index < on.length
+        ? on[index].getBoundingClientRect().top - 7
+        : (on.at(-1) ?? $('settings')).getBoundingClientRect().bottom + 7;
+  Object.assign(mark.style, {
+    left: `${s.left + scrollX}px`,
+    top: `${y - 2 + scrollY}px`,
+    width: `${s.width}px`,
+    height: '4px',
+  });
+}
 
 // the handle ⠿ of a panel: dragged to its new place, or moved a step with the arrow keys
 function addMover(id: PanelId) {
@@ -199,25 +254,56 @@ function addMover(id: PanelId) {
   // last in the panel (placed at its top left by the style), so that its title stays its first child
   panelEl(id).append(grip);
   dragLayout(grip, () => {
-    let to: ReturnType<typeof dropAt> | null = null;
+    // the place in the views, or (under) the place under the settings
+    let to: ReturnType<typeof dropAt> | null = null,
+      under: number | null = null;
     panelEl(id).classList.add('moving');
     return {
       move(_dx, _dy, e) {
         // near the top or bottom of the window: the page scrolled, to reach the panels above or below
         if (e.clientY < 40) scrollBy(0, -24);
         else if (e.clientY > innerHeight - 40) scrollBy(0, 24);
-        to = dropAt(e.clientX, e.clientY);
-        showMark(to);
+        under = dropUnder(id, e.clientX, e.clientY);
+        to = under === null ? dropAt(e.clientX, e.clientY) : null;
+        if (under === null) showMark(to!);
+        else showUnderMark(id, under);
       },
       end() {
         hideMark();
         panelEl(id).classList.remove('moving');
-        if (to) commit(movePanel(layout, id, to), true);
+        if (under !== null) commit(moveUnder(layout, id, under, visible()), true);
+        else if (to) commit(movePanel(layout, id, to), true);
       },
     };
   });
   grip.addEventListener('lostpointercapture', () => panelEl(id).classList.remove('moving'));
-  onArrows(grip, dir => commit(stepPanel(layout, id, dir), true));
+  // under the settings, up and down among the panels there; in the views, in the rows
+  onArrows(grip, dir => {
+    if (!layout.under.includes(id)) commit(stepPanel(layout, id, dir), true);
+    else if (dir === 'up' || dir === 'down') commit(stepUnder(layout, id, dir, visible()), true);
+  });
+}
+// T: the names of the buttons that place a panel under the settings and back
+const UNDER = { in: 'Place under the settings panel', out: 'Return to the views' };
+// the buttons ⇤ (in the views: the panel under the settings, which are unfolded) and ⇥ (under them: back to the views)
+function addUnderButtons(id: PanelId) {
+  for (const [cls, sign, title, index] of [
+    ['pside-in', '\u21E4', UNDER.in, Infinity],
+    ['pside-out', '\u21E5', UNDER.out, null],
+  ] as const) {
+    const b = Object.assign(document.createElement('button'), {
+      type: 'button',
+      className: `pside ${cls}`,
+      textContent: sign,
+    });
+    b.dataset.i18nTitle = title;
+    b.addEventListener('click', () => {
+      if (index !== null) layout = setFolded(layout, false);
+      commit(moveUnder(layout, id, index, visible()), true);
+      if (index !== null) panelEl(id).scrollIntoView({ block: 'nearest' });
+    });
+    panelEl(id).append(b);
+  }
 }
 // the bottom edge of a panel: the height of its drawing (or of its body)
 function addHeight(id: PanelId) {
@@ -340,6 +426,7 @@ export function initLayout(draw: () => void) {
   layout = load();
   for (const id of PANEL_IDS) {
     addMover(id);
+    addUnderButtons(id);
     addHeight(id);
     addBorder(id);
   }
@@ -352,6 +439,15 @@ export function initLayout(draw: () => void) {
   $('resetLayout').addEventListener('click', () => commit(defaultLayout(), true));
   // the presets of the menu View settings: the panels shown one a row, two side by side, or all side by side
   for (const b of document.querySelectorAll<HTMLElement>('#viewMenuList [data-preset]'))
-    b.addEventListener('click', () => commit(presetLayout(layout, b.dataset.preset as Preset, S.panels), true));
+    b.addEventListener('click', () =>
+      commit(
+        presetLayout(
+          layout,
+          b.dataset.preset as Preset,
+          S.panels.filter(id => !layout.under.includes(id)),
+        ),
+        true,
+      ),
+    );
   initPhoneBar(draw, () => commit(setFolded(layout, false)));
 }

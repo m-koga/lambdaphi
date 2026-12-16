@@ -1519,5 +1519,11 @@
   },
   "Hide this panel": {
     "ja": "この区画を閉じる"
+  },
+  "Place under the settings panel": {
+    "ja": "設定パネルの下に置く"
+  },
+  "Return to the views": {
+    "ja": "図の区画に戻す"
   }
 }

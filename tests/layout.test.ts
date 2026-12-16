@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 // The layout of the panels (115-layout.ts): the first layout, a saved layout read back, moving a panel (to a row, to a
-// new row, one step with the arrow keys), the widths in a row, the heights, the width of the settings and its folding
+// new row, one step with the arrow keys), the widths in a row, the heights, the width of the settings and its folding,
+// the panels under the settings panel (121-layout-under.ts)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PANEL_IDS, type PanelId } from '../src/ts/057-panels.ts';
@@ -22,6 +23,7 @@ import {
   weightOf,
   presetLayout,
 } from '../src/ts/115-layout.ts';
+import { canLeaveViews, moveUnder, stepUnder } from '../src/ts/121-layout-under.ts';
 
 const rowsOf = (l: { rows: string[][] }) => l.rows.map(r => r.join(' ')).join(' | ');
 // a layout of one panel a row (the eigenvalues beside the phase plane), to move the panels from
@@ -199,4 +201,30 @@ test('the presets: one panel a row, two side by side, all side by side; the bloc
     assert.deepEqual(l.weights, {});
     assert.ok(l.rows.slice(shown.length).every(r => r.length === 1 && !shown.includes(r[0])));
   }
+});
+
+test('panels under the settings panel: placed, ordered, stepped, back to their place; the views keep one; kept', () => {
+  const shown: PanelId[] = ['blockPanel', 'timePanel', 'sysPanel'];
+  const l = defaultLayout();
+  assert.deepEqual(l.under, []);
+  const a = moveUnder(l, 'sysPanel', Infinity, shown);
+  assert.deepEqual(a.under, ['sysPanel']);
+  assert.deepEqual(a.rows, l.rows, 'the panel keeps its place in the rows');
+  const b = moveUnder(a, 'timePanel', 0, shown);
+  assert.deepEqual(b.under, ['timePanel', 'sysPanel'], 'before the first shown there');
+  assert.equal(canLeaveViews(b, 'blockPanel', shown), false, 'the last panel in the views');
+  assert.equal(moveUnder(b, 'blockPanel', 0, shown), b, 'refused');
+  assert.equal(canLeaveViews(b, 'timePanel', shown), true, 'a panel already there');
+  assert.deepEqual(stepUnder(b, 'timePanel', 'down', shown).under, ['sysPanel', 'timePanel']);
+  assert.equal(stepUnder(b, 'timePanel', 'up', shown), b, 'already the first');
+  // back to the views: by ⇥, or by dragging it into a row
+  assert.deepEqual(moveUnder(b, 'timePanel', null, shown).under, ['sysPanel']);
+  assert.equal(moveUnder(l, 'timePanel', null, shown), l, 'not there: no change');
+  const row = b.rows.findIndex(r => r.includes('blockPanel'));
+  assert.deepEqual(movePanel(b, 'sysPanel', { row, newRow: true }).under, ['timePanel']);
+  // kept in a saved layout: known panels, each once
+  assert.deepEqual(layoutOf(JSON.parse(JSON.stringify(b))).under, ['timePanel', 'sysPanel']);
+  assert.deepEqual(layoutOf({ rows: [], under: ['sysPanel', 'nope', 'sysPanel', 3] }).under, ['sysPanel']);
+  assert.deepEqual(layoutOf({ rows: [], under: 'sysPanel' }).under, []);
+  assert.deepEqual(l.under, [], 'the functions return a new layout');
 });

@@ -20,13 +20,13 @@ flowchart TD
   startup["start-up 990–999"]
   model -->|4| basics
   computing -->|35| basics
-  computing -->|62| model
+  computing -->|63| model
   pagebasics -->|7| basics
   pagebasics -->|3| model
   pagebasics -->|4| computing
   page -->|51| basics
   page -->|46| model
-  page -->|61| computing
+  page -->|62| computing
   page -->|59| pagebasics
   startup -->|1| basics
   startup -->|2| pagebasics
@@ -52,7 +52,7 @@ flowchart TD
 | `054-spec-kinds.ts` | The kinds of design specifications |  | 6 | 060 109 110 422 |
 | `055-poly.ts` | Polynomials, and the realizations of a transfer function | 030 | 12 | 059 060 090 095 430 432 433 438 439 |
 | `056-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 3 | 060 112 125 126 431 436 |
-| `057-panels.ts` | The panels of the views: one table |  | 8 | 060 112 115 125 411 426 448 490 492 |
+| `057-panels.ts` | The panels of the views: one table |  | 8 | 060 112 115 121 125 411 426 448 490 492 |
 | `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 11 | 060 070 097 098 099 110 125 |
 | `059-kinds.ts` | The kinds of the settings and their names | 055 | 16 | 20 files |
 | `060-state.ts` | The settings S, and the system they define | 030 040 050 054 055 056 057 058 059 | 12 | 55 files |
@@ -84,12 +84,13 @@ flowchart TD
 | `112-settings-actions.ts` | The changes of a whole part of the settings: model, matrices, task, panels, reset | 030 040 050 056 057 059 060 110 | 8 | 420 421 422 427 431 436 446 450 492 |
 | `113-dominant.ts` | Dominant poles: the second-order approximation | 030 059 060 097 099 | 7 | 428 |
 | `114-locus.ts` | The locus of the poles as a parameter changes | 030 040 050 059 060 097 | 5 | 117 421 427 |
-| `115-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 16 | 490 |
+| `115-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 16 | 121 490 |
 | `116-modes.ts` | The decomposition of the free motion into modes | 030 060 097 102 | 5 | 423 |
 | `117-sweep.ts` | The sweep of a parameter: the settings run for several values | 030 060 070 100 102 109 114 | 5 | 421 |
 | `118-export.ts` | The results as files: the time response, the poles, the matrices | 010 030 040 060 102 | 4 | 448 |
 | `119-frequency.ts` | The frequency response: the Bode plot and the stability margins | 030 059 060 097 098 102 | 7 | 415 |
 | `120-block-diagram.ts` | The block diagram of the whole system | 020 059 060 | 3 | 434 |
+| `121-layout-under.ts` | Panels under the settings panel (as in SigmaOmega) | 057 115 | 3 | 490 |
 | `125-quiz.ts` | Self-check exercises: the problems, their answers, the checking and the system to try | 030 040 056 057 058 060 | 15 | 126 431 |
 | `126-quiz-steps.ts` | Self-check exercises: the steps of the solution, with the numbers of the problem | 030 045 056 125 | 1 | 431 |
 
@@ -138,7 +139,7 @@ flowchart TD
 | `480-manual.ts` | The user manual | 020 400 | 3 | 990 |
 | `488-panel-handles.ts` | The handles of the panels: dragged with the pointer, stepped with the arrow keys |  | 4 | 490 |
 | `489-phone-bar.ts` | The bar at the bottom of a smartphone: the settings or the views | 400 | 3 | 490 492 |
-| `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 060 115 400 424 488 489 | 1 | 990 |
+| `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 060 115 121 400 424 488 489 | 1 | 990 |
 | `492-panel-menus.ts` | The menus of the panels: Plots to show, Analysis and design, View settings | 057 060 112 400 405 489 | 1 | 990 |
 
 ## start-up (990–999, the page)

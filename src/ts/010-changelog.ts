@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.13.0',
+    d: '2026-12-16',
+    en: [
+      'As in SigmaOmega, a panel can be placed under the settings panel, at its width: the button ⇤ in its title, or dragging ⠿ onto the settings panel. There ⇥, or dragging it into the views, returns it to its place in the rows, and the arrow keys order the panels under the settings. The views always keep one panel; the panels under the settings panel are hidden while it is folded; the placement is kept with the layout in the browser.',
+    ],
+    ja: [
+      'SigmaOmega と同じように、区画を設定パネルの下に、設定パネルの幅で置けるようにした。区画の題の ⇤ か、⠿ で設定パネルへドラッグする。そこでは ⇥ か図の区画へのドラッグで段の元の場所に戻り、矢印キーで設定パネルの下の順番を変える。図の区画には常に 1 つの区画が残る。設定パネルをたたむと、その下の区画も隠れる。置き場所は配置とともにブラウザに保存する。',
+    ],
+  },
+  {
     v: '1.12.7',
     d: '2026-12-16',
     en: [
