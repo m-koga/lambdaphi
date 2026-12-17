@@ -1967,12 +1967,6 @@
   "Separation": {
     "ja": "分離"
   },
-  "The poles of the whole loop are not those of the control and of the observer.": {
-    "ja": "閉ループ全体の極は、制御の極とオブザーバの極に分かれない。"
-  },
-  "The poles of the whole loop are the poles of the control and the poles of the observer: they are designed apart.": {
-    "ja": "閉ループ全体の極は、制御の極とオブザーバの極を合わせたもの：2 つは別々に設計できる（分離定理）。"
-  },
   "The simulator places the poles of the controllable part only: the eigenvalues {ls} stay where they are whatever K is (write them among the poles).": {
     "ja": "シミュレーターは可制御な部分の極だけを配置する：固有値 {ls} はどの K でもそのまま残る（極の中にそのまま書く）。"
   },
@@ -1993,5 +1987,11 @@
   },
   "With noise or a model error it does not go to zero.": {
     "ja": "観測ノイズやモデル誤差があると 0 にはならない。"
+  },
+  "The poles of the control ∪ the poles of the observer (the separation principle)": {
+    "ja": "制御の極 ∪ オブザーバの極（分離定理）"
+  },
+  "Not the poles of the control and of the observer together": {
+    "ja": "制御の極とオブザーバの極に分かれない"
   }
 }
