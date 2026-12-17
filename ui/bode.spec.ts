@@ -6,8 +6,8 @@ test('the Bode plot: the plant, the closed loop and the loop with its margins; t
   page,
 }) => {
   await open(page, '', 'one');
-  await page.click('#analysisMenuBtn');
-  await page.click('#analysisMenuList [data-panel="bodePanel"]');
+  await page.click('#plotMenuBtn');
+  await page.click('#plotMenuList [data-panel=\"bodePanel\"]');
   await page.keyboard.press('Escape');
   // without control: the plant alone
   await expect(page.locator('#bodeKind option')).toHaveCount(1);

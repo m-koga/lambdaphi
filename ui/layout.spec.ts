@@ -143,12 +143,12 @@ test('the menus Plots to show and Analysis and design: the time response, the bl
   await page.click('#plotMenuBtn');
   const items = page.locator('#plotMenuList [role="menuitemcheckbox"]');
   await expect(items).toHaveText([
-    '設計課題',
-    '自己採点の演習',
     '時間応答',
     'アニメーション',
     'ブロック線図',
     '位相面',
+    '周波数応答（ボード線図）',
+    'パラメータを変えたときの極の軌跡',
     '伝達関数',
     '状態方程式',
   ]);
@@ -162,13 +162,11 @@ test('the menus Plots to show and Analysis and design: the time response, the bl
   await expect(page.locator('#analysisMenuList [role="menuitemcheckbox"]')).toHaveText([
     '極と零点',
     'モード（固有モード）への分解',
-    '周波数応答（ボード線図）',
     '可制御性と可観測性',
     '状態フィードバック',
     'オブザーバ',
     'ディジタル制御',
     '設計仕様',
-    'パラメータを変えたときの極の軌跡',
     '代表極による 2 次系近似',
     'パラメータの掃引',
   ]);

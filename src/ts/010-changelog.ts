@@ -4,6 +4,20 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.28.0',
+    d: '2026-12-17',
+    en: [
+      'The menu Plots to show no longer has Design task and Self-check exercise: their panels are shown by the menu Exercises.',
+      'Frequency response (Bode plot) and Pole locus as a parameter changes moved from the menu Analysis and design to Plots to show.',
+      'File › Export results saves the block diagram as an image (PNG at twice its size, or SVG) and the frequency response of the Bode plot (what its panel shows) as CSV: ω, the gain in dB and the phase in degrees.',
+    ],
+    ja: [
+      'メニュー「表示する図」から「設計課題」と「自己採点の演習」を外した：その区画はメニュー「演習」で表示する。',
+      '「周波数応答（ボード線図）」と「パラメータを変えたときの極の軌跡」を、メニュー「解析・設計」から「表示する図」に移した。',
+      '「ファイル › 結果の書き出し」で、ブロック線図を画像（2 倍の大きさの PNG か SVG）として、ボード線図の周波数応答（区画が示すもの）を CSV（ω、ゲイン dB、位相 °）として保存できる。',
+    ],
+  },
+  {
     v: '1.27.0',
     d: '2026-12-17',
     en: [

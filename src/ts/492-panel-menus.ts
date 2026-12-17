@@ -5,7 +5,7 @@
    426-shown-panels.ts), each item checked when its panel is shown; the panels of Analysis and design are those with an
    item there in PANELS (057-panels.ts), the others are in Plots to show. View settings holds Reset the layout and the presets
    (their actions: 490-panel-layout.ts). Each panel has a button × that hides it. */
-import { ANALYSIS_PANELS, menuName, PANEL_IDS, type PanelId } from './057-panels.ts';
+import { ANALYSIS_PANELS, menuName, PANEL_IDS, PLOT_PANELS, type PanelId } from './057-panels.ts';
 import { S } from './060-state.ts';
 import { setPanel } from './112-settings-actions.ts';
 import { $, applyI18n } from './400-dom.ts';
@@ -65,11 +65,7 @@ function closeButtons(redraw: () => void) {
 /** Builds the menus Plots to show, Analysis and design and View settings and the buttons × of the panels (once, at
  *  start-up); redraw draws the views again after a panel is shown or hidden */
 export function initPanelMenus(redraw: () => void) {
-  panelMenu(
-    redraw,
-    'plotMenu',
-    PANEL_IDS.filter(id => !ANALYSIS_PANELS.includes(id)),
-  );
+  panelMenu(redraw, 'plotMenu', PLOT_PANELS);
   panelMenu(redraw, 'analysisMenu', ANALYSIS_PANELS);
   closeButtons(redraw);
   dropdown('viewMenu', 'viewMenuBtn', 'viewMenuList', () => [

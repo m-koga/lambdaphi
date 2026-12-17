@@ -26,8 +26,8 @@ test('the pole locus: the parameters of the settings, the value pointed at, and 
   page,
 }) => {
   await open(page, '', 'one');
-  await page.click('#analysisMenuBtn');
-  await page.click('#analysisMenuList [data-panel="locusPanel"]');
+  await page.click('#plotMenuBtn');
+  await page.click('#plotMenuList [data-panel=\"locusPanel\"]');
   await page.keyboard.press('Escape');
   // without control: the parameters of the model
   await expect(page.locator('#locusParam option')).toHaveCount(5);

@@ -2,18 +2,22 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The panels of the views: one table =================
    Every panel of the page is one entry of PANELS, in the order of the page: its heading (the name the menus give it),
-   the menu that shows it (Plots to show, or Analysis and design with the name of its item there, in the order of the
-   table), its smallest width, whether it is shown at first, and its place in the first layout (at the top, or beside
+   the menu that shows it (Plots to show or Analysis and design, in the order of the table, under the name of its
+   item there; the panels of the exercises are shown by the menu Exercises instead), its smallest width, whether it is shown at first, and its place in the first layout (at the top, or beside
    another panel with a share of their row). A new panel is an entry here, with its section in src/index.html and
    its drawing in update() (440-update.ts); the menus, the layout, the settings (S.panels) and the tests follow from
    the table (tests/kinds.test.ts checks it). */
 
 /** What the page knows of a panel */
 interface PanelDef {
-  /** its heading, and its name in the menu Plots to show */
+  /** its heading, and the name of its item in its menu */
   name: string;
-  /** in the menu Analysis and design instead, with the name of its item there */
-  analysis?: string;
+  /** the name of its item in its menu, when it is not its heading */
+  item?: string;
+  /** in the menu Analysis and design (else in Plots to show) */
+  analysis?: true;
+  /** a panel of an exercise: in neither menu, shown when an exercise is chosen in the menu Exercises */
+  exercise?: true;
   /** the smallest width (px): its drawing, its table or its controls still readable (a panel is never narrower than
    *  its content either, whichever is wider) */
   min: number;
@@ -25,37 +29,25 @@ interface PanelDef {
   beside?: string;
   share?: number;
 }
-// T: the panels: their headings and the names of their items in the menu Analysis and design
+// T: the panels: their headings and the names of their items in their menus
 export const PANELS = {
-  taskPanel: { name: 'Design task', min: 200 },
-  quizPanel: { name: 'Self-check exercise', min: 240 },
+  taskPanel: { name: 'Design task', min: 200, exercise: true },
+  quizPanel: { name: 'Self-check exercise', min: 240, exercise: true },
   timePanel: { name: 'Time response', min: 220, first: true },
   motionPanel: { name: 'Animation', min: 180 },
   blockPanel: { name: 'Block diagram', min: 260, first: true, top: true },
   phasePanel: { name: 'Phase plane', min: 180 },
-  eigPanel: { name: 'Poles and zeros', analysis: 'Poles and zeros', min: 160, beside: 'phasePanel', share: 1.4 },
-  modePanel: { name: 'Modes', analysis: 'Modes (eigenmodes)', min: 240 },
-  bodePanel: {
-    name: 'Frequency response (Bode plot)',
-    analysis: 'Frequency response (Bode plot)',
-    min: 260,
-  },
-  coPanel: { name: 'Controllability and observability', analysis: 'Controllability and observability', min: 140 },
-  fbPanel: { name: 'State feedback', analysis: 'State feedback', min: 140 },
-  obsPanel: { name: 'Observer', analysis: 'Observer', min: 140 },
-  dtPanel: { name: 'Digital control', analysis: 'Digital control', min: 160 },
-  specPanel: { name: 'Design specifications', analysis: 'Design specifications', min: 200 },
-  locusPanel: {
-    name: 'Pole locus',
-    analysis: 'Pole locus as a parameter changes',
-    min: 240,
-  },
-  dominantPanel: {
-    name: 'Dominant poles (second-order approximation)',
-    analysis: 'Dominant poles (second-order approximation)',
-    min: 240,
-  },
-  sweepPanel: { name: 'Parameter sweep', analysis: 'Parameter sweep', min: 260 },
+  eigPanel: { name: 'Poles and zeros', analysis: true, min: 160, beside: 'phasePanel', share: 1.4 },
+  modePanel: { name: 'Modes', item: 'Modes (eigenmodes)', analysis: true, min: 240 },
+  bodePanel: { name: 'Frequency response (Bode plot)', min: 260 },
+  coPanel: { name: 'Controllability and observability', analysis: true, min: 140 },
+  fbPanel: { name: 'State feedback', analysis: true, min: 140 },
+  obsPanel: { name: 'Observer', analysis: true, min: 140 },
+  dtPanel: { name: 'Digital control', analysis: true, min: 160 },
+  specPanel: { name: 'Design specifications', analysis: true, min: 200 },
+  locusPanel: { name: 'Pole locus', item: 'Pole locus as a parameter changes', min: 240 },
+  dominantPanel: { name: 'Dominant poles (second-order approximation)', analysis: true, min: 240 },
+  sweepPanel: { name: 'Parameter sweep', analysis: true, min: 260 },
   tfPanel: { name: 'Transfer function', min: 140 },
   sysPanel: { name: 'State equation', min: 140, first: true },
 } satisfies Record<string, PanelDef>;
@@ -66,10 +58,12 @@ const def = (id: PanelId): PanelDef => PANELS[id];
 export const PANEL_IDS = Object.keys(PANELS) as PanelId[];
 /** The panels shown at first */
 export const FIRST_PANELS = PANEL_IDS.filter(id => def(id).first);
-/** The panels of the menu Analysis and design, in its order (the others are in Plots to show) */
+/** The panels of the menu Analysis and design, in its order */
 export const ANALYSIS_PANELS = PANEL_IDS.filter(id => def(id).analysis);
+/** The panels of the menu Plots to show, in its order (neither analysis nor an exercise) */
+export const PLOT_PANELS = PANEL_IDS.filter(id => !def(id).analysis && !def(id).exercise);
 /** The name of a panel in its menu */
-export const menuName = (id: PanelId) => def(id).analysis ?? def(id).name;
+export const menuName = (id: PanelId) => def(id).item ?? def(id).name;
 /** The smallest width of a panel (px) */
 export const minWidth = (id: PanelId) => def(id).min;
 /** The rows of the first layout (the panels at the top first, then one panel a row in the order of the page, a panel

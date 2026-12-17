@@ -4,7 +4,8 @@
    The texts of the files the menu File exports (448-export.ts saves them): the time response as CSV (the time, the
    states, outputs and inputs, with the reference and disturbance of a servo, the estimates of an observer and the
    outputs of the model before linearization), the eigenvalues and poles as CSV (with |λ|, ζ and ωn), and the
-   matrices of the settings and of the design for MATLAB/Octave or Python (NumPy). Words in a file (the headings of
+   matrices of the settings and of the design for MATLAB/Octave or Python (NumPy), and the frequency response of the
+   Bode plot as CSV. Words in a file (the headings of
    the poles) are given in English and translated by tr. */
 import { CHANGELOG } from './010-changelog.ts';
 import type { Complex, Mat } from './030-matrix.ts';
@@ -39,6 +40,14 @@ export function timeCSV(r: Result): string {
     sys.states.forEach((s, i) => cols.push([`x̂:${s}`, k => xhat[k][i]]));
   if (nl) sys.outputs.forEach((s, i) => cols.push([`y:${s} (nonlinear)`, k => nl.y[k][i]]));
   return csv([cols.map(c => c[0]), ...Array.from({ length: n }, (_, k) => cols.map(c => num(c[1](k))))]);
+}
+
+/** The frequency response of a Bode plot as CSV: the angular frequency, the gain and the phase */
+export function bodeCSV(b: { w: number[]; mag: number[]; phase: number[] }): string {
+  return csv([
+    ['omega (rad/s)', 'gain (dB)', 'phase (deg)'],
+    ...b.w.map((w, k) => [num(w), num(b.mag[k]), num(b.phase[k])]),
+  ]);
 }
 
 // T: the kinds of poles in the CSV file and its headings

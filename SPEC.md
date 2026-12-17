@@ -32,10 +32,10 @@ A dark tool bar in deep teal (as in SigmaOmega, in colours of its own), its menu
 
 | Menu | Items |
 | --- | --- |
-| File | Open file, Save to file, Copy link, Name and task of the scenario, Reset to defaults; Export results: Time response (CSV), Eigenvalues and poles (CSV), Matrices (MATLAB/Octave), Matrices (Python/NumPy) |
-| Plots to show | The other panels: Design task, Self-check exercise, Time response, Animation, Block diagram, Phase plane, Transfer function, State equation |
+| File | Open file, Save to file, Copy link, Name and task of the scenario, Reset to defaults; Export results: Time response (CSV), Eigenvalues and poles (CSV), Frequency response (CSV) (of what the panel Frequency response shows), Block diagram (PNG), Block diagram (SVG), Matrices (MATLAB/Octave), Matrices (Python/NumPy) |
+| Plots to show | The other panels: Time response, Animation, Block diagram, Phase plane, Frequency response (Bode plot), Pole locus as a parameter changes, Transfer function, State equation (the panels of the exercises are shown by the menu Exercises only) |
 | System setup | The section of the settings shown: Plant, Controller, Reference (input), Disturbance, Measurement noise, Actuator saturation, Design specifications (one at a time) |
-| Analysis and design | The panels of analysis and design (several may be chosen; the list stays open): Poles and zeros, Modes (eigenmodes), Frequency response (Bode plot), Controllability and observability, State feedback, Observer, Digital control, Design specifications, Pole locus as a parameter changes, Dominant poles (second-order approximation), Parameter sweep |
+| Analysis and design | The panels of analysis and design (several may be chosen; the list stays open): Poles and zeros, Modes (eigenmodes), Controllability and observability, State feedback, Observer, Digital control, Design specifications, Dominant poles (second-order approximation), Parameter sweep |
 | Exercises | The self-check exercises (fifteen kinds) and the design tasks (four kinds), under nine numbered topics in the order of the chapters of the textbook, side by side in as many columns as fit; None |
 | View settings | Arrangement of the panels: 1 column, 2 columns, Side by side; Reset the layout; Reopen the separate windows (when there are some) |
 | Help | Opens the user manual in a dialog |

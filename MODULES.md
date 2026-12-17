@@ -26,8 +26,8 @@ flowchart TD
   pagebasics -->|4| computing
   page -->|55| basics
   page -->|50| model
-  page -->|63| computing
-  page -->|65| pagebasics
+  page -->|65| computing
+  page -->|66| pagebasics
   startup -->|1| pagebasics
   startup -->|11| page
 ```
@@ -52,7 +52,7 @@ flowchart TD
 | `054-spec-kinds.ts` | The kinds of design specifications |  | 6 | 060 109 110 422 |
 | `055-poly.ts` | Polynomials, and the realizations of a transfer function | 030 | 12 | 059 060 090 095 430 432 433 438 439 |
 | `056-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 3 | 060 061 112 125 126 431 436 |
-| `057-panels.ts` | The panels of the views: one table |  | 8 | 060 112 115 121 125 411 426 436 448 490 492 494 |
+| `057-panels.ts` | The panels of the views: one table |  | 9 | 060 112 115 121 125 411 426 436 448 490 492 494 |
 | `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 11 | 060 070 097 098 099 110 125 |
 | `059-kinds.ts` | The kinds of the settings and their names | 055 | 16 | 22 files |
 | `060-state.ts` | The settings S, and the system they define | 030 040 050 054 055 056 057 058 059 | 12 | 55 files |
@@ -88,9 +88,9 @@ flowchart TD
 | `115-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 16 | 121 490 |
 | `116-modes.ts` | The decomposition of the free motion into modes | 030 060 097 102 | 5 | 423 |
 | `117-sweep.ts` | The sweep of a parameter: the settings run for several values | 030 060 070 100 102 109 114 | 5 | 421 |
-| `118-export.ts` | The results as files: the time response, the poles, the matrices | 010 030 040 060 102 | 4 | 448 |
-| `119-frequency.ts` | The frequency response: the Bode plot and the stability margins | 030 059 060 097 098 102 | 7 | 415 |
-| `120-block-diagram.ts` | The block diagram of the whole system | 020 059 060 | 3 | 434 |
+| `118-export.ts` | The results as files: the time response, the poles, the matrices | 010 030 040 060 102 | 5 | 448 |
+| `119-frequency.ts` | The frequency response: the Bode plot and the stability margins | 030 059 060 097 098 102 | 7 | 415 448 |
+| `120-block-diagram.ts` | The block diagram of the whole system | 020 059 060 | 3 | 434 448 |
 | `121-layout-under.ts` | Panels under the settings panel (as in SigmaOmega) | 057 115 | 3 | 490 |
 | `124-quiz-formulas.ts` | Self-check exercises: the formulas of the hand solutions | 030 | 15 | 125 126 |
 | `125-quiz.ts` | Self-check exercises: the problems, their answers, the checking and the system to try | 030 040 056 057 058 060 124 | 8 | 126 431 |
@@ -107,7 +107,7 @@ flowchart TD
 | `410-plot.ts` | Plots on a canvas: axes with round ticks, curves and marks; zoom and the point near | 015 020 | 9 | 412 415 421 423 425 427 428 430 433 445 448 |
 | `411-panel-views.ts` | The views of the panels: one table they register in | 057 100 102 | 6 | 18 files |
 | `412-plot-zoom.ts` | The zoom of the plots and their tooltips | 020 045 400 410 | 2 | 448 |
-| `415-bode-view.ts` | The panel of the frequency response: the Bode plot | 020 045 059 060 102 119 400 410 411 | 0 |  |
+| `415-bode-view.ts` | The panel of the frequency response: the Bode plot | 020 045 059 060 102 119 400 410 411 | 1 | 448 |
 
 ## page (420–989, the page)
 
@@ -136,7 +136,7 @@ flowchart TD
 | `440-update.ts` | update(): from the settings to the views | 060 100 102 411 420 426 | 2 | 450 460 990 |
 | `445-pole-drag.ts` | Moving the poles of the closed loop by dragging them in the plot of the poles | 030 060 095 110 400 410 411 | 0 |  |
 | `446-scenario-view.ts` | The name and task of a scenario: the section that writes them, the banner that shows them | 060 112 400 424 | 3 | 450 |
-| `448-export.ts` | Saving files, and the export of the results | 020 057 060 100 102 118 400 410 412 | 3 | 450 |
+| `448-export.ts` | Saving files, and the export of the results | 020 057 060 100 102 118 119 120 400 410 412 415 | 3 | 450 |
 | `450-files.ts` | Links and files: the settings in the address of the page or in a JSON file | 020 080 112 400 405 422 440 446 448 | 2 | 470 990 |
 | `460-language.ts` | The language of the page | 015 020 400 405 422 440 | 3 | 470 990 |
 | `470-link-tab.ts` | A running page opened by links (the textbook's “open in LambdaPhi”) | 020 450 460 | 1 | 990 |

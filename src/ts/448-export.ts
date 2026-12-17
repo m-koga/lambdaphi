@@ -3,7 +3,8 @@
 /* ================= Saving files, and the export of the results =================
    saveFile saves a text or an image: through the viewer of claude.ai when the page is in one, else as a download.
    The items of the menu File under Export results save the time response and the poles as CSV and the matrices for
-   MATLAB/Octave or Python (118-export.ts), from the settings run again. The buttons at the top right of the plot
+   MATLAB/Octave or Python (118-export.ts), the frequency response of the Bode plot (of what its panel shows) as
+   CSV, and the block diagram as an image (SVG, or PNG at twice its size on white), from the settings run again. The buttons at the top right of the plot
    under the pointer zoom it in and out, show it whole (412-plot-zoom.ts: the wheel, drag and double-click) and save
    it as an image. */
 import { T } from './020-i18n.ts';
@@ -11,10 +12,13 @@ import { PANELS, type PanelId } from './057-panels.ts';
 import { S } from './060-state.ts';
 import { runSettings } from './100-run.ts';
 import { type Result, resultOf } from './102-results.ts';
-import { type MatrixLanguage, matricesText, polesCSV, timeCSV } from './118-export.ts';
+import { bodeCSV, type MatrixLanguage, matricesText, polesCSV, timeCSV } from './118-export.ts';
+import { bodeOf } from './119-frequency.ts';
+import { diagramOf, partsOf } from './120-block-diagram.ts';
 import { $, eachDocument, toast } from './400-dom.ts';
 import { fitPlot, zoomed, zoomPlot } from './410-plot.ts';
 import { initPlotZoom, plotAt } from './412-plot-zoom.ts';
+import { bodeKindShown } from './415-bode-view.ts';
 
 // In the artifact viewer of claude.ai a page cannot download a file itself: the viewer's capability 'downloads'
 // saves it, after asking the viewer (window.claude.use('downloads'); null: the viewer does not offer it). Elsewhere
@@ -62,11 +66,43 @@ function results(): Result | null {
   if (!r) toast(T('The settings have an error: nothing to export.'));
   return r;
 }
-/** An item of Export results: its label in the menu and the file it makes (its name, text and type; null: nothing,
- *  the settings having an error). A new export is an entry here (its text made in 118-export.ts). */
+/** A file to save: its name, its text or image, and its type */
+type FileOut = [string, string | Blob, string];
+/** An item of Export results: its label in the menu and the file it makes (null: nothing, the settings having an
+ *  error). A new export is an entry here (its text made in 118-export.ts). */
 interface Export {
   label: string;
-  file: () => [string, string, string] | null;
+  file: () => FileOut | null | Promise<FileOut | null>;
+}
+// the block diagram of the settings as an SVG file of its own: its size given, without the parts that go to the
+// settings (it is drawn whatever the errors of the settings)
+function blockSVG(): { svg: string; w: number; h: number } {
+  const d = diagramOf(partsOf(S)),
+    svg = d.svg
+      .replace(/<rect class="dg-go"[^]*?<\/rect>/g, '')
+      .replace('<svg ', `<svg width="${d.w}" height="${d.h}" `);
+  return { svg, w: d.w, h: d.h };
+}
+// the block diagram as PNG: at twice its size, on white
+async function blockPNG(): Promise<Blob | null> {
+  const { svg, w, h } = blockSVG(),
+    url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const out = document.createElement('canvas');
+    out.width = 2 * w;
+    out.height = 2 * h;
+    const g = out.getContext('2d');
+    if (!g) return null;
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, out.width, out.height);
+    g.drawImage(img, 0, 0, out.width, out.height);
+    return await new Promise(res => out.toBlob(b => res(b), 'image/png'));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 // T: the items of Export results in the menu File, in their order
 const EXPORTS: Record<string, Export> = {
@@ -84,10 +120,30 @@ const EXPORTS: Record<string, Export> = {
       return r && ['lambdaphi_poles.csv', polesCSV(r, T), 'text/csv'];
     },
   },
+  bode: {
+    label: 'Frequency response (CSV)',
+    file: () => {
+      const r = results(),
+        b = r && bodeOf(r, S, bodeKindShown(r));
+      if (r && !b) toast(T('The frequency response cannot be computed for these settings.'));
+      return b && ['lambdaphi_frequency_response.csv', bodeCSV(b), 'text/csv'];
+    },
+  },
+  blockPng: {
+    label: 'Block diagram (PNG)',
+    file: async () => {
+      const png = await blockPNG();
+      return png && ['lambdaphi_block_diagram.png', png, 'image/png'];
+    },
+  },
+  blockSvg: {
+    label: 'Block diagram (SVG)',
+    file: () => ['lambdaphi_block_diagram.svg', blockSVG().svg, 'image/svg+xml'],
+  },
   matlab: { label: 'Matrices (MATLAB/Octave)', file: () => matrices('matlab') },
   python: { label: 'Matrices (Python/NumPy)', file: () => matrices('python') },
 };
-function matrices(lang: MatrixLanguage): [string, string, string] | null {
+function matrices(lang: MatrixLanguage): FileOut | null {
   const r = results();
   return (
     r && [lang === 'matlab' ? 'lambdaphi_matrices.m' : 'lambdaphi_matrices.py', matricesText(r, S, lang), 'text/plain']
@@ -174,8 +230,7 @@ export function initExport() {
     b.dataset.en = x.label;
     b.textContent = T(x.label);
     b.addEventListener('click', () => {
-      const f = x.file();
-      if (f) void saveFile(...f);
+      void Promise.resolve(x.file()).then(f => f && saveFile(...f));
     });
     return b;
   });

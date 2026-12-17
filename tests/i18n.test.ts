@@ -27,10 +27,10 @@ export function texts(): Set<string> {
     // properties t, ask and label
     for (const m of src.matchAll(/\b(?:t|ask|label):\s*'((?:[^'\\]|\\.)*)'/g)) out.add(unq(m[1]));
     // the texts of a table translated later: the values of an object literal marked "// T: …" on the line before
-    // (they may hold {names}); in a table of objects, the values of their properties name and analysis
+    // (they may hold {names}); in a table of objects, the values of their properties name and item
     for (const m of src.matchAll(/\/\/ T:[^\n]*\n\s*[^{]*\{((?:[^{}]|\{\w+\}|\{[^{}]*:[^{}]*\})*)\}/g)) {
       const flat = m[1].replace(/\{[^{}]*:[^{}]*\}/g, o => {
-        for (const v of o.matchAll(/\b(?:name|analysis):\s*'((?:[^'\\]|\\.)*)'/g)) out.add(unq(v[1]));
+        for (const v of o.matchAll(/\b(?:name|item):\s*'((?:[^'\\]|\\.)*)'/g)) out.add(unq(v[1]));
         return '';
       });
       for (const v of flat.matchAll(/:\s*'((?:[^'\\]|\\.)*)'/g)) out.add(unq(v[1]));

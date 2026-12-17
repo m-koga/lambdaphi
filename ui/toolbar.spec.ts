@@ -28,6 +28,9 @@ test('the menu File: open a file, save to a file, copy the link, reset to defaul
     '初期値に戻す',
     '時間応答（CSV）',
     '固有値と極（CSV）',
+    '周波数応答（CSV）',
+    'ブロック線図（PNG）',
+    'ブロック線図（SVG）',
     '行列（MATLAB/Octave）',
     '行列（Python/NumPy）',
   ]);

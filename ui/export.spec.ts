@@ -35,3 +35,44 @@ test('the results exported from the menu File: the time response, the poles, the
   const png = await readFile((await dl.path())!);
   expect([...png.subarray(1, 4)].map(c => String.fromCharCode(c)).join('')).toBe('PNG');
 });
+
+test('the frequency response as CSV and the block diagram as PNG and SVG, from the menu File', async ({ page }) => {
+  await open(page, '', 'one');
+  const bode = await exported(page, 'bode');
+  expect(bode.name).toBe('lambdaphi_frequency_response.csv');
+  const lines = bode.text
+    .replace(/^\ufeff/, '')
+    .trim()
+    .split('\r\n');
+  expect(lines[0]).toBe('omega (rad/s),gain (dB),phase (deg)');
+  expect(lines.length).toBeGreaterThan(50);
+  const svg = await exported(page, 'blockSvg');
+  expect(svg.name).toBe('lambdaphi_block_diagram.svg');
+  expect(svg.text).toMatch(/^<svg width="\d+" height="\d+" viewBox=/);
+  expect(svg.text).not.toContain('dg-go');
+  await page.click('#fileMenuBtn');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-export="blockPng"]')]);
+  expect(dl.suggestedFilename()).toBe('lambdaphi_block_diagram.png');
+  const png = await readFile((await dl.path())!);
+  expect([...png.subarray(1, 4)].map(c => String.fromCharCode(c)).join('')).toBe('PNG');
+  // twice the size of the drawing
+  expect(png.readUInt32BE(16)).toBeGreaterThan(500);
+});
+
+test('the menus: the frequency response and the pole locus in Plots to show; the exercises only in Exercises', async ({
+  page,
+}) => {
+  await open(page);
+  const items = (m: string) =>
+    page.locator(`#${m}List [data-panel]`).evaluateAll(es => es.map(e => e.getAttribute('data-panel')));
+  const plots = await items('plotMenu'),
+    analysis = await items('analysisMenu');
+  expect(plots).toContain('bodePanel');
+  expect(plots).toContain('locusPanel');
+  expect(plots).not.toContain('taskPanel');
+  expect(plots).not.toContain('quizPanel');
+  expect(analysis).not.toContain('bodePanel');
+  expect(analysis).not.toContain('locusPanel');
+  await page.click('#plotMenuBtn');
+  await expect(page.locator('#plotMenuList [data-panel="locusPanel"]')).toHaveText('パラメータを変えたときの極の軌跡');
+});

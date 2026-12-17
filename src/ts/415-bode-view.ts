@@ -97,6 +97,9 @@ function drawBode(r: Result | null) {
   $('bodeInfo').innerHTML = info(b, r);
 }
 
+/** What the Bode plot is of: the kind chosen in its panel, when the results have it (else the plant) */
+export const bodeKindShown = (r: Result): BodeKind => (bodeKinds(r, S).includes(chosen) ? chosen : 'plant');
+
 // the choice of what the plot is of
 function initBode({ change }: ViewContext) {
   $('bodeKind').addEventListener('change', () => {

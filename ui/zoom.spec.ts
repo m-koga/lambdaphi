@@ -54,8 +54,8 @@ test('the tooltip gives the values of the point near the pointer, with the name 
 
 test('a drag on the pole locus moves it and puts nothing in the settings', async ({ page }) => {
   await open(page, '', 'one');
-  await page.click('#analysisMenuBtn');
-  await page.click('#analysisMenuList [data-panel="locusPanel"]');
+  await page.click('#plotMenuBtn');
+  await page.click('#plotMenuList [data-panel=\"locusPanel\"]');
   await page.keyboard.press('Escape');
   const before = await page.evaluate(() => JSON.stringify((globalThis as unknown as { S: unknown }).S));
   const b = await boxOf(page, 'locusPlot'),

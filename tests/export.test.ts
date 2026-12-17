@@ -2,7 +2,8 @@
 // Copyright 2026 Masanobu Koga
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { matricesText, polesCSV, timeCSV } from '../src/ts/118-export.ts';
+import { bodeCSV, matricesText, polesCSV, timeCSV } from '../src/ts/118-export.ts';
+import { bodeOf } from '../src/ts/119-frequency.ts';
 import { runWith as run, SECOND_ORDER } from './helpers.ts';
 
 const SECOND = { ...SECOND_ORDER, x0: '[1 0]' };
@@ -58,4 +59,22 @@ test('the matrices for MATLAB and Python: those of the settings and of the desig
   assert.match(p, /^import numpy as np$/m);
   assert.match(p, /^A = np\.array\(\[\[0, 1\], \[-2, -3\]\]\)$/m);
   assert.doesNotMatch(m, /^L = /m);
+});
+
+test('the frequency response as CSV: ω, the gain in dB and the phase in degrees, one line for each frequency', () => {
+  const { r, st } = run(SECOND_ORDER),
+    b = bodeOf(r, st, 'plant');
+  assert.ok(b);
+  const lines = bodeCSV(b)
+    .replace(/^\uFEFF/, '')
+    .trim()
+    .split('\r\n');
+  assert.equal(lines[0], 'omega (rad/s),gain (dB),phase (deg)');
+  assert.equal(lines.length, b.w.length + 1);
+  // the gain of 1/(s² + 3s + 2) at low frequencies is 1/2 (−6.02 dB), its phase 0°; at high ones the phase tends
+  // to −180°
+  const first = lines[1].split(',').map(Number),
+    last = lines.at(-1)!.split(',').map(Number);
+  assert.ok(Math.abs(first[1] + 6.0206) < 0.05 && Math.abs(first[2]) < 2, lines[1]);
+  assert.ok(last[2] < -170, lines.at(-1));
 });

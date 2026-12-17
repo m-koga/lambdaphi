@@ -5,7 +5,7 @@
 Modern Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.27.0** (2026-12-17)
+**Version 1.28.0** (2026-12-17)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -104,10 +104,10 @@ The header has the name, the choice of the language (日本語, English) and the
 
 | Button | What it does |
 |---|---|
-| **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Name and task of the scenario** (chapter 9), **Reset to defaults** (puts every setting back to its first value), **Export results** (the time response, eigenvalues and poles and matrices in files; chapter 9) |
-| **Plots to show** | chooses the other panels shown (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones; a design task chosen in **Exercises** shows **Design task** too |
+| **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Name and task of the scenario** (chapter 9), **Reset to defaults** (puts every setting back to its first value), **Export results** (the time response, eigenvalues and poles, frequency response, block diagram and matrices in files; chapter 9) |
+| **Plots to show** | chooses the other panels shown: **Time response**, **Animation**, **Block diagram**, **Phase plane**, **Frequency response (Bode plot)**, **Pole locus as a parameter changes**, **Transfer function**, **State equation** (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones. The panels of the exercises are not in this menu: an exercise chosen in **Exercises** shows its panel |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation, design specifications) (3.2) |
-| **Analysis and design** | chooses the panels of analysis and design: **Poles and zeros**, **Modes (eigenmodes)**, **Frequency response (Bode plot)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Pole locus as a parameter changes**, **Dominant poles (second-order approximation)**, **Parameter sweep** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
+| **Analysis and design** | chooses the panels of analysis and design: **Poles and zeros**, **Modes (eigenmodes)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Dominant poles (second-order approximation)**, **Parameter sweep** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
 | **Exercises** | a menu: the self-check exercises (fifteen) and the design tasks (four), under topics numbered in the order of the chapters of the textbook (**1. Models and their solutions** to **9. Design tasks**); choose one, or **None (no exercise)**. In a small window it has fewer columns, and the rest scrolls; a design task sets its plant and conditions (the control is removed) and shows the panel **Design task**; a self-check exercise shows the panel **Self-check exercise** (Chapter 8) |
 | **View settings** | a menu: the arrangements **1 column**, **2 columns** and **Side by side**, and **Reset the layout** (puts the arrangement and the sizes of the panels and the width of the settings back as they were at first) (3.4) |
 | **Help** | opens this manual |
@@ -236,7 +236,7 @@ The plot draws, for the state or output chosen in **Show**, the motion in each m
 
 ### 5.7 Frequency response (Bode plot)
 
-The panel **Analysis and design › Frequency response (Bode plot)** draws the gain (dB) and the phase (°) of G(jω) = C(jωI − A)⁻¹B + D in two plots, one above the other, against the angular frequency ω on a log axis, from two decades below the eigenvalues to two above. **Of** chooses:
+The panel **Plots to show › Frequency response (Bode plot)** draws the gain (dB) and the phase (°) of G(jω) = C(jωI − A)⁻¹B + D in two plots, one above the other, against the angular frequency ω on a log axis, from two decades below the eigenvalues to two above. **Of** chooses:
 
 - **Plant P(s)**: from the input to the output chosen in **From input** and **To output** (the same choice as the panel Transfer function).
 - **Closed loop** (with control): from the input v of a state feedback, or from the reference r of a servo system, to the output. A servo system has 0 dB at low frequencies (no steady-state error).
@@ -334,7 +334,7 @@ Below, **Poles from ζ and ωn** gives the dominant pair −ζωn ± jωn√(1 �
 
 ### 6.10 Pole locus as a parameter changes
 
-The panel **Analysis and design › Pole locus as a parameter changes** draws as dots the poles of the closed loop (without control, the eigenvalues of A) as one parameter goes from 1/100 to 100 times its present value (the counterpart of SigmaOmega's parameter root locus). The dots are pale for small values and dark for large ones; the present poles are red ×. **Parameter** offers three kinds:
+The panel **Plots to show › Pole locus as a parameter changes** draws as dots the poles of the closed loop (without control, the eigenvalues of A) as one parameter goes from 1/100 to 100 times its present value (the counterpart of SigmaOmega's parameter root locus). The dots are pale for small values and dark for large ones; the present poles are red ×. **Parameter** offers three kinds:
 
 - **Gain K × k**: the designed K (and the integrator's gain of a servo system with an integrator) times k, the design kept
 - **Weight R × ρ (LQR)**: the R of LQR times ρ, designed again for each ρ (a smaller R spends input more freely and moves the poles left)
@@ -439,6 +439,8 @@ Choose a kind under **Self-check exercise** in **Exercises**: the panel **Self-c
 - **File › Export results**: the results of the settings now in a file.
   - **Time response (CSV)**: the time t and a column for each state x, output y and input u (marked as `x:symbol`); with a servo the reference r and the disturbance d, with an observer the estimates x̂, with a nonlinear model the outputs before linearization. Spreadsheets open it as it is (UTF-8 with a BOM).
   - **Eigenvalues and poles (CSV)**: the eigenvalues of A, the poles of the closed loop, of the observer, of the whole loop and the poles in z of digital control, with the real and imaginary parts, |λ|, ζ and ωn.
+  - **Frequency response (CSV)**: the angular frequency ω (rad/s), the gain (dB) and the phase (°) of what the panel **Frequency response (Bode plot)** shows (the plant, the closed loop or the loop), one line for each frequency of its plot.
+  - **Block diagram (PNG)**, **Block diagram (SVG)**: the block diagram of the settings as an image (PNG at twice its size on a white background, or SVG to enlarge without loss), whether its panel is shown or not.
   - **Matrices (MATLAB/Octave)**, **Matrices (Python/NumPy)**: A, B, C, D, x(0) and the K, Kz, Nm, L, Q, R, P of the design and the Ts, Ad, Bd, Kd, Ld of digital control (those used) as a script.
 - **A plot as PNG**: with the pointer on a plot, a button **PNG** appears at its top right (3.3); it saves the plot as a PNG image on a white background.
 - In the artifact, the viewer asks before a file is saved.

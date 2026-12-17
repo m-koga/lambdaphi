@@ -1777,5 +1777,17 @@
   },
   "Level of tank 4 (upper), from the operating point": {
     "ja": "タンク 4（上）の水位（動作点から）"
+  },
+  "Frequency response (CSV)": {
+    "ja": "周波数応答（CSV）"
+  },
+  "Block diagram (PNG)": {
+    "ja": "ブロック線図（PNG）"
+  },
+  "Block diagram (SVG)": {
+    "ja": "ブロック線図（SVG）"
+  },
+  "The frequency response cannot be computed for these settings.": {
+    "ja": "この設定では周波数応答を計算できません。"
   }
 }
