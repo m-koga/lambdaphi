@@ -364,6 +364,25 @@ window.MathJax = {
         <p class="note" data-i18n>The dominant pair −ζωn ± jωn√(1 − ζ²), and the other poles the control needs real, from 5 times farther. “From the design specifications” finds ζ from the overshoot and ωn from the settling time written there.</p>
       </div>
     </template>
+    <template data-panel="coordPanel">
+      <!--head-->
+        <label><span data-i18n>Coordinates</span> <select id="coordKind"></select></label>
+        <label id="coordTRow"><span>T =</span> <input id="coordT" type="text" placeholder="[1 0; 1 1]"></label>
+      <!--/head-->
+      <div id="coordInfo" class="pbody"></div>
+      <canvas id="coordPlot" class="plot"></canvas>
+      <div class="legend" id="coordLegend"></div>
+      <p class="note" data-i18n>With x = Tz the system is ż = T⁻¹AT z + T⁻¹B u, y = CT z + Du. The matrices and the states change; the eigenvalues, the transfer function, the ranks and the output do not. The plot shows the states z(t) = T⁻¹x(t) of the time response.</p>
+    </template>
+    <template data-panel="lyapPanel">
+      <!--head-->
+        <label><span>Q =</span> <input id="lyapQ" type="text" placeholder="I"></label>
+      <!--/head-->
+      <div id="lyapInfo" class="pbody"></div>
+      <canvas id="lyapPlot" class="plot"></canvas>
+      <canvas id="lyapPlane" class="plot square"></canvas>
+      <p class="note" data-i18n>P solves the Lyapunov equation FᵀP + PF = −Q for a positive definite Q (empty: the identity, or the row of its diagonal). V(x) = xᵀPx is drawn along the free motion from x(0); with two states, its level curves V = c (dashed), which the motion crosses inwards when P is positive definite.</p>
+    </template>
     <template data-panel="stepsPanel">
       <!--head-->
         <label><span data-i18n>Calculation</span> <select id="stepsKind"></select></label>

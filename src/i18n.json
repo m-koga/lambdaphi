@@ -1993,5 +1993,77 @@
   },
   "Control poles ∪ observer poles": {
     "ja": "制御の極 ∪ オブザーバの極（分離定理）"
+  },
+  "A (no control)": {
+    "ja": "A（制御なし）"
+  },
+  "A has a repeated eigenvalue without enough eigenvectors: it has no modal form": {
+    "ja": "A は固有ベクトルの足りない重根をもつ：モード形にはできない"
+  },
+  "A matrix T written": {
+    "ja": "T を書く"
+  },
+  "Change of coordinates": {
+    "ja": "座標変換"
+  },
+  "Change of coordinates x = Tz": {
+    "ja": "座標変換 x = Tz"
+  },
+  "Coordinates": {
+    "ja": "座標"
+  },
+  "Eigenvalues of P": {
+    "ja": "P の固有値"
+  },
+  "Free motion": {
+    "ja": "自由運動"
+  },
+  "FᵀP + PF = −Q has no unique solution: two eigenvalues of F add up to zero": {
+    "ja": "FᵀP + PF = −Q の解は一つに決まらない：F の 2 つの固有値の和が 0 になる"
+  },
+  "Lyapunov function": {
+    "ja": "リアプノフ関数"
+  },
+  "Lyapunov function V(x) = xᵀPx": {
+    "ja": "リアプノフ関数 V(x) = xᵀPx"
+  },
+  "Modal form (eigenvectors)": {
+    "ja": "モード形（固有ベクトル）"
+  },
+  "P is not positive definite: the system is not asymptotically stable.": {
+    "ja": "P は正定でない：系は漸近安定でない。"
+  },
+  "P is positive definite: V(x) = xᵀPx is positive and decreases along every motion (dV/dt = −xᵀQx), so the system is asymptotically stable.": {
+    "ja": "P は正定：V(x) = xᵀPx は正で、どの運動に沿っても減る（dV/dt = −xᵀQx）。したがって系は漸近安定である。"
+  },
+  "P solves the Lyapunov equation FᵀP + PF = −Q for a positive definite Q (empty: the identity, or the row of its diagonal). V(x) = xᵀPx is drawn along the free motion from x(0); with two states, its level curves V = c (dashed), which the motion crosses inwards when P is positive definite.": {
+    "ja": "P は正定な Q に対するリアプノフ方程式 FᵀP + PF = −Q の解（Q は空欄なら単位行列、対角要素の行でもよい）。x(0) からの自由運動に沿った V(x) = xᵀPx を描く。状態が 2 つなら V の等高線 V = c（破線）も描き、P が正定なら運動はそれを内向きに横切る。"
+  },
+  "Ranks of the controllability and observability matrices": {
+    "ja": "可制御行列と可観測行列のランク"
+  },
+  "T must be invertible": {
+    "ja": "T は正則にする"
+  },
+  "T must be {n} × {n} (the number of states)": {
+    "ja": "T は {n} × {n}（状態の数）にする"
+  },
+  "With x = Tz the system is ż = T⁻¹AT z + T⁻¹B u, y = CT z + Du. The matrices and the states change; the eigenvalues, the transfer function, the ranks and the output do not. The plot shows the states z(t) = T⁻¹x(t) of the time response.": {
+    "ja": "x = Tz とすると、系は ż = T⁻¹AT z + T⁻¹B u、y = CT z + Du になる。行列と状態は変わるが、固有値、伝達関数、ランク、出力は変わらない。図は時間応答の状態を z(t) = T⁻¹x(t) で表したもの。"
+  },
+  "Write T, as [1 0; 1 1]": {
+    "ja": "T を [1 0; 1 1] のように書く"
+  },
+  "Write x(0) to see V(x(t)) along the free motion.": {
+    "ja": "x(0) を書くと、自由運動に沿った V(x(t)) を描く。"
+  },
+  "the closed loop (F of the panel Modes)": {
+    "ja": "閉ループ（「モード」の区画の F）"
+  },
+  "The system is not controllable: it has no controllable canonical form": {
+    "ja": "可制御でない：可制御正準形にはできない"
+  },
+  "The system is not observable: it has no observable canonical form": {
+    "ja": "可観測でない：可観測正準形にはできない"
   }
 }

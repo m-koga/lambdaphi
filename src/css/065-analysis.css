@@ -149,3 +149,8 @@ table.tfm td {
   padding: 1px 6px;
   text-align: center;
 }
+/* the level curves of the Lyapunov function (444-lyapunov-view.ts): a square plot of a moderate size */
+#lyapPlane {
+  max-width: 480px;
+  margin: 0 auto;
+}

@@ -14,13 +14,13 @@ test('starts with the DC motor, in Japanese, with its eigenvalues', async ({ pag
   await expect(page.locator('#eigPanel h2')).toHaveText('極と零点');
   const r = await result(page);
   expect(r!.eigs.map(e => Math.round(e.re * 1e6) / 1e6)).toEqual([-2, -3]);
-  await expect(page.locator('.verdict')).toHaveClass(/stable/);
+  await expect(page.locator('#eigInfo .verdict')).toHaveClass(/stable/);
 });
 
 test('the pendulum is unstable; its matrices can be edited', async ({ page }) => {
   await open(page);
   await page.selectOption('#model', 'pendulum');
-  await expect(page.locator('.verdict')).toHaveClass(/unstable/);
+  await expect(page.locator('#eigInfo .verdict')).toHaveClass(/unstable/);
   await page.click('#toMatrices');
   await expect(page.locator('#model')).toHaveValue('custom');
   await expect(page.locator('#matA')).toHaveValue('[0 0 1 0; 0 0 0 1; 0 -0.98 0 0; 0 21.56 0 0]');

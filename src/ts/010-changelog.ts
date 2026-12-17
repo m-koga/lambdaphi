@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.32.0',
+    d: '2026-12-17',
+    en: [
+      'Change of coordinates x = Tz (menu Analysis and design): T of the modal form (eigenvectors; a complex pair as a block [σ ω; −ω σ]), of the controllable or observable canonical form, or written; the matrices in z, what does not change (eigenvalues, transfer function, ranks) side by side with ✓, the states z(t) = T⁻¹x(t) of the response, and Use these matrices.',
+      'Lyapunov function V(x) = xᵀPx (menu Analysis and design): P from FᵀP + PF = −Q for A or the closed loop and the Q written, its eigenvalues and the verdict, V(x(t)) along the free motion, and for two states the level curves of V crossed inwards by the motion.',
+    ],
+    ja: [
+      '座標変換 x = Tz（メニュー「解析・設計」）：モード形（固有ベクトル。複素共役の対はブロック [σ ω; −ω σ]）、可制御正準形、可観測正準形、または書いた T。z での行列、変わらないもの（固有値、伝達関数、ランク）を ✓ で並べ、応答の状態 z(t) = T⁻¹x(t) を描く。「この行列を使う」。',
+      'リアプノフ関数 V(x) = xᵀPx（メニュー「解析・設計」）：A または閉ループと書いた Q について FᵀP + PF = −Q の解 P、その固有値と判定、自由運動に沿った V(x(t))、状態が 2 つなら運動が内向きに横切る V の等高線。',
+    ],
+  },
+  {
     v: '1.31.2',
     d: '2026-12-17',
     en: ['The row Separation of the English page shortened further (Control poles ∪ observer poles).'],

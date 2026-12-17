@@ -174,6 +174,8 @@ test('the menus Plots to show and Analysis and design: the time response, the bl
     '設計仕様',
     '代表極による 2 次系近似',
     'パラメータの掃引',
+    '座標変換 x = Tz',
+    'リアプノフ関数 V(x) = xᵀPx',
     '計算の途中（手計算）',
   ]);
   await page.click('#analysisMenuList [data-panel="eigPanel"]');

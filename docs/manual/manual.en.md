@@ -5,7 +5,7 @@
 Modern Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.31.2** (2026-12-17)
+**Version 1.32.0** (2026-12-17)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -43,6 +43,8 @@ Masanobu Koga, Kyushu Institute of Technology
   - [5.6 Modes](#56-modes)
   - [5.7 Frequency response (Bode plot)](#57-frequency-response-bode-plot)
   - [5.8 Calculation steps (by hand)](#58-calculation-steps-by-hand)
+  - [5.9 Change of coordinates x = Tz](#59-change-of-coordinates-x--tz)
+  - [5.10 Lyapunov function V(x) = xᵀPx](#510-lyapunov-function-vx--xᵀpx)
 - [6. Designing control](#6-designing-control)
   - [6.1 State feedback and pole placement](#61-state-feedback-and-pole-placement)
   - [6.2 Optimal control (LQR)](#62-optimal-control-lqr)
@@ -108,7 +110,7 @@ The header has the name, the choice of the language (日本語, English) and the
 | **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Name and task of the scenario** (chapter 9), **Compare & reset** (holds responses to compare; chapter 9), **Reset to defaults** (puts every setting back to its first value), **Export results** (the time response, eigenvalues and poles, frequency response, block diagram and matrices in files; chapter 9) |
 | **Plots to show** | chooses the other panels shown: **Block diagram**, **State equation**, **Transfer function**, **Time response**, **Frequency response (Bode plot)**, **Phase plane**, **Animation**, **Pole locus as a parameter changes** (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones. The panels of the exercises are not in this menu: an exercise chosen in **Exercises** shows its panel |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation, design specifications) (3.2) |
-| **Analysis and design** | chooses the panels of analysis and design: **Poles and zeros**, **Modes (eigenmodes)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Dominant poles (second-order approximation)**, **Parameter sweep**, **Calculation steps (by hand)** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
+| **Analysis and design** | chooses the panels of analysis and design: **Poles and zeros**, **Modes (eigenmodes)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Dominant poles (second-order approximation)**, **Parameter sweep**, **Change of coordinates x = Tz**, **Lyapunov function V(x) = xᵀPx**, **Calculation steps (by hand)** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
 | **Exercises** | a menu: the self-check exercises (fifteen) and the design tasks (four), under topics numbered in the order of the chapters of the textbook (**1. Models and their solutions** to **9. Design tasks**); choose one, or **None (no exercise)**. In a small window it has fewer columns, and the rest scrolls; a design task sets its plant and conditions (the control is removed) and shows the panel **Design task**; a self-check exercise shows the panel **Self-check exercise** (Chapter 8) |
 | **View settings** | a menu: the arrangements **1 column**, **2 columns** and **Side by side**, and **Reset the layout** (puts the arrangement and the sizes of the panels and the width of the settings back as they were at first) (3.4) |
 | **Help** | opens this manual |
@@ -258,6 +260,20 @@ The panel **Analysis and design › Calculation steps (by hand)** shows how a re
 - **Observer gain (Ackermann’s formula)** (a full-order observer of one output): the same with U<sub>o</sub>, L = α(A) U<sub>o</sub><sup>−1</sup> [0 ⋯ 0 1]<sup>T</sup> and det(sI − A + LC).
 
 The numbers are those the other panels show, so the steps can be used to check a calculation done by hand. Wide formulas scroll sideways.
+
+### 5.9 Change of coordinates x = Tz
+
+The panel **Analysis and design › Change of coordinates x = Tz** writes the system in new states z, with x = Tz: ż = T⁻¹AT z + T⁻¹B u, y = CT z + Du. Choose T in **Coordinates**:
+
+- **Modal form (eigenvectors)**: the eigenvectors as the columns of T, so that T⁻¹AT is diagonal; a complex pair σ ± jω gives its real and imaginary parts and a block [σ ω; −ω σ]. A repeated eigenvalue without enough eigenvectors has no modal form.
+- **Controllable canonical form**, **Observable canonical form** (one input and one output, controllable or observable): the T that makes that form.
+- **A matrix T written**: any invertible n × n matrix, written in **T =**.
+
+The panel gives T and the matrices in z, and puts side by side what does not change: the eigenvalues, the transfer function (the one chosen in the panel Transfer function) and the ranks of the controllability and observability matrices, each marked ✓. The plot shows the states z(t) = T⁻¹x(t) of the time response: they differ from x(t), while the output y(t) is the same. **Use these matrices** switches the system to the matrices in z.
+
+### 5.10 Lyapunov function V(x) = xᵀPx
+
+The panel **Analysis and design › Lyapunov function V(x) = xᵀPx** solves the Lyapunov equation FᵀP + PF = −Q for the matrix F of the free motion (A without control; the closed loop with a state feedback or a servo system, the F of the panel Modes) and a positive definite Q written in **Q =** (empty: the identity; the row of its diagonal is enough). It gives P, its eigenvalues and the verdict: P is positive definite exactly when the system is asymptotically stable, and then V(x) = xᵀPx decreases along every motion (dV/dt = −xᵀQx). V(x(t)) is drawn along the free motion from x(0); with two states, the level curves V = c are drawn dashed with the motion, which crosses them inwards.
 
 ## 6. Designing control
 

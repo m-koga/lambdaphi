@@ -54,6 +54,8 @@ export const PANELS = {
   dominantPanel: { name: 'Dominant poles (second-order approximation)', analysis: true, min: 240 },
   sweepPanel: { name: 'Parameter sweep', analysis: true, min: 260 },
   tfPanel: { plot: 3, name: 'Transfer function', min: 140 },
+  coordPanel: { name: 'Change of coordinates', item: 'Change of coordinates x = Tz', analysis: true, min: 320 },
+  lyapPanel: { name: 'Lyapunov function', item: 'Lyapunov function V(x) = xᵀPx', analysis: true, min: 300 },
   stepsPanel: { name: 'Calculation steps', item: 'Calculation steps (by hand)', analysis: true, min: 300 },
   sysPanel: { plot: 2, name: 'State equation', min: 140, first: true },
 } satisfies Record<string, PanelDef>;
