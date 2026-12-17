@@ -5,7 +5,7 @@
 Modern Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.29.0** (2026-12-17)
+**Version 1.29.1** (2026-12-17)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology

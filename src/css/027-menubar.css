@@ -114,12 +114,3 @@
   letter-spacing: 0.04em;
   color: #5d7f7b;
 }
-@media (prefers-reduced-motion: reduce) {
-  .toolbar .menu-list {
-    animation: none;
-  }
-  .toolbar > .menu > button::after,
-  .toolbar .mb-caret {
-    transition: none;
-  }
-}

@@ -8,7 +8,7 @@
 // Uses CHROME_PATH, or /usr/bin/google-chrome when it exists, or Playwright's own Chromium.
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium } from '@playwright/test';
+import { launchBrowser } from './browser.ts';
 
 const SRC = path.join(import.meta.dirname, '..', 'src');
 const ICONS = [
@@ -18,10 +18,7 @@ const ICONS = [
 // the SVG without its rounded corners
 const fullBleed = (svg: string) => svg.replace(/(<rect width="64" height="64") rx="[\d.]+"/, '$1');
 
-const browser = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ?? (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined),
-});
+const browser = await launchBrowser();
 const svg = fs.readFileSync(path.join(SRC, 'icon.svg'), 'utf8');
 for (const { file, size, full } of ICONS) {
   const page = await browser.newPage({ viewport: { width: size, height: size } });

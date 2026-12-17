@@ -4,6 +4,20 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.29.1',
+    d: '2026-12-17',
+    en: [
+      'Development: files, links and the layout saved by earlier versions are checked to read as they were meant (tests/saved-formats.json: scenarios of every kind with their poles, gains and responses).',
+      'Development: tests find style rules and layout items that nothing uses any more; the style sheet keeps its parts under 200 lines with the @media rules in its last file, and the development scripts start the browser through scripts/browser.ts (as in SigmaOmega).',
+      'Development: tests for branches no test reached: the CSV of the time response with an observer and the model before linearization, an impulse with digital control, the frequency of a sine disturbance, and the width of the settings panel by the keys.',
+    ],
+    ja: [
+      '開発：前の版が保存したファイル・リンク・レイアウトが同じ意味に読めることを確かめるテスト（tests/saved-formats.json：いろいろな種類の例題と、その極・ゲイン・応答）。',
+      '開発：使われなくなった CSS の規則とレイアウトの項目を見つけるテスト。スタイルシートは 1 ファイル 200 行までで @media は最後のファイルに置き、開発用スクリプトは scripts/browser.ts でブラウザを起動する（SigmaOmega と同じ）。',
+      '開発：テストが通っていなかった枝のテスト：オブザーバと線形化する前のモデルのある時間応答の CSV、ディジタル制御でのインパルス、正弦波の外乱の周波数、キーでの設定パネルの幅。',
+    ],
+  },
+  {
     v: '1.29.0',
     d: '2026-12-17',
     en: [

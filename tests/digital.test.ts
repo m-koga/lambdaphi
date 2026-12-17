@@ -14,6 +14,7 @@ import { defaultSettings, type Settings, systemOf } from '../src/ts/060-state.ts
 import { simulate } from '../src/ts/070-response.ts';
 import { c2d, digitalOf, digitalPoles, radius, simulateDigital, sOfZ, zOfS } from '../src/ts/099-digital.ts';
 import { controllerCode } from '../src/ts/101-controller-code.ts';
+import { runWith } from './helpers.ts';
 
 const close = (a: number, b: number, tol = 1e-9) => Math.abs(a - b) <= tol * (1 + Math.abs(b));
 const NO_D = { kind: 'none', amp: 0, t0: 0, freq: 1, ch: 0 } as const;
@@ -293,3 +294,16 @@ for (const lang of ['python', 'c'] as const)
     },
     () => CASES.forEach(st => runCode(lang, st)),
   );
+
+test('an impulse with digital control: the state jumps by B at t = 0, then the sampled control brings it back to 0', () => {
+  const { r } = runWith({
+    control: 'statefb',
+    poles: '-3, -4',
+    input: 'impulse',
+    sample: { on: true, T: 0.1, design: 'continuous', delay: false, quant: 0 },
+  });
+  const B = r.sys.B;
+  // just after t = 0 the state is near B (the jump), not 0
+  assert.ok(Math.hypot(...r.response.x[1]) > 0.5 * Math.hypot(...B.map(b => b[0])));
+  assert.ok(Math.hypot(...r.response.x.at(-1)!) < 1e-4);
+});

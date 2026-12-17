@@ -227,3 +227,42 @@ test('an element of the page is used by one file, or by the one that shows it an
 test('MODULES.md is up to date (npm run docs)', () => {
   assert.equal(fs.readFileSync(MODULES_MD, 'utf8'), modulesMd());
 });
+
+/* The style sheet is one file for each part of the page (src/css), joined in the order of their numbers: a later rule
+   wins over an earlier one of the same weight. The rules for the widths of the screen and reduced motion (@media)
+   are in the last file, so that they override the rules of every part (as in SigmaOmega). */
+const MAX_CSS_LINES = 200;
+test(`the style sheet: one file for each part, its title, at most ${MAX_CSS_LINES} lines, the @media rules in the last`, () => {
+  const dir = path.join(TS, '..', 'css'),
+    css = fs.readdirSync(dir).sort();
+  assert.ok(css.length >= 5);
+  for (const f of css) {
+    assert.match(f, /^\d{3}-[a-z-]+\.css$/);
+    const t = fs.readFileSync(path.join(dir, f), 'utf8');
+    assert.match(t.split('\n')[2], /^\/\* \S/, `${f}: its title on the third line`);
+    assert.ok(t.split('\n').length <= MAX_CSS_LINES + 1, `${f}: at most ${MAX_CSS_LINES} lines`);
+    if (f !== css.at(-1)) assert.doesNotMatch(t, /^@media/m, `${f}: its @media rules go to ${css.at(-1)}`);
+  }
+});
+
+// the development scripts: a title after the license lines, not too long, the browser started by scripts/browser.ts
+const SCRIPT_DIR = path.join(TS, '..', '..', 'scripts'),
+  scriptNames = fs.readdirSync(SCRIPT_DIR).filter(f => f.endsWith('.ts')),
+  script = (f: string) => fs.readFileSync(path.join(SCRIPT_DIR, f), 'utf8');
+test('every script starts with its title after the license lines, and is not too long', () => {
+  assert.deepEqual(
+    scriptNames.filter(f => !/^(?:\/\/[^\n]*\n){2}(?:\/\/|\/\*) \S/.test(script(f))),
+    [],
+  );
+  const long = scriptNames
+    .map(f => [f, script(f).split('\n').length - 1] as const)
+    .filter(([, n]) => n > MAX_FILE_LINES)
+    .map(([f, n]) => `${f}: ${n} lines`);
+  assert.deepEqual(long, []);
+});
+test('the scripts start the browser through scripts/browser.ts', () => {
+  assert.deepEqual(
+    scriptNames.filter(f => f !== 'browser.ts' && /chromium\.launch|CHROME_PATH \?\?/.test(script(f))),
+    [],
+  );
+});

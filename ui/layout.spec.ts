@@ -98,6 +98,11 @@ test('the height of a drawing, the widths side by side and the width of the sett
   await page.locator('#settings .sgrip').focus();
   await page.keyboard.press('ArrowLeft');
   expect(Math.abs((await box(page, '#settings')).width - s0 - 50)).toBeLessThan(2);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  expect(Math.abs((await box(page, '#settings')).width - s0 - 70)).toBeLessThan(2);
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
   // kept in the browser: the same after a reload
   const t = await box(page, '#timePanel');
   await drag(page, '#motionPanel .grip', t.x + t.width - 30, t.y + t.height / 2);

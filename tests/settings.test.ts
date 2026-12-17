@@ -129,6 +129,8 @@ test('the numbers: the texts each takes, and those refused', () => {
     ['noise', '0.1', true, 0.1],
     ['distAmp', 'x', false, NaN],
     ['distT0', '-1', false, NaN],
+    ['distFreq', '-1', false, NaN],
+    ['distFreq', '0.5', true, 0.5],
     ['sampleT', '0', false, NaN],
     ['sampleT', '0.05', true, 0.05],
     ['quant', '-1', true, 0],

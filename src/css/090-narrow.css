@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Copyright 2026 Masanobu Koga */
-/* Narrow screens: the views still at the right of the settings (020-layout.css), the eigenvalues below their plot */
+/* The rules for the widths of the screen and reduced motion (@media), in the last file so that they override the
+   rules of every part: narrow screens (the views still at the right of the settings, 020-layout.css; the eigenvalues
+   below their plot), the menu bar, the buttons of the panels */
 @media (max-width: 900px) {
   .eig-wrap {
     grid-template-columns: 1fr;
@@ -103,6 +105,20 @@
   .hgrip,
   .wgrip,
   #sideHide {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toolbar .menu-list {
+    animation: none;
+  }
+  .toolbar > .menu > button::after,
+  .toolbar .mb-caret {
+    transition: none;
+  }
+}
+@media (max-width: 640px) {
+  .pwin-out {
     display: none;
   }
 }

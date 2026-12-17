@@ -7,7 +7,8 @@
 // with --lang=ja, of PERFORMANCE.ja.md) as Markdown.
 // Usage: npm run performance [-- --lang=ja]   (about two minutes)
 // Uses CHROME_PATH, or /usr/bin/google-chrome. The web fonts are not loaded, so the network is not measured.
-import { chromium, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { launchBrowser } from './browser.ts';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -201,12 +202,9 @@ async function updateRows(): Promise<string[][]> {
   return rows;
 }
 
-let browser: Awaited<ReturnType<typeof chromium.launch>>;
+let browser: Awaited<ReturnType<typeof launchBrowser>>;
 async function main() {
-  browser = await chromium.launch({
-    executablePath:
-      process.env.CHROME_PATH ?? (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined),
-  });
+  browser = await launchBrowser();
   const out: string[] = [];
   const table = (title: string, head: string[], rows: string[][]) => {
     out.push(`### ${title}`, '', `| ${head.join(' | ')} |`, `| ${head.map(() => '---').join(' | ')} |`);

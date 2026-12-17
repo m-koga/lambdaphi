@@ -140,12 +140,6 @@ body.popwin {
 .popwin > .card > .h2row:first-child {
   margin-right: 24px;
 }
-@media (max-width: 640px) {
-  .pwin-out {
-    display: none;
-  }
-}
-
 /* a section of the settings panel: ⧉ at its top right; in its window, ↩ there; the note it leaves in the settings */
 .scard {
   position: relative;

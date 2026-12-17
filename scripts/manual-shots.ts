@@ -4,7 +4,7 @@
 // state into the settings and takes the part of the page named (npm run manual -- --shots; needs index.html built).
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium } from '@playwright/test';
+import { launchBrowser } from './browser.ts';
 import { MANUAL_DIR, MANUAL_LANGS } from './manual-paths.ts';
 
 const PAGE = 'file://' + path.join(import.meta.dirname, '..', 'index.html');
@@ -67,10 +67,7 @@ export const MANUAL_SHOTS: { name: string; state: Record<string, unknown>; targe
 export async function takeShots(only: string[] = []) {
   const dir = path.join(MANUAL_DIR, 'img');
   fs.mkdirSync(dir, { recursive: true });
-  const browser = await chromium.launch({
-    executablePath:
-      process.env.CHROME_PATH ?? (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined),
-  });
+  const browser = await launchBrowser();
   for (const lang of MANUAL_LANGS)
     for (const s of MANUAL_SHOTS.filter(x => !only.length || only.includes(x.name))) {
       const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });

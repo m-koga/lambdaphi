@@ -78,3 +78,30 @@ test('the frequency response as CSV: ω, the gain in dB and the phase in degrees
   assert.ok(Math.abs(first[1] + 6.0206) < 0.05 && Math.abs(first[2]) < 2, lines[1]);
   assert.ok(last[2] < -170, lines.at(-1));
 });
+
+test('the time response as CSV with an observer and the model before linearization: x̂ and the nonlinear outputs', () => {
+  const { r } = run({
+    model: 'pendulum',
+    control: 'statefb',
+    poles: '-2, -3, -4, -5',
+    observer: 'full',
+    obsPoles: '-8, -9, -10, -11',
+    x0: '[0 0.1 0 0]',
+    input: 'none',
+    compare: true,
+  });
+  const lines = timeCSV(r)
+      .replace(/^\uFEFF/, '')
+      .trim()
+      .split('\r\n'),
+    head = lines[0].split(',');
+  for (const s of ['x̂:x', 'x̂:θ', 'x̂:ẋ', 'x̂:θ̇', 'y:x (nonlinear)', 'y:θ (nonlinear)']) assert.ok(head.includes(s), s);
+  assert.equal(lines.length, r.response.t.length + 1);
+  // the estimates start at 0 while the angle starts at 0.1; at the end they agree with the states
+  const at = (line: string, col: string) => Number(line.split(',')[head.indexOf(col)]);
+  assert.equal(at(lines[1], 'x̂:θ'), 0);
+  assert.equal(at(lines[1], 'x:θ'), 0.1);
+  assert.ok(Math.abs(at(lines.at(-1)!, 'x̂:θ') - at(lines.at(-1)!, 'x:θ')) < 1e-4);
+  // the nonlinear angle near the linear one for a small angle
+  assert.ok(Math.abs(at(lines[20], 'y:θ (nonlinear)') - at(lines[20], 'y:θ')) < 0.01);
+});
