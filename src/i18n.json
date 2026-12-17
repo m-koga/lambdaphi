@@ -242,32 +242,8 @@
   "none": {
     "ja": "なし"
   },
-  "Poles (×)": {
-    "ja": "極（×）"
-  },
   "Zeros (○)": {
     "ja": "零点（○）"
-  },
-  "Gain at s = 0": {
-    "ja": "s = 0 のゲイン"
-  },
-  "Final value of the step response": {
-    "ja": "ステップ応答の最終値"
-  },
-  "Rise time (10–90 %)": {
-    "ja": "立ち上がり時間（10〜90 %）"
-  },
-  "Overshoot (relative to the final value)": {
-    "ja": "行き過ぎ量（最終値に対する）"
-  },
-  "Peak time": {
-    "ja": "行き過ぎ時間"
-  },
-  "Settling time (2 %)": {
-    "ja": "整定時間（2 %）"
-  },
-  "The measures of the step response are shown for a stable system with a nonzero final value.": {
-    "ja": "ステップ応答の指標は、最終値が 0 でない安定な系についてだけ表示します。"
   },
   "A pole and a zero are at the same place: a part of the system is not moved by this input or not seen in this output (Chapter 6).": {
     "ja": "極と零点が同じ位置にあります。系の一部が、この入力では動かないか、この出力には現れません（第 6 章）。"
@@ -370,9 +346,6 @@
   },
   "K must be {m} × {n} (inputs × states)": {
     "ja": "K は {m} × {n}（入力 × 状態）にする"
-  },
-  "Poles of the closed loop (eigenvalues of A − BK)": {
-    "ja": "閉ループの極（A − BK の固有値）"
   },
   "Grey ×: the eigenvalues of A (without feedback). Red ×: the poles of the closed loop.": {
     "ja": "灰色の ×：A の固有値（フィードバックなし）。赤い ×：閉ループの極。"
@@ -502,9 +475,6 @@
   },
   "{name} (estimate)": {
     "ja": "{name}（推定値）"
-  },
-  "Poles of the closed loop (control and observer)": {
-    "ja": "閉ループの極（制御とオブザーバ）"
   },
   "Grey ×: the eigenvalues of A. Red ×: the poles of the control. Blue ×: the poles of the observer.": {
     "ja": "灰色の ×：A の固有値。赤い ×：制御の極。青い ×：オブザーバの極。"
@@ -1765,5 +1735,8 @@
   },
   "Design tasks": {
     "ja": "設計課題"
+  },
+  "○: the zeros of the transfer function chosen in the panel Transfer function.": {
+    "ja": "○：伝達関数の区画で選んだ伝達関数の零点。"
   }
 }

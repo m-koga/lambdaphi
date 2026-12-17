@@ -27,9 +27,8 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
   entered as a transfer function N(s)/D(s), realized in a canonical form.
 - **Controllability and observability**: the ranks of the two matrices, the test of each eigenvalue, and the
   controllable and observable canonical forms ("Use these matrices").
-- **Poles and zeros**: the eigenvalues of A in the complex plane and in a table, with the stability they mean; then
-  the poles, zeros and gain at s = 0 of the transfer function chosen and the measures of its step response (rise
-  time, overshoot relative to the final value, peak time, settling time).
+- **Poles and zeros**: in one complex plane, the eigenvalues of A (×) and the zeros (○) of the transfer function
+  chosen; a table of the eigenvalues with the stability they mean, and one of the zeros.
 - **State feedback** u = −Kx + v: K placed from the poles of the closed loop (Ackermann's formula, one input) or
   entered; the closed loop in every view (also with the model before linearization), the poles draggable in the
   plot, and K, det(sI − A + BK) and the largest |u| in a panel.

@@ -100,39 +100,42 @@ function drawTime(
 export const OPEN_COLOR = '#9a9ea6';
 export const OBS_COLOR = '#1565c0';
 /** Draws the eigenvalues in the complex plane and lists them with the stability they mean; with a state feedback,
- *  the eigenvalues of A pale and those of the closed loop (closed) in red, listed instead */
+ *  the eigenvalues of A pale and those of the closed loop (closed) in red, listed instead; the zeros of the transfer
+ *  function chosen as ○ in the same plane (listed by 438-analysis-views.ts) */
 function drawEigs(
   open: Complex[],
   closed: Complex[] | null = null,
   observer: Complex[] | null = null,
   loop: Complex[] | null = null,
   region: { zeta: number; sigma: number } | undefined = undefined,
+  zeros: Complex[] = [],
 ) {
   // the table: the poles of the whole loop with an observer, else those of the closed loop, else of A
   const eigs = loop ?? closed ?? open;
-  $('eigTitle').textContent = loop
-    ? T('Poles of the closed loop (control and observer)')
-    : closed
-      ? T('Poles of the closed loop (eigenvalues of A − BK)')
-      : T('Eigenvalues of A');
   drawPlot($<HTMLCanvasElement>('eigPlot'), {
     marks: [
       ...(closed || observer ? open.map(e => ({ x: e.re, y: e.im, color: OPEN_COLOR })) : []),
       ...(closed ?? (observer ? [] : open)).map(e => ({ x: e.re, y: e.im, color: COLORS[1] })),
       ...(observer ?? []).map(e => ({ x: e.re, y: e.im, color: OBS_COLOR })),
+      ...zeros.map(z => ({ x: z.re, y: z.im, color: COLORS[0], ring: true })),
     ],
     xLabel: T('Real part'),
     yLabel: T('Imaginary part'),
     plane: true,
     region,
   });
-  $('eigNote').textContent = observer
-    ? closed
-      ? T('Grey ×: the eigenvalues of A. Red ×: the poles of the control. Blue ×: the poles of the observer.')
-      : T('Grey ×: the eigenvalues of A. Blue ×: the poles of the observer.')
-    : closed
-      ? T('Grey ×: the eigenvalues of A (without feedback). Red ×: the poles of the closed loop.')
-      : '';
+  $('eigNote').textContent = [
+    observer
+      ? closed
+        ? T('Grey ×: the eigenvalues of A. Red ×: the poles of the control. Blue ×: the poles of the observer.')
+        : T('Grey ×: the eigenvalues of A. Blue ×: the poles of the observer.')
+      : closed
+        ? T('Grey ×: the eigenvalues of A (without feedback). Red ×: the poles of the closed loop.')
+        : '',
+    zeros.length ? T('○: the zeros of the transfer function chosen in the panel Transfer function.') : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
   const st = stabilityOf(eigs),
     // T: the verdicts (translated below)
     verdict = {
@@ -280,12 +283,13 @@ addView('phasePanel', {
       );
   },
 });
-/** Draws the first part of the panel Poles and zeros: the eigenvalues of A, or the poles of the closed loop (its
- *  view, with the poles and zeros of the transfer function, is registered in 438-analysis-views.ts) */
-export function drawEigPart(r: Result | null) {
+/** Draws the panel Poles and zeros but the list of the zeros: the eigenvalues of A, or the poles of the closed loop,
+ *  and the zeros given in the same plane (its view, with the list of the zeros, is registered in
+ *  438-analysis-views.ts) */
+export function drawEigPart(r: Result | null, zeros: Complex[] = []) {
   if (!r) return clear('eigPlot', 'eigInfo', 'eigNote');
   const region = specLimits(r, S).region;
-  if (r.dig) drawEigs(r.eigs, null, null, null, region);
-  else drawEigs(r.eigs, r.closedEigs, r.obsEigs, r.loopEigs, region);
+  if (r.dig) drawEigs(r.eigs, null, null, null, region, zeros);
+  else drawEigs(r.eigs, r.closedEigs, r.obsEigs, r.loopEigs, region, zeros);
 }
 addView('sysPanel', { draw: r => (r ? drawSystem(r.sys) : void ($('sysInfo').innerHTML = '')) });

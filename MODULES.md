@@ -27,7 +27,7 @@ flowchart TD
   page -->|55| basics
   page -->|50| model
   page -->|63| computing
-  page -->|65| pagebasics
+  page -->|64| pagebasics
   startup -->|1| pagebasics
   startup -->|11| page
 ```
@@ -104,7 +104,7 @@ flowchart TD
 | `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 1 | 424 436 450 492 |
 | `406-windows.ts` | The separate windows open now: which panel each holds |  | 4 | 480 490 494 |
 | `407-tex.ts` | Formulas typeset in TeX (MathJax), as in SigmaOmega | 400 | 3 | 430 |
-| `410-plot.ts` | Plots on a canvas: axes with round ticks, curves and marks; zoom and the point near | 015 020 | 9 | 412 415 421 423 425 427 428 430 433 438 445 448 |
+| `410-plot.ts` | Plots on a canvas: axes with round ticks, curves and marks; zoom and the point near | 015 020 | 9 | 412 415 421 423 425 427 428 430 433 445 448 |
 | `411-panel-views.ts` | The views of the panels: one table they register in | 057 100 102 | 6 | 18 files |
 | `412-plot-zoom.ts` | The zoom of the plots and their tooltips | 020 045 400 410 | 2 | 448 |
 | `415-bode-view.ts` | The panel of the frequency response: the Bode plot | 020 045 059 060 102 119 400 410 411 | 0 |  |
@@ -131,7 +131,7 @@ flowchart TD
 | `435-animation.ts` | The motion panel: the scene of the example system, played along its response | 020 045 050 060 070 400 411 425 | 0 |  |
 | `436-task-settings.ts` | The menu "Exercises" and the controls of the design task | 056 057 059 060 061 103 107 112 400 405 422 431 | 3 | 437 990 |
 | `437-task-view.ts` | The panel of the design task | 020 045 050 060 107 108 400 411 436 | 0 |  |
-| `438-analysis-views.ts` | The views of the analysis: the transfer functions, controllability and observability | 020 030 045 055 060 090 400 410 411 422 430 | 0 |  |
+| `438-analysis-views.ts` | The views of the analysis: the transfer functions, controllability and observability | 020 030 045 055 060 090 400 411 422 430 | 0 |  |
 | `439-observer-view.ts` | The view of the observer | 020 030 040 045 055 060 070 090 096 097 098 400 411 430 | 0 |  |
 | `440-update.ts` | update(): from the settings to the views | 060 100 102 411 420 426 | 2 | 450 460 990 |
 | `445-pole-drag.ts` | Moving the poles of the closed loop by dragging them in the plot of the poles | 030 060 095 110 400 410 411 | 0 |  |

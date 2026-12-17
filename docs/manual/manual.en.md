@@ -5,7 +5,7 @@
 Modern Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.24.0** (2026-12-17)
+**Version 1.25.0** (2026-12-17)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -132,7 +132,7 @@ The panels on the right; some appear with the features that use them.
 | **Animation** | a picture of the example system moving; **Play** and the slider move the time |
 | **Block diagram** | the block diagram of the whole system: the plant (A, B, C, D), the controller (state feedback, observer), the reference, the disturbance, the noise and the zero-order hold. Only the parts the settings use are drawn; with digital control the controller is in a dashed box. A click on a part shows its settings |
 | **Phase plane** | the trajectory of two states (chosen in **Horizontal** and **Vertical**) |
-| **Poles and zeros** | the eigenvalues of A in the complex plane and in a table, and the stability (with a control, the poles of the closed loop); then the poles and zeros of the transfer function chosen, its gain at s = 0 and the measures of its step response |
+| **Poles and zeros** | in one complex plane, the eigenvalues of A (with a control, the poles of the closed loop) and the zeros of the transfer function chosen; tables of the eigenvalues, with the stability, and of the zeros |
 | **Frequency response (Bode plot)** | the gain and phase of the plant, the closed loop or the loop, and the gain and phase margins of the loop (5.7) |
 | **Modes** | the eigenvalues, eigenvectors and coefficients in a table, the motion in each mode and their sum, x(0) put on an eigenvector (5.6) |
 | **State feedback** | the gain K, the characteristic polynomial of the closed loop, the largest \|u\|, the measures of a servo system, P and the cost of LQR |
@@ -218,11 +218,11 @@ The trajectory with two states as axes. For a system of two states, arrows show 
 
 ### 5.3 Eigenvalues and stability
 
-The first part of **Poles and zeros** (titled **Eigenvalues of A**) draws the eigenvalues as × in the complex plane and gives their real and imaginary parts in a table. The system is asymptotically stable when every real part is negative. With a control, the poles of the closed loop are the red ×, and the eigenvalues of A are kept in another colour. With an observer its poles are the blue ×, and the table gives the poles of the whole loop.
+**Poles and zeros** draws the eigenvalues as × in the complex plane and gives their real and imaginary parts in a table. The system is asymptotically stable when every real part is negative. With a control, the poles of the closed loop are the red ×, and the eigenvalues of A are kept in another colour. With an observer its poles are the blue ×, and the table gives the poles of the whole loop. In the same plane the zeros of the transfer function chosen in the panel **Transfer function** are drawn as ○, and a second table gives their real and imaginary parts.
 
 ### 5.4 Transfer function
 
-**Transfer function** gives only the transfer function from the input to the output chosen (with several inputs and outputs, the transfer function matrix too). Its poles (×), zeros (○) and gain at s = 0 are in the second part of the panel **Poles and zeros**, drawn in the complex plane too. For a stable system with a nonzero final value it gives the measures of the step response: rise time (10–90 %), overshoot relative to the final value, peak time and settling time (2 %). When a pole and a zero are at the same place it says that a part of the system is not moved by this input or not seen in this output (Chapter 6 of the textbook).
+**Transfer function** gives only the transfer function from the input to the output chosen (with several inputs and outputs, the transfer function matrix too). Its zeros (○) are drawn with the eigenvalues in the panel **Poles and zeros** and listed there. When a pole and a zero are at the same place that panel says that a part of the system is not moved by this input or not seen in this output (Chapter 6 of the textbook). The measures of the step response are in the panels **Design specifications** and **Dominant poles (second-order approximation)**.
 
 ### 5.5 Controllability and observability
 

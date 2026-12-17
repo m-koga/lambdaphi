@@ -39,7 +39,7 @@ test('state feedback with the observer: the poles of the whole loop and the cont
   // the default poles of the observer: three times those of the control
   await expect(page.locator('#obsPoles')).toHaveValue('-12, -15');
   expect(sorted((await result(page))!.loopEigs!)).toEqual([-15, -12, -5, -4]);
-  await expect(page.locator('#eigTitle')).toHaveText('閉ループの極（制御とオブザーバ）');
+  await expect(page.locator('#eigNote')).toContainText('青い ×');
   await expect(page.locator('#obsInfo')).toContainText('ω から v への制御器');
   // the reduced order: one pole of the observer
   await page.selectOption('#observer', 'reduced');

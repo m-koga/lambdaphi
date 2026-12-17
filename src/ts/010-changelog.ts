@@ -4,6 +4,20 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.25.0',
+    d: '2026-12-17',
+    en: [
+      'The panel Poles and zeros has one complex plane: the eigenvalues (or the poles of the closed loop) as ×, and the zeros of the transfer function chosen as ○.',
+      'Its zeros are listed in a table like that of the eigenvalues (real and imaginary parts); the list of the poles of the transfer function, the gain at s = 0, the measures of the step response and the headings Eigenvalues of A and Transfer function G(s) are removed.',
+      'G(0) and the relative gain array of a system of several inputs or outputs are shown only when the gains are finite.',
+    ],
+    ja: [
+      '極と零点の区画の複素平面を 1 つにした：固有値（または閉ループの極）を ×、選んだ伝達関数の零点を ○ で描く。',
+      '零点は固有値と同じ形の表（実部と虚部）で示す。伝達関数の極の値、s = 0 のゲイン、ステップ応答の指標、見出し「A の固有値」と「伝達関数 G(s)」を削除した。',
+      '多入出力系の G(0) と相対ゲイン配列は、ゲインが有限のときだけ示す。',
+    ],
+  },
+  {
     v: '1.24.0',
     d: '2026-12-17',
     en: [

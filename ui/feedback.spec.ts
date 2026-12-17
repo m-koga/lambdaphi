@@ -24,7 +24,7 @@ test('pole placement for the DC motor: K = [5 2], the poles of the closed loop, 
   // turned on with nothing written: the poles -1, -2
   await expect(page.locator('#poles')).toHaveValue('-1, -2');
   await page.fill('#poles', '-4, -5');
-  await expect(page.locator('#eigTitle')).toHaveText('閉ループの極（A − BK の固有値）');
+  await expect(page.locator('#eigNote')).toContainText('赤い ×');
   const r = await result(page);
   expect(r!.K!.map(row => row.map(k => Math.round(k * 1e9) / 1e9))).toEqual([[5, 2]]);
   expect(round(r!.closedEigs!)).toEqual([
