@@ -5,7 +5,7 @@
 Modern Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.29.4** (2026-12-17)
+**Version 1.30.0** (2026-12-17)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -42,6 +42,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [5.5 Controllability and observability](#55-controllability-and-observability)
   - [5.6 Modes](#56-modes)
   - [5.7 Frequency response (Bode plot)](#57-frequency-response-bode-plot)
+  - [5.8 Calculation steps (by hand)](#58-calculation-steps-by-hand)
 - [6. Designing control](#6-designing-control)
   - [6.1 State feedback and pole placement](#61-state-feedback-and-pole-placement)
   - [6.2 Optimal control (LQR)](#62-optimal-control-lqr)
@@ -107,7 +108,7 @@ The header has the name, the choice of the language (日本語, English) and the
 | **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Name and task of the scenario** (chapter 9), **Compare & reset** (holds responses to compare; chapter 9), **Reset to defaults** (puts every setting back to its first value), **Export results** (the time response, eigenvalues and poles, frequency response, block diagram and matrices in files; chapter 9) |
 | **Plots to show** | chooses the other panels shown: **Block diagram**, **State equation**, **Transfer function**, **Time response**, **Frequency response (Bode plot)**, **Phase plane**, **Animation**, **Pole locus as a parameter changes** (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones. The panels of the exercises are not in this menu: an exercise chosen in **Exercises** shows its panel |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation, design specifications) (3.2) |
-| **Analysis and design** | chooses the panels of analysis and design: **Poles and zeros**, **Modes (eigenmodes)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Dominant poles (second-order approximation)**, **Parameter sweep** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
+| **Analysis and design** | chooses the panels of analysis and design: **Poles and zeros**, **Modes (eigenmodes)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Dominant poles (second-order approximation)**, **Parameter sweep**, **Calculation steps (by hand)** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
 | **Exercises** | a menu: the self-check exercises (fifteen) and the design tasks (four), under topics numbered in the order of the chapters of the textbook (**1. Models and their solutions** to **9. Design tasks**); choose one, or **None (no exercise)**. In a small window it has fewer columns, and the rest scrolls; a design task sets its plant and conditions (the control is removed) and shows the panel **Design task**; a self-check exercise shows the panel **Self-check exercise** (Chapter 8) |
 | **View settings** | a menu: the arrangements **1 column**, **2 columns** and **Side by side**, and **Reset the layout** (puts the arrangement and the sizes of the panels and the width of the settings back as they were at first) (3.4) |
 | **Help** | opens this manual |
@@ -243,6 +244,18 @@ The panel **Plots to show › Frequency response (Bode plot)** draws the gain (d
 - **Loop L(s) (broken at the input)** (a plant of one input with control): the loop broken at the input of the plant, L(s) = K(sI − A)⁻¹B; with the integrator, the [K Kz] of the augmented system; with an observer, −C(s)P(s) with the controller C(s) from the outputs to the input. The zeros of 1 + L(s) are the poles of the closed loop. The **Gain margin** (−|L| in dB where the phase is −180°) and the **Phase margin** (180° + ∠L where |L| = 0 dB) are given with their ω, and 0 dB, −180° and the crossovers are dashed on the plots; ∞ when there is no crossing (the loop of an LQR has a phase margin of at least 60° and an infinite gain margin).
 
 With digital control only the plant is drawn. The tooltip of the plots gives ω in rad/s.
+
+### 5.8 Calculation steps (by hand)
+
+The panel **Analysis and design › Calculation steps (by hand)** shows how a result of the other panels is found by hand, step by step, with the numbers of the system of the settings (with a model error, of the design model). Choose the calculation in **Calculation**:
+
+- **Characteristic polynomial and eigenvalues**: the matrix sI − A, its determinant det(sI − A) (for two states through tr A and det A), its roots and what they say about stability.
+- **Transfer function C(sI − A)⁻¹B + D**: the denominator det(sI − A), the adjugate adj(sI − A) (a matrix of polynomials), the numerator C adj(sI − A) B, and G(s) with D added; with several inputs or outputs, from the input to the output chosen in the panel Transfer function. Roots shared by the numerator and the denominator are named: they cancel, and those eigenvalues are not controllable from that input or not observable at that output.
+- **Controllability matrix and its rank**, **Observability matrix and its rank**: each block (AB, A²B, …; CA, CA², …) as a product, the matrix put together, its determinant when it is square, its rank and the verdict.
+- **Pole placement (Ackermann’s formula)** (a state feedback, or a servo system with precompensation, of one input whose K is given by its poles): α(s) from the poles, U<sub>c</sub> and its inverse, α(A), K = [0 ⋯ 0 1] U<sub>c</sub><sup>−1</sup> α(A), and the check det(sI − A + BK) = α(s).
+- **Observer gain (Ackermann’s formula)** (a full-order observer of one output): the same with U<sub>o</sub>, L = α(A) U<sub>o</sub><sup>−1</sup> [0 ⋯ 0 1]<sup>T</sup> and det(sI − A + LC).
+
+The numbers are those the other panels show, so the steps can be used to check a calculation done by hand. Wide formulas scroll sideways.
 
 ## 6. Designing control
 

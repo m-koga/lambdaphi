@@ -121,3 +121,31 @@ table.tfm td {
   gap: 6px;
   margin: 4px 0;
 }
+/* the panel of the calculation steps (442-steps-view.ts): each step a sentence and its formula, the wide ones
+   scrolled sideways */
+.calc-steps {
+  margin: 4px 0;
+  padding-left: 1.6em;
+}
+.calc-steps li {
+  margin: 6px 0;
+}
+.calc-steps p {
+  margin: 0 0 2px;
+}
+.calc-eq {
+  overflow-x: auto;
+  padding: 2px 0;
+}
+.calc-eq table {
+  display: inline-table;
+  vertical-align: middle;
+  border-left: 1.5px solid;
+  border-right: 1.5px solid;
+  border-radius: 3px;
+  margin: 0 2px;
+}
+.calc-eq td {
+  padding: 1px 6px;
+  text-align: center;
+}

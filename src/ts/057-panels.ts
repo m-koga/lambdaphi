@@ -54,6 +54,7 @@ export const PANELS = {
   dominantPanel: { name: 'Dominant poles (second-order approximation)', analysis: true, min: 240 },
   sweepPanel: { name: 'Parameter sweep', analysis: true, min: 260 },
   tfPanel: { plot: 3, name: 'Transfer function', min: 140 },
+  stepsPanel: { name: 'Calculation steps', item: 'Calculation steps (by hand)', analysis: true, min: 300 },
   sysPanel: { plot: 2, name: 'State equation', min: 140, first: true },
 } satisfies Record<string, PanelDef>;
 export type PanelId = keyof typeof PANELS;

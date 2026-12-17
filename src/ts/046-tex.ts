@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= The TeX of numbers, matrices and polynomials =================
-   The formulas of the panels in TeX, typeset by MathJax in the page (407-tex.ts); in the computing layer, so that the
-   textbook's Web edition can write the same formulas. A number is written as fmt writes it on the page. */
+/* ================= The TeX and HTML of numbers, matrices and polynomials =================
+   The formulas of the panels in TeX, typeset by MathJax in the page (407-tex.ts), and as HTML, shown until then or
+   without it; in the computing layer, so that the textbook's Web edition can write the same formulas. A number is written as fmt writes it on the page. */
 import type { Mat } from './030-matrix.ts';
 import { fmt } from './045-format.ts';
 
@@ -37,3 +37,21 @@ export function texPoly(p: number[], v = 's'): string {
 /** A fraction of two polynomials in TeX */
 export const texFrac = (num: number[], den: number[], v = 's'): string =>
   `\\dfrac{${texPoly(num, v)}}{${texPoly(den, v)}}`;
+/** A polynomial in v as HTML, highest power first: 2s<sup>2</sup> − 3s + 1 */
+export function htmlPoly(p: number[], v = 's'): string {
+  const n = p.length - 1,
+    terms = p
+      .map((c, k) => ({ c, e: n - k }))
+      .filter(t => t.c !== 0)
+      .map((t, i) => {
+        const a = Math.abs(t.c),
+          sign = t.c < 0 ? (i ? ' − ' : '−') : i ? ' + ' : '',
+          coef = a === 1 && t.e > 0 ? '' : fmt(a),
+          pow = t.e === 0 ? '' : t.e === 1 ? v : `${v}<sup>${t.e}</sup>`;
+        return sign + coef + pow;
+      });
+  return terms.length ? terms.join('') : '0';
+}
+/** A matrix as an HTML table of its numbers */
+export const htmlMatrix = (M: Mat): string =>
+  `<table>${M.map(r => `<tr>${r.map(x => `<td>${fmt(x)}</td>`).join('')}</tr>`).join('')}</table>`;

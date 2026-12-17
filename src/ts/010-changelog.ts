@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.30.0',
+    d: '2026-12-17',
+    en: [
+      'Calculation steps (by hand) (menu Analysis and design): how a result of the other panels is found by hand, step by step, with the numbers of the system of the settings: the characteristic polynomial and eigenvalues; the transfer function C(sI − A)⁻¹B + D through the adjugate, with the roots that cancel; the controllability and observability matrices block by block, with their ranks; pole placement and the observer gain by Ackermann’s formula, checked by the closed-loop polynomial.',
+    ],
+    ja: [
+      '計算の途中（手計算）（メニュー「解析・設計」）：ほかの区画の結果を手で求める道筋を、設定の系の数値で 1 段ずつ示す。特性多項式と固有値、余因子行列による伝達関数 C(sI − A)⁻¹B + D（約分で消える根も）、可制御行列・可観測行列をブロックごとに求めたランク、アッカーマンの式による極配置とオブザーバのゲイン（閉ループの特性多項式で確かめる）。',
+    ],
+  },
+  {
     v: '1.29.4',
     d: '2026-12-17',
     en: [

@@ -358,6 +358,13 @@ window.MathJax = {
         <p class="note" data-i18n>The dominant pair −ζωn ± jωn√(1 − ζ²), and the other poles the control needs real, from 5 times farther. “From the design specifications” finds ζ from the overshoot and ωn from the settling time written there.</p>
       </div>
     </template>
+    <template data-panel="stepsPanel">
+      <!--head-->
+        <label><span data-i18n>Calculation</span> <select id="stepsKind"></select></label>
+      <!--/head-->
+      <div id="stepsBody" class="pbody"></div>
+      <p class="note" data-i18n>How the results of the other panels are found by hand, with the numbers of the system of the settings (of the design model): choose the calculation. Pole placement and the observer gain are shown for one input or one output, when their poles are written.</p>
+    </template>
     <template data-panel="sweepPanel">
       <!--head-->
         <span class="axes"><label><span data-i18n>Show</span> <select id="sweepVar"></select></label></span>

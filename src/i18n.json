@@ -1813,5 +1813,143 @@
   },
   "Label of held response {n}": {
     "ja": "保持した応答 {n} のラベル"
+  },
+  "Calculation": {
+    "ja": "計算"
+  },
+  "How the results of the other panels are found by hand, with the numbers of the system of the settings (of the design model): choose the calculation. Pole placement and the observer gain are shown for one input or one output, when their poles are written.": {
+    "ja": "ほかの区画の結果を手で求める道筋を、設定の系（設計のモデル）の数値で示す。計算を選ぶ。極配置とオブザーバのゲインは、1 入力または 1 出力で、極を書いたときに示す。"
+  },
+  "Calculation steps": {
+    "ja": "計算の途中"
+  },
+  "Calculation steps (by hand)": {
+    "ja": "計算の途中（手計算）"
+  },
+  "The eigenvalues of A are the roots of the characteristic equation det(sI − A) = 0.": {
+    "ja": "A の固有値は、特性方程式 det(sI − A) = 0 の根である。"
+  },
+  "The matrix sI − A:": {
+    "ja": "行列 sI − A："
+  },
+  "For a 2 × 2 matrix, det(sI − A) = s² − (tr A)s + det A, with tr A = {tr} and det A = {det}.": {
+    "ja": "2 × 2 の行列では det(sI − A) = s² − (tr A)s + det A。ここで tr A = {tr}、det A = {det}。"
+  },
+  "Its determinant, the characteristic polynomial:": {
+    "ja": "その行列式が特性多項式："
+  },
+  "Its roots, the eigenvalues: λ = {ls}.": {
+    "ja": "その根が固有値：λ = {ls}。"
+  },
+  "An eigenvalue has a positive real part: the system is unstable.": {
+    "ja": "実部が正の固有値がある：系は不安定である。"
+  },
+  "G(s) = C(sI − A)⁻¹B + D, and (sI − A)⁻¹ = adj(sI − A) / det(sI − A), where adj is the adjugate (the transposed matrix of the cofactors).": {
+    "ja": "G(s) = C(sI − A)⁻¹B + D、(sI − A)⁻¹ = adj(sI − A) / det(sI − A)。adj は余因子行列（余因子を並べて転置した行列）。"
+  },
+  "From input {in} to output {out}: row {out} of C, column {in} of B and the element ({out}, {in}) of D.": {
+    "ja": "入力 {in} から出力 {out} へ：C の第 {out} 行、B の第 {in} 列、D の ({out}, {in}) 要素を使う。"
+  },
+  "The denominator:": {
+    "ja": "分母："
+  },
+  "The adjugate of sI − A:": {
+    "ja": "sI − A の余因子行列："
+  },
+  "The numerator before D:": {
+    "ja": "D を加える前の分子："
+  },
+  "With D = {d}: G(s) = (C adj(sI − A) B + D det(sI − A)) / det(sI − A).": {
+    "ja": "D = {d} を加えて：G(s) = (C adj(sI − A) B + D det(sI − A)) / det(sI − A)。"
+  },
+  "The numerator and the denominator share the roots {ls}: they cancel, and these eigenvalues are not controllable from this input or not observable at this output.": {
+    "ja": "分子と分母は共通の根 {ls} をもつ：約分で消え、これらの固有値はこの入力から可制御でないか、この出力で可観測でない。"
+  },
+  "The controllability matrix: U_c = [B AB ⋯ Aⁿ⁻¹B], with n = {n}.": {
+    "ja": "可制御行列：U_c = [B AB ⋯ Aⁿ⁻¹B]（n = {n}）。"
+  },
+  "The observability matrix: U_o = [C; CA; ⋯; CAⁿ⁻¹], with n = {n}.": {
+    "ja": "可観測行列：U_o = [C; CA; ⋯; CAⁿ⁻¹]（n = {n}）。"
+  },
+  "Each block is A times the one before:": {
+    "ja": "各ブロックは、1 つ前のブロックに左から A を掛けたもの："
+  },
+  "Each block is the one before times A:": {
+    "ja": "各ブロックは、1 つ前のブロックに右から A を掛けたもの："
+  },
+  "Put together:": {
+    "ja": "並べると："
+  },
+  "It is square: its rank is n exactly when det {name} ≠ 0. Here det {name} = {det}.": {
+    "ja": "正方行列なので、det {name} ≠ 0 のときちょうどランクが n になる。ここでは det {name} = {det}。"
+  },
+  "Its rank: {r} (n = {n}).": {
+    "ja": "ランク：{r}（n = {n}）。"
+  },
+  "The rank is n: the system is controllable.": {
+    "ja": "ランクが n：系は可制御である。"
+  },
+  "The rank is n: the system is observable.": {
+    "ja": "ランクが n：系は可観測である。"
+  },
+  "The rank is less than n: the system is not controllable.": {
+    "ja": "ランクが n より小さい：系は可制御でない。"
+  },
+  "The rank is less than n: the system is not observable.": {
+    "ja": "ランクが n より小さい：系は可観測でない。"
+  },
+  "The poles asked for: {ls}. The characteristic polynomial they give:": {
+    "ja": "指定した極：{ls}。それらが与える特性多項式："
+  },
+  "Ackermann’s formula: K = [0 ⋯ 0 1] U_c⁻¹ α(A).": {
+    "ja": "アッカーマンの式：K = [0 ⋯ 0 1] U_c⁻¹ α(A)。"
+  },
+  "Ackermann’s formula for the observer (the dual of pole placement): L = α(A) U_o⁻¹ [0 ⋯ 0 1]ᵀ.": {
+    "ja": "オブザーバのアッカーマンの式（極配置の双対）：L = α(A) U_o⁻¹ [0 ⋯ 0 1]ᵀ。"
+  },
+  "The matrix has no inverse: the formula cannot be used.": {
+    "ja": "この行列には逆行列がない：式は使えない。"
+  },
+  "Its inverse:": {
+    "ja": "その逆行列："
+  },
+  "α(A) = Aⁿ + α₁Aⁿ⁻¹ + ⋯ + αₙI, with the coefficients of α(s):": {
+    "ja": "α(s) の係数で α(A) = Aⁿ + α₁Aⁿ⁻¹ + ⋯ + αₙI："
+  },
+  "K is the last row of U_c⁻¹ times α(A):": {
+    "ja": "K は U_c⁻¹ の最後の行に α(A) を掛けたもの："
+  },
+  "L is α(A) times the last column of U_o⁻¹:": {
+    "ja": "L は α(A) に U_o⁻¹ の最後の列を掛けたもの："
+  },
+  "Check: the characteristic polynomial of A − BK is α(s).": {
+    "ja": "確かめ：A − BK の特性多項式は α(s) になる。"
+  },
+  "Check: the characteristic polynomial of A − LC is α(s).": {
+    "ja": "確かめ：A − LC の特性多項式は α(s) になる。"
+  },
+  "Characteristic polynomial and eigenvalues": {
+    "ja": "特性多項式と固有値"
+  },
+  "Transfer function C(sI − A)⁻¹B + D": {
+    "ja": "伝達関数 C(sI − A)⁻¹B + D"
+  },
+  "Controllability matrix and its rank": {
+    "ja": "可制御行列とそのランク"
+  },
+  "Observability matrix and its rank": {
+    "ja": "可観測行列とそのランク"
+  },
+  "Pole placement (Ackermann’s formula)": {
+    "ja": "極配置（アッカーマンの式）"
+  },
+  "Observer gain (Ackermann’s formula)": {
+    "ja": "オブザーバのゲイン（アッカーマンの式）"
+  },
+  "The controllability matrix:": {
+    "ja": "可制御行列："
+  },
+  "The observability matrix:": {
+    "ja": "可観測行列："
   }
 }

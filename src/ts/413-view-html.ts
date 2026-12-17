@@ -10,38 +10,24 @@ import { $, esc } from './400-dom.ts';
 import type { Settings, System } from './060-state.ts';
 import { T } from './020-i18n.ts';
 import { type TransferFunction, transferFunction } from './090-analysis.ts';
-import { fmt, fmtComplex } from './045-format.ts';
+import { fmtComplex } from './045-format.ts';
 import { fromRoots, type Poly } from './055-poly.ts';
-import { texFrac, texMatrix, texPoly } from './046-tex.ts';
+import { htmlMatrix, htmlPoly, texFrac, texMatrix, texPoly } from './046-tex.ts';
 import { texSpan } from './407-tex.ts';
 import { type Complex, inv, type Mat } from './030-matrix.ts';
 
 /** The colour of the eigenvalues of A when the closed loop is shown too, and of the poles of the observer */
 export const OPEN_COLOR = '#9a9ea6';
 export const OBS_COLOR = '#1565c0';
-/** The HTML of a polynomial in v, of a list of complex numbers (or "none") and of a row of a table of facts */
-function polyPlain(p: Poly, v = 's'): string {
-  const n = p.length - 1,
-    terms = p
-      .map((c, k) => ({ c, e: n - k }))
-      .filter(t => t.c !== 0)
-      .map((t, i) => {
-        const a = Math.abs(t.c),
-          sign = t.c < 0 ? (i ? ' − ' : '−') : i ? ' + ' : '',
-          coef = a === 1 && t.e > 0 ? '' : fmt(a),
-          pow = t.e === 0 ? '' : t.e === 1 ? v : `${v}<sup>${t.e}</sup>`;
-        return sign + coef + pow;
-      });
-  return terms.length ? terms.join('') : '0';
-}
+/** The HTML of a list of complex numbers (or "none") and of a row of a table of facts */
 /** A polynomial in v: its HTML, typeset in TeX when MathJax has loaded (407-tex.ts) */
-export const polyHtml = (p: Poly, v = 's'): string => texSpan(texPoly(p, v), polyPlain(p, v));
+export const polyHtml = (p: Poly, v = 's'): string => texSpan(texPoly(p, v), htmlPoly(p, v));
 /** A fraction of two polynomials in v; name: the HTML and the TeX of what it is (G(s) = …), if any */
 export const fracHtml = (num: Poly, den: Poly, v = 's', name?: { html: string; tex: string }): string =>
   texSpan(
     (name ? `${name.tex} = ` : '') + texFrac(num, den, v),
     (name ? `${name.html} = ` : '') +
-      `<span class="frac"><span>${polyPlain(num, v)}</span><span>${polyPlain(den, v)}</span></span>`,
+      `<span class="frac"><span>${htmlPoly(num, v)}</span><span>${htmlPoly(den, v)}</span></span>`,
   );
 /** An error of a text, in place of what its panel shows (nothing when there is none) */
 export const errorHtml = (e: InputError | undefined) => (e ? `<p class="err">${esc(T(e.message, e.vars))}</p>` : '');
@@ -51,7 +37,7 @@ export const factRow = (name: string, value: string) => `<tr><th>${esc(name)}</t
 /** A matrix with its name: name is the HTML of the name, tex its TeX; a name of one letter (A, G(0), …) is its own
  *  TeX, and a name in words (Controllability matrix) stays text before the typeset matrix */
 export function matHtml(name: string, M: Mat, tex?: string): string {
-  const table = `<table>${M.map(r => `<tr>${r.map(x => `<td>${fmt(x)}</td>`).join('')}</tr>`).join('')}</table>`;
+  const table = htmlMatrix(M);
   tex ??= /^(?:[A-Za-z]|Λ)(?:\(\d\))?$/.test(name) ? name.replace('Λ', '\\Lambda') : undefined;
   return tex === undefined
     ? `<span class="matv">${name} ${texSpan(`= ${texMatrix(M)}`, `=${table}`)}</span>`
