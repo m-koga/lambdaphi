@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.22.0',
+    d: '2026-12-17',
+    en: [
+      'The panel of an exercise chosen (a design task or a self-check exercise, by the menu Exercises, a link or a file) is shown in the settings panel on the left, as the exercise cards of SigmaOmega: first under the settings, which unfold; ⇥ returns it to the views, where it stays until another exercise is chosen.',
+      'The long names of the answers of a self-check exercise wrap, so that the entries fit the narrow panel.',
+    ],
+    ja: [
+      '選んだ演習（設計課題か自己採点の演習。メニュー「演習」、リンク、ファイルのいずれでも）の区画を、SigmaOmega の演習のカードと同じように左の設定パネルに表示する：設定の下の先頭に置き、たたんだ設定パネルは開く。⇥ で図の区画に戻すと、別の演習を選ぶまでそこに置いたまま。',
+      '自己採点の演習の答えの欄の長い名前を折り返し、幅の狭い区画にも欄が収まるようにした。',
+    ],
+  },
+  {
     v: '1.21.0',
     d: '2026-12-17',
     en: [

@@ -25,11 +25,11 @@ flowchart TD
   pagebasics -->|3| model
   pagebasics -->|4| computing
   page -->|55| basics
-  page -->|49| model
+  page -->|50| model
   page -->|62| computing
   page -->|65| pagebasics
   startup -->|1| pagebasics
-  startup -->|10| page
+  startup -->|11| page
 ```
 
 ## basics (010–049)
@@ -52,7 +52,7 @@ flowchart TD
 | `054-spec-kinds.ts` | The kinds of design specifications |  | 6 | 060 109 110 422 |
 | `055-poly.ts` | Polynomials, and the realizations of a transfer function | 030 | 12 | 059 060 090 095 430 432 433 438 439 |
 | `056-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 3 | 060 061 112 125 126 431 436 |
-| `057-panels.ts` | The panels of the views: one table |  | 8 | 060 112 115 121 125 411 426 448 490 492 494 |
+| `057-panels.ts` | The panels of the views: one table |  | 8 | 060 112 115 121 125 411 426 436 448 490 492 494 |
 | `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 11 | 060 070 097 098 099 110 125 |
 | `059-kinds.ts` | The kinds of the settings and their names | 055 | 16 | 22 files |
 | `060-state.ts` | The settings S, and the system they define | 030 040 050 054 055 056 057 058 059 | 12 | 55 files |
@@ -129,7 +129,7 @@ flowchart TD
 | `433-digital-view.ts` | The view of the digital control | 020 030 045 055 060 090 099 101 400 410 411 422 430 | 0 |  |
 | `434-block-view.ts` | The panel of the block diagram | 020 060 120 400 411 424 | 0 |  |
 | `435-animation.ts` | The motion panel: the scene of the example system, played along its response | 020 045 050 060 070 400 411 425 | 0 |  |
-| `436-task-settings.ts` | The menu "Exercises" and the controls of the design task | 056 059 060 061 103 107 112 400 405 422 431 | 2 | 437 |
+| `436-task-settings.ts` | The menu "Exercises" and the controls of the design task | 056 057 059 060 061 103 107 112 400 405 422 431 | 3 | 437 990 |
 | `437-task-view.ts` | The panel of the design task | 020 045 050 060 107 108 400 411 436 | 0 |  |
 | `438-analysis-views.ts` | The views of the analysis: the transfer functions, controllability and observability | 020 030 045 055 060 090 400 410 411 422 430 | 0 |  |
 | `439-observer-view.ts` | The view of the observer | 020 030 040 045 055 060 070 090 096 097 098 400 411 430 | 0 |  |
@@ -144,7 +144,7 @@ flowchart TD
 | `482-change-log.ts` | The change log | 010 020 400 | 1 | 990 |
 | `488-panel-handles.ts` | The handles of the panels: dragged with the pointer, stepped with the arrow keys |  | 4 | 490 |
 | `489-phone-bar.ts` | The bar at the bottom of a smartphone: the settings or the views | 400 | 3 | 490 492 |
-| `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 060 115 121 400 406 424 488 489 | 3 | 494 990 |
+| `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 060 115 121 400 406 424 488 489 | 4 | 494 990 |
 | `492-panel-menus.ts` | The menus of the panels: Plots to show, Analysis and design, View settings | 057 060 112 400 405 489 | 1 | 990 |
 | `494-panel-windows.ts` | Panels and sections of the settings in separate windows (as in SigmaOmega) | 020 057 059 400 406 424 480 490 | 1 | 990 |
 
@@ -152,7 +152,7 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `990-init.ts` | Start-up: builds the page and opens the settings of the address | 411 422 440 450 460 470 480 482 490 492 494 | 0 |  |
+| `990-init.ts` | Start-up: builds the page and opens the settings of the address | 411 422 436 440 450 460 470 480 482 490 492 494 | 0 |  |
 
 ## Elements of the page shown by one file and handled by another
 

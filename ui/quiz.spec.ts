@@ -171,3 +171,27 @@ test('the menu Exercises stays inside a small window: its topics in columns, the
     await page.click('#designMenuList [data-task="none"]');
   }
 });
+
+test('the panel of an exercise chosen goes into the settings panel on the left, unfolded; ⇥ returns it to the views', async ({
+  page,
+}) => {
+  await open(page, '', 'one');
+  const under = () => page.evaluate(() => [...document.querySelectorAll('#underSettings > section')].map(c => c.id));
+  // the settings folded: choosing an exercise unfolds them and shows its panel there
+  await page.click('#sideHide');
+  await expect(page.locator('#settings')).toBeHidden();
+  await chooseQuiz(page, 'eig');
+  await expect.poll(under).toEqual(['quizPanel']);
+  await expect(page.locator('#underSettings')).toBeVisible();
+  await expect(page.locator('#quizPanel')).toBeInViewport();
+  // back to the views: it stays there for the same exercise (another number)
+  await page.click('#quizPanel .pside-out');
+  await expect.poll(under).toEqual([]);
+  await page.fill('#quizN', '2');
+  await page.press('#quizN', 'Enter');
+  await page.waitForTimeout(200);
+  expect(await under()).toEqual([]);
+  // another exercise: in the settings again, first among the panels there
+  await chooseQuiz(page, 'tf');
+  await expect.poll(under).toEqual(['quizPanel']);
+});

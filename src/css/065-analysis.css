@@ -131,7 +131,7 @@ table.tfm td {
   padding-top: 8px;
 }
 /* the panel of a self-check exercise (431-quiz-view.ts): the data of the problem, the entries of the answers in a
-   grid, the result and the steps */
+   grid (a long label wraps, so the entries fit the narrow panel under the settings), the result and the steps */
 .quiz-ask {
   margin: 8px 0 4px;
 }
@@ -144,7 +144,7 @@ table.tfm td {
 }
 .quiz-inputs {
   display: grid;
-  grid-template-columns: max-content minmax(90px, 160px);
+  grid-template-columns: minmax(0, max-content) minmax(90px, 160px);
   justify-content: start;
   gap: 6px 10px;
   align-items: center;

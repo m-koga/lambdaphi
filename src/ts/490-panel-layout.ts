@@ -461,5 +461,15 @@ export function relayout(draw = true) {
   apply();
   if (draw) redraw();
 }
+/** The panel of an exercise chosen, shown in the settings panel on the left (as the exercise cards of SigmaOmega):
+ *  the settings unfolded, the panel placed first under them (unless it is in a separate window), and brought into
+ *  sight (on a smartphone, the settings shown) */
+export function placeExercise(id: PanelId) {
+  if (inWindow(id)) return;
+  if (layout.folded) layout = setFolded(layout, false);
+  commit(moveUnder(layout, id, 0, visible()), true);
+  settingsOnPhone();
+  if (layout.under.includes(id)) panelEl(id).scrollIntoView({ block: 'nearest' });
+}
 /** Whether a panel may leave the page for a separate window: one panel stays in the views */
 export const mayLeave = (id: PanelId) => canLeaveViews(layout, id, visible());
