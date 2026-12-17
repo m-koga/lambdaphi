@@ -5,7 +5,7 @@
 Modern Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.28.0** (2026-12-17)
+**Version 1.29.0** (2026-12-17)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -104,7 +104,7 @@ The header has the name, the choice of the language (日本語, English) and the
 
 | Button | What it does |
 |---|---|
-| **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Name and task of the scenario** (chapter 9), **Reset to defaults** (puts every setting back to its first value), **Export results** (the time response, eigenvalues and poles, frequency response, block diagram and matrices in files; chapter 9) |
+| **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Name and task of the scenario** (chapter 9), **Compare & reset** (holds responses to compare; chapter 9), **Reset to defaults** (puts every setting back to its first value), **Export results** (the time response, eigenvalues and poles, frequency response, block diagram and matrices in files; chapter 9) |
 | **Plots to show** | chooses the other panels shown: **Time response**, **Animation**, **Block diagram**, **Phase plane**, **Frequency response (Bode plot)**, **Pole locus as a parameter changes**, **Transfer function**, **State equation** (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones. The panels of the exercises are not in this menu: an exercise chosen in **Exercises** shows its panel |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation, design specifications) (3.2) |
 | **Analysis and design** | chooses the panels of analysis and design: **Poles and zeros**, **Modes (eigenmodes)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Dominant poles (second-order approximation)**, **Parameter sweep** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
@@ -434,6 +434,7 @@ Choose a kind under **Self-check exercise** in **Exercises**: the panel **Self-c
 
 - **File › Copy link**: a link with the settings in its address, as `#lang=…&s=…`; opening it starts with the same settings. The links of the Web edition of the textbook have the same form.
 - **File › Save to file**, **File › Open file**: the settings in a JSON file.
+- **File › Compare & reset**: opens this section in the settings panel, as in SigmaOmega. **Hold current response** keeps the time response of the moment with the label written above it (empty: **Held 1**, **Held 2**, …); up to four are held, the oldest dropped. The time response draws each held response in its own grey under the current one (the states solid, the outputs and inputs dashed, for the kinds of series shown) with an entry in the legend, so that a change of a gain or a parameter can be compared with what it was. The label of a held response can be changed in its field, **Clear held** forgets them, and **Reset to defaults** puts every setting back to its first value. The held responses are not kept in files or links.
 - **File › Name and task of the scenario**: opens this section in the settings panel to write the **Name** and the **Task** of the scenario (blank lines separate paragraphs). When one is not empty, they are shown in a banner at the top of the page, above the settings panel and the panels. They are kept with the settings in files and links, so a scenario with its problem can be given to students as a file or a link. **Edit** in the banner opens the section, **×** hides the banner (it comes back when the name or the task changes), and **Clear the name and task** clears them.
 - **File › Reset to defaults**: every setting back to its first value (the name and task are cleared too).
 - **File › Export results**: the results of the settings now in a file.

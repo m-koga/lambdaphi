@@ -76,3 +76,37 @@ test('the menus: the frequency response and the pole locus in Plots to show; the
   await page.click('#plotMenuBtn');
   await expect(page.locator('#plotMenuList [data-panel="locusPanel"]')).toHaveText('パラメータを変えたときの極の軌跡');
 });
+
+test('Compare & reset: hold the response, see it in grey under the current one, label it, clear it, reset', async ({
+  page,
+}) => {
+  await open(page);
+  await page.click('#fileMenuBtn');
+  await page.click('#compareEdit');
+  await expect(page.locator('.scard[data-card="compare"]')).toBeVisible();
+  await expect(page.locator('#holdLabel')).toBeFocused();
+  await expect(page.locator('#clearHold')).toBeDisabled();
+  await page.fill('#holdLabel', 'R = 1');
+  await page.click('#hold');
+  await expect(page.locator('#heldList input')).toHaveCount(1);
+  await expect(page.locator('#heldList input')).toHaveValue('R = 1');
+  await expect(page.locator('#timeLegend')).toContainText('R = 1');
+  await expect(page.locator('#heldInfo')).toContainText('1 個を保持中');
+  // a second one without a label: Held 2; relabelled
+  await page.click('#hold');
+  await expect(page.locator('#timeLegend')).toContainText('保持 2');
+  await page.locator('#heldList input').nth(1).fill('second');
+  await page.locator('#heldList input').nth(1).press('Enter');
+  await expect(page.locator('#timeLegend')).toContainText('second');
+  // not in the menu System setup
+  await expect(page.locator('#sysMenuList [data-card="compare"]')).toHaveCount(0);
+  await page.click('#clearHold');
+  await expect(page.locator('#heldList input')).toHaveCount(0);
+  await expect(page.locator('#timeLegend')).not.toContainText('R = 1');
+  // reset to defaults from the section
+  await page.selectOption('#model', 'pendulum');
+  await page.click('#fileMenuBtn');
+  await page.click('#compareEdit');
+  await page.click('#resetAll');
+  await expect(page.locator('#model')).toHaveValue('dcmotor');
+});

@@ -68,10 +68,12 @@ export function initFiles() {
       toast(T('This file cannot be opened'));
     }
   });
-  $('reset').addEventListener('click', () => {
-    resetSettings();
-    fillSettings();
-    update();
-    drawScenario();
-  });
+  $('reset').addEventListener('click', resetAll);
+}
+/** Sets every setting back to its first value (File › Reset to defaults, and the section Compare & reset) */
+export function resetAll() {
+  resetSettings();
+  fillSettings();
+  update();
+  drawScenario();
 }

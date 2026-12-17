@@ -50,6 +50,7 @@ export const CARD_NAMES = {
   saturation: 'Actuator saturation',
   spec: 'Design specifications',
   scenario: 'Name and task of the scenario',
+  compare: 'Compare & reset',
 };
 /** A section of the settings */
 export type CardKey = keyof typeof CARD_NAMES;

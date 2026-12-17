@@ -1789,5 +1789,29 @@
   },
   "The frequency response cannot be computed for these settings.": {
     "ja": "この設定では周波数応答を計算できません。"
+  },
+  "Compare & reset": {
+    "ja": "比較・リセット"
+  },
+  "Label of the response to hold": {
+    "ja": "保持する応答のラベル"
+  },
+  "Hold current response": {
+    "ja": "現在の応答を保持"
+  },
+  "Clear held": {
+    "ja": "保持を消去"
+  },
+  "Holding {n} (grey lines in the time response)": {
+    "ja": "{n} 個を保持中（時間応答の灰色の線）"
+  },
+  "Held responses are drawn as grey lines under the current time response (up to 4).": {
+    "ja": "保持した応答は、時間応答に現在の応答の下の灰色の線で描かれます（4 個まで）。"
+  },
+  "Held {n}": {
+    "ja": "保持 {n}"
+  },
+  "Label of held response {n}": {
+    "ja": "保持した応答 {n} のラベル"
   }
 }

@@ -6,6 +6,7 @@ import { fillSettings, initSettings } from './422-settings-input.ts';
 import { onExercise } from './436-task-settings.ts';
 import { update } from './440-update.ts';
 import { initFiles, loadScenarioFromURL } from './450-files.ts';
+import { initCompare } from './452-compare.ts';
 import { initLanguage, startLanguage } from './460-language.ts';
 import { listenForLinks } from './470-link-tab.ts';
 import { initManual } from './480-manual.ts';
@@ -31,6 +32,7 @@ initViews({
   },
 });
 initFiles();
+initCompare();
 listenForLinks();
 initManual();
 startLanguage();

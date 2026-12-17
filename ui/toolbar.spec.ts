@@ -25,6 +25,7 @@ test('the menu File: open a file, save to a file, copy the link, reset to defaul
     'ファイルに保存',
     'リンクをコピー',
     '例題の名前と課題文',
+    '比較・リセット',
     '初期値に戻す',
     '時間応答（CSV）',
     '固有値と極（CSV）',

@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.29.0',
+    d: '2026-12-17',
+    en: [
+      'Compare & reset, as in SigmaOmega (menu File): holds the time response of the moment with a label, up to four, drawn in grey under the current one (states solid, outputs and inputs dashed) with an entry each in the legend; the labels can be changed, Clear held forgets them, and Reset to defaults puts the settings back to their first values.',
+    ],
+    ja: [
+      'SigmaOmega と同じ「比較・リセット」（メニュー「ファイル」）：その時の時間応答をラベル付きで 4 個まで保持し、現在の応答の下に灰色で描く（状態は実線、出力と入力は破線）。凡例にも示し、ラベルを変えられ、「保持を消去」で消し、「初期値に戻す」で設定を初めに戻す。',
+    ],
+  },
+  {
     v: '1.28.0',
     d: '2026-12-17',
     en: [

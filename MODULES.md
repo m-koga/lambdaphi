@@ -24,12 +24,12 @@ flowchart TD
   pagebasics -->|7| basics
   pagebasics -->|3| model
   pagebasics -->|4| computing
-  page -->|55| basics
-  page -->|50| model
-  page -->|65| computing
-  page -->|66| pagebasics
+  page -->|56| basics
+  page -->|51| model
+  page -->|68| computing
+  page -->|67| pagebasics
   startup -->|1| pagebasics
-  startup -->|11| page
+  startup -->|12| page
 ```
 
 ## basics (010–049)
@@ -38,7 +38,7 @@ flowchart TD
 |---|---|---|---|---|
 | `010-changelog.ts` | Change log: one entry per version, the newest first |  | 1 | 118 482 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 425 460 |
-| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 29 files |
+| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 30 files |
 | `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 19 | 35 files |
 | `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 5 | 16 files |
 | `045-format.ts` | The format of numbers on the page and in the exported text |  | 3 | 19 files |
@@ -55,14 +55,14 @@ flowchart TD
 | `057-panels.ts` | The panels of the views: one table |  | 9 | 060 112 115 121 125 411 426 436 448 490 492 494 |
 | `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 11 | 060 070 097 098 099 110 125 |
 | `059-kinds.ts` | The kinds of the settings and their names | 055 | 16 | 22 files |
-| `060-state.ts` | The settings S, and the system they define | 030 040 050 054 055 056 057 058 059 | 12 | 55 files |
+| `060-state.ts` | The settings S, and the system they define | 030 040 050 054 055 056 057 058 059 | 12 | 56 files |
 | `061-topics.ts` | The topics of the menu Exercises | 056 059 | 2 | 436 |
 
 ## computing (070–399)
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `070-response.ts` | The time response of a linear system, and the eigenvalues of A | 030 058 060 | 8 | 13 files |
+| `070-response.ts` | The time response of a linear system, and the eigenvalues of A | 030 058 060 | 16 | 14 files |
 | `080-scenario.ts` | Scenarios: the settings as data, in a file or in a link | 060 | 6 | 450 |
 | `090-analysis.ts` | Analysis: transfer functions, step-response measures, controllability and observability | 030 055 060 070 | 8 | 095 096 109 433 438 439 |
 | `093-lqr.ts` | Optimal control (LQR) | 030 040 060 | 9 | 095 097 099 102 |
@@ -71,9 +71,9 @@ flowchart TD
 | `097-servo.ts` | Servo systems, disturbances and a plant that differs from the model (Chapter 8) | 030 040 058 059 060 070 093 095 | 15 | 13 files |
 | `098-observer-loop.ts` | The control with an observer: its loop and response (Chapters 9 and 10) | 030 058 059 060 070 096 097 | 4 | 100 102 119 439 |
 | `099-digital.ts` | Digital control: discretization and the controller at the sampling times | 030 040 058 059 060 070 093 095 096 097 | 9 | 100 101 102 109 110 113 433 |
-| `100-run.ts` | The settings run: the system, its controller and its response | 040 050 059 060 070 095 096 097 098 099 | 2 | 102 103 108 117 411 440 448 |
+| `100-run.ts` | The settings run: the system, its controller and its response | 040 050 059 060 070 095 096 097 098 099 | 2 | 102 103 108 117 411 440 448 452 |
 | `101-controller-code.ts` | The digital controller as a program (Chapter 12) | 030 059 060 099 | 3 | 422 433 |
-| `102-results.ts` | The results of a run: what the views show | 030 059 060 070 093 095 096 097 098 099 100 | 3 | 14 files |
+| `102-results.ts` | The results of a run: what the views show | 030 059 060 070 093 095 096 097 098 099 100 | 3 | 15 files |
 | `103-task-base.ts` | Design tasks: what a task is, and the parts every kind of task uses | 059 060 070 097 100 | 14 | 104 105 106 107 108 436 |
 | `104-task-motor.ts` | Design tasks on the DC motor: the integral servo, and its digital control | 060 103 | 2 | 107 |
 | `105-task-observer.ts` | Design task on the mass-spring-damper: state feedback with an observer | 060 103 | 1 | 107 |
@@ -100,7 +100,7 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 6 | 34 files |
+| `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 6 | 35 files |
 | `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 2 | 424 436 450 460 492 |
 | `406-windows.ts` | The separate windows open now: which panel each holds |  | 4 | 480 490 494 |
 | `407-tex.ts` | Formulas typeset in TeX (MathJax), as in SigmaOmega | 400 | 3 | 430 |
@@ -117,7 +117,7 @@ flowchart TD
 | `421-sweep-view.ts` | The panel of the parameter sweep | 020 045 060 095 110 112 114 117 400 410 411 | 0 |  |
 | `422-settings-input.ts` | The settings panel: its inputs, connected to the settings S | 020 050 054 060 101 110 112 400 420 | 5 | 431 433 436 438 450 460 990 |
 | `423-mode-view.ts` | The panel of the modes: the free motion as a sum of modes | 020 030 040 045 060 095 102 110 116 400 410 411 | 0 |  |
-| `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 110 400 405 | 3 | 426 429 434 446 490 494 |
+| `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 110 400 405 | 3 | 426 429 434 446 452 490 494 |
 | `425-motion.ts` | The motion of the example systems, drawn at one time of their response | 015 020 045 050 070 410 | 2 | 435 |
 | `426-shown-panels.ts` | What the settings choose to show: the section of the settings and the panels | 057 060 400 424 | 1 | 440 |
 | `427-locus-view.ts` | The panel of the pole locus: the poles as a parameter changes | 020 030 045 060 095 110 112 114 400 410 411 | 0 |  |
@@ -133,11 +133,12 @@ flowchart TD
 | `437-task-view.ts` | The panel of the design task | 020 045 050 060 107 108 400 411 436 | 0 |  |
 | `438-analysis-views.ts` | The views of the analysis: the transfer functions, controllability and observability | 020 030 045 055 060 090 400 411 422 430 | 0 |  |
 | `439-observer-view.ts` | The view of the observer | 020 030 040 045 055 060 070 090 096 097 098 400 411 430 | 0 |  |
-| `440-update.ts` | update(): from the settings to the views | 060 100 102 411 420 426 | 2 | 450 460 990 |
+| `440-update.ts` | update(): from the settings to the views | 060 100 102 411 420 426 | 2 | 450 452 460 990 |
 | `445-pole-drag.ts` | Moving the poles of the closed loop by dragging them in the plot of the poles | 030 060 095 110 400 410 411 | 0 |  |
 | `446-scenario-view.ts` | The name and task of a scenario: the section that writes them, the banner that shows them | 060 112 400 424 | 3 | 450 |
 | `448-export.ts` | Saving files, and the export of the results | 020 057 060 100 102 118 119 120 400 410 412 415 | 3 | 450 |
-| `450-files.ts` | Links and files: the settings in the address of the page or in a JSON file | 020 080 112 400 405 422 440 446 448 | 2 | 470 990 |
+| `450-files.ts` | Links and files: the settings in the address of the page or in a JSON file | 020 080 112 400 405 422 440 446 448 | 3 | 452 470 990 |
+| `452-compare.ts` | The section Compare & reset (as in SigmaOmega) | 020 060 070 100 102 400 424 440 450 | 1 | 990 |
 | `460-language.ts` | The language of the page | 015 020 400 405 422 440 | 3 | 470 990 |
 | `470-link-tab.ts` | A running page opened by links (the textbook's “open in LambdaPhi”) | 020 450 460 | 1 | 990 |
 | `480-manual.ts` | The user manual | 020 400 406 | 4 | 494 990 |
@@ -152,7 +153,7 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `990-init.ts` | Start-up: builds the page and opens the settings of the address | 411 422 436 440 450 460 470 480 482 490 492 494 | 0 |  |
+| `990-init.ts` | Start-up: builds the page and opens the settings of the address | 411 422 436 440 450 452 460 470 480 482 490 492 494 | 0 |  |
 
 ## Elements of the page shown by one file and handled by another
 

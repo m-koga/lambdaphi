@@ -136,3 +136,41 @@ main {
   min-width: 0;
   margin-left: 8px;
 }
+/* The section Compare & reset (452-compare.ts, as in SigmaOmega): its buttons, and the held responses with their
+   colours and labels */
+.scard .btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+.scard .btns button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.scard .btns button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.held-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+.held-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.held-sw {
+  flex: none;
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+}
+.held-row input {
+  flex: 1;
+  min-width: 0;
+}

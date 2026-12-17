@@ -124,3 +124,79 @@ export function stabilityOf(eigs: Complex[]): 'stable' | 'boundary' | 'unstable'
   return maxRe > tol ? 'unstable' : maxRe >= -tol ? 'boundary' : 'stable';
 }
 export const eigenvalues = (sys: System): Complex[] => eig(sys.A);
+
+/* ----- The responses held to compare (as Compare & reset of SigmaOmega) -----
+   A copy of the time response of the moment (its times, states, outputs and inputs, with their names) and a label;
+   at most four, the oldest dropped. The time response draws them under the current one, each in its own grey
+   (heldCurves, 430-views.ts); the section Compare & reset holds, labels and clears them (452-compare.ts). They are
+   not settings: neither files nor links keep them. */
+/** A held response: the series of the time response and their names, and its label ('' for "Held n") */
+export interface Held extends Response {
+  states: string[];
+  outputs: string[];
+  inputs: string[];
+  label: string;
+}
+/** The number of responses that may be held */
+export const MAX_HELD = 4;
+/** The colours of the held responses, in the order they were held */
+const HELD_COLORS = ['#9aa0aa', '#b7a99a', '#a3b3a0', '#b0a3b8'];
+
+let held: Held[] = [];
+/** The held responses, the oldest first */
+export const heldResponses = (): readonly Held[] => held;
+/** Holds a response (a copy), dropping the oldest when four are held */
+export function holdResponse(
+  r: Response,
+  names: { states: string[]; outputs: string[]; inputs: string[] },
+  label: string,
+) {
+  const copy = (m: number[][]) => m.map(v => v.slice());
+  held = [
+    ...held,
+    {
+      t: r.t.slice(),
+      x: copy(r.x),
+      y: copy(r.y),
+      u: copy(r.u),
+      states: names.states.slice(),
+      outputs: names.outputs.slice(),
+      inputs: names.inputs.slice(),
+      label,
+    },
+  ].slice(-MAX_HELD);
+}
+/** Changes the label of the i-th held response */
+export function setHeldLabel(i: number, label: string) {
+  if (held[i]) held[i] = { ...held[i], label };
+}
+/** Forgets the held responses */
+export function clearHeld() {
+  held = [];
+}
+
+/** The curves of the held responses for the kinds of series shown (states, outputs, inputs), each response in its
+ *  grey with its label in their names, and an entry of the legend for each response */
+export function heldCurves(shown: { x: boolean; y: boolean; u: boolean }, heldName: (n: number) => string) {
+  const curves: { x: number[]; y: number[]; color: string; dash: boolean; name: string }[] = [],
+    legend: { color: string; label: string }[] = [];
+  held.forEach((h, k) => {
+    const color = HELD_COLORS[k],
+      label = h.label || heldName(k + 1),
+      // the outputs and inputs dashed, as the current ones
+      kinds: [boolean, number[][], string[], boolean][] = [
+        [shown.x, h.x, h.states, false],
+        [shown.y, h.y, h.outputs, true],
+        [shown.u, h.u, h.inputs, true],
+      ];
+    for (const [on, vals, names, dash] of kinds)
+      if (on)
+        names.forEach((name, i) =>
+          curves.push({ x: h.t, y: vals.map(v => v[i]), color, dash, name: `${label}: ${name}` }),
+        );
+    legend.push({ color, label });
+  });
+  return { curves, legend };
+}
+/** The colour of the i-th held response */
+export const heldColor = (i: number) => HELD_COLORS[i];

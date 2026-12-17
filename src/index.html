@@ -40,6 +40,7 @@ window.MathJax = {
       <button type="button" role="menuitem" id="saveFile" data-i18n>Save to file</button>
       <button type="button" role="menuitem" id="copyLink" data-i18n>Copy link</button>
       <button type="button" role="menuitem" id="scenarioEdit" data-i18n>Name and task of the scenario</button>
+      <button type="button" role="menuitem" id="compareEdit" data-i18n>Compare & reset</button>
       <button type="button" role="menuitem" id="reset" data-i18n>Reset to defaults</button>
       <div class="menu-head" id="exportHead" data-i18n>Export results</div>
     </div>
@@ -210,6 +211,17 @@ window.MathJax = {
       <label class="sc-text"><span data-i18n>Task (shown when the scenario is opened)</span><textarea id="scText" rows="7" maxlength="4000"></textarea></label>
       <button type="button" id="scClear" data-i18n>Clear the name and task</button>
       <p class="note" data-i18n>They are kept with the settings in a file (File › Save to file) and in a link (File › Copy link), and shown above the panels when the scenario is opened: a problem to give to students, or a note. Blank lines separate paragraphs.</p>
+    </div>
+    <div class="scard" data-card="compare" hidden>
+      <h2 data-i18n>Compare & reset</h2>
+      <label class="row"><span data-i18n>Label of the response to hold</span><input id="holdLabel" type="text" maxlength="60" spellcheck="false"></label>
+      <div class="btns">
+        <button type="button" class="primary" id="hold" data-i18n>Hold current response</button>
+        <button type="button" id="clearHold" data-i18n>Clear held</button>
+        <button type="button" id="resetAll" data-i18n>Reset to defaults</button>
+      </div>
+      <p class="note" id="heldInfo"></p>
+      <div class="held-list" id="heldList"></div>
     </div>
     <div class="scard" data-card="spec" hidden>
       <h2 data-i18n>Design specifications</h2>

@@ -7,7 +7,7 @@ import type { InputError } from './040-parser.ts';
 import { fmt, fmtComplex } from './045-format.ts';
 import type { Poly } from './055-poly.ts';
 import { S, type Settings, type System } from './060-state.ts';
-import { stabilityOf, type Response } from './070-response.ts';
+import { heldCurves, stabilityOf, type Response } from './070-response.ts';
 import { specLimits } from './109-specs.ts';
 import { $, esc } from './400-dom.ts';
 import { texFrac, texMatrix, texPoly } from './046-tex.ts';
@@ -16,8 +16,17 @@ import { COLORS, type Curve, drawPlot } from './410-plot.ts';
 import type { Result } from './102-results.ts';
 import { addView } from './411-panel-views.ts';
 
+// the held responses (Compare & reset), put first so that the current response is drawn over them: the kinds of
+// series shown (states, outputs, inputs), with the label of the response in their names, and one entry each in the
+// legend
+function addHeld(curves: Curve[], legend: string[], st: Settings) {
+  const held = heldCurves(st.plot, n => T('Held {n}', { n }));
+  curves.push(...held.curves);
+  for (const h of held.legend) legend.push(`<span><i style="border-color:${h.color}"></i>${esc(h.label)}</span>`);
+}
 /** Draws the time response: the curves chosen in the settings, each with its entry in the legend; nl, the response
- *  of the model before linearization, dotted in the same colours */
+ *  of the model before linearization, dotted in the same colours; under them, the held responses (Compare & reset),
+ *  each in its grey with one entry in the legend */
 function drawTime(
   sys: System,
   r: Response,
@@ -32,6 +41,7 @@ function drawTime(
   const curves: Curve[] = [],
     legend: string[] = [];
   let c = 0;
+  addHeld(curves, legend, st);
   // with digital control: the values at the samples as dots (when they are not too many), and the same series
   // under the continuous-time control, pale
   const dots = ks && ks.length <= 200 ? ks : null;

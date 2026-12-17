@@ -71,6 +71,8 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 - **Actuator saturation**: each input the controller computes is limited to ±u_max, in every simulation (no anti-windup).
 - **Block diagram**: the whole system (plant, controller with state feedback and observer, reference, disturbance, noise, zero-order hold), drawn with the parts the settings use; a click on a part shows its settings.
 - **Plots to show**: a menu as in SigmaOmega chooses the panels shown (at first the time response, the block diagram and the state equation; kept in links and files). The panels of stability (the poles), controllability and observability, state feedback, the observer and digital control are chosen in the menu **Analysis and design**.
+- **Compare & reset** (as in SigmaOmega): hold up to four time responses with labels, drawn in grey under the
+  current one.
 - **Export**: the time response, the poles and the frequency response as CSV, the block diagram as PNG or SVG, the
   matrices for MATLAB/Octave or Python.
 - **Menu bar**: in the order of SigmaOmega, with the icons of the menus whenever they all fit on one line.
