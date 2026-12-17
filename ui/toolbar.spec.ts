@@ -131,7 +131,7 @@ test.describe('a browser in a language the page does not have', () => {
   test('the page starts in English', async ({ page }) => {
     await open(page);
     await expect(page.locator('#langSel')).toHaveValue('en');
-    await expect(page.locator('#eigPanel h2')).toHaveText('Eigenvalues of A');
+    await expect(page.locator('#eigPanel h2')).toHaveText('Poles and zeros');
   });
 });
 

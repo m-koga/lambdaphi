@@ -13,6 +13,7 @@ import { $, esc } from './400-dom.ts';
 import { texFrac, texMatrix, texPoly } from './046-tex.ts';
 import { texSpan } from './407-tex.ts';
 import { COLORS, type Curve, drawPlot } from './410-plot.ts';
+import type { Result } from './102-results.ts';
 import { addView } from './411-panel-views.ts';
 
 /** Draws the time response: the curves chosen in the settings, each with its entry in the legend; nl, the response
@@ -279,12 +280,12 @@ addView('phasePanel', {
       );
   },
 });
-addView('eigPanel', {
-  draw: r => {
-    if (!r) return clear('eigPlot', 'eigInfo', 'eigNote');
-    const region = specLimits(r, S).region;
-    if (r.dig) drawEigs(r.eigs, null, null, null, region);
-    else drawEigs(r.eigs, r.closedEigs, r.obsEigs, r.loopEigs, region);
-  },
-});
+/** Draws the first part of the panel Poles and zeros: the eigenvalues of A, or the poles of the closed loop (its
+ *  view, with the poles and zeros of the transfer function, is registered in 438-analysis-views.ts) */
+export function drawEigPart(r: Result | null) {
+  if (!r) return clear('eigPlot', 'eigInfo', 'eigNote');
+  const region = specLimits(r, S).region;
+  if (r.dig) drawEigs(r.eigs, null, null, null, region);
+  else drawEigs(r.eigs, r.closedEigs, r.obsEigs, r.loopEigs, region);
+}
 addView('sysPanel', { draw: r => (r ? drawSystem(r.sys) : void ($('sysInfo').innerHTML = '')) });

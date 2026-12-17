@@ -160,7 +160,7 @@ test('the menus Plots to show and Analysis and design: the time response, the bl
   // the panels of analysis and design are chosen in their own menu
   await page.click('#analysisMenuBtn');
   await expect(page.locator('#analysisMenuList [role="menuitemcheckbox"]')).toHaveText([
-    '安定性（極）',
+    '極と零点',
     'モード（固有モード）への分解',
     '周波数応答（ボード線図）',
     '可制御性と可観測性',

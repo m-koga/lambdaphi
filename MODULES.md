@@ -26,7 +26,7 @@ flowchart TD
   pagebasics -->|4| computing
   page -->|55| basics
   page -->|50| model
-  page -->|62| computing
+  page -->|63| computing
   page -->|65| pagebasics
   startup -->|1| pagebasics
   startup -->|11| page
@@ -73,7 +73,7 @@ flowchart TD
 | `099-digital.ts` | Digital control: discretization and the controller at the sampling times | 030 040 058 059 060 070 093 095 096 097 | 9 | 100 101 102 109 110 113 433 |
 | `100-run.ts` | The settings run: the system, its controller and its response | 040 050 059 060 070 095 096 097 098 099 | 2 | 102 103 108 117 411 440 448 |
 | `101-controller-code.ts` | The digital controller as a program (Chapter 12) | 030 059 060 099 | 3 | 422 433 |
-| `102-results.ts` | The results of a run: what the views show | 030 059 060 070 093 095 096 097 098 099 100 | 3 | 13 files |
+| `102-results.ts` | The results of a run: what the views show | 030 059 060 070 093 095 096 097 098 099 100 | 3 | 14 files |
 | `103-task-base.ts` | Design tasks: what a task is, and the parts every kind of task uses | 059 060 070 097 100 | 14 | 104 105 106 107 108 436 |
 | `104-task-motor.ts` | Design tasks on the DC motor: the integral servo, and its digital control | 060 103 | 2 | 107 |
 | `105-task-observer.ts` | Design task on the mass-spring-damper: state feedback with an observer | 060 103 | 1 | 107 |
@@ -123,7 +123,7 @@ flowchart TD
 | `427-locus-view.ts` | The panel of the pole locus: the poles as a parameter changes | 020 030 045 060 095 110 112 114 400 410 411 | 0 |  |
 | `428-dominant-view.ts` | The panel of the dominant poles: the second-order approximation | 020 045 060 095 102 109 110 113 400 410 411 | 0 |  |
 | `429-spec-view.ts` | The panel of the design specifications: each limit, the value, ✓ or ✗ | 020 045 060 102 109 400 411 424 | 0 |  |
-| `430-views.ts` | The views: the time response, the eigenvalues and the state equation | 020 030 040 045 046 055 060 070 109 400 407 410 411 | 8 | 431 432 433 438 439 |
+| `430-views.ts` | The views: the time response, the eigenvalues and the state equation | 020 030 040 045 046 055 060 070 102 109 400 407 410 411 | 9 | 431 432 433 438 439 |
 | `431-quiz-view.ts` | The panel of a self-check exercise: the problem, the entries, the check, the steps | 020 030 045 056 060 112 125 126 400 411 422 430 | 1 | 436 |
 | `432-control-views.ts` | The views of the control: state feedback and servo | 020 030 040 045 055 059 060 097 102 400 411 430 | 0 |  |
 | `433-digital-view.ts` | The view of the digital control | 020 030 045 055 060 090 099 101 400 410 411 422 430 | 0 |  |

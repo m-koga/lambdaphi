@@ -11,7 +11,8 @@ const result = (page: import('@playwright/test').Page) =>
 
 test('starts with the DC motor, in Japanese, with its eigenvalues', async ({ page }) => {
   await open(page);
-  await expect(page.locator('#eigPanel h2')).toHaveText('A の固有値');
+  await expect(page.locator('#eigPanel h2')).toHaveText('極と零点');
+  await expect(page.locator('#eigTitle')).toHaveText('A の固有値');
   const r = await result(page);
   expect(r!.eigs.map(e => Math.round(e.re * 1e6) / 1e6)).toEqual([-2, -3]);
   await expect(page.locator('.verdict')).toHaveClass(/stable/);
@@ -56,13 +57,15 @@ test('the input rows follow the kind of input', async ({ page }) => {
 test('English, and a link that opens a scenario', async ({ page }) => {
   await open(page);
   await page.selectOption('#langSel', 'en');
-  await expect(page.locator('#eigPanel h2')).toHaveText('Eigenvalues of A');
+  await expect(page.locator('#eigPanel h2')).toHaveText('Poles and zeros');
+  await expect(page.locator('#eigTitle')).toHaveText('Eigenvalues of A');
   await page.selectOption('#model', 'msd');
   const hash = await page.evaluate(() => (globalThis as any).linkHash('en'));
   await page.goto('about:blank');
   await open(page, hash);
   await expect(page.locator('#model')).toHaveValue('msd');
-  await expect(page.locator('#eigPanel h2')).toHaveText('Eigenvalues of A');
+  await expect(page.locator('#eigPanel h2')).toHaveText('Poles and zeros');
+  await expect(page.locator('#eigTitle')).toHaveText('Eigenvalues of A');
 });
 
 test('a running page opens a link sent on the channel of the textbook', async ({ page }) => {
@@ -135,7 +138,10 @@ test('the transfer function and its measures, controllability and the canonical 
   await open(page);
   // the DC motor: 2/(s² + 5s + 6), gain 1/3
   await expect(page.locator('#tfInfo .tf')).toContainText('s2 + 5s + 6');
-  await expect(page.locator('#tfInfo')).toContainText('0.3333');
+  await expect(page.locator('#pzInfo')).toContainText('0.3333');
+  // only the transfer function in its panel: its poles, zeros and measures in the panel Poles and zeros
+  await expect(page.locator('#tfInfo')).not.toContainText('0.3333');
+  await expect(page.locator('#pzTitle')).toHaveText('伝達関数 G(s)');
   await expect(page.locator('#coInfo')).toContainText('可制御');
   // the controllable canonical form as the user's matrices
   await page.click('#coInfo button[data-form="controllable"]');
@@ -151,7 +157,7 @@ test('a transfer function entered as N(s)/D(s), with a pole and a zero that canc
   await page.fill('#tfNum', '[1 1]');
   await page.fill('#tfDen', '[1 3 2]');
   await expect(page.locator('#coInfo')).toContainText('可観測でない');
-  await expect(page.locator('#tfInfo')).toContainText('極と零点が同じ位置にあります');
+  await expect(page.locator('#pzInfo')).toContainText('極と零点が同じ位置にあります');
   await page.fill('#tfNum', '[1 0 0 0]');
   await expect(page.locator('#errNum')).toHaveText('分子の次数は分母の次数以下にしてください');
   await expect(page.locator('#tfPanel')).toBeHidden();
@@ -164,5 +170,6 @@ test('the transfer function from the force to the angle of the pendulum', async 
   await expect(page.locator('#tfInRow')).toBeHidden();
   await page.selectOption('#tfOut', '1');
   await expect(page.locator('#tfInfo .tf')).toContainText('−2s2');
-  await expect(page.locator('#tfInfo')).toContainText('4.643, 0, 0, -4.643');
+  await expect(page.locator('#pzInfo')).toContainText('4.643, 0, 0, -4.643');
+  await expect(page.locator('#pzTitle')).toHaveText('伝達関数 G21(s)');
 });

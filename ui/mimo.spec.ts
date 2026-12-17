@@ -16,7 +16,8 @@ test('the four-tank system: its end time, the transfer function matrix and the r
   await page.selectOption('#model', 'fourtank');
   await expect(page.locator('#tEnd')).toHaveValue('300');
   await expect(page.locator('#tfInfo')).toContainText('伝達関数行列 G(s)');
-  await expect(page.locator('#tfInfo')).toContainText('1.4');
+  await expect(page.locator('#pzInfo')).toContainText('1.4');
+  await expect(page.locator('#pzInfo')).toContainText('Λ');
 });
 
 test('pole placement with two inputs: the smallest gain, or by the weights g', async ({ page }) => {

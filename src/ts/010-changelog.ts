@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.24.0',
+    d: '2026-12-17',
+    en: [
+      'The panel Transfer function shows only the transfer function (and the transfer function matrix of several inputs and outputs).',
+      'The item Stability (poles) of the menu Analysis and design, and its panel, are named Poles and zeros: after the eigenvalues of A (or the poles of the closed loop), it shows the poles and zeros of the transfer function chosen in the complex plane, its gain at s = 0, the measures of its step response, and for several inputs and outputs G(0) and the relative gain array, moved from the panel Transfer function.',
+    ],
+    ja: [
+      '伝達関数の区画には伝達関数だけを示す（多入出力系では伝達関数行列も）。',
+      'メニュー「解析・設計」の「安定性（極）」とその区画の名前を「極と零点」に変えた：A の固有値（または閉ループの極）に続けて、選んだ伝達関数の極と零点（複素平面にも）、s = 0 のゲイン、ステップ応答の指標、多入出力系では G(0) と相対ゲイン配列を示す（伝達関数の区画から移した）。',
+    ],
+  },
+  {
     v: '1.23.0',
     d: '2026-12-17',
     en: [

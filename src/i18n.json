@@ -911,8 +911,8 @@
   "Animation": {
     "ja": "アニメーション"
   },
-  "Stability (poles)": {
-    "ja": "安定性（極）"
+  "Poles and zeros": {
+    "ja": "極と零点"
   },
   "Height of the panel (drag, or the arrow keys; double-click: back)": {
     "ja": "区画の高さ（ドラッグ、または矢印キー。ダブルクリックで元に戻す）"

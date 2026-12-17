@@ -22,12 +22,14 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
   dotted beside that of the linearized model.
 - **Animation**: the pendulum, the mass-spring-damper and the DC motor drawn at a time of the response (slider, Play).
 - **Phase plane**: the trajectory of two states; for two states, the arrows of dx/dt and the eigenvector directions.
-- **Transfer function** from an input to an output: poles, zeros, gain at s = 0 and the measures of the step
-  response (rise time, overshoot relative to the final value, peak time, settling time). A system can also be
+- **Transfer function**: only the transfer function from an input to an output (and the transfer function matrix of
+  several inputs and outputs). A system can also be
   entered as a transfer function N(s)/D(s), realized in a canonical form.
 - **Controllability and observability**: the ranks of the two matrices, the test of each eigenvalue, and the
   controllable and observable canonical forms ("Use these matrices").
-- **Eigenvalues of A** in the complex plane and in a table, with the stability they mean.
+- **Poles and zeros**: the eigenvalues of A in the complex plane and in a table, with the stability they mean; then
+  the poles, zeros and gain at s = 0 of the transfer function chosen and the measures of its step response (rise
+  time, overshoot relative to the final value, peak time, settling time).
 - **State feedback** u = −Kx + v: K placed from the poles of the closed loop (Ackermann's formula, one input) or
   entered; the closed loop in every view (also with the model before linearization), the poles draggable in the
   plot, and K, det(sI − A + BK) and the largest |u| in a panel.

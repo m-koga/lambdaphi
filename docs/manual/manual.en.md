@@ -5,7 +5,7 @@
 Modern Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.23.0** (2026-12-17)
+**Version 1.24.0** (2026-12-17)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -88,7 +88,7 @@ The names shown on the screen are written in **bold**. An item of the settings i
 ## 2. Quick start
 
 1. Choose **Cart inverted pendulum** in **Kind › Model** and write `[0; 0.1; 0; 0]` in **Initial state › x(0)**. With **System setup**, show **Reference (input)** and choose **None (zero-input response)** in **Kind**: the pendulum starts tilted by 0.1 rad.
-2. Look at **Time response** and **Animation**: the upright position is unstable and the pendulum falls. **Eigenvalues of A** has an eigenvalue with a positive real part.
+2. Look at **Time response** and **Animation**: the upright position is unstable and the pendulum falls. **Poles and zeros** shows an eigenvalue of A with a positive real part.
 3. With **System setup**, show **Controller**; choose **State feedback u = −Kx + v** in **Control › Kind** and write `-2, -3, -2±1j` in **Poles**. The gain K that puts the poles of the closed loop there is found, and the pendulum comes back upright.
 4. Back in **Plant** (**System setup**), tick **Kind › Compare with the model before linearization** to draw the response of the equations of motion themselves, dotted. Tilt the pendulum more to see them part from the linearized model.
 5. **File › Copy link** gives a link that opens these settings.
@@ -107,7 +107,7 @@ The header has the name, the choice of the language (日本語, English) and the
 | **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Name and task of the scenario** (chapter 9), **Reset to defaults** (puts every setting back to its first value), **Export results** (the time response, eigenvalues and poles and matrices in files; chapter 9) |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation, design specifications) (3.2) |
 | **Exercises** | a menu: the self-check exercises (fifteen) and the design tasks (four), under topics numbered in the order of the chapters of the textbook (**1. Models and their solutions** to **9. Design tasks**); choose one, or **None (no exercise)**. In a small window it has fewer columns, and the rest scrolls; a design task sets its plant and conditions (the control is removed) and shows the panel **Design task**; a self-check exercise shows the panel **Self-check exercise** (Chapter 8) |
-| **Analysis and design** | chooses the panels of analysis and design: **Stability (poles)**, **Modes (eigenmodes)**, **Frequency response (Bode plot)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Pole locus as a parameter changes**, **Dominant poles (second-order approximation)**, **Parameter sweep** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
+| **Analysis and design** | chooses the panels of analysis and design: **Poles and zeros**, **Modes (eigenmodes)**, **Frequency response (Bode plot)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Pole locus as a parameter changes**, **Dominant poles (second-order approximation)**, **Parameter sweep** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
 | **Plots to show** | chooses the other panels shown (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones; a design task chosen in **Exercises** shows **Design task** too |
 | **View settings** | a menu: the arrangements **1 column**, **2 columns** and **Side by side**, and **Reset the layout** (puts the arrangement and the sizes of the panels and the width of the settings back as they were at first) (3.4) |
 | **Help** | opens this manual |
@@ -132,13 +132,13 @@ The panels on the right; some appear with the features that use them.
 | **Animation** | a picture of the example system moving; **Play** and the slider move the time |
 | **Block diagram** | the block diagram of the whole system: the plant (A, B, C, D), the controller (state feedback, observer), the reference, the disturbance, the noise and the zero-order hold. Only the parts the settings use are drawn; with digital control the controller is in a dashed box. A click on a part shows its settings |
 | **Phase plane** | the trajectory of two states (chosen in **Horizontal** and **Vertical**) |
-| **Eigenvalues of A** | the eigenvalues in the complex plane and in a table, and the stability; with a control, the poles of the closed loop |
+| **Poles and zeros** | the eigenvalues of A in the complex plane and in a table, and the stability (with a control, the poles of the closed loop); then the poles and zeros of the transfer function chosen, its gain at s = 0 and the measures of its step response |
 | **Frequency response (Bode plot)** | the gain and phase of the plant, the closed loop or the loop, and the gain and phase margins of the loop (5.7) |
 | **Modes** | the eigenvalues, eigenvectors and coefficients in a table, the motion in each mode and their sum, x(0) put on an eigenvector (5.6) |
 | **State feedback** | the gain K, the characteristic polynomial of the closed loop, the largest \|u\|, the measures of a servo system, P and the cost of LQR |
 | **Observer** | the gain L of the observer, its poles, the error of the estimate |
 | **Digital control** | A_d, B_d, the z-plane, the pulse transfer function, the controller as a program |
-| **Transfer function** | the transfer function from an input to an output, its poles and zeros, the measures of the step response; with several inputs and outputs, the transfer function matrix |
+| **Transfer function** | only the transfer function from an input to an output; with several inputs and outputs, the transfer function matrix too |
 | **Controllability and observability** | the ranks of the controllability and observability matrices, the test of each eigenvalue, the canonical forms |
 | **State equation** | the A, B, C, D in use |
 
@@ -218,11 +218,11 @@ The trajectory with two states as axes. For a system of two states, arrows show 
 
 ### 5.3 Eigenvalues and stability
 
-**Eigenvalues of A** draws the eigenvalues as × in the complex plane and gives their real and imaginary parts in a table. The system is asymptotically stable when every real part is negative. With a control, the poles of the closed loop are the red ×, and the eigenvalues of A are kept in another colour. With an observer its poles are the blue ×, and the table gives the poles of the whole loop.
+The first part of **Poles and zeros** (titled **Eigenvalues of A**) draws the eigenvalues as × in the complex plane and gives their real and imaginary parts in a table. The system is asymptotically stable when every real part is negative. With a control, the poles of the closed loop are the red ×, and the eigenvalues of A are kept in another colour. With an observer its poles are the blue ×, and the table gives the poles of the whole loop.
 
 ### 5.4 Transfer function
 
-**Transfer function** gives the transfer function from the input to the output chosen, with its poles (×), zeros (○) and gain at s = 0. For a stable system with a nonzero final value it gives the measures of the step response: rise time (10–90 %), overshoot relative to the final value, peak time and settling time (2 %). When a pole and a zero are at the same place it says that a part of the system is not moved by this input or not seen in this output (Chapter 6 of the textbook).
+**Transfer function** gives only the transfer function from the input to the output chosen (with several inputs and outputs, the transfer function matrix too). Its poles (×), zeros (○) and gain at s = 0 are in the second part of the panel **Poles and zeros**, drawn in the complex plane too. For a stable system with a nonzero final value it gives the measures of the step response: rise time (10–90 %), overshoot relative to the final value, peak time and settling time (2 %). When a pole and a zero are at the same place it says that a part of the system is not moved by this input or not seen in this output (Chapter 6 of the textbook).
 
 ### 5.5 Controllability and observability
 
@@ -307,7 +307,7 @@ The panel **Digital control** gives A_d, B_d, the z-plane with the unit circle (
 
 ### 6.7 Several inputs and outputs
 
-For a system with several inputs or outputs (the four-tank system, or matrices), the panel **Transfer function** gives the transfer function matrix G(s), its DC gain G(0) and the relative gain array Λ: a diagonal close to 1 means little interaction, elements off the diagonal far from 0 and 1 mean strong interaction. Pole placement is as in section 6.1, servo systems as in section 6.3.
+For a system with several inputs or outputs (the four-tank system, or matrices), the panel **Transfer function** gives the transfer function matrix G(s), and the panel **Poles and zeros** its DC gain G(0) and the relative gain array Λ: a diagonal close to 1 means little interaction, elements off the diagonal far from 0 and 1 mean strong interaction. Pole placement is as in section 6.1, servo systems as in section 6.3.
 
 <!-- shot: mimo -->
 ![The transfer function matrix of the four-tank system](img/mimo.en.png)
@@ -324,7 +324,7 @@ Write the specifications in **System setup › Design specifications** and see t
 | Damping ratio ζ ≥ | the smallest damping ratio of the poles of the closed loop (with an observer, of the whole loop; with digital control, mapped back to s = ln z / T) |
 | Real parts ≤ −σ | the largest real part of the same poles |
 
-The panel gives each value with ✓ or ✗, and whether all are met. The plot of **Eigenvalues of A** draws the edges of the region ζ and σ allow (two rays from the origin and a vertical line) in green dashes; the time response of a servo system, when it draws the outputs, draws the level of the largest overshoot allowed and the settling time in dashes too.
+The panel gives each value with ✓ or ✗, and whether all are met. The plot of the eigenvalues in **Poles and zeros** draws the edges of the region ζ and σ allow (two rays from the origin and a vertical line) in green dashes; the time response of a servo system, when it draws the outputs, draws the level of the largest overshoot allowed and the settling time in dashes too.
 
 ### 6.9 Dominant poles (second-order approximation)
 

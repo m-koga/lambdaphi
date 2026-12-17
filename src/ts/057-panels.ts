@@ -33,7 +33,7 @@ export const PANELS = {
   motionPanel: { name: 'Animation', min: 180 },
   blockPanel: { name: 'Block diagram', min: 260, first: true, top: true },
   phasePanel: { name: 'Phase plane', min: 180 },
-  eigPanel: { name: 'Eigenvalues of A', analysis: 'Stability (poles)', min: 160, beside: 'phasePanel', share: 1.4 },
+  eigPanel: { name: 'Poles and zeros', analysis: 'Poles and zeros', min: 160, beside: 'phasePanel', share: 1.4 },
   modePanel: { name: 'Modes', analysis: 'Modes (eigenmodes)', min: 240 },
   bodePanel: {
     name: 'Frequency response (Bode plot)',
