@@ -236,3 +236,52 @@ test('several inputs: complex poles placed with two inputs, and real poles with 
     '-1, -2, -3',
   );
 });
+
+// not controllable: the eigenvalues no K moves must be among the poles; the controllable part gets the others
+test('pole placement of a system that is not controllable places its controllable part and keeps the rest', () => {
+  const twin: System = {
+    A: [
+      [-1, 1],
+      [0, -2],
+    ],
+    B: [[1], [0]],
+    C: [[1, 1]],
+    D: [[0]],
+    n: 2,
+    m: 1,
+    p: 1,
+    states: ['x1', 'x2'],
+    inputs: ['u'],
+    outputs: ['y'],
+  };
+  const K = placePoles(twin, parsePoles('-5, -2'));
+  const cl = eig(sub(twin.A, mul(twin.B, K)))
+    .map(z => z.re)
+    .sort((a, b) => a - b);
+  assert.ok(Math.abs(cl[0] + 5) < 1e-9 && Math.abs(cl[1] + 2) < 1e-9);
+  // the order and the rounding of the poles written do not matter; the fixed one is needed
+  assert.ok(placePoles(twin, parsePoles('-2.0004, -6')));
+  // three states, two of them controllable from two inputs (the smallest gain)
+  const three: System = {
+    ...twin,
+    A: [
+      [0, 1, 0],
+      [-2, -3, 0],
+      [0, 0, -4],
+    ],
+    B: [
+      [0, 0],
+      [1, 1],
+      [0, 0],
+    ],
+    C: [[1, 0, 1]],
+    D: [[0, 0]],
+    n: 3,
+    m: 2,
+    states: ['x1', 'x2', 'x3'],
+    inputs: ['u1', 'u2'],
+  };
+  const K3 = placePoles(three, parsePoles('-4, -1±1j'));
+  const e3 = eig(sub(three.A, mul(three.B, K3))).sort((a, b) => a.re - b.re || a.im - b.im);
+  assert.ok(Math.abs(e3[0].re + 4) < 1e-8 && Math.abs(e3[1].re + 1) < 1e-8 && Math.abs(Math.abs(e3[1].im) - 1) < 1e-8);
+});

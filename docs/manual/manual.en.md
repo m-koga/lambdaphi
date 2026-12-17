@@ -5,7 +5,7 @@
 Modern Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.30.0** (2026-12-17)
+**Version 1.31.0** (2026-12-17)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -229,6 +229,8 @@ The trajectory with two states as axes. For a system of two states, arrows show 
 
 The controllability and observability matrices, their ranks and the conclusions, and the test of each eigenvalue (the PBH test). For one input and one output it also gives the controllable and observable canonical forms; **Use these matrices** switches to that form.
 
+An eigenvalue that is not controllable stays where it is whatever K is, and one that is not observable whatever the observer gain L is. The plot of **Poles and zeros** frames the first with a dashed square and the second with a dashed diamond. Pole placement (and the observer) keeps them: write them among the poles, and the poles of the controllable (observable) part are placed with the others. Without them the text of the poles names them. A framed pole cannot be dragged; pressed, it says why.
+
 ### 5.6 Modes
 
 The panel **Analysis and design › Modes (eigenmodes)** writes the free motion ẋ = F x from x(0) (F = A without control, A − BK with a state feedback, the loop with the integrator and z(0) = 0 for a servo system with an integrator; the reference zero) as a sum of modes, x(t) = Σ cᵢ e^{λᵢt} vᵢ. Its table gives for each mode the eigenvalue λᵢ (with the time constant τ of a real one, ζ and ωn of a complex pair), the eigenvector vᵢ (of unit length, its largest element real and positive) and the coefficient c = V⁻¹ x(0) (V: the eigenvectors side by side). A complex pair is one mode 2 Re(c e^{λt} v), which oscillates.
@@ -300,6 +302,8 @@ With several outputs, **All outputs** in **Output followed** makes each output f
 Choose **Full-order observer** (n poles) or **Reduced-order observer** (n − p poles, p the number of outputs) in **Observer › Kind** and write its **Poles**. The observer estimates the state from the outputs y and the input u; with a control, the controller uses the estimate x̂ in place of x. **x̂(0)** is the initial estimate (empty: zero). **Measurement noise › Standard deviation of the measurement noise** adds normal noise to the measured outputs (the same settings give the same noise).
 
 The time response draws the estimate too. The table of the poles gives those of the whole loop: the poles of the control and of the observer together (the separation theorem). The panel **Observer** gives the gain L, the poles, the error of the estimate at the end and the transfer function of the controller with the estimate. The poles of the observer can be dragged: the blue ×.
+
+Under it, the panel draws the error of the estimate e = x − x̂ of each state against time. For a full-order observer it follows ė = (A − LC)e: it goes to zero with the poles of the observer, whatever the control and the input are (with noise or a model error it does not go to zero). With a control, the row **Separation** checks that the poles of the whole loop are the poles of the control and the poles of the observer, so that the two are designed apart.
 
 <!-- shot: observer -->
 ![The estimate of an observer](img/observer.en.png)

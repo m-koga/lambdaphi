@@ -61,7 +61,8 @@ test('an uncontrollable system: rank less than n, a cancellation in G(s), no inv
   const tf = calcSteps('tf', r.sys, st);
   assert.equal(tf.find(s => /share the roots/.test(s.t))?.v?.ls, '−2');
   const place = calcSteps('place', r.sys, { ...st, control: 'statefb', gainBy: 'poles', poles: '-3, -4' });
-  assert.match(place.at(-1)!.t, /no inverse/);
+  assert.match(place.at(-2)!.t, /no inverse/);
+  assert.equal(place.at(-1)!.v?.ls, '-2');
 });
 
 test('Ackermann’s formula gives the K of pole placement and the L of the observer the panels use', () => {

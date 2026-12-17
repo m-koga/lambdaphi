@@ -60,7 +60,13 @@ test('the errors of the poles and of K are shown next to them and in the panel',
   await page.fill('#matB', '[1; 0]');
   await page.selectOption('#gainBy', 'poles');
   await page.fill('#poles', '-3, -4');
-  await expect(page.locator('#errPoles')).toHaveText('可制御でない：固有値 -2 はどの K でも動かない');
+  await expect(page.locator('#errPoles')).toHaveText(
+    '可制御でない：固有値 -2 はどの K でも動かない。極の中にそのまま書く',
+  );
+  // with the fixed eigenvalue among the poles, the controllable part is placed
+  await page.fill('#poles', '-3, -2');
+  await expect(page.locator('#errPoles')).toBeEmpty();
+  expect((await result(page))!.K).not.toBeNull();
 });
 
 test('the pendulum stands up from 0.2 rad, and a red × dragged to the left moves a pole', async ({ page }) => {

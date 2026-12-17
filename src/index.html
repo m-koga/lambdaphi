@@ -315,6 +315,12 @@ window.MathJax = {
     <template data-panel="obsPanel">
       <div class="pbody">
         <div id="obsInfo"></div>
+        <div id="obsErr">
+          <h3 data-i18n>Error of the estimate e = x − x̂</h3>
+          <canvas id="obsErrPlot" class="plot"></canvas>
+          <div class="legend" id="obsErrLegend"></div>
+          <p class="note" id="obsErrNote"></p>
+        </div>
       </div>
     </template>
     <template data-panel="dtPanel">

@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.31.0',
+    d: '2026-12-17',
+    en: [
+      'Modes that no gain moves: the plot of Poles and zeros frames an eigenvalue that is not controllable (dashed square: no K moves it) or not observable (dashed diamond: no L moves it); such a pole cannot be dragged and says why when pressed. Pole placement and the observer place the controllable (observable) part when these eigenvalues are written among the poles (Kalman’s decomposition), instead of refusing; the text of the poles names them when they are missing.',
+      'The panel Observer draws the error of the estimate e = x − x̂ against time, with the poles it goes to zero with (ė = (A − LC)e, whatever the control), and checks the separation: the poles of the whole loop are those of the control and those of the observer.',
+    ],
+    ja: [
+      'どのゲインでも動かないモード：「極と零点」の図で、可制御でない固有値（破線の □：どの K でも動かない）と可観測でない固有値（破線の ◇：どの L でも動かない）を枠で囲む。その極はドラッグできず、押すと理由を示す。極配置とオブザーバは、これらの固有値を極の中に書けば可制御（可観測）な部分を配置する（カルマンの正準分解）。書かなければ極の欄にその固有値を示す。',
+      '「オブザーバ」の区画に推定誤差 e = x − x̂ の時間変化を描き、0 に近づくときの極（制御によらず ė = (A − LC)e）を示す。閉ループ全体の極が制御の極とオブザーバの極を合わせたものであること（分離）を確かめる。',
+    ],
+  },
+  {
     v: '1.30.0',
     d: '2026-12-17',
     en: [

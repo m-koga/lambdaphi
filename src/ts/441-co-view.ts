@@ -35,7 +35,11 @@ function drawCo(sys: System, eigs: Complex[]) {
           `<tr><td>${esc(fmtComplex(o.lam.re, o.lam.im).replace(/ \+ /, ' ± '))}</td><td>${yes(o.controllable)}</td><td>${yes(o.observable)}</td></tr>`,
       )
       .join('') +
-    `</table><div class="mats" style="margin-top:10px">${matHtml(T('Controllability matrix'), Co)}${matHtml(T('Observability matrix'), Ob)}</div>`;
+    `</table>` +
+    (rc < n || ro < n
+      ? `<p class="note">${esc(T('An eigenvalue that is not controllable stays where it is whatever K is, and one that is not observable whatever L is: pole placement keeps it (write it among the poles), and the plot of the poles frames it.'))}</p>`
+      : '') +
+    `<div class="mats" style="margin-top:10px">${matHtml(T('Controllability matrix'), Co)}${matHtml(T('Observability matrix'), Ob)}</div>`;
   const forms: { key: 'controllable' | 'observable'; title: string; note: string; not: string; ok: boolean }[] = [
     {
       key: 'controllable',

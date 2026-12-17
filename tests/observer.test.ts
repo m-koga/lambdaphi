@@ -85,7 +85,7 @@ test('the errors: the angle alone is not observable, wrong numbers of poles, the
   const sys = model(st);
   assert.throws(
     () => placeDual(sys.A, sys.C, parsePoles('-4, -5, -6, -7')),
-    (e: { message: string; vars: { list: string } }) => /not observable/.test(e.message) && e.vars.list === '0',
+    (e: { message: string; vars: { list: string } }) => /not observable/.test(e.message) && e.vars.list === '0, 0',
   );
   const motor = model(settings({}));
   assert.ok(observerOf(motor, settings({ observer: 'full', obsPoles: '-8' }))!.errors.obsPoles);
@@ -163,4 +163,19 @@ test('the pendulum stood up from the estimate of x and θ, linear and nonlinear'
     nl = simulateObserver(sys, s, o, [0, 0.1, 0, 0], [0, 0, 0, 0], none, NONE, 0, 8, 500, true);
   close(lin.x.at(-1)![1], 0, 1e-3);
   lin.x.forEach((x, k) => assert.ok(Math.abs(x[1] - nl.x[k][1]) < 5e-3, `t = ${lin.t[k]}`));
+});
+
+// not observable: the eigenvalues no L moves must be among the poles; the observable part gets the others
+test('an observer of a system that is not observable places its observable part and keeps the rest', () => {
+  const A = [
+      [-1, 0],
+      [1, -2],
+    ],
+    C = [[1, 0]];
+  assert.throws(() => placeDual(A, C, parsePoles('-5, -6')), /not observable/);
+  const { L } = placeDual(A, C, parsePoles('-5, -2')),
+    e = eig(sub(A, mul(L, C)))
+      .map(z => z.re)
+      .sort((a, b) => a - b);
+  assert.ok(Math.abs(e[0] + 5) < 1e-9 && Math.abs(e[1] + 2) < 1e-9);
 });

@@ -341,9 +341,6 @@
   "Write {n} poles (the number of states)": {
     "ja": "極を {n} 個（状態の数）書く"
   },
-  "The system is not controllable: no K moves the eigenvalues {list}": {
-    "ja": "可制御でない：固有値 {list} はどの K でも動かない"
-  },
   "K must be {m} × {n} (inputs × states)": {
     "ja": "K は {m} × {n}（入力 × 状態）にする"
   },
@@ -454,9 +451,6 @@
   },
   "Write {n} poles of the observer": {
     "ja": "オブザーバの極を {n} 個書く"
-  },
-  "The system is not observable: no L moves the eigenvalues {list}": {
-    "ja": "可観測でない：固有値 {list} はどの L でも動かない"
   },
   "No weights of the outputs make the observer placeable": {
     "ja": "オブザーバの極を置ける出力の重みが見つからない"
@@ -1951,5 +1945,53 @@
   },
   "The observability matrix:": {
     "ja": "可観測行列："
+  },
+  "The system is not controllable: no K moves the eigenvalues {list}; write them among the poles": {
+    "ja": "可制御でない：固有値 {list} はどの K でも動かない。極の中にそのまま書く"
+  },
+  "The system is not observable: no L moves the eigenvalues {list}; write them among the poles": {
+    "ja": "可観測でない：固有値 {list} はどの L でも動かない。極の中にそのまま書く"
+  },
+  "An eigenvalue that is not controllable stays where it is whatever K is, and one that is not observable whatever L is: pole placement keeps it (write it among the poles), and the plot of the poles frames it.": {
+    "ja": "可制御でない固有値はどの K でも、可観測でない固有値はどの L でも動かない。極配置ではその固有値を極の中にそのまま書く。「極と零点」の図では枠で囲んで示す。"
+  },
+  "Dashed □: not controllable, no K moves this eigenvalue (Chapter 5).": {
+    "ja": "破線の □：可制御でない。この固有値はどの K でも動かない（第 5 章）。"
+  },
+  "Dashed ◇: not observable, no observer gain L moves this eigenvalue (Chapter 6).": {
+    "ja": "破線の ◇：可観測でない。この固有値はどのオブザーバのゲイン L でも動かない（第 6 章）。"
+  },
+  "Error of the estimate e = x − x̂": {
+    "ja": "推定誤差 e = x − x̂"
+  },
+  "Separation": {
+    "ja": "分離"
+  },
+  "The poles of the whole loop are not those of the control and of the observer.": {
+    "ja": "閉ループ全体の極は、制御の極とオブザーバの極に分かれない。"
+  },
+  "The poles of the whole loop are the poles of the control and the poles of the observer: they are designed apart.": {
+    "ja": "閉ループ全体の極は、制御の極とオブザーバの極を合わせたもの：2 つは別々に設計できる（分離定理）。"
+  },
+  "The simulator places the poles of the controllable part only: the eigenvalues {ls} stay where they are whatever K is (write them among the poles).": {
+    "ja": "シミュレーターは可制御な部分の極だけを配置する：固有値 {ls} はどの K でもそのまま残る（極の中にそのまま書く）。"
+  },
+  "The simulator places the poles of the observable part only: the eigenvalues {ls} stay where they are whatever L is (write them among the poles).": {
+    "ja": "シミュレーターは可観測な部分の極だけを配置する：固有値 {ls} はどの L でもそのまま残る（極の中にそのまま書く）。"
+  },
+  "This pole cannot be moved: its mode is not controllable, and no K moves it.": {
+    "ja": "この極は動かせない：このモードは可制御でなく、どの K でも動かない。"
+  },
+  "This pole cannot be moved: its mode is not observable, and no L moves it.": {
+    "ja": "この極は動かせない：このモードは可観測でなく、どの L でも動かない。"
+  },
+  "The error follows ė = (A − LC)e: it goes to zero with the poles of the observer {list}, whatever the control and the input are.": {
+    "ja": "推定誤差は ė = (A − LC)e に従う：制御や入力にかかわらず、オブザーバの極 {list} で 0 に近づく。"
+  },
+  "The error of the states not measured follows the reduced-order observer: it goes to zero with its poles {list}, whatever the control and the input are.": {
+    "ja": "測らない状態の推定誤差は最小次元オブザーバに従う：制御や入力にかかわらず、その極 {list} で 0 に近づく。"
+  },
+  "With noise or a model error it does not go to zero.": {
+    "ja": "観測ノイズやモデル誤差があると 0 にはならない。"
   }
 }

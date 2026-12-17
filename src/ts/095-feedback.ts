@@ -31,7 +31,8 @@ import { fromRoots } from './055-poly.ts';
 import { traitsOf } from './059-kinds.ts';
 import type { Settings, System } from './060-state.ts';
 import { type Input, type Response, simulate, simulateNonlinear } from './070-response.ts';
-import { ctrbMatrix, modes, rank } from './090-analysis.ts';
+import { ctrbMatrix, rank } from './090-analysis.ts';
+import { controllablePart, liftGain, withoutFixed } from './091-kalman.ts';
 import { type Lqr, lqrOf, parseWeight } from './093-lqr.ts';
 
 const near = (a: number, b: number, tol: number) => Math.abs(a - b) <= tol * (1 + Math.abs(a) + Math.abs(b));
@@ -117,12 +118,20 @@ export function placeGain(
   if (poles.length !== n) throw new InputError('Write {n} poles (the number of states)', { n });
   const U = ctrbMatrix(A, B);
   if (rank(U) < n) {
-    const fixed = modes(sys, eig(A))
-      .filter(o => !o.controllable)
-      .map(o => (Math.abs(o.lam.im) < 1e-12 ? fmt(o.lam.re) : `${fmt(o.lam.re)}±${fmt(Math.abs(o.lam.im))}j`));
-    throw new InputError('The system is not controllable: no K moves the eigenvalues {list}', {
-      list: fixed.join(', '),
-    });
+    // not controllable: the poles of the controllable part placed, the others kept (they must be among the poles)
+    const split = controllablePart(A, B),
+      fixed = split.A22.length ? eig(split.A22) : [],
+      left = withoutFixed(poles, fixed);
+    if (!left)
+      throw new InputError(
+        'The system is not controllable: no K moves the eigenvalues {list}; write them among the poles',
+        {
+          list: eigList(fixed),
+        },
+      );
+    if (split.r === 0) return { K: zeros(m, n), g: null };
+    const part = placeGain({ ...sys, A: split.A11, B: split.B1, n: split.r }, left, weights);
+    return { K: liftGain(part.K, split, m), g: part.g };
   }
   if (m === 1) return { K: ackermann(A, B, poles), g: null };
   if (weights) {
@@ -135,6 +144,16 @@ export function placeGain(
   }
   const r = placeMany(A, B, poles, () => new InputError('No gain places these poles'));
   return { K: r.K, g: r.g.length ? r.g : null };
+}
+/** A list of eigenvalues as text, a complex pair once as −1±2j */
+export function eigList(zs: Complex[]): string {
+  // parts far below the size of the eigenvalues are round-off: zero
+  const big = Math.max(1, ...zs.map(z => Math.hypot(z.re, z.im))),
+    v = (x: number) => (Math.abs(x) < 1e-9 * big ? 0 : x);
+  return zs
+    .filter(z => v(z.im) >= 0)
+    .map(z => (v(z.im) === 0 ? fmt(v(z.re)) : `${fmt(v(z.re))}±${fmt(z.im)}j`))
+    .join(', ');
 }
 /** placeGain without the weights it used */
 export const placePoles = (sys: System, poles: Complex[], weights: number[] | null = null): Mat =>

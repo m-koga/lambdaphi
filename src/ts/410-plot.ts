@@ -29,6 +29,9 @@ interface Mark {
   color: string;
   /** a circle (a zero) instead of a cross */
   ring?: boolean;
+  /** a dashed square around it (an eigenvalue no gain K moves), a dashed diamond (one no observer gain L moves) */
+  square?: boolean;
+  diamond?: boolean;
 }
 interface PlotSpec {
   curves?: Curve[];
@@ -401,7 +404,25 @@ function drawMarks({ g, X, Y, font }: Box, marks: NonNullable<PlotSpec['marks']>
     g.moveTo(px - r, py + r);
     g.lineTo(px + r, py - r);
     g.stroke();
+    markFrames(g, m, px, py);
   }
+}
+// the dashed frames of an eigenvalue that a gain cannot move
+function markFrames(g: CanvasRenderingContext2D, m: Mark, px: number, py: number) {
+  if (!m.square && !m.diamond) return;
+  g.lineWidth = 1.5;
+  g.setLineDash([3, 2]);
+  if (m.square) g.strokeRect(px - 10, py - 10, 20, 20);
+  if (m.diamond) {
+    g.beginPath();
+    g.moveTo(px, py - 15);
+    g.lineTo(px + 15, py);
+    g.lineTo(px, py + 15);
+    g.lineTo(px - 15, py);
+    g.closePath();
+    g.stroke();
+  }
+  g.setLineDash([]);
 }
 
 /** Draws a plot on a canvas (sized to its box on the page) */

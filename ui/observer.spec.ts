@@ -91,7 +91,9 @@ test('an observer that cannot be made: the angle alone, or a wrong number of pol
   await page.fill('#matD', '');
   await page.selectOption('#observer', 'full');
   await page.fill('#obsPoles', '-4, -5, -6, -7');
-  await expect(page.locator('#errObsPoles')).toHaveText('可観測でない：固有値 0 はどの L でも動かない');
+  await expect(page.locator('#errObsPoles')).toHaveText(
+    '可観測でない：固有値 0, 0 はどの L でも動かない。極の中にそのまま書く',
+  );
   await page.fill('#obsPoles', '-4, -5');
   await expect(page.locator('#errObsPoles')).toHaveText('オブザーバの極を 4 個書く');
 });

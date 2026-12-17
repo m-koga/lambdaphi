@@ -14,13 +14,15 @@ import { addView } from './411-panel-views.ts';
 import { fmt } from './045-format.ts';
 import { stabilityOf } from './070-response.ts';
 import { specLimits } from './109-specs.ts';
-import type { Complex } from './030-matrix.ts';
+import { type Complex, transpose } from './030-matrix.ts';
+import { among, fixedEigs } from './091-kalman.ts';
 import { chosenTf, clearPanel, OBS_COLOR, OPEN_COLOR, tfMatrixHtml } from './413-view-html.ts';
 
 /** Draws the eigenvalues in the complex plane and lists them with the stability they mean; with a state feedback,
  *  the eigenvalues of A pale and those of the closed loop (closed) in red, listed instead; the zeros of the transfer
  *  function chosen as ○ in the same plane (listed by drawZeros) */
 function drawEigs(
+  sys: System,
   open: Complex[],
   closed: Complex[] | null = null,
   observer: Complex[] | null = null,
@@ -29,12 +31,22 @@ function drawEigs(
   zeros: Complex[] = [],
 ) {
   // the table: the poles of the whole loop with an observer, else those of the closed loop, else of A
-  const eigs = loop ?? closed ?? open;
+  const eigs = loop ?? closed ?? open,
+    // the eigenvalues no K moves (not controllable) and no L moves (not observable), framed where they are
+    noK = fixedEigs(sys.A, sys.B),
+    noL = fixedEigs(transpose(sys.A), transpose(sys.C)),
+    mark = (e: Complex, color: string, k: boolean, l: boolean) => ({
+      x: e.re,
+      y: e.im,
+      color,
+      square: k && among(e, noK),
+      diamond: l && among(e, noL),
+    });
   drawPlot($<HTMLCanvasElement>('eigPlot'), {
     marks: [
-      ...(closed || observer ? open.map(e => ({ x: e.re, y: e.im, color: OPEN_COLOR })) : []),
-      ...(closed ?? (observer ? [] : open)).map(e => ({ x: e.re, y: e.im, color: COLORS[1] })),
-      ...(observer ?? []).map(e => ({ x: e.re, y: e.im, color: OBS_COLOR })),
+      ...(closed || observer ? open.map(e => mark(e, OPEN_COLOR, true, true)) : []),
+      ...(closed ?? (observer ? [] : open)).map(e => mark(e, COLORS[1], true, !closed)),
+      ...(observer ?? []).map(e => mark(e, OBS_COLOR, false, true)),
       ...zeros.map(z => ({ x: z.re, y: z.im, color: COLORS[0], ring: true })),
     ],
     xLabel: T('Real part'),
@@ -51,6 +63,8 @@ function drawEigs(
         ? T('Grey ×: the eigenvalues of A (without feedback). Red ×: the poles of the closed loop.')
         : '',
     zeros.length ? T('○: the zeros of the transfer function chosen in the panel Transfer function.') : '',
+    noK.length ? T('Dashed □: not controllable, no K moves this eigenvalue (Chapter 5).') : '',
+    noL.length ? T('Dashed ◇: not observable, no observer gain L moves this eigenvalue (Chapter 6).') : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -71,8 +85,8 @@ function drawEigs(
 function drawEigPart(r: Result | null, st: Settings, zeros: Complex[] = []) {
   if (!r) return clearPanel('eigPlot', 'eigInfo', 'eigNote');
   const region = specLimits(r, st).region;
-  if (r.dig) drawEigs(r.eigs, null, null, null, region, zeros);
-  else drawEigs(r.eigs, r.closedEigs, r.obsEigs, r.loopEigs, region, zeros);
+  if (r.dig) drawEigs(r.sys, r.eigs, null, null, null, region, zeros);
+  else drawEigs(r.sys, r.eigs, r.closedEigs, r.obsEigs, r.loopEigs, region, zeros);
 }
 /** The zeros of the transfer function chosen in the panel Poles and zeros, listed as its eigenvalues are (they are
  *  drawn as ○ with them by drawEigs), a note when a pole and a zero cancel, and for several inputs or outputs the

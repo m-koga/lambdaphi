@@ -7,13 +7,14 @@
    Ackermann's formula. Each step is a sentence (an English key of the dictionary, with its values) and, if any, a
    formula, in TeX and as HTML. The numbers are those of the system of the settings, computed as the other panels
    compute them (tests/calc-steps.test.ts checks that they agree). */
-import { type Complex, eig, eye, inv, type Mat, mul, sub } from './030-matrix.ts';
+import { type Complex, eig, eye, inv, type Mat, mul, sub, transpose } from './030-matrix.ts';
 import { fmt, fmtComplex } from './045-format.ts';
 import { htmlMatrix, htmlPoly, texMatrix, texPoly } from './046-tex.ts';
 import { charPoly, fromRoots, type Poly, polyAdd, roots } from './055-poly.ts';
 import type { Settings, System } from './060-state.ts';
 import { ctrbMatrix, obsvMatrix, rank } from './090-analysis.ts';
-import { parsePoles } from './095-feedback.ts';
+import { fixedEigs } from './091-kalman.ts';
+import { eigList, parsePoles } from './095-feedback.ts';
 
 // T: the calculations of the panel Calculation steps
 export const CALC_NAMES = {
@@ -235,6 +236,25 @@ function detOf(U: Mat): number {
   return Math.abs(re) < 1e-12 * Math.max(1, ...U.flat().map(Math.abs)) ** U.length ? 0 : re;
 }
 
+// the steps when U_c (U_o) has no inverse: the verdict, and what the simulator does instead
+function notInvertible(sys: System, k: boolean): CalcStep[] {
+  const { A } = sys;
+  return [
+    k
+      ? { t: 'The rank is less than n: the system is not controllable.' }
+      : { t: 'The rank is less than n: the system is not observable.' },
+    { t: 'The matrix has no inverse: the formula cannot be used.' },
+    k
+      ? {
+          t: 'The simulator places the poles of the controllable part only: the eigenvalues {ls} stay where they are whatever K is (write them among the poles).',
+          v: { ls: eigList(fixedEigs(A, sys.B)) },
+        }
+      : {
+          t: 'The simulator places the poles of the observable part only: the eigenvalues {ls} stay where they are whatever L is (write them among the poles).',
+          v: { ls: eigList(fixedEigs(transpose(A), transpose(sys.C))) },
+        },
+  ];
+}
 /** The gain of Ackermann's formula: K = [0 ⋯ 0 1] U_c⁻¹ α(A) (place), L = α(A) U_o⁻¹ [0 ⋯ 0 1]ᵀ (observer), for
  *  the poles given (one input, or one output; controllable, or observable) */
 export function ackermann(kind: 'place' | 'observer', sys: System, poles: Complex[]): Mat {
@@ -274,14 +294,7 @@ function ackermannSteps(sys: System, st: Settings, kind: 'place' | 'observer'): 
       ? { t: 'The controllability matrix:', eq: eq(uName, EQ, M(U)) }
       : { t: 'The observability matrix:', eq: eq(uName, EQ, M(U)) },
   );
-  if (rank(U) < n)
-    return [
-      ...steps,
-      k
-        ? { t: 'The rank is less than n: the system is not controllable.' }
-        : { t: 'The rank is less than n: the system is not observable.' },
-      { t: 'The matrix has no inverse: the formula cannot be used.' },
-    ];
+  if (rank(U) < n) return [...steps, ...notInvertible(sys, k)];
   const Ui = inv(U),
     aM = polyOfMatrix(alpha, A),
     G = ackermann(kind, sys, poles),
