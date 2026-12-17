@@ -4,6 +4,12 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.31.2',
+    d: '2026-12-17',
+    en: ['The row Separation of the English page shortened further (Control poles ∪ observer poles).'],
+    ja: ['英語の画面の行「分離」をさらに短くした（Control poles ∪ observer poles）。'],
+  },
+  {
     v: '1.31.1',
     d: '2026-12-17',
     en: ['The row Separation of the panel Observer shortened, so that it fits a narrow panel.'],

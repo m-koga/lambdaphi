@@ -1988,10 +1988,10 @@
   "With noise or a model error it does not go to zero.": {
     "ja": "観測ノイズやモデル誤差があると 0 にはならない。"
   },
-  "The poles of the control ∪ the poles of the observer (the separation principle)": {
-    "ja": "制御の極 ∪ オブザーバの極（分離定理）"
-  },
   "Not the poles of the control and of the observer together": {
     "ja": "制御の極とオブザーバの極に分かれない"
+  },
+  "Control poles ∪ observer poles": {
+    "ja": "制御の極 ∪ オブザーバの極（分離定理）"
   }
 }

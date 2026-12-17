@@ -20,9 +20,7 @@ export function separationRow(loop: Complex[], closed: Complex[], observer: Comp
   const left = withoutFixed(loop, [...closed, ...observer]),
     ok = !!left && left.length === 0;
   return `<tr><th>${esc(T('Separation'))}</th><td colspan="2"><span class="${ok ? 'yes' : 'no'}">${ok ? '✓' : '✗'}</span> ${esc(
-    ok
-      ? T('The poles of the control ∪ the poles of the observer (the separation principle)')
-      : T('Not the poles of the control and of the observer together'),
+    ok ? T('Control poles ∪ observer poles') : T('Not the poles of the control and of the observer together'),
   )}</td></tr>`;
 }
 /** Draws the error of the estimate e = x − x̂ of each state against time, and says what it follows (hidden without
