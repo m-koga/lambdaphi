@@ -4,6 +4,14 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.22.1',
+    d: '2026-12-17',
+    en: [
+      'Fix: in the narrow panel of a design task, a limit and a value are kept on one line (“≤ 0.052” was broken after ≤).',
+    ],
+    ja: ['修正：幅の狭い設計課題の区画で、上限と値を 1 行に収める（「≤ 0.052」が ≤ の後で折り返していた）。'],
+  },
+  {
     v: '1.22.0',
     d: '2026-12-17',
     en: [

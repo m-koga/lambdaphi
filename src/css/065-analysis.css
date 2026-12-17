@@ -121,8 +121,10 @@ table.tfm td {
   gap: 6px;
   margin: 4px 0;
 }
+/* the limits and values kept on one line ("≤ 0.052"), the names of the specifications wrapping instead */
 .facts.task td {
   padding-right: 16px;
+  white-space: nowrap;
 }
 .facts.task tr.head th,
 .facts.task tr.head td {
