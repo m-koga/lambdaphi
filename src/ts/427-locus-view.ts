@@ -8,7 +8,7 @@
 import { T } from './020-i18n.ts';
 import type { Complex } from './030-matrix.ts';
 import { fmt } from './045-format.ts';
-import { S } from './060-state.ts';
+import type { Settings } from './060-state.ts';
 import { polesText } from './095-feedback.ts';
 import { setChoice, setText } from './110-settings-changes.ts';
 import { setParam } from './112-settings-actions.ts';
@@ -65,15 +65,15 @@ const factorText = (f: number) =>
   chosen === 'gain' ? `k = ${fmt(f)}` : chosen === 'rho' ? `ρ = ${fmt(f)}` : `× ${fmt(f)}`;
 
 // the panel of the pole locus (ok: the settings have no error; nothing while the panel is hidden)
-function drawLocus(ok: boolean) {
+function drawLocus(st: Settings, ok: boolean) {
   const panel = $('locusPanel');
   if (panel.classList.contains('off') || panel.hidden) return;
-  const params = locusParams(S),
+  const params = locusParams(st),
     sel = $<HTMLSelectElement>('locusParam');
   if (!params.some(p => p.key === chosen)) chosen = params[0]?.key ?? '';
   sel.innerHTML = params.map(p => `<option value="${esc(p.key)}">${esc(T(p.name))}</option>`).join('');
   sel.value = chosen;
-  shown = ok && chosen ? locusOf(S, chosen) : null;
+  shown = ok && chosen ? locusOf(st, chosen) : null;
   if (!shown) {
     $('locusInfo').textContent = ok ? T('No locus for these settings.') : T('The settings have an error.');
     drawPlot(canvas(), { xLabel: T('Real part'), yLabel: T('Imaginary part'), plane: true });
@@ -84,10 +84,10 @@ function drawLocus(ok: boolean) {
 }
 
 // the choice of the parameter and the pointer on the locus
-function initLocus({ apply }: ViewContext) {
+function initLocus({ settings: st, apply }: ViewContext) {
   $('locusParam').addEventListener('change', () => {
     chosen = $<HTMLSelectElement>('locusParam').value as LocusParam;
-    drawLocus(true);
+    drawLocus(st, true);
   });
   canvas().addEventListener('mousemove', e => {
     if (!shown) return;
@@ -98,12 +98,12 @@ function initLocus({ apply }: ViewContext) {
         ? `${T('Now')}${T(': ')}${polesText(shown.now)}`
         : `${factorText(shown.factors[i])}${T(': ')}${polesText(shown.poles[i])}　${T('(click to use)')}`;
   });
-  canvas().addEventListener('mouseleave', () => shown && drawLocus(true));
+  canvas().addEventListener('mouseleave', () => shown && drawLocus(st, true));
   // the factor clicked into the settings
   canvas().addEventListener('click', e => {
     if (!shown || !chosen) return;
     const i = nearest(shown, e),
-      c = i < 0 ? null : locusChange(S, chosen, shown.factors[i]);
+      c = i < 0 ? null : locusChange(st, chosen, shown.factors[i]);
     if (!c) return;
     if ('K' in c) {
       setChoice('gainBy', 'gain');
@@ -114,4 +114,4 @@ function initLocus({ apply }: ViewContext) {
   });
 }
 
-addView('locusPanel', { draw: r => drawLocus(!!r), init: initLocus });
+addView('locusPanel', { draw: (r, _run, st) => drawLocus(st, !!r), init: initLocus });

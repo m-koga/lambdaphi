@@ -7,8 +7,9 @@
    exercises are grouped by topic in the order of the chapters of the textbook (EXER_TOPICS), the topics numbered and
    side by side in as many columns as fit, the list scrolling when it is taller than the window. syncTask writes the
    exercise of the settings into the menu and the panel (after every change: a scenario, a file or a reset may change
-   it), and, when another exercise is chosen, has its panel shown at the top of the views on the right (onExercise,
-   set up by 990-init.ts with placeExercise of 490-panel-layout.ts). */
+   it), and, when another exercise is chosen, has its panel shown at the top of the views on the right (the hook
+   exerciseChosen, 401-hooks.ts; 490-panel-layout.ts places it). */
+import { emit } from './401-hooks.ts';
 import { QUIZ_NAMES, type QuizKind } from './056-quiz-kinds.ts';
 import type { PanelId } from './057-panels.ts';
 import type { TaskKind } from './059-kinds.ts';
@@ -21,16 +22,12 @@ import { setPanel, setQuiz, setTask } from './112-settings-actions.ts';
 import { $, applyI18n } from './400-dom.ts';
 import { dropdown } from './405-menu.ts';
 import { fillSettings } from './422-settings-input.ts';
-import { initQuiz } from './431-quiz-view.ts';
 
 const numIn = () => $<HTMLInputElement>('taskN'),
   items = () => [...$('designMenuList').querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
 
-// what shows the panel of an exercise at the top of the views, and the exercise shown last (kinds of task and quiz)
-let showExercise: (id: PanelId) => void = () => {},
-  exerciseShown = 'none:none';
-/** Sets what shows the panel of an exercise chosen (another one, by the menu, a link or a file) at the top of the views */
-export const onExercise = (f: (id: PanelId) => void) => (showExercise = f);
+// the exercise shown last (kinds of task and quiz)
+let exerciseShown = 'none:none';
 
 /** Writes the exercise of the settings into the menu (the item checked) and the number of the task into its panel */
 export function syncTask() {
@@ -39,7 +36,7 @@ export function syncTask() {
     exerciseShown = key;
     const id: PanelId | null = S.task.kind !== 'none' ? 'taskPanel' : S.quiz.kind !== 'none' ? 'quizPanel' : null;
     // after the drawing that showed it
-    if (id) setTimeout(() => showExercise(id));
+    if (id) setTimeout(() => emit('exerciseChosen', id));
   }
   const none = S.task.kind === 'none' && S.quiz.kind === 'none';
   for (const b of items())
@@ -140,7 +137,6 @@ function buildMenu(change: () => void) {
  *  settings change */
 export function initTask(change: () => void) {
   buildMenu(change);
-  initQuiz(change);
   syncTask();
   numIn().addEventListener('change', () => {
     choose(S.task.kind, Math.round(Number(numIn().value)), change);

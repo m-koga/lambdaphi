@@ -3,16 +3,18 @@
 /* ================= The panel of the frequency response: the Bode plot =================
    The gain (dB) and the phase (degrees) against the angular frequency on a log axis (119-frequency.ts), of the plant,
    the closed loop or the loop broken at the input; for the loop, the gain and phase margins and their crossovers,
-   marked on the plots. The input and the output are those of the panel Transfer function (S.io), chosen here too. */
+   marked on the plots. The input and the output are those of the panel Transfer function (io of the settings), chosen
+   here too. */
 import { T } from './020-i18n.ts';
 import { fmt } from './045-format.ts';
 import { traitsOf } from './059-kinds.ts';
-import { S } from './060-state.ts';
+import type { Settings } from './060-state.ts';
 import type { Result } from './102-results.ts';
 import { type Bode, BODE_NAMES, type BodeKind, bodeKinds, bodeOf } from './119-frequency.ts';
 import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
 import { addView, type ViewContext } from './411-panel-views.ts';
+import type { Run } from './100-run.ts';
 
 // what the plot is of (kept while the settings offer it)
 let chosen: BodeKind = 'plant';
@@ -76,7 +78,7 @@ function info(b: Bode | null, r: Result) {
 }
 
 // the panel of the frequency response (r: null when the settings have an error; nothing while it is hidden)
-function drawBode(r: Result | null) {
+function drawBode(r: Result | null, _run: Run, st: Settings) {
   const panel = $('bodePanel');
   if (panel.classList.contains('off') || panel.hidden) return;
   if (!r) {
@@ -84,7 +86,7 @@ function drawBode(r: Result | null) {
     $('bodeInfo').innerHTML = `<p class="note">${esc(T('The settings have an error.'))}</p>`;
     return;
   }
-  const kinds = bodeKinds(r, S),
+  const kinds = bodeKinds(r, st),
     sel = $<HTMLSelectElement>('bodeKind');
   if (!kinds.includes(chosen)) chosen = 'plant';
   const html = kinds.map(k => `<option value="${k}">${esc(T(BODE_NAMES[k]))}</option>`).join('');
@@ -92,13 +94,14 @@ function drawBode(r: Result | null) {
   sel.value = chosen;
   // the output and the input of the plant and the closed loop (the loop has one input and one output)
   $('bodeIo').hidden = chosen === 'loop';
-  const b = bodeOf(r, S, chosen);
+  const b = bodeOf(r, st, chosen);
   plots(b);
   $('bodeInfo').innerHTML = info(b, r);
 }
 
 /** What the Bode plot is of: the kind chosen in its panel, when the results have it (else the plant) */
-export const bodeKindShown = (r: Result): BodeKind => (bodeKinds(r, S).includes(chosen) ? chosen : 'plant');
+export const bodeKindShown = (r: Result, st: Settings): BodeKind =>
+  bodeKinds(r, st).includes(chosen) ? chosen : 'plant';
 
 // the choice of what the plot is of
 function initBode({ change }: ViewContext) {

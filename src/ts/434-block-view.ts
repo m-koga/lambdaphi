@@ -4,7 +4,7 @@
    The block diagram of the whole system (120-block-diagram.ts), drawn again when its parts or the language change.
    A click on a part (or Enter on it) goes to the input of the settings it is set by. */
 import { LANG } from './020-i18n.ts';
-import { S } from './060-state.ts';
+import type { Settings } from './060-state.ts';
 import { diagramOf, partsOf } from './120-block-diagram.ts';
 import { $ } from './400-dom.ts';
 import { addView } from './411-panel-views.ts';
@@ -23,9 +23,9 @@ function goTo(target: EventTarget | null) {
 }
 
 // the block diagram of the settings (drawn again only when its parts or the language changed)
-function drawBlock() {
+function drawBlock(st: Settings) {
   const box = $('blockBox'),
-    p = partsOf(S),
+    p = partsOf(st),
     k = JSON.stringify(p) + LANG;
   if (k === key) return;
   key = k;
@@ -42,4 +42,4 @@ function drawBlock() {
 }
 
 // the block diagram is drawn whatever the errors of the settings: it shows the parts they use
-addView('blockPanel', { draw: () => drawBlock() });
+addView('blockPanel', { draw: (_r, _run, st) => drawBlock(st) });

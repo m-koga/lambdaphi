@@ -8,7 +8,7 @@
 import type { Result } from './102-results.ts';
 import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
-import { S, type Settings, type System } from './060-state.ts';
+import { type Settings, type System } from './060-state.ts';
 import { T } from './020-i18n.ts';
 import { addView } from './411-panel-views.ts';
 import { fmt } from './045-format.ts';
@@ -68,9 +68,9 @@ function drawEigs(
 }
 // the panel Poles and zeros but the list of the zeros: the eigenvalues of A, or the poles of the closed loop, and the
 // zeros given in the same plane
-function drawEigPart(r: Result | null, zeros: Complex[] = []) {
+function drawEigPart(r: Result | null, st: Settings, zeros: Complex[] = []) {
   if (!r) return clearPanel('eigPlot', 'eigInfo', 'eigNote');
-  const region = specLimits(r, S).region;
+  const region = specLimits(r, st).region;
   if (r.dig) drawEigs(r.eigs, null, null, null, region, zeros);
   else drawEigs(r.eigs, r.closedEigs, r.obsEigs, r.loopEigs, region, zeros);
 }
@@ -95,9 +95,9 @@ function drawZeros(sys: System, st: Settings) {
 // the panel Poles and zeros: the eigenvalues (or the poles of the closed loop) and the zeros of the transfer function
 // chosen in one plane (drawEigPart), then the list of the zeros
 addView('eigPanel', {
-  draw: r => {
-    drawEigPart(r, r ? chosenTf(r.sys, S).g.zeros : []);
-    if (r) drawZeros(r.sys, S);
+  draw: (r, _run, st) => {
+    drawEigPart(r, st, r ? chosenTf(r.sys, st).g.zeros : []);
+    if (r) drawZeros(r.sys, st);
     else $('pzInfo').innerHTML = '';
   },
 });

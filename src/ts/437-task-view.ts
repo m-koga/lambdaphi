@@ -6,7 +6,7 @@
 import { T } from './020-i18n.ts';
 import { fmt } from './045-format.ts';
 import { modelOf } from './050-models.ts';
-import { S } from './060-state.ts';
+import type { Settings } from './060-state.ts';
 import { TASK_NAMES } from './107-task.ts';
 import { gradeTask } from './108-task-grade.ts';
 import { $, esc } from './400-dom.ts';
@@ -19,13 +19,13 @@ const mark = (ok: boolean) => (ok ? '<b class="ok">✓</b>' : '<b class="ng">✗
 
 /** Draws the panel of the task graded with the current settings (hidden without a task; with settings that cannot be
  *  graded, its title and controls only), with the task of the settings in the menu Exercises and the panel */
-function drawTask() {
+function drawTask(st: Settings) {
   syncTask();
-  const g = gradeTask(S);
-  $('taskPanel').hidden = S.task.kind === 'none';
-  if (S.task.kind === 'none') return;
+  const g = gradeTask(st);
+  $('taskPanel').hidden = st.task.kind === 'none';
+  if (st.task.kind === 'none') return;
   if (!g) {
-    $('taskTitle').textContent = T('Design task {n}: {name}', { n: S.task.n, name: T(TASK_NAMES[S.task.kind]) });
+    $('taskTitle').textContent = T('Design task {n}: {name}', { n: st.task.n, name: T(TASK_NAMES[st.task.kind]) });
     $('taskInfo').innerHTML = '';
     return;
   }
@@ -58,4 +58,4 @@ function drawTask() {
 }
 
 // the menu Exercises and the number and buttons of the panel (436-task-settings.ts)
-addView('taskPanel', { draw: () => drawTask(), init: ({ change }) => initTask(change) });
+addView('taskPanel', { draw: (_r, _run, st) => drawTask(st), init: ({ change }) => initTask(change) });

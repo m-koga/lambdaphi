@@ -5,20 +5,21 @@
    a table of each limit, the value measured and ✓ or ✗, and whether all are met. The button opens that section. */
 import { T } from './020-i18n.ts';
 import { fmt, fmtValue } from './045-format.ts';
-import { S } from './060-state.ts';
+import type { Settings } from './060-state.ts';
 import type { Result } from './102-results.ts';
 import { specChecks } from './109-specs.ts';
 import { $, esc } from './400-dom.ts';
 import { addView } from './411-panel-views.ts';
+import type { Run } from './100-run.ts';
 import { openCardOf } from './424-settings-cards.ts';
 
 // the panel of the design specifications (r: null when the settings have an error)
-function drawSpecs(r: Result | null) {
+function drawSpecs(r: Result | null, _run: Run, st: Settings) {
   if (!r) {
     $('specInfo').innerHTML = `<p class="note">${esc(T('The settings have an error.'))}</p>`;
     return;
   }
-  const checks = specChecks(r, S);
+  const checks = specChecks(r, st);
   if (!checks.length) {
     $('specInfo').innerHTML =
       `<p class="note">${esc(T('No specification is set: set them in System setup › Design specifications.'))}</p>`;

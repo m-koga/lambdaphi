@@ -10,7 +10,7 @@ import { LANG, T } from './020-i18n.ts';
 import type { Mat } from './030-matrix.ts';
 import { fmt } from './045-format.ts';
 import { QUIZ_NAMES, type QuizKind } from './056-quiz-kinds.ts';
-import { S } from './060-state.ts';
+import type { Settings } from './060-state.ts';
 import { applySettings } from './063-settings-read.ts';
 import { setPanel, setQuiz } from './112-settings-actions.ts';
 import { parseEntry, type QuizAnswer, quizAnswers, quizAsk, quizOk, quizProblem, quizSettings } from './125-quiz.ts';
@@ -24,9 +24,11 @@ type Kind = Exclude<QuizKind, 'none'>;
 // the exercise and language the panel shows (kind:number:language), whether the answer is shown, the steps shown
 let shownKey = '',
   answerShown = false,
-  stepN = 0;
-const kind = () => S.quiz.kind as Kind,
-  problem = () => quizProblem(kind(), S.quiz.n),
+  stepN = 0,
+  // the exercise the panel shows (taken from the settings when it is drawn)
+  shown: { kind: Kind; n: number } = { kind: 'eig', n: 1 };
+const kind = () => shown.kind,
+  problem = () => quizProblem(kind(), shown.n),
   answers = () => quizAnswers(kind(), problem());
 // a number of the problem, with the minus sign
 const num = (x: number) => fmt(x).replace('-', '−');
@@ -120,15 +122,16 @@ function showAnswer() {
 
 /** Draws the panel of the self-check exercise (hidden without one); the entries are kept while the exercise and the
  *  language stay the same */
-function drawQuiz() {
-  $('quizPanel').hidden = S.quiz.kind === 'none';
-  if (S.quiz.kind === 'none') return;
-  if (document.activeElement !== $('quizN')) $<HTMLInputElement>('quizN').value = String(S.quiz.n);
-  const key = `${S.quiz.kind}:${S.quiz.n}:${LANG}`;
+function drawQuiz(st: Settings) {
+  $('quizPanel').hidden = st.quiz.kind === 'none';
+  if (st.quiz.kind === 'none') return;
+  shown = { kind: st.quiz.kind, n: st.quiz.n };
+  if (document.activeElement !== $('quizN')) $<HTMLInputElement>('quizN').value = String(shown.n);
+  const key = `${shown.kind}:${shown.n}:${LANG}`;
   if (key === shownKey) return;
-  const sameProblem = shownKey.startsWith(`${S.quiz.kind}:${S.quiz.n}:`);
+  const sameProblem = shownKey.startsWith(`${shown.kind}:${shown.n}:`);
   shownKey = key;
-  $('quizTitle').textContent = T('Self-check exercise {n}: {name}', { n: S.quiz.n, name: T(QUIZ_NAMES[kind()]) });
+  $('quizTitle').textContent = T('Self-check exercise {n}: {name}', { n: shown.n, name: T(QUIZ_NAMES[kind()]) });
   $('quizAsk').textContent = T(quizAsk(kind()));
   $('quizData').innerHTML = dataHtml();
   if (!sameProblem) {
@@ -148,17 +151,17 @@ function drawQuiz() {
   renderSteps();
 }
 
-/** Sets up the controls of the panel; change: what to do after the settings change */
-export function initQuiz(change: () => void) {
+// the controls of the panel (st: the settings they change; change: what to do after)
+function initQuiz(st: Settings, change: () => void) {
   $('quizN').addEventListener('change', () => {
-    setQuiz(S.quiz.kind, Math.round(Number($<HTMLInputElement>('quizN').value)));
-    $<HTMLInputElement>('quizN').value = String(S.quiz.n);
+    setQuiz(st.quiz.kind, Math.round(Number($<HTMLInputElement>('quizN').value)), st);
+    $<HTMLInputElement>('quizN').value = String(st.quiz.n);
     change();
   });
   $('quizNew').addEventListener('click', () => {
-    let n = S.quiz.n;
-    while (n === S.quiz.n) n = 1 + Math.floor(Math.random() * 9999);
-    setQuiz(S.quiz.kind, n);
+    let n = st.quiz.n;
+    while (n === st.quiz.n) n = 1 + Math.floor(Math.random() * 9999);
+    setQuiz(st.quiz.kind, n, st);
     change();
   });
   $('quizCheck').addEventListener('click', check);
@@ -169,13 +172,16 @@ export function initQuiz(change: () => void) {
   });
   // the problem in the settings, its exercise and the panels kept, the panel with the answer shown
   $('quizUse').addEventListener('click', () => {
-    if (S.quiz.kind === 'none') return;
-    const { st, panel } = quizSettings(kind(), S.quiz.n, S);
-    applySettings(st, S);
-    setPanel(panel, true);
+    if (st.quiz.kind === 'none') return;
+    const q = quizSettings(st.quiz.kind, st.quiz.n, st);
+    applySettings(q.st, st);
+    setPanel(q.panel, true);
     fillSettings();
     change();
   });
 }
 
-addView('quizPanel', { draw: () => drawQuiz() });
+addView('quizPanel', {
+  draw: (_r, _run, st) => drawQuiz(st),
+  init: ({ settings, change }) => initQuiz(settings, change),
+});

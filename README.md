@@ -122,14 +122,19 @@ missing: the entries of the other tables (type errors), a translation (`tests/i1
   whether it is shown at first (`first`) and beside which panel it starts (`beside`). Its contents go in
   `src/index.html` as `<template data-panel="ID">…</template>` (optionally starting with `<!--head-->…<!--/head-->`
   for controls beside the heading); the build makes the panel, its heading and its place (`scripts/panels.ts`).
-  Register how it is drawn with `addView('ID', { draw: r => … })` in the file that draws it (`411-panel-views.ts`;
-  it is drawn when shown, with the results of the settings). Its item in the menu, ×, ⇤, ⧉ and its place in the
+  Register how it is drawn with `addView('ID', { draw: (r, run, st) => … })` in a file of its own (one panel a file;
+  `411-panel-views.ts`; shared HTML helpers in `413-view-html.ts`): it is drawn when shown, with the results, the run
+  and the settings, which it takes as arguments rather than reading `S`; its controls are set up by `init`, whose
+  context gives the settings, `change` and `apply`. Its item in the menu, ×, ⇤, ⧉ and its place in the
   layout follow.
+- **A moment another file acts at**: a hook in `Hooks` (`401-hooks.ts`), run with `emit` by the file that knows
+  the moment and added to with `on` by the files that act (`tests/modules.test.ts` checks both; `MODULES.md` lists
+  them). A file never sets a function of another file.
 - **Section of the settings**: an entry of `CARD_NAMES` (`059-kinds.ts`) and its markup
   `<div class="scard" data-card="KEY" hidden>` in `src/index.html`; it is listed in the menu System setup
   (`424-settings-cards.ts`; a section opened from the menu File, as `scenario` and `compare`, is left out there).
 - **Setting**: its field in `Settings`, its default in `defaultSettings` and its reading from a scenario in
-  `applySettings` (`060-state.ts`), and how the page changes it in `110-settings-changes.ts` (`NUMBER_SETTINGS`,
+  `applySettings` (`060-state.ts`, `063-settings-read.ts`), and how the page changes it in `110-settings-changes.ts` (`NUMBER_SETTINGS`,
   `CHOICE_SETTINGS`, `FLAG_SETTINGS`, or `setText`). The keys of the saved scenarios are recorded in
   `tests/saved-formats.json`: a new key is added there; a key changed or removed needs a step that reads the old data
   as it was meant (never change the saved entries).

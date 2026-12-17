@@ -5,7 +5,7 @@
    eigenvectors too (hidden when the system has fewer than two states). */
 import { $ } from './400-dom.ts';
 import { COLORS, type Curve, drawPlot } from './410-plot.ts';
-import { S, type Settings, type System } from './060-state.ts';
+import { type Settings, type System } from './060-state.ts';
 import { T } from './020-i18n.ts';
 import { addView } from './411-panel-views.ts';
 import type { Response } from './070-response.ts';
@@ -51,7 +51,7 @@ function drawPhase(sys: System, eigs: Complex[], r: Response, st: Settings, nl: 
 }
 // the phase plane: for two states or more (hidden when the settings have an error)
 addView('phasePanel', {
-  draw: (r, run) => {
+  draw: (r, run, st) => {
     $('phasePanel').hidden = !r || r.sys.n < 2;
     if (!r) return clearPanel('phasePlot', 'phaseNote');
     const { sys, dig, closed, closedEigs, eigs } = r;
@@ -60,7 +60,7 @@ addView('phasePanel', {
         dig ? sys : (closed ?? sys),
         dig ? eigs : (closedEigs ?? eigs),
         r.response,
-        S,
+        st,
         r.nonlinear,
         run.sim!.joined || !!dig,
       );

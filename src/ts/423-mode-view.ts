@@ -8,7 +8,7 @@ import { T } from './020-i18n.ts';
 import type { Complex } from './030-matrix.ts';
 import { matrixText } from './040-parser.ts';
 import { fmt, fmtComplex } from './045-format.ts';
-import { S } from './060-state.ts';
+import type { Settings } from './060-state.ts';
 import { polesText } from './095-feedback.ts';
 import type { Result } from './102-results.ts';
 import { setText } from './110-settings-changes.ts';
@@ -16,6 +16,7 @@ import { type Mode, modeMotion, modesOf, modeSystemOf } from './116-modes.ts';
 import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
 import { addView, type ViewContext } from './411-panel-views.ts';
+import type { Run } from './100-run.ts';
 
 // the variable drawn ('x:i' a state, 'y:j' an output) and the eigenvectors of the rows (for the buttons)
 let shown = 'x:0';
@@ -80,7 +81,7 @@ function motionText(r: Result, closed: boolean, plain: boolean) {
 }
 
 // the panel of the modes (r: null when the settings have an error)
-function drawModes(r: Result | null) {
+function drawModes(r: Result | null, _run: Run, st: Settings) {
   const empty = () => drawPlot($<HTMLCanvasElement>('modePlot'), { xLabel: T('Time t (s)'), yLabel: '' });
   $('modeLegend').innerHTML = '';
   vectors = [];
@@ -88,7 +89,7 @@ function drawModes(r: Result | null) {
     $('modeInfo').innerHTML = `<p class="note">${esc(T('The settings have an error.'))}</p>`;
     return empty();
   }
-  const ms = modeSystemOf(r, S),
+  const ms = modeSystemOf(r, st),
     d = modesOf(ms.F, ms.x0),
     outputs = r.sys.outputs;
   fillChoices(ms.states, outputs);

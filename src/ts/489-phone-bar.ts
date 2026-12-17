@@ -6,10 +6,10 @@
    (490-panel-layout.ts), choosing a panel to show shows the views (492-panel-menus.ts). Wider, the bar is hidden and
    both are shown, whatever was chosen. */
 import { $ } from './400-dom.ts';
+import { emit } from './401-hooks.ts';
 
 type Side = 'set' | 'plot';
 let shown: Side = 'plot',
-  redraw = () => {},
   unfold = () => {};
 
 /** Whether the page is on a smartphone (the bar shown) */
@@ -25,7 +25,7 @@ function show(v: Side) {
     b.setAttribute('aria-pressed', String(b.dataset.m === v));
   }
   // the drawings of the views were hidden: drawn again at their sizes
-  if (v === 'plot') requestAnimationFrame(() => redraw());
+  if (v === 'plot') requestAnimationFrame(() => emit('viewsChanged'));
   // a folded settings panel opened: on a smartphone it is the whole page
   else unfold();
 }
@@ -42,10 +42,8 @@ export function viewsOnPhone() {
   }
 }
 
-/** Connects the buttons of the bar (once, at start-up); draw: what draws the views again, open: what unfolds the
- *  settings panel */
-export function initPhoneBar(draw: () => void, open: () => void) {
-  redraw = draw;
+/** Connects the buttons of the bar (once, at start-up); open: what unfolds the settings panel */
+export function initPhoneBar(open: () => void) {
   unfold = open;
   for (const b of $('phoneBar').querySelectorAll<HTMLElement>('button[data-m]'))
     b.addEventListener('click', () => {

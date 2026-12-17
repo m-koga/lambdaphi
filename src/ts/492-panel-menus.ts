@@ -10,11 +10,12 @@ import { S } from './060-state.ts';
 import { setPanel } from './112-settings-actions.ts';
 import { $, applyI18n } from './400-dom.ts';
 import { dropdown } from './405-menu.ts';
+import { emit } from './401-hooks.ts';
 import { viewsOnPhone } from './489-phone-bar.ts';
 
 // a menu of panels to show (Plots to show, Analysis and design): an item checked for each panel shown; the list stays
 // open while several are chosen
-function panelMenu(redraw: () => void, menu: 'plotMenu' | 'analysisMenu', ids: PanelId[]) {
+function panelMenu(menu: 'plotMenu' | 'analysisMenu', ids: PanelId[]) {
   const list = $(`${menu}List`),
     items = () => [...list.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')],
     check = () =>
@@ -30,7 +31,7 @@ function panelMenu(redraw: () => void, menu: 'plotMenu' | 'analysisMenu', ids: P
       const on = !S.panels.includes(id);
       setPanel(id, on);
       check();
-      redraw();
+      emit('viewsChanged');
       // on a smartphone the views shown, with the panel chosen
       if (on) viewsOnPhone();
     });
@@ -45,7 +46,7 @@ function panelMenu(redraw: () => void, menu: 'plotMenu' | 'analysisMenu', ids: P
 // T: the name of the button × of a panel
 const CLOSE = { title: 'Hide this panel' };
 // the button × at the top right of each panel: the panel hidden (shown again from its menu)
-function closeButtons(redraw: () => void) {
+function closeButtons() {
   for (const id of PANEL_IDS) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -55,7 +56,7 @@ function closeButtons(redraw: () => void) {
     b.textContent = '×';
     b.addEventListener('click', () => {
       setPanel(id, false);
-      redraw();
+      emit('viewsChanged');
     });
     $(id).append(b);
     applyI18n($(id));
@@ -63,11 +64,11 @@ function closeButtons(redraw: () => void) {
 }
 
 /** Builds the menus Plots to show, Analysis and design and View settings and the buttons × of the panels (once, at
- *  start-up); redraw draws the views again after a panel is shown or hidden */
-export function initPanelMenus(redraw: () => void) {
-  panelMenu(redraw, 'plotMenu', PLOT_PANELS);
-  panelMenu(redraw, 'analysisMenu', ANALYSIS_PANELS);
-  closeButtons(redraw);
+ *  start-up); the views are drawn again after a panel is shown or hidden (the hook viewsChanged) */
+export function initPanelMenus() {
+  panelMenu('plotMenu', PLOT_PANELS);
+  panelMenu('analysisMenu', ANALYSIS_PANELS);
+  closeButtons();
   dropdown('viewMenu', 'viewMenuBtn', 'viewMenuList', () => [
     ...$('viewMenuList').querySelectorAll<HTMLElement>('[role="menuitem"]'),
   ]);

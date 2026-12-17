@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= The settings panel: the rows each setting needs, and the errors of the texts =================
-   The inputs (422-settings-input.ts) change S through 110-settings-changes.ts and call changed(), which calls the
-   function set by setOnChange (440-update.ts); the functions here build the rows of the parameters and of the
+   The inputs (422-settings-input.ts) change S through 110-settings-changes.ts and call changed(), which runs the
+   hook settingsChanged (401-hooks.ts; 440-update.ts computes and draws again); the functions here build the rows of the parameters and of the
    inputs, outputs and states of the system, show the rows the settings need and the errors of the texts. */
 import { T } from './020-i18n.ts';
 import { modelOf } from './050-models.ts';
@@ -11,14 +11,10 @@ import { type Errors, S } from './060-state.ts';
 import { systemOf } from './062-system-of.ts';
 import { setParam } from './112-settings-actions.ts';
 import { $, esc } from './400-dom.ts';
+import { emit } from './401-hooks.ts';
 
-let onChange: () => void = () => {};
-/** The function called after each change of the settings */
-export function setOnChange(f: () => void) {
-  onChange = f;
-}
-/** Tells that the settings changed (the function set by setOnChange) */
-export const changed = () => onChange();
+/** Tells that the settings changed (the hook settingsChanged) */
+export const changed = () => emit('settingsChanged');
 /** An input or a text area of the panel, by its id */
 export const inputEl = (id: string) => $<HTMLInputElement>(id);
 export const areaEl = (id: string) => $<HTMLTextAreaElement>(id);
@@ -54,7 +50,7 @@ export function renderParams() {
     inp.value = String(S.params[S.model][p.sym]);
     inp.addEventListener('input', () => {
       setParam(p.sym, inp.value);
-      onChange();
+      changed();
     });
     box.append(row);
   }
@@ -74,7 +70,7 @@ export function renderPlantParams() {
     inp.value = String(S.plantParams[S.model][p.sym]);
     inp.addEventListener('input', () => {
       setParam(p.sym, inp.value, true);
-      onChange();
+      changed();
     });
     box.append(row);
   }

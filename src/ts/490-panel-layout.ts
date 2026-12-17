@@ -30,6 +30,7 @@ import {
 } from './115-layout.ts';
 import { canLeaveViews, moveUnder, stepUnder } from './121-layout-under.ts';
 import { $ } from './400-dom.ts';
+import { emit, on } from './401-hooks.ts';
 import { inWindow } from './406-windows.ts';
 import { initCards } from './424-settings-cards.ts';
 import { dragFrom, handleEl, onArrows, smallest } from './488-panel-handles.ts';
@@ -39,8 +40,9 @@ import { initPhoneBar, settingsOnPhone, viewsOnPhone } from './489-phone-bar.ts'
 const KEY = 'lambdaphi-layout-v2';
 /** The room the views keep beside the settings (px) */
 const VIEWS_MIN = 420;
-let layout: Layout = defaultLayout(),
-  redraw: () => void = () => {};
+let layout: Layout = defaultLayout();
+// the views drawn again after a change of the layout
+const redraw = () => emit('viewsChanged');
 
 function load(): Layout {
   try {
@@ -424,9 +426,9 @@ function addSide() {
 
 /** Sets up the layout of the page (once, at start-up, before the first drawing): the saved layout, the handles of the
  *  panels and of the settings (with its sections), the button "Reset the layout" and the presets of the menu View
- *  settings, and the bar of a smartphone (489-phone-bar.ts); redraw draws the views again after a change */
-export function initLayout(draw: () => void) {
-  redraw = draw;
+ *  settings, and the bar of a smartphone (489-phone-bar.ts); the views are drawn again after a change (the hook
+ *  viewsChanged), and the panel of an exercise chosen is placed at the top (the hook exerciseChosen) */
+export function initLayout() {
   layout = load();
   for (const id of PANEL_IDS) {
     addMover(id);
@@ -453,7 +455,8 @@ export function initLayout(draw: () => void) {
         true,
       ),
     );
-  initPhoneBar(draw, () => commit(setFolded(layout, false)));
+  initPhoneBar(() => commit(setFolded(layout, false)));
+  on('exerciseChosen', placeExercise);
 }
 /** The panels laid out again (a panel went into a separate window or came back: 494-panel-windows.ts), and drawn
  *  again unless draw is false */
@@ -464,7 +467,7 @@ export function relayout(draw = true) {
 /** The panel of an exercise chosen, shown at the top of the views on the right: in a row of its own above the others
  *  (back from under the settings panel; left alone in a separate window), and brought into sight (on a smartphone,
  *  the views shown) */
-export function placeExercise(id: PanelId) {
+function placeExercise(id: PanelId) {
   if (inWindow(id)) return;
   commit(movePanel(layout, id, { row: 0, newRow: true }), true);
   viewsOnPhone();

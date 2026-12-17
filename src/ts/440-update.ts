@@ -8,7 +8,8 @@ import { S } from './060-state.ts';
 import { runSettings } from './100-run.ts';
 import { type Result, resultOf } from './102-results.ts';
 import { drawViews } from './411-panel-views.ts';
-import { setOnChange, showErrors } from './420-settings.ts';
+import { on } from './401-hooks.ts';
+import { showErrors } from './420-settings.ts';
 import { showChosen } from './426-shown-panels.ts';
 
 /** The results of the last update (null when the settings have an error) */
@@ -19,7 +20,9 @@ export function update() {
   const run = runSettings(S);
   showErrors(run.errors);
   showChosen();
-  drawViews(run, (lastResult = resultOf(run, S)));
+  drawViews(run, (lastResult = resultOf(run, S)), S);
 }
 
-setOnChange(update);
+// after a change of the settings, and after the panels are shown, hidden, moved or resized
+on('settingsChanged', update);
+on('viewsChanged', update);

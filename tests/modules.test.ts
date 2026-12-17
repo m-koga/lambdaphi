@@ -17,6 +17,7 @@ import {
   MODULES_MD,
   modulesMd,
   SHOWN_AND_HANDLED,
+  hookUses,
 } from '../scripts/modules.ts';
 
 const TS = path.join(import.meta.dirname, '..', 'src', 'ts');
@@ -275,4 +276,31 @@ test('a file registers the view of at most one panel', () => {
     .filter(([, n]) => n > 1)
     .map(([f, n]) => `${f}: ${n} views`);
   assert.deepEqual(many, []);
+});
+
+// the views draw from what they are given: the results, the run and the settings (draw), and the settings of their
+// context (init); they never read the shared settings S (411-panel-views.ts)
+test('the views take the settings as an argument: no file that registers a view imports S', () => {
+  const readers = files().filter(
+    f => /^addView\(/m.test(src(f)) && /import \{[^}]*(?<![\w.])S\b[^}]*\} from '\.\/060-state\.ts'/.test(src(f)),
+  );
+  assert.deepEqual(readers, []);
+});
+
+// every hook is run by a file and added to by another (a hook nobody runs, or nobody adds to, is removed), and the
+// files tell each other of a moment only through the hooks: no exported setter of a function kept in a variable
+test('every hook is run by one file and added to by another', () => {
+  for (const [h, u] of hookUses()) {
+    assert.ok(u.emit.length, `${h}: run by no file`);
+    assert.ok(u.on.length, `${h}: added to by no file`);
+    assert.ok(
+      u.on.some(f => !u.emit.includes(f)),
+      `${h}: only added to by the file that runs it`,
+    );
+  }
+  assert.ok(hookUses().size >= 3);
+  const setters = files().filter(f =>
+    /^export (?:const|function) (?:set|on)[A-Z]\w*\s*[=(]\s*\(?\s*\w+: \([^)]*\) => void/m.test(src(f)),
+  );
+  assert.deepEqual(setters, []);
 });

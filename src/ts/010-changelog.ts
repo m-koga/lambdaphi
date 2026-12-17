@@ -4,6 +4,22 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.29.3',
+    d: '2026-12-17',
+    en: [
+      'Development: one panel, one file: the drawing of each panel and its helpers are in a file of their own (413-view-html.ts holds the shared HTML; 416–418, 430, 438 and 441 one panel each), and a test lets a file register at most one view.',
+      'Development: the views take the settings as an argument (draw(r, run, st) and the settings of their context) instead of reading the shared S; a test forbids a file that registers a view to import S.',
+      'Development: 060-state.ts split: the settings and their defaults stay there, the system of the settings is in 062-system-of.ts and reading settings in 063-settings-read.ts.',
+      'Development: the files tell each other of a moment through the hooks of 401-hooks.ts (settingsChanged, viewsChanged, exerciseChosen) instead of functions set by another file; a test checks that every hook is run by a file and added to by another, and MODULES.md lists them.',
+    ],
+    ja: [
+      '開発：1 区画 1 ファイル：各区画の描画と補助関数をそれぞれのファイルに分けた（共通の HTML は 413-view-html.ts、416–418・430・438・441 が各 1 区画）。1 ファイルが登録する区画は 1 つまでとするテストを足した。',
+      '開発：区画は共有の S を読まず、設定を引数で受け取る（draw(r, run, st) と初期化の context の settings）。区画を登録するファイルが S を import しないことをテストで確かめる。',
+      '開発：060-state.ts を分けた：設定と既定値はそのまま、設定から系を作る処理は 062-system-of.ts、設定の読み込みは 063-settings-read.ts。',
+      '開発：ファイル間の連絡を、別のファイルが設定する関数ではなく 401-hooks.ts のフック（settingsChanged・viewsChanged・exerciseChosen）で行う。各フックが 1 つのファイルで実行され別のファイルで追加されることをテストで確かめ、MODULES.md に一覧を載せた。',
+    ],
+  },
+  {
     v: '1.29.2',
     d: '2026-12-17',
     en: [

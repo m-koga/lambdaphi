@@ -6,7 +6,6 @@
 import { T } from './020-i18n.ts';
 import { fmt } from './045-format.ts';
 import type { ModelKey } from './050-models.ts';
-import { S } from './060-state.ts';
 import type { Response } from './070-response.ts';
 import { $ } from './400-dom.ts';
 import { addView } from './411-panel-views.ts';
@@ -74,9 +73,9 @@ function initMotion() {
 
 // the scene of the example model at the times of the response (empty when the settings have an error)
 addView('motionPanel', {
-  draw: r =>
+  draw: (r, _run, st) =>
     r
-      ? setMotion(S.model, S.params[S.model] ?? {}, r.response, r.nonlinear ?? undefined)
-      : setMotion(S.model, {}, null),
+      ? setMotion(st.model, st.params[st.model] ?? {}, r.response, r.nonlinear ?? undefined)
+      : setMotion(st.model, {}, null),
   init: () => initMotion(),
 });

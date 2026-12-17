@@ -8,7 +8,7 @@ import { T } from './020-i18n.ts';
 import { type Complex, eig } from './030-matrix.ts';
 import { fmt } from './045-format.ts';
 import { type Poly } from './055-poly.ts';
-import { S, type Settings, type System } from './060-state.ts';
+import { type Settings, type System } from './060-state.ts';
 import { transferFunction } from './090-analysis.ts';
 import { type Digital, radius } from './099-digital.ts';
 import { controllerCode } from './101-controller-code.ts';
@@ -102,8 +102,8 @@ function showCode(dig: Digital, sys: System) {
 
 // shown with digital control
 addView('dtPanel', {
-  draw: (r, run) => {
+  draw: (r, run, st) => {
     $('dtPanel').hidden = !run.dg;
-    if (r?.dig) drawDigital(r.sys, r.dig, r.dPoles, r.dPlant, S);
+    if (r?.dig) drawDigital(r.sys, r.dig, r.dPoles, r.dPlant, st);
   },
 });

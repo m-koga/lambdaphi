@@ -7,7 +7,7 @@
    design specifications), and a button that places them. */
 import { T } from './020-i18n.ts';
 import { fmtValue } from './045-format.ts';
-import { S } from './060-state.ts';
+import type { Settings } from './060-state.ts';
 import { polesText } from './095-feedback.ts';
 import type { Result } from './102-results.ts';
 import { polesOf, responseOf } from './109-specs.ts';
@@ -16,6 +16,7 @@ import { approxStep, designPoles, dominantOf, fromSpecs, holds, predicted } from
 import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
 import { addView, type ViewContext } from './411-panel-views.ts';
+import type { Run } from './100-run.ts';
 
 // a value, or — when there is none
 const val = (x: number) => fmtValue(x);
@@ -41,8 +42,8 @@ function table(
 }
 
 // the panel of the dominant poles (r: null when the settings have an error)
-function drawDominant(r: Result | null) {
-  drawDesign();
+function drawDominant(r: Result | null, _run: Run, st: Settings) {
+  drawDesign(st);
   const ps = r && polesOf(r),
     d = ps && dominantOf(ps);
   if (!r || !d) {
@@ -53,7 +54,7 @@ function drawDominant(r: Result | null) {
     return;
   }
   const p = predicted(d),
-    resp = responseOf(r, S),
+    resp = responseOf(r, st),
     h = holds(d.ratio),
     verdict =
       h === 'good'
@@ -87,30 +88,30 @@ function drawDominant(r: Result | null) {
 }
 
 // the poles for the ζ and ωn written
-function drawDesign() {
-  const ps = designPoles(num('domZeta'), num('domWn'), S);
+function drawDesign(st: Settings) {
+  const ps = designPoles(num('domZeta'), num('domWn'), st);
   $('domPoles').textContent = ps ? `${T('Poles')}: ${polesText(ps)}` : T('Write 0 < ζ < 1 and ωn > 0.');
   ($('domUse') as HTMLButtonElement).disabled = !ps;
 }
 
 // the inputs and the buttons of the panel
-function initDominant({ apply }: ViewContext) {
-  for (const id of ['domZeta', 'domWn'] as const) $(id).addEventListener('input', drawDesign);
+function initDominant({ settings: st, apply }: ViewContext) {
+  for (const id of ['domZeta', 'domWn'] as const) $(id).addEventListener('input', () => drawDesign(st));
   $('domFromSpec').addEventListener('click', () => {
-    const z = fromSpecs(S.spec.overshoot, S.spec.settling);
+    const z = fromSpecs(st.spec.overshoot, st.spec.settling);
     if (!z) {
       $('domPoles').textContent = T('Write the overshoot and the settling time in the design specifications first.');
       return;
     }
     $<HTMLInputElement>('domZeta').value = String(Number(z.zeta.toPrecision(4)));
     $<HTMLInputElement>('domWn').value = String(Number(z.wn.toPrecision(4)));
-    drawDesign();
+    drawDesign(st);
   });
   // the poles into the settings (with state feedback by pole placement when there is no control yet)
   $('domUse').addEventListener('click', () => {
-    const ps = designPoles(num('domZeta'), num('domWn'), S);
+    const ps = designPoles(num('domZeta'), num('domWn'), st);
     if (!ps) return;
-    if (S.control === 'none') setChoice('control', 'statefb');
+    if (st.control === 'none') setChoice('control', 'statefb');
     setChoice('gainBy', 'poles');
     setText('poles', polesText(ps));
     apply();

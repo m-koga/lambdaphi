@@ -194,7 +194,7 @@ The source is TypeScript in `src/ts` (88 files, about 13,200 lines), bundled by 
 | `010`–`060` | Change log, languages, translation, matrices, parser, the format of numbers, example models, the table of the design specifications, polynomials and realizations, kinds of the exercises, the table of the panels (`PANELS`), signals, kinds of the settings, the settings `S` and the system |
 | `070`–`099` | Response, scenarios, analysis, LQR, state feedback, servo systems, observers (their design; the loop that uses their estimate), digital control |
 | `100`–`126` | The run of the settings and its results, controller code, design tasks and grading, specifications, the changes of the settings, dominant poles, pole locus, layout, modes, sweep, export, frequency response, self-check exercises |
-| `400`–`439` | Page basics, menus, plots, the table of the views of the panels (each file that draws a panel registers its view: `addView`; `drawViews`, `initViews`), zoom, settings panel, the views of each panel |
+| `400`–`439` | Page basics, the hooks (`401-hooks.ts`: settingsChanged, viewsChanged, exerciseChosen), menus, plots, the table of the views of the panels (each panel in a file of its own registers its view with `addView` and draws from the settings it is given; `drawViews`, `initViews`), zoom, settings panel, the views of each panel |
 | `440`–`492` | `update()`, dragging the poles, the scenario banner, saving and export, links and files, language, the textbook's channel, the manual, the handles, the phone bar, the layout and the menus of the panels |
 | `990-init` | Start-up |
 

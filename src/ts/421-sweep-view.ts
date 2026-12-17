@@ -7,7 +7,7 @@
    of the settings (they are not saved). */
 import { T } from './020-i18n.ts';
 import { fmt, fmtValue } from './045-format.ts';
-import { S } from './060-state.ts';
+import type { Settings } from './060-state.ts';
 import { polesText } from './095-feedback.ts';
 import { setChoice, setText } from './110-settings-changes.ts';
 import { setParam } from './112-settings-actions.ts';
@@ -32,12 +32,12 @@ const val = (x: number) => fmtValue(x, 3);
 const STABILITY = { stable: 'stable', boundary: 'marginal', unstable: 'unstable' };
 
 // the choices of the parameter and of the variable drawn, and the values written
-function fillControls(outputs: string[], inputs: string[]) {
-  const params = locusParams(S),
+function fillControls(st: Settings, outputs: string[], inputs: string[]) {
+  const params = locusParams(st),
     sel = $<HTMLSelectElement>('sweepParam');
   if (!params.some(p => p.key === chosen)) {
     chosen = params[0]?.key ?? '';
-    values = chosen ? sweepDefaults(S, chosen) : [];
+    values = chosen ? sweepDefaults(st, chosen) : [];
   }
   sel.innerHTML = params.map(p => `<option value="${esc(p.key)}">${esc(T(p.name))}</option>`).join('');
   sel.value = chosen;
@@ -52,8 +52,8 @@ function fillControls(outputs: string[], inputs: string[]) {
 }
 
 // the table of the values
-function table(key: LocusParam) {
-  const now = sweepNow(S, key),
+function table(st: Settings, key: LocusParam) {
+  const now = sweepNow(st, key),
     head = [
       valueName(key),
       T('Poles'),
@@ -84,7 +84,7 @@ function table(key: LocusParam) {
 }
 
 // the panel of the sweep (ok: the settings have no error; nothing while the panel is hidden)
-function drawSweep(ok: boolean, outputs: string[] = [], inputs: string[] = []) {
+function drawSweep(st: Settings, ok: boolean, outputs: string[] = [], inputs: string[] = []) {
   const panel = $('sweepPanel');
   if (panel.classList.contains('off') || panel.hidden) return;
   const empty = (text: string) => {
@@ -94,11 +94,11 @@ function drawSweep(ok: boolean, outputs: string[] = [], inputs: string[] = []) {
     drawPlot($<HTMLCanvasElement>('sweepPlot'), { xLabel: T('Time t (s)'), yLabel: '' });
   };
   if (!ok) return empty(T('The settings have an error.'));
-  fillControls(outputs, inputs);
+  fillControls(st, outputs, inputs);
   if (!chosen) return empty(T('No parameter to sweep for these settings.'));
   if (!values.length) return empty(T('Write the values, separated by commas.'));
   const key = chosen;
-  rows = sweepOf(S, key, values);
+  rows = sweepOf(st, key, values);
   const [kind, idx] = [shown[0], Number(shown.slice(2))];
   drawPlot($<HTMLCanvasElement>('sweepPlot'), {
     curves: rows.flatMap((w, i) =>
@@ -123,14 +123,14 @@ function drawSweep(ok: boolean, outputs: string[] = [], inputs: string[] = []) {
         `<span><i style="border-color:${SWEEP_COLORS[i]}"></i>${esc(`${valueName(key)} = ${fmt(w.value)}`)}</span>`,
     )
     .join('');
-  $('sweepTable').innerHTML = table(key);
+  $('sweepTable').innerHTML = table(st, key);
 }
 
 // the choices, the values and the rows
-function initSweep({ apply, change }: ViewContext) {
+function initSweep({ settings: st, apply, change }: ViewContext) {
   $('sweepParam').addEventListener('change', () => {
     chosen = $<HTMLSelectElement>('sweepParam').value as LocusParam;
-    values = sweepDefaults(S, chosen);
+    values = sweepDefaults(st, chosen);
     change();
   });
   $('sweepVals').addEventListener('change', () => {
@@ -153,9 +153,9 @@ function initSweep({ apply, change }: ViewContext) {
     } else if ('R' in c) setText('R', c.R);
     else setParam(c.sym, c.value);
     // a factor of the gain or of the weight is of the value now: it starts again from it
-    if (chosen === 'gain' || chosen === 'rho') values = sweepDefaults(S, chosen);
+    if (chosen === 'gain' || chosen === 'rho') values = sweepDefaults(st, chosen);
     apply();
   });
 }
 
-addView('sweepPanel', { draw: r => drawSweep(!!r, r?.sys.outputs, r?.sys.inputs), init: initSweep });
+addView('sweepPanel', { draw: (r, _run, st) => drawSweep(st, !!r, r?.sys.outputs, r?.sys.inputs), init: initSweep });

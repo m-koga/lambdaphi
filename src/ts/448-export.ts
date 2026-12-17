@@ -124,7 +124,7 @@ const EXPORTS: Record<string, Export> = {
     label: 'Frequency response (CSV)',
     file: () => {
       const r = results(),
-        b = r && bodeOf(r, S, bodeKindShown(r));
+        b = r && bodeOf(r, S, bodeKindShown(r, S));
       if (r && !b) toast(T('The frequency response cannot be computed for these settings.'));
       return b && ['lambdaphi_frequency_response.csv', bodeCSV(b), 'text/csv'];
     },

@@ -13,6 +13,7 @@ import { T } from './020-i18n.ts';
 import { PANEL_IDS, type PanelId } from './057-panels.ts';
 import { CARD_NAMES } from './059-kinds.ts';
 import { $, addDocument, applyI18n, toast } from './400-dom.ts';
+import { emit } from './401-hooks.ts';
 import { inWindow, openWindows, setWindow, windowOf } from './406-windows.ts';
 import { showCard } from './424-settings-cards.ts';
 import { manualBody } from './480-manual.ts';
@@ -27,9 +28,10 @@ interface Place {
   w: number;
   h: number;
 }
-let draw: () => void = () => {},
-  // the page is being left: its windows close, their places kept
-  leaving = false;
+// the views drawn again (the hook viewsChanged)
+const draw = () => emit('viewsChanged');
+// the page is being left: its windows close, their places kept
+let leaving = false;
 
 // the sections of the settings by their parts in windows (card-plant, …), found once: out of the page, $ cannot
 const cards = new Map<string, HTMLElement>();
@@ -274,10 +276,8 @@ function reopen() {
 }
 
 /** Sets up the separate windows (once, at start-up, after the menus of the panels): the buttons of the panels and of
- *  the sections of the settings, the item of the menu View settings, and the windows closed with the page; redraw
- *  draws the views again */
-export function initPanelWindows(redraw: () => void) {
-  draw = redraw;
+ *  the sections of the settings, the item of the menu View settings, and the windows closed with the page */
+export function initPanelWindows() {
   for (const key of Object.keys(CARD_NAMES)) {
     const c = document.querySelector<HTMLElement>(`#settings .scard[data-card="${key}"]`);
     if (c) cards.set(`card-${key}`, c);

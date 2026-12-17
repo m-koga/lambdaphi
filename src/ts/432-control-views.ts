@@ -10,7 +10,7 @@ import type { InputError } from './040-parser.ts';
 import { fmt, fmtValue } from './045-format.ts';
 import { charPoly, fromRoots } from './055-poly.ts';
 import { traitsOf } from './059-kinds.ts';
-import { S, type Settings, type System } from './060-state.ts';
+import { type Settings, type System } from './060-state.ts';
 import type { Servo, ServoMeasures } from './097-servo.ts';
 import type { LqrInfo, Result } from './102-results.ts';
 import { $, esc } from './400-dom.ts';
@@ -137,12 +137,12 @@ const feedbackError = (e: InputError | undefined) => void ($('fbInfo').innerHTML
 
 // the state feedback: shown with a control; its gain and closed loop, or the error of its design
 addView('fbPanel', {
-  draw: (r, run) => {
+  draw: (r, run, st) => {
     $('fbPanel').hidden = !run.fb;
     if (!r) return void ($('fbInfo').innerHTML = '');
     const { act, actServo } = run.sim!;
     if (act?.K && (r.dig || r.closedEigs))
-      drawControl(r, act as typeof act & { K: NonNullable<typeof act.K> }, actServo, !!r.dig, S);
+      drawControl(r, act as typeof act & { K: NonNullable<typeof act.K> }, actServo, !!r.dig, st);
     else feedbackError(run.fb?.errors.poles ?? run.fb?.errors.K);
   },
 });

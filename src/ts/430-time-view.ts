@@ -6,7 +6,7 @@
    of the specifications), under them the held responses (Compare & reset). */
 import { $, esc } from './400-dom.ts';
 import { COLORS, type Curve, drawPlot } from './410-plot.ts';
-import { S, type Settings, type System } from './060-state.ts';
+import { type Settings, type System } from './060-state.ts';
 import { T } from './020-i18n.ts';
 import { addView } from './411-panel-views.ts';
 import { heldCurves, type Response } from './070-response.ts';
@@ -103,18 +103,18 @@ function drawTime(
   $('timeLegend').innerHTML = legend.join('');
 }
 addView('timePanel', {
-  draw: (r, run) =>
+  draw: (r, run, st) =>
     r
       ? drawTime(
           r.sys,
           r.response,
-          S,
+          st,
           r.nonlinear,
           r.time.servo,
           run.sim!.actServo,
           r.time.ks,
           r.time.continuous,
-          specLimits(r, S).guides,
+          specLimits(r, st).guides,
         )
       : clearPanel('timePlot', 'timeLegend'),
 });

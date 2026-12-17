@@ -44,12 +44,15 @@ export const titleOf = (f: string) =>
     .split('\n')[2]
     .replace(/^\/\*\s*=+\s*/, '')
     .replace(/\s*=+\s*(\*\/)?\s*$/, '');
+/** The source of a file without its comments */
+const noComments = (f: string) =>
+  source(f)
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/.*$/gm, '$1');
 /** The elements of the page a file reads or writes by their id ($('id'), inputEl('id'), areaEl('id'),
  *  getElementById('id')); ids built in the script (the tables of inputs) are left out */
 export function elementsOf(f: string): string[] {
-  const s = source(f)
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(^|[^:])\/\/.*$/gm, '$1');
+  const s = noComments(f);
   return [
     ...new Set(
       [...s.matchAll(/(?:\$|inputEl|areaEl|getElementById)(?:<[^>()]*>)?\(\s*['"`]([A-Za-z][\w-]*)['"`]\s*\)/g)].map(
@@ -63,6 +66,20 @@ export function elementUsers(): Map<string, string[]> {
   const users = new Map<string, string[]>();
   for (const f of files()) for (const id of elementsOf(f)) users.set(id, [...(users.get(id) ?? []), f]);
   return new Map([...users].sort((a, b) => a[0].localeCompare(b[0])));
+}
+/** Each hook of 401-hooks.ts and the files that run it (emit) and add to it (on) */
+export function hookUses(): Map<string, { emit: string[]; on: string[] }> {
+  const hooks = [
+    ...(source('401-hooks.ts').match(/interface Hooks \{([\s\S]*?)\n\}/)?.[1] ?? '').matchAll(/^  (\w+):/gm),
+  ].map(m => m[1]);
+  const uses = new Map(hooks.map(h => [h, { emit: [] as string[], on: [] as string[] }]));
+  for (const f of files())
+    for (const m of noComments(f).matchAll(/\b(emit|on)\(\s*'(\w+)'/g)) {
+      const u = uses.get(m[2]) ?? { emit: [], on: [] };
+      uses.set(m[2], u);
+      if (!u[m[1] as 'emit' | 'on'].includes(f)) u[m[1] as 'emit' | 'on'].push(f);
+    }
+  return uses;
 }
 /** The pairs of files that may share an element: the one that shows it and the one that handles its events */
 export const SHOWN_AND_HANDLED = [
@@ -142,6 +159,16 @@ export function modulesMd(): string {
     '| Element | Files |',
     '|---|---|',
     ...shared.map(([id, u]) => `| \`#${id}\` | ${u.map(f => `\`${f}\``).join(', ')} |`),
+    '',
+    '## Hooks',
+    '',
+    'A file tells the other files of a moment, without importing them, by running a hook of `401-hooks.ts` (`emit`); the files that act then add to it (`on`).',
+    '',
+    '| Hook | Run by | Added to by |',
+    '|---|---|---|',
+    ...[...hookUses()].map(
+      ([h, u]) => `| \`${h}\` | ${u.emit.map(f => `\`${f}\``).join(', ')} | ${u.on.map(f => `\`${f}\``).join(', ')} |`,
+    ),
     '',
   ].join('\n');
 }
