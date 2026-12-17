@@ -53,7 +53,7 @@ function drawZeros(sys: System, st: Settings) {
       ? g.zeros
           .map(z => `<tr><td>${esc(fmtComplex(z.re, z.im))}</td><td>${fmt(z.re)}</td><td>${fmt(z.im)}</td></tr>`)
           .join('')
-      : `<tr><td colspan="3">${esc(T('none'))}</td></tr>`) +
+      : `<tr><td class="none" colspan="3">${esc(T('none'))}</td></tr>`) +
     `</table>` +
     (cancel
       ? `<p class="note">${esc(T('A pole and a zero are at the same place: a part of the system is not moved by this input or not seen in this output (Chapter 6).'))}</p>`

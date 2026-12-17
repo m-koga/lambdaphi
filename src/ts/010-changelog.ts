@@ -4,6 +4,14 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.25.1',
+    d: '2026-12-17',
+    en: [
+      'Fix: the table of the zeros is set apart from that of the eigenvalues, and its “none” is read from the left.',
+    ],
+    ja: ['修正：零点の表を固有値の表から少し離し、「なし」を左から読めるようにした。'],
+  },
+  {
     v: '1.25.0',
     d: '2026-12-17',
     en: [
