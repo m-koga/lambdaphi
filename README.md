@@ -87,7 +87,8 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 | `src/index.html`, `src/css/`, `src/i18n.json` | The page template, its style sheet and the Japanese texts |
 | `src/ts/010–110` | The computing layers (no page): change log, languages, translation, matrices (solve, `expm`, `eig`), parser, the format of numbers, models, polynomials and realizations, the signals of the input and disturbance, the kinds of the settings and their names, settings, response, scenarios, analysis (transfer functions, step measures, ranks, controllability and observability), state feedback (poles as text, pole placement, the closed loop), servo systems (precompensation, the augmented system, disturbances, the joined simulation, measures), observers (full and reduced order, placement for several outputs, the loop with the estimate, noise), LQR, digital control, the run of the settings and its results, design tasks and their grading, and every change of the settings (the page changes them only through `110-settings-changes.ts` and `112-settings-actions.ts`) |
 | `src/ts/400–990` | The page: elements, plots, settings panel (its lists built from the tables of choices), motion scenes, views (of the control, of the digital control, of the analysis), animation, `update()`, dragging the poles, links and files, language, the textbook's channel, start-up |
-| `scripts/build.ts` | Builds `index.html` (`npm run build`), with the manual as HTML |
+| `scripts/build.ts`, `scripts/panels.ts` | Builds `index.html` (`npm run build`), with the manual as HTML and the panels made from `PANELS` and their templates |
+| `scripts/language.ts`, `scripts/ui-texts.ts` | The languages: what each lacks, adding one and its translations (`npm run language`) |
 | `docs/manual/` | The user manual (`manual.ja.md`, `manual.en.md`) and its screenshots `img/` |
 | `scripts/manual*.ts` | Fills the generated blocks of the manual (version, table of contents) and takes its screenshots (`npm run manual`, `-- --shots`), and turns it into HTML |
 | `MODULES.md`, `scripts/modules.ts` | The layers of `src/ts` and each file: what it holds, imports and exports, and who uses it (`npm run docs`; the rules are checked by `tests/modules.test.ts`) |
@@ -101,6 +102,56 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 | `PLAN.md` | The plan of the app (in Japanese): functions by chapter, numerical methods, the order of the versions and the progress |
 | `tests/` | Unit tests (`node --test`; what they share in `tests/helpers.ts`): matrices, parser, response, settings and scenarios, analysis, state feedback, servo systems, observers, LQR, digital control, the run of the settings, four-tank system, design tasks, manual, dictionary, tables of kinds, layers (and the length of files and functions, the parts of the style sheet with its `@media` rules last, the development scripts and their browser `scripts/browser.ts`), saved formats (files, links and the stored layout of earlier versions read as they were meant: `tests/saved-formats.json`), leftovers (style rules and layout items nothing uses), held responses, licenses, build, publishing edits |
 | `ui/` | Browser tests (Playwright): the page, toolbar, settings panel, the layout of the panels, state feedback, servo systems, observers, LQR, digital control, several inputs and outputs, design tasks, manual |
+
+## Extending
+
+Most of LambdaPhi is made from tables: a new kind of thing is one entry of its table, and the rest of the page (menus,
+settings, saved scenarios, checks) follows. After any of these: add the translations of its names (`src/i18n.json`;
+`npm run language` lists what is missing), describe it in both manuals (`docs/manual/manual.{ja,en}.md`), update
+`SPEC.md` / `SPEC.ja.md`, and run `npm test` and `npm run test:ui`. The type checker and the tests name what is
+missing: the entries of the other tables (type errors), a translation (`tests/i18n.test.ts`), its name in a manual
+(`tests/manual.test.ts`), an incomplete definition (`tests/kinds.test.ts`, `tests/state.test.ts`).
+
+- **Example system (model)**: an entry of `MODELS` (`src/ts/050-models.ts`): its name, parameters (symbol, name,
+  unit, default, whether positive), the symbols of its states, inputs and outputs, what each state is with its unit
+  (`stateInfo`), its matrices from the parameters, and optionally its equations before linearization (`nonlinear`,
+  drawn dotted beside the linear response), end time and operating point. Then its scene in `SCENES`
+  (`425-motion.ts`, the panel Animation; the type checker asks for it).
+- **Panel**: an entry of `PANELS` (`057-panels.ts`): its heading, the name of its item when it differs (`item`), its
+  menu (`analysis: true` for Analysis and design, else Plots to show; `exercise: true` for none), its smallest width,
+  whether it is shown at first (`first`) and beside which panel it starts (`beside`). Its contents go in
+  `src/index.html` as `<template data-panel="ID">…</template>` (optionally starting with `<!--head-->…<!--/head-->`
+  for controls beside the heading); the build makes the panel, its heading and its place (`scripts/panels.ts`).
+  Register how it is drawn with `addView('ID', { draw: r => … })` in the file that draws it (`411-panel-views.ts`;
+  it is drawn when shown, with the results of the settings). Its item in the menu, ×, ⇤, ⧉ and its place in the
+  layout follow.
+- **Section of the settings**: an entry of `CARD_NAMES` (`059-kinds.ts`) and its markup
+  `<div class="scard" data-card="KEY" hidden>` in `src/index.html`; it is listed in the menu System setup
+  (`424-settings-cards.ts`; a section opened from the menu File, as `scenario` and `compare`, is left out there).
+- **Setting**: its field in `Settings`, its default in `defaultSettings` and its reading from a scenario in
+  `applySettings` (`060-state.ts`), and how the page changes it in `110-settings-changes.ts` (`NUMBER_SETTINGS`,
+  `CHOICE_SETTINGS`, `FLAG_SETTINGS`, or `setText`). The keys of the saved scenarios are recorded in
+  `tests/saved-formats.json`: a new key is added there; a key changed or removed needs a step that reads the old data
+  as it was meant (never change the saved entries).
+- **Kind of input or disturbance**: an entry of `INPUT_NAMES` or `DIST_NAMES` and its signal in `SIGNALS`
+  (`058-signals.ts`): its value and its generator (`tests/kinds.test.ts` checks that they agree).
+- **Design specification**: an entry of `SPEC_KINDS` (`054-spec-kinds.ts`: its group, label, name, ≤ or ≥, id and
+  setting) and its measure in `109-specs.ts`; its setting, input, check and saved scenarios follow.
+- **Self-check exercise**: an entry of `QUIZ_NAMES` (`056-quiz-kinds.ts`) and of `QUIZZES` (`125-quiz.ts`: its seed,
+  the maker of its problem `make`, its question `ask`, its answers, how the simulator shows it `use` and the panel
+  that shows the answer `panel`), its steps in `quizSteps` (`126-quiz-steps.ts`) and its place under a topic in
+  `EXER_TOPICS` (`061-topics.ts`, the menu Exercises; `tests/kinds.test.ts` checks every kind is there once). Hand
+  formulas that check it go in `124-quiz-formulas.ts`.
+- **Design task**: a file with its `TaskKindDef` (as `104-task-motor.ts`: its name, goal, seed, specifications and
+  the maker of a task), an entry of `TASK_KINDS` (`059-kinds.ts`) and of `TASKS` (`107-task.ts`), and its place in
+  `EXER_TOPICS`; its grading uses `108-task-grade.ts`.
+- **Export**: an entry of `EXPORTS` (`448-export.ts`): its label in File › Export results and the file it makes
+  (name, text or image, type); a text made from the results goes in `118-export.ts` (tested without the page).
+- **Language**: `npm run language -- add <code> <tag> <name> [font]` adds it to `LANGUAGES` (`015-languages.ts`);
+  `npm run language -- missing <code> lacks.json` writes the texts to translate, and
+  `npm run language -- fill <code> lacks.json` puts the translations into the dictionary. `npm run language` shows
+  what each language lacks; a language without its manual shows the English one. The textbook takes its languages
+  from `LANGUAGES` too (its screenshots and links in the app's language).
 
 ## Development
 

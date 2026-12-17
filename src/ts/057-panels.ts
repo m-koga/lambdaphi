@@ -16,8 +16,11 @@ interface PanelDef {
   item?: string;
   /** in the menu Analysis and design (else in Plots to show) */
   analysis?: true;
-  /** a panel of an exercise: in neither menu, shown when an exercise is chosen in the menu Exercises */
+  /** a panel of an exercise: in neither menu, shown when an exercise is chosen in the menu Exercises (hidden at
+   *  first) */
   exercise?: true;
+  /** the id of its heading when a script writes it (the name of the exercise chosen) instead of its name */
+  titleId?: string;
   /** the smallest width (px): its drawing, its table or its controls still readable (a panel is never narrower than
    *  its content either, whichever is wider) */
   min: number;
@@ -31,8 +34,8 @@ interface PanelDef {
 }
 // T: the panels: their headings and the names of their items in their menus
 export const PANELS = {
-  taskPanel: { name: 'Design task', min: 200, exercise: true },
-  quizPanel: { name: 'Self-check exercise', min: 240, exercise: true },
+  taskPanel: { name: 'Design task', min: 200, exercise: true, titleId: 'taskTitle' },
+  quizPanel: { name: 'Self-check exercise', min: 240, exercise: true, titleId: 'quizTitle' },
   timePanel: { name: 'Time response', min: 220, first: true },
   motionPanel: { name: 'Animation', min: 180 },
   blockPanel: { name: 'Block diagram', min: 260, first: true, top: true },
@@ -52,7 +55,8 @@ export const PANELS = {
   sysPanel: { name: 'State equation', min: 140, first: true },
 } satisfies Record<string, PanelDef>;
 export type PanelId = keyof typeof PANELS;
-const def = (id: PanelId): PanelDef => PANELS[id];
+/** The definition of a panel (also read by the build, scripts/panels.ts) */
+export const def = (id: PanelId): PanelDef => PANELS[id];
 
 /** The panels of the views, in the order of the page */
 export const PANEL_IDS = Object.keys(PANELS) as PanelId[];

@@ -141,7 +141,7 @@ SigmaOmega と同じように、区画の数式（行列、多項式、伝達関
 
 ## 7. 言語
 
-日本語と英語（`src/ts/015-languages.ts`。辞書 `src/i18n.json` は英語の文をキーにする）。言語はヘッダーで選び、ブラウザに保存し、リンクにも入れます。利用者マニュアルも両方で書いています。ページのすべての文に訳があることを `tests/i18n.test.ts` が確かめます。
+日本語と英語（`src/ts/015-languages.ts`。辞書 `src/i18n.json` は英語の文をキーにする）。言語はヘッダーで選び、ブラウザに保存し、リンクにも入れます。利用者マニュアルも両方で書いています。ページのすべての文に訳があることを `tests/i18n.test.ts` が確かめます。言語は `npm run language -- add` で足し（`LANGUAGES` の 1 項目）、`npm run language -- missing` と `fill` で訳を入れます。マニュアルを書くまでは英語のマニュアルを表示します。
 
 ## 8. 利用者マニュアル
 
@@ -184,7 +184,7 @@ SigmaOmega と同じように、区画の数式（行列、多項式、伝達関
 
 ## 11. 開発と品質保証
 
-ソースは `src/ts` の TypeScript（88 ファイル、約 13,200 行）で、esbuild が `index.html` にまとめます（`npm run build`）。ファイルの番号が層を表し、ファイルは番号の小さいファイルだけを import し、400 未満（計算の層）はページに触れません。ファイルは 600 行まで、関数は 80 行まで、import は 14 まで、export は 16 までで、export はすべてほかで使われ、設定を変えるのは `110-settings-changes.ts` と `112-settings-actions.ts` だけです（`tests/modules.test.ts`。`MODULES.md` は `npm run docs` が作る）。`npm run core` は計算の層を教科書用の `LambdaPhiCore` にまとめます。
+ソースは `src/ts` の TypeScript（88 ファイル、約 13,200 行）で、esbuild が `index.html` にまとめます（`npm run build`）。ファイルの番号が層を表し、ファイルは番号の小さいファイルだけを import し、400 未満（計算の層）はページに触れません。ファイルは 600 行まで、関数は 80 行まで、import は 14 まで、export は 16 までで、export はすべてほかで使われ、設定を変えるのは `110-settings-changes.ts` と `112-settings-actions.ts` だけです（`tests/modules.test.ts`。`MODULES.md` は `npm run docs` が作る）。`npm run core` は計算の層を教科書用の `LambdaPhiCore` にまとめます。区画はビルドが表 `PANELS` と `src/index.html` の中身のひな形から作ります（`scripts/panels.ts`）。例の系、区画、設定の区画、設定、信号、設計仕様、演習、設計課題、書き出し、言語はどれも表の 1 項目で（README の Extending）、新しい項目に足りないもの（アニメーションの場面、訳、マニュアルでの名前）は型検査とテストが名指しします。
 
 ### 11.1 ソースの構成
 

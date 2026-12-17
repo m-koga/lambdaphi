@@ -232,8 +232,10 @@ window.MathJax = {
   <div class="under-settings" id="underSettings"></div>
   </div>
   <div class="views">
-    <section class="card" id="taskPanel" hidden>
-      <h2 id="taskTitle"></h2>
+    <!--@@PANELS@@-->
+  </div>
+  <!-- The contents of the panels: the build makes each panel of PANELS (057-panels.ts) from its template, with its heading (scripts/panels.ts) -->
+    <template data-panel="taskPanel">
       <div class="pbody">
         <div class="taskctl">
           <label class="row"><span data-i18n>Number</span><input id="taskN" type="number" min="1" max="9999" step="1"></label>
@@ -245,9 +247,8 @@ window.MathJax = {
         <p class="note" data-i18n>Each number gives a plant and conditions of its own, set when the task or its number is chosen (the control is removed); then design the controller in the settings. Every change is graded below. “Start the task” sets the plant and conditions again; “Reference design” replaces your design by one that meets the task.</p>
         <div id="taskInfo"></div>
       </div>
-    </section>
-    <section class="card" id="quizPanel" hidden>
-      <h2 id="quizTitle"></h2>
+    </template>
+    <template data-panel="quizPanel">
       <div class="pbody">
         <div class="taskctl">
           <label class="row"><span data-i18n>Number</span><input id="quizN" type="number" min="1" max="9999" step="1"></label>
@@ -265,63 +266,58 @@ window.MathJax = {
         <div id="quizOut" class="quiz-out" aria-live="polite"></div>
         <ol id="quizSteps" class="quiz-steps"></ol>
       </div>
-    </section>
-    <section class="card" id="timePanel">
-      <div class="h2row"><h2 data-i18n>Time response</h2>
+    </template>
+    <template data-panel="timePanel">
+      <!--head-->
         <span class="shows">
           <label><input type="checkbox" id="showX"> <span data-i18n>States</span></label>
           <label><input type="checkbox" id="showY"> <span data-i18n>Outputs</span></label>
           <label><input type="checkbox" id="showU"> <span data-i18n>Inputs</span></label>
           <label class="tend"><span data-i18n>End time (s)</span> <input id="tEnd" type="number" step="any" min="0"></label>
         </span>
-      </div>
+      <!--/head-->
       <canvas id="timePlot" class="plot"></canvas>
       <div class="legend" id="timeLegend"></div>
-    </section>
-    <section class="card" id="motionPanel">
-      <div class="h2row"><h2 data-i18n>Animation</h2></div>
+    </template>
+    <template data-panel="motionPanel">
+      <!--head--><!--/head-->
       <canvas id="motion" class="scene"></canvas>
       <div class="playbar">
         <button type="button" id="play" data-i18n>Play</button>
         <input type="range" id="tSlider" min="0" max="500" value="0" aria-label="Time">
         <span id="tNow"></span>
       </div>
-    </section>
-    <section class="card" id="blockPanel">
-      <h2 data-i18n>Block diagram</h2>
+    </template>
+    <template data-panel="blockPanel">
       <div id="blockBox" class="diagram"></div>
       <p class="note" data-i18n>The parts the settings use: a click on a part shows its settings.</p>
-    </section>
-    <section class="card" id="phasePanel">
-      <div class="h2row"><h2 data-i18n>Phase plane</h2>
+    </template>
+    <template data-panel="phasePanel">
+      <!--head-->
         <span class="axes"><label><span data-i18n>Horizontal</span> <select id="phaseX"></select></label>
           <label><span data-i18n>Vertical</span> <select id="phaseY"></select></label></span>
-      </div>
+      <!--/head-->
       <canvas id="phasePlot" class="plot square"></canvas>
       <p class="note" id="phaseNote"></p>
-    </section>
-    <section class="card" id="eigPanel">
-      <h2 data-i18n>Poles and zeros</h2>
+    </template>
+    <template data-panel="eigPanel">
       <div class="eig-wrap">
         <canvas id="eigPlot" class="plot square"></canvas>
         <div><div id="eigInfo"></div><div id="pzInfo"></div></div>
       </div>
       <p class="note" id="eigNote"></p>
-    </section>
-    <section class="card" id="fbPanel">
-      <h2 data-i18n>State feedback</h2>
+    </template>
+    <template data-panel="fbPanel">
       <div class="pbody">
         <div id="fbInfo"></div>
       </div>
-    </section>
-    <section class="card" id="obsPanel">
-      <h2 data-i18n>Observer</h2>
+    </template>
+    <template data-panel="obsPanel">
       <div class="pbody">
         <div id="obsInfo"></div>
       </div>
-    </section>
-    <section class="card" id="dtPanel">
-      <h2 data-i18n>Digital control</h2>
+    </template>
+    <template data-panel="dtPanel">
       <div class="eig-wrap">
         <canvas id="zPlot" class="plot square"></canvas>
         <div id="dtInfo"></div>
@@ -333,23 +329,20 @@ window.MathJax = {
         </div>
         <pre id="code" class="code"></pre>
       </div>
-    </section>
-    <section class="card" id="specPanel">
-      <h2 data-i18n>Design specifications</h2>
+    </template>
+    <template data-panel="specPanel">
       <div class="pbody">
         <div id="specInfo"></div>
         <button type="button" id="specEdit" data-i18n>Set the specifications</button>
       </div>
-    </section>
-    <section class="card" id="locusPanel">
-      <h2 data-i18n>Pole locus</h2>
+    </template>
+    <template data-panel="locusPanel">
       <label class="row locus-param"><span data-i18n>Parameter</span><select id="locusParam"></select></label>
       <canvas id="locusPlot" class="plot square"></canvas>
       <div id="locusInfo" class="locus-info"></div>
       <p class="note" data-i18n>The poles as the parameter goes from 1/100 to 100 times its value (pale: smaller, dark: larger). Red ×: the poles now. Point at the locus to read the value and its poles; click to put it in the settings. K × k keeps the design and scales the gain; R × ρ designs the LQR again; a parameter of the model keeps the controller (how robust the design is). With digital control, the poles of the continuous-time design.</p>
-    </section>
-    <section class="card" id="dominantPanel">
-      <h2 data-i18n>Dominant poles (second-order approximation)</h2>
+    </template>
+    <template data-panel="dominantPanel">
       <div id="domInfo"></div>
       <canvas id="domPlot" class="plot"></canvas>
       <div class="legend" id="domLegend"></div>
@@ -364,11 +357,11 @@ window.MathJax = {
         <button type="button" id="domUse" data-i18n>Place these poles</button>
         <p class="note" data-i18n>The dominant pair −ζωn ± jωn√(1 − ζ²), and the other poles the control needs real, from 5 times farther. “From the design specifications” finds ζ from the overshoot and ωn from the settling time written there.</p>
       </div>
-    </section>
-    <section class="card" id="sweepPanel">
-      <div class="h2row"><h2 data-i18n>Parameter sweep</h2>
+    </template>
+    <template data-panel="sweepPanel">
+      <!--head-->
         <span class="axes"><label><span data-i18n>Show</span> <select id="sweepVar"></select></label></span>
-      </div>
+      <!--/head-->
       <div class="taskctl">
         <label class="row"><span data-i18n>Parameter</span><select id="sweepParam"></select></label>
         <label class="row sweep-vals"><span data-i18n>Values</span><input id="sweepVals" type="text" spellcheck="false"></label>
@@ -377,47 +370,44 @@ window.MathJax = {
       <div class="legend" id="sweepLegend"></div>
       <div id="sweepTable"></div>
       <p class="note" data-i18n>Up to 8 values of one parameter, separated by commas: the gain K × k and the weight R × ρ of LQR as factors of the values now, a parameter of the example model as its value. The settings are run for each value: the responses drawn together, and a table of the poles, the stability, the overshoot and settling time (of the response the design specifications are measured on), the largest |u| and the specifications. Click a row to put its value in the settings.</p>
-    </section>
-    <section class="card" id="tfPanel">
-      <div class="h2row"><h2 data-i18n>Transfer function</h2>
+    </template>
+    <template data-panel="tfPanel">
+      <!--head-->
         <span class="axes"><label id="tfInRow"><span data-i18n>From input</span> <select id="tfIn"></select></label>
           <label id="tfOutRow"><span data-i18n>To output</span> <select id="tfOut"></select></label></span>
-      </div>
+      <!--/head-->
       <div id="tfInfo"></div>
-    </section>
-    <section class="card" id="modePanel">
-      <div class="h2row"><h2 data-i18n>Modes</h2>
+    </template>
+    <template data-panel="modePanel">
+      <!--head-->
         <span class="axes"><label><span data-i18n>Show</span> <select id="modeVar"></select></label></span>
-      </div>
+      <!--/head-->
       <div id="modeInfo"></div>
       <canvas id="modePlot" class="plot"></canvas>
       <div class="legend" id="modeLegend"></div>
       <p class="note" data-i18n>x(t) = Σ cᵢ e^(λᵢt) vᵢ: the eigenvalues λᵢ, the eigenvectors vᵢ (the columns of V) and the coefficients c = V⁻¹ x(0). A complex pair is one mode 2 Re(c e^(λt) v), which oscillates. Dashed: the motion in each mode; solid: their sum, the free motion.</p>
-    </section>
-    <section class="card" id="bodePanel">
-      <div class="h2row"><h2 data-i18n>Frequency response (Bode plot)</h2>
+    </template>
+    <template data-panel="bodePanel">
+      <!--head-->
         <span class="axes"><label><span data-i18n>Of</span> <select id="bodeKind"></select></label>
           <span id="bodeIo"><label id="bodeInRow"><span data-i18n>From input</span> <select id="bodeIn"></select></label>
           <label id="bodeOutRow"><span data-i18n>To output</span> <select id="bodeOut"></select></label></span></span>
-      </div>
+      <!--/head-->
       <canvas id="bodeMag" class="plot"></canvas>
       <canvas id="bodePhase" class="plot"></canvas>
       <div id="bodeInfo"></div>
       <p class="note" data-i18n>G(jω) = C(jωI − A)⁻¹B + D against ω on a log axis. Plant: from the input to the output chosen. Closed loop: from the input v of a state feedback, or from the reference r of a servo system, to the output. Loop: L(s) = K(sI − A)⁻¹B broken at the input of a plant of one input (with the integrator, of the augmented system; with an observer, the controller C(s) and the plant), with the gain margin at the phase crossover (−180°) and the phase margin at the gain crossover (0 dB), dashed.</p>
-    </section>
-    <section class="card" id="coPanel">
-      <h2 data-i18n>Controllability and observability</h2>
+    </template>
+    <template data-panel="coPanel">
       <div class="pbody">
         <div id="coInfo"></div>
       </div>
-    </section>
-    <section class="card" id="sysPanel">
-      <h2 data-i18n>State equation</h2>
+    </template>
+    <template data-panel="sysPanel">
       <div class="pbody">
         <div id="sysInfo"></div>
       </div>
-    </section>
-  </div>
+    </template>
 </main>
 <dialog id="manualDlg" class="manual" aria-labelledby="manualHead">
   <div class="manual-bar"><span id="manualHead" data-i18n>User manual</span><span class="manual-tools"><button type="button" id="manualOut" data-i18n-title="Open in a separate window">⧉</button><button type="button" id="closeManual" data-i18n>Close</button></span></div>

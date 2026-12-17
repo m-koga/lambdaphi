@@ -21,7 +21,8 @@
     "coverage": "node scripts/coverage.ts",
     "accuracy": "node scripts/accuracy.ts",
     "performance": "node scripts/performance.ts",
-    "icon": "node scripts/icon-png.ts"
+    "icon": "node scripts/icon-png.ts",
+    "language": "node scripts/language.ts"
   },
   "engines": {
     "node": ">=22.18"

@@ -4,6 +4,20 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.29.2',
+    d: '2026-12-17',
+    en: [
+      'Development: the panels are made by the build from the table PANELS and the templates of their contents in src/index.html (scripts/panels.ts): a new panel is an entry of the table, its contents and the function that draws it.',
+      'Development: npm run language lists what each language lacks, adds a language and puts translations into the dictionary.',
+      'Development: the tests name what a new entry of a table lacks: its name in the manuals (models, panels, sections, exercises, design tasks, exports), and the type checker its scene of the animation; README explains how to extend each table (Extending).',
+    ],
+    ja: [
+      '開発：区画は、表 PANELS と src/index.html の中身のひな形からビルドが作る（scripts/panels.ts）：新しい区画は表の 1 項目と中身と描く関数だけ。',
+      '開発：npm run language で、各言語に足りないものの一覧、言語の追加、辞書への訳の取り込みができる。',
+      '開発：表に新しい項目を足したときに足りないもの（マニュアルでの名前：例の系、区画、設定の区画、演習、設計課題、書き出し。アニメーションの場面は型検査）をテストが名指しする。README に各表の足し方を書いた（Extending）。',
+    ],
+  },
+  {
     v: '1.29.1',
     d: '2026-12-17',
     en: [

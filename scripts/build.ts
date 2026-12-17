@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 // Build the single-file index.html from the sources in src/
 //   src/index.html   page template (placeholders: @@VERSION@@, @@COPYRIGHT@@, @@ICON@@, @@ICON_URI@@, @@TOUCH_ICON@@,
-//                    /*@@CSS@@*/, //@@JS@@)
+//                    /*@@CSS@@*/, //@@JS@@; the panels made from their templates at <!--@@PANELS@@-->, scripts/panels.ts)
 //   src/icon.svg     the icon (header and favicon); src/icon-180.png made from it by npm run icon (home screen)
 //   src/css/*.css    style sheet, one file for each part of the page, joined in the order of their numbers
 //   src/i18n.json    translation dictionary (keys are the English strings), put at '@@I18N@@' of 020-i18n.ts
@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as esbuild from 'esbuild';
 import { mdToHtml } from './manual-html.ts';
+import { withPanels } from './panels.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'src');
@@ -175,7 +176,8 @@ export function build(): { html: string; version: string; files: number } {
     v = version(),
     // the script, with the dictionary and the user manual (at the placeholder of 480-manual.ts)
     { js } = pageScript();
-  let html = read('index.html');
+  // the panels first, from their templates (before the script, whose text could look like a template)
+  let html = withPanels(read('index.html'));
   for (const ph of ['@@VERSION@@', '/*@@CSS@@*/\n', '//@@JS@@\n', '@@ICON@@', '@@ICON_URI@@', '@@TOUCH_ICON@@'])
     if (html.split(ph).length !== 2) throw new Error(`the placeholder ${ph.trim()} must appear exactly once`);
   const ic = icon();

@@ -257,7 +257,11 @@ const fourtank: Scene = {
 };
 
 /** The scenes, by the key of the model */
-export const SCENES: Partial<Record<ModelKey, Scene>> = { pendulum, msd, dcmotor, fourtank };
+// one scene for each example system: a new model of MODELS needs its scene (the type checker asks for it)
+const SCENES: Record<keyof typeof MODELS, Scene> = { pendulum, msd, dcmotor, fourtank };
+const sceneOf = (model: ModelKey): Scene | undefined => (SCENES as Partial<Record<ModelKey, Scene>>)[model];
+/** Whether a system can be pictured: an example system (not matrices or a transfer function) */
+export const hasScene = (model: ModelKey) => !!sceneOf(model);
 
 /** Draws the scene of a model at the sample k of a response (sized to the canvas on the page) */
 export function drawScene(
@@ -268,7 +272,8 @@ export function drawScene(
   k: number,
   ghost?: Response,
 ) {
-  const scene = SCENES[model];
+  // (none for a system given as matrices or a transfer function)
+  const scene = sceneOf(model);
   if (!scene) return;
   const dpr = window.devicePixelRatio || 1,
     W = canvas.clientWidth || 600,

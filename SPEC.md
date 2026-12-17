@@ -141,7 +141,7 @@ A scenario is `{ format: 1, name, ...settings }` as JSON: every setting, the pan
 
 ## 7. Languages
 
-Japanese and English (`src/ts/015-languages.ts`; the dictionary `src/i18n.json` keyed by the English text). The language is chosen in the header, kept in the browser and given in links; the user manual is written in both. Every text of the page has a translation (`tests/i18n.test.ts`).
+Japanese and English (`src/ts/015-languages.ts`; the dictionary `src/i18n.json` keyed by the English text). The language is chosen in the header, kept in the browser and given in links; the user manual is written in both. Every text of the page has a translation (`tests/i18n.test.ts`). A language is added by `npm run language -- add` (an entry of `LANGUAGES`) and translated with `npm run language -- missing` / `fill`; until its manual is written it shows the English one.
 
 ## 8. User manual
 
@@ -184,7 +184,7 @@ The numerical accuracy of these methods is in [ACCURACY.md](ACCURACY.md) (`npm r
 
 ## 11. Development and quality assurance
 
-The source is TypeScript in `src/ts` (88 files, about 13,200 lines), bundled by esbuild into `index.html` (`npm run build`). The number of a file says its layer; a file imports only files with a lower number, and the files below 400 (the computing layers) do not touch the page; a file has at most 600 lines, a function at most 80, at most 14 imports and 16 exports, every export is used elsewhere, and only `110-settings-changes.ts` and `112-settings-actions.ts` change the settings (`tests/modules.test.ts`; `MODULES.md` from `npm run docs`). `npm run core` builds the computing layers as `LambdaPhiCore` for the textbook.
+The source is TypeScript in `src/ts` (88 files, about 13,200 lines), bundled by esbuild into `index.html` (`npm run build`). The number of a file says its layer; a file imports only files with a lower number, and the files below 400 (the computing layers) do not touch the page; a file has at most 600 lines, a function at most 80, at most 14 imports and 16 exports, every export is used elsewhere, and only `110-settings-changes.ts` and `112-settings-actions.ts` change the settings (`tests/modules.test.ts`; `MODULES.md` from `npm run docs`). `npm run core` builds the computing layers as `LambdaPhiCore` for the textbook. The panels are made by the build from the table `PANELS` and the templates of their contents in `src/index.html` (`scripts/panels.ts`); every kind of model, panel, section, setting, signal, specification, exercise, design task, export and language is an entry of its table (README: Extending), and the type checker and the tests name what a new entry lacks (its scene, translations, its name in the manuals).
 
 ### 11.1 Source layout
 

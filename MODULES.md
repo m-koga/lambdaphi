@@ -52,7 +52,7 @@ flowchart TD
 | `054-spec-kinds.ts` | The kinds of design specifications |  | 6 | 060 109 110 422 |
 | `055-poly.ts` | Polynomials, and the realizations of a transfer function | 030 | 12 | 059 060 090 095 430 432 433 438 439 |
 | `056-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 3 | 060 061 112 125 126 431 436 |
-| `057-panels.ts` | The panels of the views: one table |  | 9 | 060 112 115 121 125 411 426 436 448 490 492 494 |
+| `057-panels.ts` | The panels of the views: one table |  | 10 | 060 112 115 121 125 411 426 436 448 490 492 494 |
 | `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 11 | 060 070 097 098 099 110 125 |
 | `059-kinds.ts` | The kinds of the settings and their names | 055 | 16 | 22 files |
 | `060-state.ts` | The settings S, and the system they define | 030 040 050 054 055 056 057 058 059 | 12 | 56 files |

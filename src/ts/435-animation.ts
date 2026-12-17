@@ -10,7 +10,7 @@ import { S } from './060-state.ts';
 import type { Response } from './070-response.ts';
 import { $ } from './400-dom.ts';
 import { addView } from './411-panel-views.ts';
-import { drawScene, SCENES } from './425-motion.ts';
+import { drawScene, hasScene } from './425-motion.ts';
 
 let shown: { model: ModelKey; p: Record<string, number>; r: Response; ghost?: Response } | null = null,
   playing = false,
@@ -51,7 +51,7 @@ function tick(now: number) {
 
 /** Shows the motion of a response of an example system (or hides the panel) */
 function setMotion(model: ModelKey, p: Record<string, number>, r: Response | null, ghost?: Response) {
-  const has = !!(r && SCENES[model]);
+  const has = !!r && hasScene(model);
   $('motionPanel').hidden = !has;
   if (!has) {
     shown = null;

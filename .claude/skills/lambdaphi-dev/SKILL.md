@@ -32,6 +32,7 @@ description: Use when changing, testing or releasing the LambdaPhi (Modern Contr
 - アイコンは `src/icon.svg`（ビルドがヘッダーとファビコンに入れる）。変えたら `npm run icon` でホーム画面の `src/icon-180.png`（と `icon-512.png`）を作り直してから `npm run build`。
 - 保存したデータ：ファイル・リンク・ブラウザに保存したレイアウトは、前の版のものも同じ意味に読む（`tests/saved-formats.json` と `tests/saved-formats.test.ts`）。設定やレイアウトの項目を変えて失敗したら、保存した項目は書き換えず、古いデータを読む手順（新しい形式）を足してから、項目の一覧を記録し直す。
 - 使われなくなった CSS の規則やレイアウトの項目は `tests/leftovers.test.ts` が見つける。開発用スクリプトのブラウザは `scripts/browser.ts` で起動する。
+- 拡張（例の系、区画、設定の区画、設定、入力と外乱、設計仕様、演習、設計課題、書き出し、言語）は README の「Extending」に従う。区画は `PANELS` の 1 項目と `src/index.html` の `<template data-panel>`（枠と見出しはビルドが `scripts/panels.ts` で作る）と `addView`。言語は `npm run language`。
 - 例の系を足すときは `MODELS`（050）に 1 項目を足し、名前とパラメータ名の訳を `src/i18n.json` に足す（`tests/i18n.test.ts` と `tests/state.test.ts` が確かめる）。
 - 種類を足すときは表に 1 項目を足す（ページのリストは表から作る。訳は `src/i18n.json`。`tests/kinds.test.ts` と `ui/settings.spec.ts` が確かめる）：
   - 入力の種類：`SIGNALS` と `INPUT_NAMES`（058。値と生成器）。外乱の種類：`DIST_NAMES`（058、生成器のある信号）

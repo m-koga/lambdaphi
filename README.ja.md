@@ -53,6 +53,6 @@ LambdaPhi（λΦ：固有値 λ と遷移行列 Φ）は、ブラウザで動く
 - 時間効率：[PERFORMANCE.ja.md](PERFORMANCE.ja.md)（`npm run performance -- --lang=ja`）
 - 引用：[CITATION.cff](CITATION.cff)（`npm run docs` が更新履歴から作る）
 
-## ファイル、開発、ライセンス
+## ファイル、開発、拡張、ライセンス
 
-[README.md](README.md) を見よ。
+[README.md](README.md) を見よ。例の系・区画・設定の区画・設定・入力と外乱・設計仕様・自己採点の演習・設計課題・書き出し・言語の足し方は、その「Extending」にある（どれも表に 1 項目を足し、型検査とテストが欠けを名指しする）。

@@ -17,6 +17,7 @@ import {
 } from '../src/ts/057-panels.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { withPanels } from '../scripts/panels.ts';
 import { expm, scale } from '../src/ts/030-matrix.ts';
 import { DIST_KINDS, DIST_NAMES, generatorOf, INPUT_KINDS, INPUT_NAMES, SIGNALS } from '../src/ts/058-signals.ts';
 import { applySettings, defaultSettings, type Settings, systemOf } from '../src/ts/060-state.ts';
@@ -111,7 +112,8 @@ test('each language of the program of the controller writes a function step', ()
 });
 
 test('each panel of the table has its section on the page, a menu, a smallest width and a place in the first layout', () => {
-  const html = fs.readFileSync(path.join(import.meta.dirname, '../src/index.html'), 'utf8');
+  // the sections are made by the build from the templates of src/index.html (scripts/panels.ts)
+  const html = withPanels(fs.readFileSync(path.join(import.meta.dirname, '../src/index.html'), 'utf8'));
   for (const id of PANEL_IDS) {
     assert.match(html, new RegExp(`<section class="card[^"]*" id="${id}"`), id);
     assert.ok(minWidth(id) > 0 && minWidth(id) < 400, id);
@@ -149,4 +151,17 @@ test('the menu Exercises lists every self-check exercise and design task exactly
   assert.deepEqual([...quiz].sort(), QUIZ_KINDS.filter(k => k !== 'none').sort());
   assert.deepEqual([...task].sort(), TASK_KINDS.filter(k => k !== 'none').sort());
   assert.equal(new Set(EXER_TOPICS.map(t => t.topic)).size, Object.keys(TOPIC_NAMES).length);
+});
+
+test('the panels are made from the table: a template for each panel, none for a panel not in the table', () => {
+  const html = fs.readFileSync(path.join(import.meta.dirname, '../src/index.html'), 'utf8');
+  const one = withPanels(html);
+  // each heading is the name of the table (or the empty heading a script writes), the panels of exercises hidden
+  assert.match(one, /<section class="card" id="timePanel">\n\s*<div class="h2row"><h2 data-i18n>Time response<\/h2>/);
+  assert.match(one, /<section class="card" id="taskPanel" hidden>\n\s*<h2 id="taskTitle"><\/h2>/);
+  assert.ok(!one.includes('<template data-panel'));
+  assert.throws(
+    () => withPanels(html.replace('<template data-panel="sysPanel">', '<template data-panel="nopePanel">')),
+    /sysPanel.*nopePanel/s,
+  );
 });
