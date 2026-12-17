@@ -9,7 +9,8 @@
    ζ and ωn, and so the poles to place (the dominant pair and the other poles five times farther). */
 import type { Complex } from './030-matrix.ts';
 import { traitsOf } from './059-kinds.ts';
-import { type Settings, systemOf } from './060-state.ts';
+import { type Settings } from './060-state.ts';
+import { systemOf } from './062-system-of.ts';
 import { tracksOf } from './097-servo.ts';
 import { zOfS } from './099-digital.ts';
 

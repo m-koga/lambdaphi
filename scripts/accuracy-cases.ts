@@ -5,7 +5,9 @@
 // accurately. scripts/accuracy.ts prints the tables, tests/accuracy.test.ts checks their bounds.
 import { type Complex, eig, eigenvector, expm, inv, type Mat, mul, mulVec, scale, sub } from '../src/ts/030-matrix.ts';
 import { uniformOf } from '../src/ts/058-signals.ts';
-import { applySettings, defaultSettings, type Settings, type System, systemOf } from '../src/ts/060-state.ts';
+import { defaultSettings, type Settings, type System } from '../src/ts/060-state.ts';
+import { systemOf } from '../src/ts/062-system-of.ts';
+import { applySettings } from '../src/ts/063-settings-read.ts';
 import { type Input, simulate, simulateNonlinear } from '../src/ts/070-response.ts';
 import { stepMeasures, transferFunction } from '../src/ts/090-analysis.ts';
 import { care, lqrOf } from '../src/ts/093-lqr.ts';

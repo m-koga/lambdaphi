@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SPEC_KEYS, SPEC_KINDS } from '../src/ts/054-spec-kinds.ts';
-import { applySettings, defaultSettings, type Settings } from '../src/ts/060-state.ts';
+import { defaultSettings, type Settings } from '../src/ts/060-state.ts';
+import { applySettings } from '../src/ts/063-settings-read.ts';
 import { specChecks, specLimits } from '../src/ts/109-specs.ts';
 
 const timeGuides = (r: Parameters<typeof specLimits>[0], st: Settings) => specLimits(r, st).guides;

@@ -4,7 +4,8 @@
 // with a limit never reached, and within the limits in every path (state feedback, servo, observer, digital control)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applySettings, defaultSettings, type Settings, type System } from '../src/ts/060-state.ts';
+import { defaultSettings, type Settings, type System } from '../src/ts/060-state.ts';
+import { applySettings } from '../src/ts/063-settings-read.ts';
 import { simulateServo } from '../src/ts/097-servo.ts';
 import { runSettings } from '../src/ts/100-run.ts';
 

@@ -266,3 +266,13 @@ test('the scripts start the browser through scripts/browser.ts', () => {
     [],
   );
 });
+
+// one panel, one file: a file registers the view of at most one panel (411-panel-views.ts), and the HTML the views
+// share is in 413-view-html.ts
+test('a file registers the view of at most one panel', () => {
+  const many = files()
+    .map(f => [f, (src(f).match(/^addView\(/gm) ?? []).length] as const)
+    .filter(([, n]) => n > 1)
+    .map(([f, n]) => `${f}: ${n} views`);
+  assert.deepEqual(many, []);
+});

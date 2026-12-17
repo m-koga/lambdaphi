@@ -4,7 +4,8 @@
 // values refused, and what a change fills in (poles, gains, weights, the poles moved between s and z)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultSettings, type Settings, systemOf } from '../src/ts/060-state.ts';
+import { defaultSettings, type Settings } from '../src/ts/060-state.ts';
+import { systemOf } from '../src/ts/062-system-of.ts';
 import { parsePoles } from '../src/ts/095-feedback.ts';
 import {
   CHOICE_SETTINGS,

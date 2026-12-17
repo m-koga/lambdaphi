@@ -4,7 +4,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MODELS } from '../src/ts/050-models.ts';
-import { applySettings, defaultSettings, initialState, systemOf } from '../src/ts/060-state.ts';
+import { defaultSettings } from '../src/ts/060-state.ts';
+import { initialState, systemOf } from '../src/ts/062-system-of.ts';
+import { applySettings } from '../src/ts/063-settings-read.ts';
 import { fmt, fmtComplex } from '../src/ts/045-format.ts';
 import {
   b64urlDecode,

@@ -21,7 +21,8 @@ import {
   REALIZATION_NAMES,
   traitsOf,
 } from './059-kinds.ts';
-import { S, type Settings, systemOf } from './060-state.ts';
+import { S, type Settings } from './060-state.ts';
+import { systemOf } from './062-system-of.ts';
 import { parsePoles, polesText } from './095-feedback.ts';
 import { tracksOf } from './097-servo.ts';
 import { sOfZ, zOfS } from './099-digital.ts';

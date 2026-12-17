@@ -17,7 +17,7 @@ import type { Servo } from './097-servo.ts';
 import { controllerSystem, type ObserverResponse } from './098-observer-loop.ts';
 import { $, esc } from './400-dom.ts';
 import { addView } from './411-panel-views.ts';
-import { fracHtml, complexList, errorHtml, matHtml, polyHtml } from './430-views.ts';
+import { fracHtml, complexList, errorHtml, matHtml, polyHtml } from './413-view-html.ts';
 
 /** Shows the error of the observer (or nothing) in place of the observer */
 const observerError = (e: InputError | undefined) => void ($('obsInfo').innerHTML = errorHtml(e));

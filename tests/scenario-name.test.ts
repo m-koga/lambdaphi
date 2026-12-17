@@ -2,7 +2,8 @@
 // Copyright 2026 Masanobu Koga
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applySettings, defaultSettings, SCENARIO_TEXT_MAX, SCENARIO_TITLE_MAX } from '../src/ts/060-state.ts';
+import { defaultSettings, SCENARIO_TEXT_MAX, SCENARIO_TITLE_MAX } from '../src/ts/060-state.ts';
+import { applySettings } from '../src/ts/063-settings-read.ts';
 import { applyScenario, b64urlDecode, linkHash, scenarioInHash, scenarioOf } from '../src/ts/080-scenario.ts';
 import { setScenario } from '../src/ts/112-settings-actions.ts';
 

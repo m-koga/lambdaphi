@@ -9,7 +9,8 @@
    separation principle: the error e = x − x̂ has the modes of A − LC); with digital control, those of the
    continuous-time design. */
 import { type Complex, eig, type Mat, solve } from './030-matrix.ts';
-import { initialState, type Settings } from './060-state.ts';
+import { type Settings } from './060-state.ts';
+import { initialState } from './062-system-of.ts';
 import { servoLoop } from './097-servo.ts';
 import type { Result } from './102-results.ts';
 

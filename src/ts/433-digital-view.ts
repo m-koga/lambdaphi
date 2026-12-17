@@ -16,7 +16,7 @@ import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
 import { addView } from './411-panel-views.ts';
 import { codeLang } from './422-settings-input.ts';
-import { complexList, factRow, matHtml, OBS_COLOR, OPEN_COLOR, fracHtml } from './430-views.ts';
+import { complexList, factRow, matHtml, OBS_COLOR, OPEN_COLOR, fracHtml } from './413-view-html.ts';
 
 /** Shows the digital control: the z-plane (the eigenvalues of A_d, the poles of the sampled loop and of the
  *  observer, the unit circle), A_d and B_d, the pulse transfer function, the gains, the poles with their largest |z|

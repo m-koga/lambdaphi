@@ -11,7 +11,8 @@ import { type Complex, eig, type Mat } from './030-matrix.ts';
 import { matrixText, parseMatrix } from './040-parser.ts';
 import { modelOf } from './050-models.ts';
 import { traitsOf } from './059-kinds.ts';
-import { type Settings, systemOf } from './060-state.ts';
+import { type Settings } from './060-state.ts';
+import { systemOf } from './062-system-of.ts';
 import { type Servo, servoOf, servoPoles } from './097-servo.ts';
 
 /** A parameter of the locus: the gain ('gain'), the weight R ('rho'), or a parameter of the model ('p:' + symbol) */

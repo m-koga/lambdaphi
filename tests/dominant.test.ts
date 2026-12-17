@@ -2,7 +2,8 @@
 // Copyright 2026 Masanobu Koga
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applySettings, defaultSettings, type System } from '../src/ts/060-state.ts';
+import { defaultSettings, type System } from '../src/ts/060-state.ts';
+import { applySettings } from '../src/ts/063-settings-read.ts';
 import { stepMeasures } from '../src/ts/090-analysis.ts';
 import { approxStep, designPoles, dominantOf, fromSpecs, holds, predicted } from '../src/ts/113-dominant.ts';
 

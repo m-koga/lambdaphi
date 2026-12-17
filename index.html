@@ -5805,13 +5805,11 @@ body.popwin.popwin-manual {
   // src/ts/060-state.ts
   var state_exports = {};
   __export(state_exports, {
+    MAX_STATES: () => MAX_STATES,
     S: () => S,
     SCENARIO_TEXT_MAX: () => SCENARIO_TEXT_MAX,
     SCENARIO_TITLE_MAX: () => SCENARIO_TITLE_MAX,
-    applySettings: () => applySettings,
-    defaultSettings: () => defaultSettings,
-    initialState: () => initialState,
-    systemOf: () => systemOf
+    defaultSettings: () => defaultSettings
   });
   var SCENARIO_TITLE_MAX = 200;
   var SCENARIO_TEXT_MAX = 4e3;
@@ -5862,6 +5860,42 @@ body.popwin.popwin-manual {
     panels: [...FIRST_PANELS]
   });
   var S = defaultSettings();
+
+  // src/ts/061-topics.ts
+  var topics_exports = {};
+  __export(topics_exports, {
+    EXER_TOPICS: () => EXER_TOPICS,
+    TOPIC_NAMES: () => TOPIC_NAMES
+  });
+  var TOPIC_NAMES = {
+    models: "Models and their solutions",
+    eig: "Eigenvalues, transfer functions and responses",
+    co: "Controllability and observability",
+    fb: "State feedback and servo systems",
+    obs: "Observers",
+    lqr: "Optimal control",
+    dig: "Digital control",
+    mimo: "Several inputs and outputs",
+    task: "Design tasks"
+  };
+  var EXER_TOPICS = [
+    { topic: "models", quiz: ["lin", "expm"] },
+    { topic: "eig", quiz: ["eig", "tf", "spec2"] },
+    { topic: "co", quiz: ["co"] },
+    { topic: "fb", quiz: ["place", "servo"] },
+    { topic: "obs", quiz: ["observer", "sep"] },
+    { topic: "lqr", quiz: ["lqr"] },
+    { topic: "dig", quiz: ["c2d", "dstab", "deadbeat"] },
+    { topic: "mimo", quiz: ["rga"] },
+    { topic: "task", task: ["servo", "observer", "pendulum", "digital"] }
+  ];
+
+  // src/ts/062-system-of.ts
+  var system_of_exports = {};
+  __export(system_of_exports, {
+    initialState: () => initialState,
+    systemOf: () => systemOf
+  });
   var names = (s, k) => Array.from({ length: k }, (_, i) => `${s}${k > 1 ? i + 1 : ""}`);
   function modelSystem(model, st) {
     const errors = {};
@@ -5946,6 +5980,12 @@ body.popwin.popwin-manual {
       throw new InputError("x(0) must have {n} elements (the number of states)", { n: n2 });
     return v;
   }
+
+  // src/ts/063-settings-read.ts
+  var settings_read_exports = {};
+  __export(settings_read_exports, {
+    applySettings: () => applySettings
+  });
   function applyGroups(o, next) {
     if (o.dist && typeof o.dist === "object") {
       const d = o.dist;
@@ -6055,35 +6095,6 @@ body.popwin.popwin-manual {
     applyGroups(o, next);
     Object.assign(st, next);
   }
-
-  // src/ts/061-topics.ts
-  var topics_exports = {};
-  __export(topics_exports, {
-    EXER_TOPICS: () => EXER_TOPICS,
-    TOPIC_NAMES: () => TOPIC_NAMES
-  });
-  var TOPIC_NAMES = {
-    models: "Models and their solutions",
-    eig: "Eigenvalues, transfer functions and responses",
-    co: "Controllability and observability",
-    fb: "State feedback and servo systems",
-    obs: "Observers",
-    lqr: "Optimal control",
-    dig: "Digital control",
-    mimo: "Several inputs and outputs",
-    task: "Design tasks"
-  };
-  var EXER_TOPICS = [
-    { topic: "models", quiz: ["lin", "expm"] },
-    { topic: "eig", quiz: ["eig", "tf", "spec2"] },
-    { topic: "co", quiz: ["co"] },
-    { topic: "fb", quiz: ["place", "servo"] },
-    { topic: "obs", quiz: ["observer", "sep"] },
-    { topic: "lqr", quiz: ["lqr"] },
-    { topic: "dig", quiz: ["c2d", "dstab", "deadbeat"] },
-    { topic: "mimo", quiz: ["rga"] },
-    { topic: "task", task: ["servo", "observer", "pendulum", "digital"] }
-  ];
 
   // src/ts/070-response.ts
   var response_exports = {};
@@ -11009,6 +11020,91 @@ ${yl}: ${fmt(p.y)}`;
     });
   }
 
+  // src/ts/413-view-html.ts
+  var view_html_exports = {};
+  __export(view_html_exports, {
+    OBS_COLOR: () => OBS_COLOR,
+    OPEN_COLOR: () => OPEN_COLOR,
+    chosenTf: () => chosenTf,
+    clearPanel: () => clearPanel,
+    complexList: () => complexList,
+    errorHtml: () => errorHtml,
+    factRow: () => factRow,
+    fracHtml: () => fracHtml,
+    matHtml: () => matHtml,
+    polyHtml: () => polyHtml,
+    tfMatrixHtml: () => tfMatrixHtml
+  });
+  var OPEN_COLOR = "#9a9ea6";
+  var OBS_COLOR = "#1565c0";
+  function polyPlain(p, v = "s") {
+    const n2 = p.length - 1, terms = p.map((c, k) => ({ c, e: n2 - k })).filter((t) => t.c !== 0).map((t, i) => {
+      const a = Math.abs(t.c), sign2 = t.c < 0 ? i ? " − " : "−" : i ? " + " : "", coef2 = a === 1 && t.e > 0 ? "" : fmt(a), pow = t.e === 0 ? "" : t.e === 1 ? v : `${v}<sup>${t.e}</sup>`;
+      return sign2 + coef2 + pow;
+    });
+    return terms.length ? terms.join("") : "0";
+  }
+  var polyHtml = (p, v = "s") => texSpan(texPoly(p, v), polyPlain(p, v));
+  var fracHtml = (num4, den, v = "s", name) => texSpan(
+    (name ? `${name.tex} = ` : "") + texFrac(num4, den, v),
+    (name ? `${name.html} = ` : "") + `<span class="frac"><span>${polyPlain(num4, v)}</span><span>${polyPlain(den, v)}</span></span>`
+  );
+  var errorHtml = (e) => e ? `<p class="err">${esc2(T(e.message, e.vars))}</p>` : "";
+  var complexList = (zs) => zs.length ? zs.map((z) => esc2(fmtComplex(z.re, z.im))).join(", ") : esc2(T("none"));
+  var factRow = (name, value2) => `<tr><th>${esc2(name)}</th><td>${value2}</td></tr>`;
+  function matHtml(name, M, tex) {
+    const table4 = `<table>${M.map((r) => `<tr>${r.map((x) => `<td>${fmt(x)}</td>`).join("")}</tr>`).join("")}</table>`;
+    tex ??= /^(?:[A-Za-z]|Λ)(?:\(\d\))?$/.test(name) ? name.replace("Λ", "\\Lambda") : void 0;
+    return tex === void 0 ? `<span class="matv">${name} ${texSpan(`= ${texMatrix(M)}`, `=${table4}`)}</span>` : `<span class="matv">${texSpan(`${tex} = ${texMatrix(M)}`, `${name} =${table4}`)}</span>`;
+  }
+  function clearPanel(canvas3, ...texts) {
+    const c = $(canvas3);
+    c.getContext("2d").clearRect(0, 0, c.width, c.height);
+    for (const id of texts) $(id).innerHTML = "";
+  }
+  function chosenTf(sys, st) {
+    const i = Math.min(st.io.out, sys.p - 1), j = Math.min(st.io.in, sys.m - 1);
+    return {
+      i,
+      j,
+      g: transferFunction(sys, i, j),
+      name: sys.m * sys.p > 1 ? { html: `G<sub>${i + 1}${j + 1}</sub>(s)`, tex: `G_{${i + 1}${j + 1}}(s)` } : { html: "G(s)", tex: "G(s)" }
+    };
+  }
+  function tfMatrixHtml(sys) {
+    const gs = sys.outputs.map((_, i) => sys.inputs.map((_2, j) => transferFunction(sys, i, j))), clean = (p) => {
+      const big = Math.max(...p.map(Math.abs));
+      return p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c);
+    }, near2 = (a, b) => Math.hypot(a.re - b.re, a.im - b.im) < 1e-6 * (1 + Math.hypot(b.re, b.im)), frac = (g) => {
+      const k = g.num.findIndex((c) => Math.abs(c) > 1e-12 * Math.max(1, ...g.num.map(Math.abs)));
+      if (k < 0) return "0";
+      const zs = [...g.zeros], ps = g.poles.filter((p) => {
+        const i = zs.findIndex((z) => near2(z, p));
+        if (i < 0) return true;
+        zs.splice(i, 1);
+        return false;
+      }), lead = g.num[k] / g.den[0], num4 = fromRoots(zs).map((c) => c * lead), den = fromRoots(ps);
+      return fracHtml(clean(num4), clean(den));
+    }, G0 = gs.map((r) => r.map((g) => g.dcGain)), head = `<tr><th></th>${sys.inputs.map((u) => `<th>${esc2(u)}</th>`).join("")}</tr>`, table4 = `<table class="facts tfm">${head}${gs.map((r, i) => `<tr><th>${esc2(sys.outputs[i])}</th>${r.map((g) => `<td>${frac(g)}</td>`).join("")}</tr>`).join("")}</table>`;
+    let rga = "";
+    if (sys.m === sys.p && G0.flat().every(Number.isFinite))
+      try {
+        const Gi = inv(G0);
+        if (Gi.flat().every(Number.isFinite))
+          rga = matHtml(
+            "Λ",
+            G0.map((r, i) => r.map((x, j) => x * Gi[j][i]))
+          );
+      } catch {
+        rga = "";
+      }
+    return {
+      table: `<h3 class="sub">${esc2(T("Transfer function matrix G(s)"))}</h3>${table4}`,
+      // (none when a gain is infinite: an integrator, as the cart of the pendulum)
+      gains: !G0.flat().every(Number.isFinite) ? "" : `<div class="mats">${matHtml("G(0)", G0)}${rga}</div>` + (rga ? `<p class="note">${esc2(T("Λ: the relative gain array. A diagonal of 1 means little interaction; elements far from 0 and 1 off the diagonal mean strong interaction."))}</p>` : "")
+    };
+  }
+
   // src/ts/415-bode-view.ts
   var bode_view_exports = {};
   __export(bode_view_exports, {
@@ -11080,6 +11176,108 @@ ${yl}: ${fmt(p.y)}`;
     });
   }
   addView("bodePanel", { draw: drawBode, init: initBode });
+
+  // src/ts/416-phase-view.ts
+  var phase_view_exports = {};
+  function drawPhase(sys, eigs, r, st, nl, plain = false) {
+    const i = Math.min(st.phase.x, sys.n - 1), j = Math.min(st.phase.y, sys.n - 1), two = sys.n === 2 && i !== j && !plain, curves = [{ x: r.x.map((v) => v[i]), y: r.x.map((v) => v[j]), color: COLORS[0] }];
+    if (nl) curves.push({ x: nl.x.map((v) => v[i]), y: nl.x.map((v) => v[j]), color: COLORS[0], dot: true });
+    const lines = two ? eigs.filter((e, k) => Math.abs(e.im) < 1e-12 && eigs.findIndex((f) => Math.abs(f.re - e.re) < 1e-9) === k).map((e) => {
+      const v = eigenvector(sys.A, e.re);
+      return { dx: v[i], dy: v[j], color: COLORS[1] };
+    }) : [];
+    drawPlot($("phasePlot"), {
+      curves,
+      marks: [{ x: r.x[0][i], y: r.x[0][j], color: COLORS[0] }],
+      xLabel: sys.states[i],
+      yLabel: sys.states[j],
+      origin: true,
+      lines,
+      ...two ? {
+        field: (x, y) => [sys.A[i][i] * x + sys.A[i][j] * y, sys.A[j][i] * x + sys.A[j][j] * y]
+      } : {}
+    });
+    $("phaseNote").textContent = two ? T(
+      "× is the initial state. The arrows show dx/dt without input; the dotted lines are the directions of the eigenvectors of the real eigenvalues."
+    ) : T("× is the initial state.");
+  }
+  addView("phasePanel", {
+    draw: (r, run) => {
+      $("phasePanel").hidden = !r || r.sys.n < 2;
+      if (!r) return clearPanel("phasePlot", "phaseNote");
+      const { sys, dig, closed, closedEigs, eigs } = r;
+      if (sys.n >= 2)
+        drawPhase(
+          dig ? sys : closed ?? sys,
+          dig ? eigs : closedEigs ?? eigs,
+          r.response,
+          S,
+          r.nonlinear,
+          run.sim.joined || !!dig
+        );
+    }
+  });
+
+  // src/ts/417-system-view.ts
+  var system_view_exports = {};
+  function drawSystem(sys) {
+    $("sysInfo").innerHTML = `<div class="mats">${matHtml("A", sys.A)}${matHtml("B", sys.B)}${matHtml("C", sys.C)}${matHtml("D", sys.D)}</div><p class="dims">${esc2(
+      T("States ({n}): {states} · Inputs ({m}): {inputs} · Outputs ({p}): {outputs}", {
+        n: sys.n,
+        m: sys.m,
+        p: sys.p,
+        states: sys.states.join(", "),
+        inputs: sys.inputs.join(", "),
+        outputs: sys.outputs.join(", ")
+      })
+    )}</p>`;
+  }
+  addView("sysPanel", { draw: (r) => r ? drawSystem(r.sys) : void ($("sysInfo").innerHTML = "") });
+
+  // src/ts/418-poles-view.ts
+  var poles_view_exports = {};
+  function drawEigs(open, closed = null, observer = null, loop = null, region = void 0, zeros2 = []) {
+    const eigs = loop ?? closed ?? open;
+    drawPlot($("eigPlot"), {
+      marks: [
+        ...closed || observer ? open.map((e) => ({ x: e.re, y: e.im, color: OPEN_COLOR })) : [],
+        ...(closed ?? (observer ? [] : open)).map((e) => ({ x: e.re, y: e.im, color: COLORS[1] })),
+        ...(observer ?? []).map((e) => ({ x: e.re, y: e.im, color: OBS_COLOR })),
+        ...zeros2.map((z) => ({ x: z.re, y: z.im, color: COLORS[0], ring: true }))
+      ],
+      xLabel: T("Real part"),
+      yLabel: T("Imaginary part"),
+      plane: true,
+      region
+    });
+    $("eigNote").textContent = [
+      observer ? closed ? T("Grey ×: the eigenvalues of A. Red ×: the poles of the control. Blue ×: the poles of the observer.") : T("Grey ×: the eigenvalues of A. Blue ×: the poles of the observer.") : closed ? T("Grey ×: the eigenvalues of A (without feedback). Red ×: the poles of the closed loop.") : "",
+      zeros2.length ? T("○: the zeros of the transfer function chosen in the panel Transfer function.") : ""
+    ].filter(Boolean).join(" ");
+    const st = stabilityOf(eigs), verdict = {
+      stable: "Asymptotically stable: every eigenvalue has a negative real part",
+      boundary: "Not asymptotically stable: an eigenvalue is on the imaginary axis",
+      unstable: "Unstable: an eigenvalue has a positive real part"
+    }[st];
+    $("eigInfo").innerHTML = `<table class="eig"><caption>${esc2(T("Poles (×)"))}</caption><tr><th>${esc2(T("Real part"))}</th><th>${esc2(T("Imaginary part"))}</th></tr>` + eigs.map((e) => `<tr><td>${fmt(e.re)}</td><td>${fmt(e.im)}</td></tr>`).join("") + `</table><p class="verdict ${st}">${esc2(T(verdict))}</p>`;
+  }
+  function drawEigPart(r, zeros2 = []) {
+    if (!r) return clearPanel("eigPlot", "eigInfo", "eigNote");
+    const region = specLimits(r, S).region;
+    if (r.dig) drawEigs(r.eigs, null, null, null, region, zeros2);
+    else drawEigs(r.eigs, r.closedEigs, r.obsEigs, r.loopEigs, region, zeros2);
+  }
+  function drawZeros(sys, st) {
+    const { g } = chosenTf(sys, st), near2 = (a, b) => Math.hypot(a.re - b.re, a.im - b.im) < 1e-6 * (1 + Math.hypot(b.re, b.im)), cancel = g.zeros.some((z) => g.poles.some((p) => near2(z, p)));
+    $("pzInfo").innerHTML = `<table class="eig"><caption>${esc2(T("Zeros (○)"))}</caption><tr><th>${esc2(T("Real part"))}</th><th>${esc2(T("Imaginary part"))}</th></tr>` + (g.zeros.length ? g.zeros.map((z) => `<tr><td>${fmt(z.re)}</td><td>${fmt(z.im)}</td></tr>`).join("") : `<tr><td class="none" colspan="2">${esc2(T("none"))}</td></tr>`) + `</table>` + (cancel ? `<p class="note">${esc2(T("A pole and a zero are at the same place: a part of the system is not moved by this input or not seen in this output (Chapter 6)."))}</p>` : "") + (sys.m * sys.p > 1 ? tfMatrixHtml(sys).gains : "");
+  }
+  addView("eigPanel", {
+    draw: (r) => {
+      drawEigPart(r, r ? chosenTf(r.sys, S).g.zeros : []);
+      if (r) drawZeros(r.sys, S);
+      else $("pzInfo").innerHTML = "";
+    }
+  });
 
   // src/ts/420-settings.ts
   var settings_exports = {};
@@ -12002,19 +12200,8 @@ ${yl}: ${fmt(p.y)}`;
   }
   addView("specPanel", { draw: drawSpecs2, init: initSpecs });
 
-  // src/ts/430-views.ts
-  var views_exports = {};
-  __export(views_exports, {
-    OBS_COLOR: () => OBS_COLOR,
-    OPEN_COLOR: () => OPEN_COLOR,
-    complexList: () => complexList,
-    drawEigPart: () => drawEigPart,
-    errorHtml: () => errorHtml,
-    factRow: () => factRow,
-    fracHtml: () => fracHtml,
-    matHtml: () => matHtml,
-    polyHtml: () => polyHtml
-  });
+  // src/ts/430-time-view.ts
+  var time_view_exports = {};
   function addHeld(curves, legend, st) {
     const held2 = heldCurves(st.plot, (n2) => T("Held {n}", { n: n2 }));
     curves.push(...held2.curves);
@@ -12082,92 +12269,6 @@ ${yl}: ${fmt(p.y)}`;
     });
     $("timeLegend").innerHTML = legend.join("");
   }
-  var OPEN_COLOR = "#9a9ea6";
-  var OBS_COLOR = "#1565c0";
-  function drawEigs(open, closed = null, observer = null, loop = null, region = void 0, zeros2 = []) {
-    const eigs = loop ?? closed ?? open;
-    drawPlot($("eigPlot"), {
-      marks: [
-        ...closed || observer ? open.map((e) => ({ x: e.re, y: e.im, color: OPEN_COLOR })) : [],
-        ...(closed ?? (observer ? [] : open)).map((e) => ({ x: e.re, y: e.im, color: COLORS[1] })),
-        ...(observer ?? []).map((e) => ({ x: e.re, y: e.im, color: OBS_COLOR })),
-        ...zeros2.map((z) => ({ x: z.re, y: z.im, color: COLORS[0], ring: true }))
-      ],
-      xLabel: T("Real part"),
-      yLabel: T("Imaginary part"),
-      plane: true,
-      region
-    });
-    $("eigNote").textContent = [
-      observer ? closed ? T("Grey ×: the eigenvalues of A. Red ×: the poles of the control. Blue ×: the poles of the observer.") : T("Grey ×: the eigenvalues of A. Blue ×: the poles of the observer.") : closed ? T("Grey ×: the eigenvalues of A (without feedback). Red ×: the poles of the closed loop.") : "",
-      zeros2.length ? T("○: the zeros of the transfer function chosen in the panel Transfer function.") : ""
-    ].filter(Boolean).join(" ");
-    const st = stabilityOf(eigs), verdict = {
-      stable: "Asymptotically stable: every eigenvalue has a negative real part",
-      boundary: "Not asymptotically stable: an eigenvalue is on the imaginary axis",
-      unstable: "Unstable: an eigenvalue has a positive real part"
-    }[st];
-    $("eigInfo").innerHTML = `<table class="eig"><caption>${esc2(T("Poles (×)"))}</caption><tr><th>${esc2(T("Real part"))}</th><th>${esc2(T("Imaginary part"))}</th></tr>` + eigs.map((e) => `<tr><td>${fmt(e.re)}</td><td>${fmt(e.im)}</td></tr>`).join("") + `</table><p class="verdict ${st}">${esc2(T(verdict))}</p>`;
-  }
-  function drawPhase(sys, eigs, r, st, nl, plain = false) {
-    const i = Math.min(st.phase.x, sys.n - 1), j = Math.min(st.phase.y, sys.n - 1), two = sys.n === 2 && i !== j && !plain, curves = [{ x: r.x.map((v) => v[i]), y: r.x.map((v) => v[j]), color: COLORS[0] }];
-    if (nl) curves.push({ x: nl.x.map((v) => v[i]), y: nl.x.map((v) => v[j]), color: COLORS[0], dot: true });
-    const lines = two ? eigs.filter((e, k) => Math.abs(e.im) < 1e-12 && eigs.findIndex((f) => Math.abs(f.re - e.re) < 1e-9) === k).map((e) => {
-      const v = eigenvector(sys.A, e.re);
-      return { dx: v[i], dy: v[j], color: COLORS[1] };
-    }) : [];
-    drawPlot($("phasePlot"), {
-      curves,
-      marks: [{ x: r.x[0][i], y: r.x[0][j], color: COLORS[0] }],
-      xLabel: sys.states[i],
-      yLabel: sys.states[j],
-      origin: true,
-      lines,
-      ...two ? {
-        field: (x, y) => [sys.A[i][i] * x + sys.A[i][j] * y, sys.A[j][i] * x + sys.A[j][j] * y]
-      } : {}
-    });
-    $("phaseNote").textContent = two ? T(
-      "× is the initial state. The arrows show dx/dt without input; the dotted lines are the directions of the eigenvectors of the real eigenvalues."
-    ) : T("× is the initial state.");
-  }
-  function polyPlain(p, v = "s") {
-    const n2 = p.length - 1, terms = p.map((c, k) => ({ c, e: n2 - k })).filter((t) => t.c !== 0).map((t, i) => {
-      const a = Math.abs(t.c), sign2 = t.c < 0 ? i ? " − " : "−" : i ? " + " : "", coef2 = a === 1 && t.e > 0 ? "" : fmt(a), pow = t.e === 0 ? "" : t.e === 1 ? v : `${v}<sup>${t.e}</sup>`;
-      return sign2 + coef2 + pow;
-    });
-    return terms.length ? terms.join("") : "0";
-  }
-  var polyHtml = (p, v = "s") => texSpan(texPoly(p, v), polyPlain(p, v));
-  var fracHtml = (num4, den, v = "s", name) => texSpan(
-    (name ? `${name.tex} = ` : "") + texFrac(num4, den, v),
-    (name ? `${name.html} = ` : "") + `<span class="frac"><span>${polyPlain(num4, v)}</span><span>${polyPlain(den, v)}</span></span>`
-  );
-  var errorHtml = (e) => e ? `<p class="err">${esc2(T(e.message, e.vars))}</p>` : "";
-  var complexList = (zs) => zs.length ? zs.map((z) => esc2(fmtComplex(z.re, z.im))).join(", ") : esc2(T("none"));
-  var factRow = (name, value2) => `<tr><th>${esc2(name)}</th><td>${value2}</td></tr>`;
-  function matHtml(name, M, tex) {
-    const table4 = `<table>${M.map((r) => `<tr>${r.map((x) => `<td>${fmt(x)}</td>`).join("")}</tr>`).join("")}</table>`;
-    tex ??= /^(?:[A-Za-z]|Λ)(?:\(\d\))?$/.test(name) ? name.replace("Λ", "\\Lambda") : void 0;
-    return tex === void 0 ? `<span class="matv">${name} ${texSpan(`= ${texMatrix(M)}`, `=${table4}`)}</span>` : `<span class="matv">${texSpan(`${tex} = ${texMatrix(M)}`, `${name} =${table4}`)}</span>`;
-  }
-  function drawSystem(sys) {
-    $("sysInfo").innerHTML = `<div class="mats">${matHtml("A", sys.A)}${matHtml("B", sys.B)}${matHtml("C", sys.C)}${matHtml("D", sys.D)}</div><p class="dims">${esc2(
-      T("States ({n}): {states} · Inputs ({m}): {inputs} · Outputs ({p}): {outputs}", {
-        n: sys.n,
-        m: sys.m,
-        p: sys.p,
-        states: sys.states.join(", "),
-        inputs: sys.inputs.join(", "),
-        outputs: sys.outputs.join(", ")
-      })
-    )}</p>`;
-  }
-  function clear(canvas3, ...texts) {
-    const c = $(canvas3);
-    c.getContext("2d").clearRect(0, 0, c.width, c.height);
-    for (const id of texts) $(id).innerHTML = "";
-  }
   addView("timePanel", {
     draw: (r, run) => r ? drawTime(
       r.sys,
@@ -12179,31 +12280,8 @@ ${yl}: ${fmt(p.y)}`;
       r.time.ks,
       r.time.continuous,
       specLimits(r, S).guides
-    ) : clear("timePlot", "timeLegend")
+    ) : clearPanel("timePlot", "timeLegend")
   });
-  addView("phasePanel", {
-    draw: (r, run) => {
-      $("phasePanel").hidden = !r || r.sys.n < 2;
-      if (!r) return clear("phasePlot", "phaseNote");
-      const { sys, dig, closed, closedEigs, eigs } = r;
-      if (sys.n >= 2)
-        drawPhase(
-          dig ? sys : closed ?? sys,
-          dig ? eigs : closedEigs ?? eigs,
-          r.response,
-          S,
-          r.nonlinear,
-          run.sim.joined || !!dig
-        );
-    }
-  });
-  function drawEigPart(r, zeros2 = []) {
-    if (!r) return clear("eigPlot", "eigInfo", "eigNote");
-    const region = specLimits(r, S).region;
-    if (r.dig) drawEigs(r.eigs, null, null, null, region, zeros2);
-    else drawEigs(r.eigs, r.closedEigs, r.obsEigs, r.loopEigs, region, zeros2);
-  }
-  addView("sysPanel", { draw: (r) => r ? drawSystem(r.sys) : void ($("sysInfo").innerHTML = "") });
 
   // src/ts/431-quiz-view.ts
   var quiz_view_exports = {};
@@ -12646,106 +12724,16 @@ ${yl}: ${fmt(p.y)}`;
   }
   addView("taskPanel", { draw: () => drawTask(), init: ({ change }) => initTask(change) });
 
-  // src/ts/438-analysis-views.ts
-  var analysis_views_exports = {};
-  function chosen4(sys, st) {
-    const i = Math.min(st.io.out, sys.p - 1), j = Math.min(st.io.in, sys.m - 1);
-    return {
-      i,
-      j,
-      g: transferFunction(sys, i, j),
-      name: sys.m * sys.p > 1 ? { html: `G<sub>${i + 1}${j + 1}</sub>(s)`, tex: `G_{${i + 1}${j + 1}}(s)` } : { html: "G(s)", tex: "G(s)" }
-    };
-  }
+  // src/ts/438-tf-view.ts
+  var tf_view_exports = {};
   function drawTf(sys, st) {
-    const { g, name } = chosen4(sys, st);
+    const { g, name } = chosenTf(sys, st);
     $("tfInfo").innerHTML = `<div class="tf">${fracHtml(g.num, g.den, "s", name)}</div>` + (sys.m * sys.p > 1 ? tfMatrixHtml(sys).table : "");
   }
-  function drawZeros(sys, st) {
-    const { g } = chosen4(sys, st), near2 = (a, b) => Math.hypot(a.re - b.re, a.im - b.im) < 1e-6 * (1 + Math.hypot(b.re, b.im)), cancel = g.zeros.some((z) => g.poles.some((p) => near2(z, p)));
-    $("pzInfo").innerHTML = `<table class="eig"><caption>${esc2(T("Zeros (○)"))}</caption><tr><th>${esc2(T("Real part"))}</th><th>${esc2(T("Imaginary part"))}</th></tr>` + (g.zeros.length ? g.zeros.map((z) => `<tr><td>${fmt(z.re)}</td><td>${fmt(z.im)}</td></tr>`).join("") : `<tr><td class="none" colspan="2">${esc2(T("none"))}</td></tr>`) + `</table>` + (cancel ? `<p class="note">${esc2(T("A pole and a zero are at the same place: a part of the system is not moved by this input or not seen in this output (Chapter 6)."))}</p>` : "") + (sys.m * sys.p > 1 ? tfMatrixHtml(sys).gains : "");
-  }
-  function tfMatrixHtml(sys) {
-    const gs = sys.outputs.map((_, i) => sys.inputs.map((_2, j) => transferFunction(sys, i, j))), clean = (p) => {
-      const big = Math.max(...p.map(Math.abs));
-      return p.map((c) => Math.abs(c) < 1e-10 * big ? 0 : c);
-    }, near2 = (a, b) => Math.hypot(a.re - b.re, a.im - b.im) < 1e-6 * (1 + Math.hypot(b.re, b.im)), frac = (g) => {
-      const k = g.num.findIndex((c) => Math.abs(c) > 1e-12 * Math.max(1, ...g.num.map(Math.abs)));
-      if (k < 0) return "0";
-      const zs = [...g.zeros], ps = g.poles.filter((p) => {
-        const i = zs.findIndex((z) => near2(z, p));
-        if (i < 0) return true;
-        zs.splice(i, 1);
-        return false;
-      }), lead = g.num[k] / g.den[0], num4 = fromRoots(zs).map((c) => c * lead), den = fromRoots(ps);
-      return fracHtml(clean(num4), clean(den));
-    }, G0 = gs.map((r) => r.map((g) => g.dcGain)), head = `<tr><th></th>${sys.inputs.map((u) => `<th>${esc2(u)}</th>`).join("")}</tr>`, table4 = `<table class="facts tfm">${head}${gs.map((r, i) => `<tr><th>${esc2(sys.outputs[i])}</th>${r.map((g) => `<td>${frac(g)}</td>`).join("")}</tr>`).join("")}</table>`;
-    let rga = "";
-    if (sys.m === sys.p && G0.flat().every(Number.isFinite))
-      try {
-        const Gi = inv(G0);
-        if (Gi.flat().every(Number.isFinite))
-          rga = matHtml(
-            "Λ",
-            G0.map((r, i) => r.map((x, j) => x * Gi[j][i]))
-          );
-      } catch {
-        rga = "";
-      }
-    return {
-      table: `<h3 class="sub">${esc2(T("Transfer function matrix G(s)"))}</h3>${table4}`,
-      // (none when a gain is infinite: an integrator, as the cart of the pendulum)
-      gains: !G0.flat().every(Number.isFinite) ? "" : `<div class="mats">${matHtml("G(0)", G0)}${rga}</div>` + (rga ? `<p class="note">${esc2(T("Λ: the relative gain array. A diagonal of 1 means little interaction; elements far from 0 and 1 off the diagonal mean strong interaction."))}</p>` : "")
-    };
-  }
-  function drawCo(sys, eigs) {
-    const Co = ctrbMatrix(sys.A, sys.B), Ob = obsvMatrix(sys.A, sys.C), rc = rank(Co), ro = rank(Ob), n2 = sys.n, yes = (ok) => `<span class="${ok ? "yes" : "no"}">${ok ? "○" : "×"}</span>`, verdict = (ok, good, bad, r) => `<span class="${ok ? "yes" : "no"}">${esc2(ok ? good : bad)}</span> (${esc2(T("rank {r} of {n}", { r, n: n2 }))})`;
-    let html = `<table class="facts">${factRow(T("Controllability"), verdict(rc === n2, T("Controllable"), T("Not controllable"), rc))}${factRow(T("Observability"), verdict(ro === n2, T("Observable"), T("Not observable"), ro))}</table><table class="eig"><tr><th>λ</th><th>${esc2(T("Controllable"))}</th><th>${esc2(T("Observable"))}</th></tr>` + modes(sys, eigs).map(
-      (o) => `<tr><td>${esc2(fmtComplex(o.lam.re, o.lam.im).replace(/ \+ /, " ± "))}</td><td>${yes(o.controllable)}</td><td>${yes(o.observable)}</td></tr>`
-    ).join("") + `</table><div class="mats" style="margin-top:10px">${matHtml(T("Controllability matrix"), Co)}${matHtml(T("Observability matrix"), Ob)}</div>`;
-    const forms = [
-      {
-        key: "controllable",
-        title: T("Controllable canonical form"),
-        note: T("Equivalent to this system when it is controllable."),
-        not: T("This system is not controllable: this form only has the same transfer function."),
-        ok: rc === n2
-      },
-      {
-        key: "observable",
-        title: T("Observable canonical form"),
-        note: T("Equivalent to this system when it is observable."),
-        not: T("This system is not observable: this form only has the same transfer function."),
-        ok: ro === n2
-      }
-    ];
-    if (sys.m === 1 && sys.p === 1) {
-      const g = transferFunction(sys, 0, 0), made = forms.map((f) => ({ ...f, r: realize(g.num, g.den, f.key) }));
-      html += `<div class="forms">` + made.map(
-        (f) => `<div><h3>${esc2(f.title)}</h3><div class="mats">${matHtml("A", f.r.A)}${matHtml("B", f.r.B)}${matHtml("C", f.r.C)}${matHtml("D", f.r.D)}</div><p class="note">${esc2(f.ok ? f.note : f.not)}</p><button type="button" data-form="${f.key}">${esc2(T("Use these matrices"))}</button></div>`
-      ).join("") + `</div>`;
-      $("coInfo").innerHTML = html;
-      $("coInfo").querySelectorAll("button[data-form]").forEach((b) => b.addEventListener("click", () => editMatrices(made.find((f) => f.key === b.dataset.form).r)));
-    } else
-      $("coInfo").innerHTML = html + `<p class="note">${esc2(T("The canonical forms are shown for a system of one input and one output."))}</p>`;
-  }
-  addView("coPanel", {
-    draw: (r) => {
-      $("coPanel").hidden = !r;
-      if (r) drawCo(r.sys, r.eigs);
-    }
-  });
   addView("tfPanel", {
     draw: (r) => {
       $("tfPanel").hidden = !r;
       if (r) drawTf(r.sys, S);
-    }
-  });
-  addView("eigPanel", {
-    draw: (r) => {
-      drawEigPart(r, r ? chosen4(r.sys, S).g.zeros : []);
-      if (r) drawZeros(r.sys, S);
-      else $("pzInfo").innerHTML = "";
     }
   });
 
@@ -12788,6 +12776,46 @@ ${yl}: ${fmt(p.y)}`;
     drawViews(run, lastResult = resultOf(run, S));
   }
   setOnChange(update);
+
+  // src/ts/441-co-view.ts
+  var co_view_exports = {};
+  function drawCo(sys, eigs) {
+    const Co = ctrbMatrix(sys.A, sys.B), Ob = obsvMatrix(sys.A, sys.C), rc = rank(Co), ro = rank(Ob), n2 = sys.n, yes = (ok) => `<span class="${ok ? "yes" : "no"}">${ok ? "○" : "×"}</span>`, verdict = (ok, good, bad, r) => `<span class="${ok ? "yes" : "no"}">${esc2(ok ? good : bad)}</span> (${esc2(T("rank {r} of {n}", { r, n: n2 }))})`;
+    let html = `<table class="facts">${factRow(T("Controllability"), verdict(rc === n2, T("Controllable"), T("Not controllable"), rc))}${factRow(T("Observability"), verdict(ro === n2, T("Observable"), T("Not observable"), ro))}</table><table class="eig"><tr><th>λ</th><th>${esc2(T("Controllable"))}</th><th>${esc2(T("Observable"))}</th></tr>` + modes(sys, eigs).map(
+      (o) => `<tr><td>${esc2(fmtComplex(o.lam.re, o.lam.im).replace(/ \+ /, " ± "))}</td><td>${yes(o.controllable)}</td><td>${yes(o.observable)}</td></tr>`
+    ).join("") + `</table><div class="mats" style="margin-top:10px">${matHtml(T("Controllability matrix"), Co)}${matHtml(T("Observability matrix"), Ob)}</div>`;
+    const forms = [
+      {
+        key: "controllable",
+        title: T("Controllable canonical form"),
+        note: T("Equivalent to this system when it is controllable."),
+        not: T("This system is not controllable: this form only has the same transfer function."),
+        ok: rc === n2
+      },
+      {
+        key: "observable",
+        title: T("Observable canonical form"),
+        note: T("Equivalent to this system when it is observable."),
+        not: T("This system is not observable: this form only has the same transfer function."),
+        ok: ro === n2
+      }
+    ];
+    if (sys.m === 1 && sys.p === 1) {
+      const g = transferFunction(sys, 0, 0), made = forms.map((f) => ({ ...f, r: realize(g.num, g.den, f.key) }));
+      html += `<div class="forms">` + made.map(
+        (f) => `<div><h3>${esc2(f.title)}</h3><div class="mats">${matHtml("A", f.r.A)}${matHtml("B", f.r.B)}${matHtml("C", f.r.C)}${matHtml("D", f.r.D)}</div><p class="note">${esc2(f.ok ? f.note : f.not)}</p><button type="button" data-form="${f.key}">${esc2(T("Use these matrices"))}</button></div>`
+      ).join("") + `</div>`;
+      $("coInfo").innerHTML = html;
+      $("coInfo").querySelectorAll("button[data-form]").forEach((b) => b.addEventListener("click", () => editMatrices(made.find((f) => f.key === b.dataset.form).r)));
+    } else
+      $("coInfo").innerHTML = html + `<p class="note">${esc2(T("The canonical forms are shown for a system of one input and one output."))}</p>`;
+  }
+  addView("coPanel", {
+    draw: (r) => {
+      $("coPanel").hidden = !r;
+      if (r) drawCo(r.sys, r.eigs);
+    }
+  });
 
   // src/ts/445-pole-drag.ts
   var pole_drag_exports = {};
@@ -14114,7 +14142,7 @@ ${S.scenario.text}`;
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["045-format.ts", format_exports], ["046-tex.ts", tex_exports], ["050-models.ts", models_exports], ["054-spec-kinds.ts", spec_kinds_exports], ["055-poly.ts", poly_exports], ["056-quiz-kinds.ts", quiz_kinds_exports], ["057-panels.ts", panels_exports], ["058-signals.ts", signals_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["061-topics.ts", topics_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["093-lqr.ts", lqr_exports], ["095-feedback.ts", feedback_exports], ["096-observer.ts", observer_exports], ["097-servo.ts", servo_exports], ["098-observer-loop.ts", observer_loop_exports], ["099-digital.ts", digital_exports], ["100-run.ts", run_exports], ["101-controller-code.ts", controller_code_exports], ["102-results.ts", results_exports], ["103-task-base.ts", task_base_exports], ["104-task-motor.ts", task_motor_exports], ["105-task-observer.ts", task_observer_exports], ["106-task-pendulum.ts", task_pendulum_exports], ["107-task.ts", task_exports], ["108-task-grade.ts", task_grade_exports], ["109-specs.ts", specs_exports], ["110-settings-changes.ts", settings_changes_exports], ["112-settings-actions.ts", settings_actions_exports], ["113-dominant.ts", dominant_exports], ["114-locus.ts", locus_exports], ["115-layout.ts", layout_exports], ["116-modes.ts", modes_exports], ["117-sweep.ts", sweep_exports], ["118-export.ts", export_exports], ["119-frequency.ts", frequency_exports], ["120-block-diagram.ts", block_diagram_exports], ["121-layout-under.ts", layout_under_exports], ["124-quiz-formulas.ts", quiz_formulas_exports], ["125-quiz.ts", quiz_exports], ["126-quiz-steps.ts", quiz_steps_exports], ["400-dom.ts", dom_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["407-tex.ts", tex_exports2], ["410-plot.ts", plot_exports], ["411-panel-views.ts", panel_views_exports], ["412-plot-zoom.ts", plot_zoom_exports], ["415-bode-view.ts", bode_view_exports], ["420-settings.ts", settings_exports], ["421-sweep-view.ts", sweep_view_exports], ["422-settings-input.ts", settings_input_exports], ["423-mode-view.ts", mode_view_exports], ["424-settings-cards.ts", settings_cards_exports], ["425-motion.ts", motion_exports], ["426-shown-panels.ts", shown_panels_exports], ["427-locus-view.ts", locus_view_exports], ["428-dominant-view.ts", dominant_view_exports], ["429-spec-view.ts", spec_view_exports], ["430-views.ts", views_exports], ["431-quiz-view.ts", quiz_view_exports], ["432-control-views.ts", control_views_exports], ["433-digital-view.ts", digital_view_exports], ["434-block-view.ts", block_view_exports], ["435-animation.ts", animation_exports], ["436-task-settings.ts", task_settings_exports], ["437-task-view.ts", task_view_exports], ["438-analysis-views.ts", analysis_views_exports], ["439-observer-view.ts", observer_view_exports], ["440-update.ts", update_exports], ["445-pole-drag.ts", pole_drag_exports], ["446-scenario-view.ts", scenario_view_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["452-compare.ts", compare_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["040-parser.ts", parser_exports], ["045-format.ts", format_exports], ["046-tex.ts", tex_exports], ["050-models.ts", models_exports], ["054-spec-kinds.ts", spec_kinds_exports], ["055-poly.ts", poly_exports], ["056-quiz-kinds.ts", quiz_kinds_exports], ["057-panels.ts", panels_exports], ["058-signals.ts", signals_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["061-topics.ts", topics_exports], ["062-system-of.ts", system_of_exports], ["063-settings-read.ts", settings_read_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["093-lqr.ts", lqr_exports], ["095-feedback.ts", feedback_exports], ["096-observer.ts", observer_exports], ["097-servo.ts", servo_exports], ["098-observer-loop.ts", observer_loop_exports], ["099-digital.ts", digital_exports], ["100-run.ts", run_exports], ["101-controller-code.ts", controller_code_exports], ["102-results.ts", results_exports], ["103-task-base.ts", task_base_exports], ["104-task-motor.ts", task_motor_exports], ["105-task-observer.ts", task_observer_exports], ["106-task-pendulum.ts", task_pendulum_exports], ["107-task.ts", task_exports], ["108-task-grade.ts", task_grade_exports], ["109-specs.ts", specs_exports], ["110-settings-changes.ts", settings_changes_exports], ["112-settings-actions.ts", settings_actions_exports], ["113-dominant.ts", dominant_exports], ["114-locus.ts", locus_exports], ["115-layout.ts", layout_exports], ["116-modes.ts", modes_exports], ["117-sweep.ts", sweep_exports], ["118-export.ts", export_exports], ["119-frequency.ts", frequency_exports], ["120-block-diagram.ts", block_diagram_exports], ["121-layout-under.ts", layout_under_exports], ["124-quiz-formulas.ts", quiz_formulas_exports], ["125-quiz.ts", quiz_exports], ["126-quiz-steps.ts", quiz_steps_exports], ["400-dom.ts", dom_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["407-tex.ts", tex_exports2], ["410-plot.ts", plot_exports], ["411-panel-views.ts", panel_views_exports], ["412-plot-zoom.ts", plot_zoom_exports], ["413-view-html.ts", view_html_exports], ["415-bode-view.ts", bode_view_exports], ["416-phase-view.ts", phase_view_exports], ["417-system-view.ts", system_view_exports], ["418-poles-view.ts", poles_view_exports], ["420-settings.ts", settings_exports], ["421-sweep-view.ts", sweep_view_exports], ["422-settings-input.ts", settings_input_exports], ["423-mode-view.ts", mode_view_exports], ["424-settings-cards.ts", settings_cards_exports], ["425-motion.ts", motion_exports], ["426-shown-panels.ts", shown_panels_exports], ["427-locus-view.ts", locus_view_exports], ["428-dominant-view.ts", dominant_view_exports], ["429-spec-view.ts", spec_view_exports], ["430-time-view.ts", time_view_exports], ["431-quiz-view.ts", quiz_view_exports], ["432-control-views.ts", control_views_exports], ["433-digital-view.ts", digital_view_exports], ["434-block-view.ts", block_view_exports], ["435-animation.ts", animation_exports], ["436-task-settings.ts", task_settings_exports], ["437-task-view.ts", task_view_exports], ["438-tf-view.ts", tf_view_exports], ["439-observer-view.ts", observer_view_exports], ["440-update.ts", update_exports], ["441-co-view.ts", co_view_exports], ["445-pole-drag.ts", pole_drag_exports], ["446-scenario-view.ts", scenario_view_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["452-compare.ts", compare_exports], ["460-language.ts", language_exports], ["470-link-tab.ts", link_tab_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

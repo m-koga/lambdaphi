@@ -67,7 +67,7 @@ export function elementUsers(): Map<string, string[]> {
 /** The pairs of files that may share an element: the one that shows it and the one that handles its events */
 export const SHOWN_AND_HANDLED = [
   ['420-settings.ts', '422-settings-input.ts'],
-  ['430-views.ts', '445-pole-drag.ts'],
+  ['418-poles-view.ts', '445-pole-drag.ts'],
 ];
 
 // the imports between the layers, as a Mermaid graph: an arrow from a layer to a layer it imports from, with the

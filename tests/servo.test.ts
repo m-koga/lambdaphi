@@ -4,7 +4,8 @@
 // wrong model, the augmented system, the joined simulation against the plain one, and the measures
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultSettings, type Settings, systemOf, type System } from '../src/ts/060-state.ts';
+import { defaultSettings, type Settings, type System } from '../src/ts/060-state.ts';
+import { systemOf } from '../src/ts/062-system-of.ts';
 import { simulate } from '../src/ts/070-response.ts';
 import { rank } from '../src/ts/090-analysis.ts';
 import { ctrbMatrix } from '../src/ts/090-analysis.ts';

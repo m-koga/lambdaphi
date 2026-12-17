@@ -4,7 +4,8 @@
 // finds what is missing
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applySettings, defaultSettings } from '../src/ts/060-state.ts';
+import { defaultSettings } from '../src/ts/060-state.ts';
+import { applySettings } from '../src/ts/063-settings-read.ts';
 import { sig2Up, type TaskType } from '../src/ts/103-task-base.ts';
 import { referenceDesign, startTask, taskOf } from '../src/ts/107-task.ts';
 import { gradeTask } from '../src/ts/108-task-grade.ts';

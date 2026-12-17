@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { eig, mul, sub } from '../src/ts/030-matrix.ts';
 import { InputError } from '../src/ts/040-parser.ts';
-import { defaultSettings, systemOf, type System } from '../src/ts/060-state.ts';
+import { defaultSettings, type System } from '../src/ts/060-state.ts';
+import { systemOf } from '../src/ts/062-system-of.ts';
 import { simulate, simulateNonlinear } from '../src/ts/070-response.ts';
 import {
   closedLoop,

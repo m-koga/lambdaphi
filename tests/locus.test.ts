@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { type Complex, eig } from '../src/ts/030-matrix.ts';
 import { parseMatrix } from '../src/ts/040-parser.ts';
-import { systemOf } from '../src/ts/060-state.ts';
+import { systemOf } from '../src/ts/062-system-of.ts';
 import { locusChange, locusOf, locusParams } from '../src/ts/114-locus.ts';
 import { settingsWith as settings } from './helpers.ts';
 

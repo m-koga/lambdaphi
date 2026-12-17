@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The section Compare & reset (as in SigmaOmega) =================
    Opened from the menu File: holds the time response of the moment with a label (at most four, drawn in grey under
-   the current one by 430-views.ts, kept in 070-response.ts), lists the held responses with their colours and labels,
+   the current one by 430-time-view.ts, kept in 070-response.ts), lists the held responses with their colours and labels,
    clears them, and sets the settings back to their first values. */
 import { T } from './020-i18n.ts';
 import { S } from './060-state.ts';

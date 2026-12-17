@@ -128,7 +128,7 @@ export const eigenvalues = (sys: System): Complex[] => eig(sys.A);
 /* ----- The responses held to compare (as Compare & reset of SigmaOmega) -----
    A copy of the time response of the moment (its times, states, outputs and inputs, with their names) and a label;
    at most four, the oldest dropped. The time response draws them under the current one, each in its own grey
-   (heldCurves, 430-views.ts); the section Compare & reset holds, labels and clears them (452-compare.ts). They are
+   (heldCurves, 430-time-view.ts); the section Compare & reset holds, labels and clears them (452-compare.ts). They are
    not settings: neither files nor links keep them. */
 /** A held response: the series of the time response and their names, and its label ('' for "Held n") */
 export interface Held extends Response {

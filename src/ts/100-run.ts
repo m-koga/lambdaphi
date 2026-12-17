@@ -12,7 +12,8 @@
 import { asError } from './040-parser.ts';
 import { modelOf } from './050-models.ts';
 import { traitsOf } from './059-kinds.ts';
-import { type Errors, initialState, type Settings, type System, systemOf } from './060-state.ts';
+import { type Errors, type Settings, type System } from './060-state.ts';
+import { initialState, systemOf } from './062-system-of.ts';
 import { type Response, simulate, simulateNonlinear, STEPS } from './070-response.ts';
 import { closedLoop, simulateLoop } from './095-feedback.ts';
 import { initialEstimate, type Observer, observerOf } from './096-observer.ts';

@@ -10,7 +10,8 @@
 import { CHANGELOG } from './010-changelog.ts';
 import type { Complex, Mat } from './030-matrix.ts';
 import { parseMatrix } from './040-parser.ts';
-import { initialState, type Settings } from './060-state.ts';
+import { type Settings } from './060-state.ts';
+import { initialState } from './062-system-of.ts';
 import type { Result } from './102-results.ts';
 
 type Tr = (s: string) => string;

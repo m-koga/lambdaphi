@@ -7,7 +7,8 @@
 import { T } from './020-i18n.ts';
 import { modelOf } from './050-models.ts';
 import { traitsOf } from './059-kinds.ts';
-import { type Errors, S, systemOf } from './060-state.ts';
+import { type Errors, S } from './060-state.ts';
+import { systemOf } from './062-system-of.ts';
 import { setParam } from './112-settings-actions.ts';
 import { $, esc } from './400-dom.ts';
 

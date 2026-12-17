@@ -8,7 +8,8 @@
 import { T } from './020-i18n.ts';
 import { MODEL_KEYS, MODELS } from './050-models.ts';
 import { SPEC_GROUPS, SPEC_KEYS, SPEC_KINDS, specMax } from './054-spec-kinds.ts';
-import { S, systemOf } from './060-state.ts';
+import { S } from './060-state.ts';
+import { systemOf } from './062-system-of.ts';
 import { CODE_LANGS, codeLangOf } from './101-controller-code.ts';
 import {
   CHOICE_SETTINGS,

@@ -7,7 +7,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inv } from '../src/ts/030-matrix.ts';
 import { MODELS } from '../src/ts/050-models.ts';
-import { defaultSettings, systemOf } from '../src/ts/060-state.ts';
+import { defaultSettings } from '../src/ts/060-state.ts';
+import { systemOf } from '../src/ts/062-system-of.ts';
 import { transferFunction } from '../src/ts/090-analysis.ts';
 import { servoOf, simulateServo } from '../src/ts/097-servo.ts';
 

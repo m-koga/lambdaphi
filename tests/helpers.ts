@@ -2,7 +2,8 @@
 // Copyright 2026 Masanobu Koga
 // What the tests share: settings from the defaults with some changes, the results of running them, and the small
 // systems many tests use (not a test file itself: node --test runs tests/*.test.ts)
-import { applySettings, defaultSettings, type Settings } from '../src/ts/060-state.ts';
+import { defaultSettings, type Settings } from '../src/ts/060-state.ts';
+import { applySettings } from '../src/ts/063-settings-read.ts';
 import { runSettings } from '../src/ts/100-run.ts';
 import { resultOf } from '../src/ts/102-results.ts';
 

@@ -5,7 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { eig, expm, mul, mulVec, scale, sub } from '../src/ts/030-matrix.ts';
-import { defaultSettings, type Settings, systemOf, type System } from '../src/ts/060-state.ts';
+import { defaultSettings, type Settings, type System } from '../src/ts/060-state.ts';
+import { systemOf } from '../src/ts/062-system-of.ts';
 import { transferFunction } from '../src/ts/090-analysis.ts';
 import { servoOf, simulateServo } from '../src/ts/097-servo.ts';
 import { observerOf, placeDual } from '../src/ts/096-observer.ts';

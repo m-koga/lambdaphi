@@ -15,7 +15,7 @@ import type { Servo, ServoMeasures } from './097-servo.ts';
 import type { LqrInfo, Result } from './102-results.ts';
 import { $, esc } from './400-dom.ts';
 import { addView } from './411-panel-views.ts';
-import { complexList, errorHtml, matHtml, polyHtml } from './430-views.ts';
+import { complexList, errorHtml, matHtml, polyHtml } from './413-view-html.ts';
 
 /** Shows the state feedback: the gain K, the poles of the closed loop and its characteristic polynomial, and the
  *  largest input of the response (of the model before linearization too, if shown) */

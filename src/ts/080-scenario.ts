@@ -4,7 +4,8 @@
    A scenario is { format, name, ...settings } (JSON). A link holds it after '#', in base64url: #lang=ja&s=…
    (the textbook's links are made the same way, book.config.mjs of lambdaphi-textbook). Reading one takes the fields
    it has and gives the others their default values (applySettings). */
-import { applySettings, S, type Settings } from './060-state.ts';
+import { S, type Settings } from './060-state.ts';
+import { applySettings } from './063-settings-read.ts';
 
 const SCENARIO_FORMAT = 1;
 interface Scenario extends Partial<Settings> {

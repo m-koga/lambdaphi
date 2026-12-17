@@ -20,7 +20,9 @@ import assert from 'node:assert/strict';
 import { withPanels } from '../scripts/panels.ts';
 import { expm, scale } from '../src/ts/030-matrix.ts';
 import { DIST_KINDS, DIST_NAMES, generatorOf, INPUT_KINDS, INPUT_NAMES, SIGNALS } from '../src/ts/058-signals.ts';
-import { applySettings, defaultSettings, type Settings, systemOf } from '../src/ts/060-state.ts';
+import { defaultSettings, type Settings } from '../src/ts/060-state.ts';
+import { systemOf } from '../src/ts/062-system-of.ts';
+import { applySettings } from '../src/ts/063-settings-read.ts';
 import {
   CONTROL_NAMES,
   DESIGN_NAMES,
