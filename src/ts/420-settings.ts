@@ -33,6 +33,17 @@ export function renderParams() {
   $('compareRow').hidden = !model?.nonlinear;
   $('plantBox').hidden = !model;
   renderPlantParams();
+  // what the states of a physical model are, after its parameters
+  $('stateBox').innerHTML = model
+    ? `<h3>${esc(T('States'))}</h3><table class="states">` +
+      model.states
+        .map(
+          (s, i) =>
+            `<tr><td class="sym">x<sub>${i + 1}</sub> = ${esc(s)}</td><td>${esc(T(model.stateInfo[i].name))}</td><td class="unit">${esc(model.stateInfo[i].unit)}</td></tr>`,
+        )
+        .join('') +
+      `</table>`
+    : '';
   if (!model) return;
   for (const p of model.params) {
     const row = document.createElement('label');

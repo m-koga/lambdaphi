@@ -54,6 +54,26 @@ main {
   color: var(--muted);
   font-size: 12px;
 }
+/* what the states of a physical model are (420-settings.ts) */
+.settings table.states {
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 2px 0 6px;
+}
+.settings table.states td {
+  padding: 3px 8px 3px 0;
+  vertical-align: top;
+}
+.settings table.states .sym {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.settings table.states .unit {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
 #toMatrices {
   margin-top: 6px;
 }

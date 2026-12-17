@@ -39,6 +39,7 @@ export function texts(): Set<string> {
   for (const m of Object.values(MODELS)) {
     out.add(m.name);
     for (const p of m.params) out.add(p.name);
+    for (const s of m.stateInfo) out.add(s.name);
   }
   return out;
 }

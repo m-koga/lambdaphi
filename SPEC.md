@@ -28,15 +28,15 @@ From top to bottom the screen has the header, the menu bar, the banner of a scen
 
 ### 2.1 Menu bar
 
-A dark tool bar in deep teal (as in SigmaOmega, in colours of its own): each menu has a line icon, the open menu is lit and underlined in amber, and its list fades in below it; Help is at the right end.
+A dark tool bar in deep teal (as in SigmaOmega, in colours of its own), its menus in the order of SigmaOmega: each menu has a line icon, shown whenever all the menus fit on one line with their icons (else without icons, else with short names), the open menu is lit and underlined in amber, and its list fades in below it; Help is at the right end.
 
 | Menu | Items |
 | --- | --- |
 | File | Open file, Save to file, Copy link, Name and task of the scenario, Reset to defaults; Export results: Time response (CSV), Eigenvalues and poles (CSV), Matrices (MATLAB/Octave), Matrices (Python/NumPy) |
-| System setup | The section of the settings shown: Plant, Controller, Reference (input), Disturbance, Measurement noise, Actuator saturation, Design specifications (one at a time) |
-| Exercises | The self-check exercises (fifteen kinds) and the design tasks (four kinds), under nine numbered topics in the order of the chapters of the textbook, side by side in as many columns as fit; None |
-| Analysis and design | The panels of analysis and design (several may be chosen; the list stays open): Poles and zeros, Modes (eigenmodes), Frequency response (Bode plot), Controllability and observability, State feedback, Observer, Digital control, Design specifications, Pole locus as a parameter changes, Dominant poles (second-order approximation), Parameter sweep |
 | Plots to show | The other panels: Design task, Self-check exercise, Time response, Animation, Block diagram, Phase plane, Transfer function, State equation |
+| System setup | The section of the settings shown: Plant, Controller, Reference (input), Disturbance, Measurement noise, Actuator saturation, Design specifications (one at a time) |
+| Analysis and design | The panels of analysis and design (several may be chosen; the list stays open): Poles and zeros, Modes (eigenmodes), Frequency response (Bode plot), Controllability and observability, State feedback, Observer, Digital control, Design specifications, Pole locus as a parameter changes, Dominant poles (second-order approximation), Parameter sweep |
+| Exercises | The self-check exercises (fifteen kinds) and the design tasks (four kinds), under nine numbered topics in the order of the chapters of the textbook, side by side in as many columns as fit; None |
 | View settings | Arrangement of the panels: 1 column, 2 columns, Side by side; Reset the layout; Reopen the separate windows (when there are some) |
 | Help | Opens the user manual in a dialog |
 
@@ -64,7 +64,7 @@ On a narrow screen the panels stay at the right of the settings panel as long as
 
 | Kind | Description |
 | --- | --- |
-| Example systems | DC motor (J, b, K, R, L), mass-spring-damper (m, c, k), cart inverted pendulum linearized about the upright position (M, m, l, g; with its equations of motion before linearization), four-tank system linearized about its operating point (two pumps, two levels measured). Each parameter has a unit and a check (positive where it must be); expressions are allowed |
+| Example systems | DC motor (J, b, K, R, L), mass-spring-damper (m, c, k), cart inverted pendulum linearized about the upright position (M, m, l, g; with its equations of motion before linearization), four-tank system linearized about its operating point (two pumps, two levels measured). Each parameter has a unit and a check (positive where it must be); expressions are allowed. Under the parameters, what each state is physically, with its unit |
 | Matrices | A, B, C, D written as in MATLAB (`[0 1; -2 -3]`; rows by `;` or a new line, elements by spaces or commas), with expressions (`+ − * / ^`, `pi`, `sqrt`, `exp`, `log`, `sin`, `cos`, `tan`, `abs`); D may be left empty (zero). "Edit as matrices" copies the matrices of an example |
 | Transfer function | N(s)/D(s) as coefficients in descending powers of s (deg N ≤ deg D), realized in the controllable or observable canonical form |
 | Initial state | x(0) as a row or column of n numbers (empty: zero) |

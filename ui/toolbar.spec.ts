@@ -183,3 +183,41 @@ test.describe('in the artifact viewer of claude.ai (window.claude)', () => {
     await expect(page.locator('#toast')).toHaveText('ここではファイルを保存できません');
   });
 });
+
+test('the menu bar as in SigmaOmega: its order, the icons when they fit, else the names, else the short names', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1400, height: 700 });
+  await open(page);
+  const ids = await page.locator('.toolbar > .menu > button').evaluateAll(bs => bs.map(b => b.id));
+  expect(ids).toEqual(['fileMenuBtn', 'plotMenuBtn', 'sysMenuBtn', 'analysisMenuBtn', 'designMenuBtn', 'viewMenuBtn']);
+  const icon = page.locator('#plotMenuBtn .mb-ic'),
+    full = page.locator('#plotMenuBtn .mb-full');
+  await expect(icon).toBeVisible();
+  await expect(full).toBeVisible();
+  // narrower: the icons go first, then the long names; the bar stays one line
+  await page.setViewportSize({ width: 850, height: 700 });
+  await page.selectOption('#langSel', 'en');
+  await expect(icon).toBeHidden();
+  await expect(full).toBeVisible();
+  await page.setViewportSize({ width: 780, height: 700 });
+  await expect(full).toBeHidden();
+  await expect(page.locator('#plotMenuBtn .mb-short')).toBeVisible();
+  const tops = await page.locator('.toolbar > *').evaluateAll(es => es.map(e => (e as HTMLElement).offsetTop));
+  expect(new Set(tops).size).toBe(1);
+  // wide again: the icons back
+  await page.setViewportSize({ width: 1400, height: 700 });
+  await expect(icon).toBeVisible();
+});
+
+test('a physical model says what each of its states is', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('#stateBox tr')).toHaveCount(2);
+  await expect(page.locator('#stateBox')).toContainText('軸の角速度');
+  await expect(page.locator('#stateBox tr').first()).toContainText('rad/s');
+  await page.selectOption('#model', 'pendulum');
+  await expect(page.locator('#stateBox tr')).toHaveCount(4);
+  await expect(page.locator('#stateBox')).toContainText('振子の直立からの角度');
+  await page.selectOption('#model', 'custom');
+  await expect(page.locator('#stateBox')).toBeEmpty();
+});

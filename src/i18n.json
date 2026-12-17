@@ -1741,5 +1741,41 @@
   },
   "Poles (×)": {
     "ja": "極(×)"
+  },
+  "Angular velocity of the shaft": {
+    "ja": "軸の角速度"
+  },
+  "Current of the armature": {
+    "ja": "電機子電流"
+  },
+  "Position of the mass": {
+    "ja": "質量の位置"
+  },
+  "Velocity of the mass": {
+    "ja": "質量の速度"
+  },
+  "Position of the cart": {
+    "ja": "台車の位置"
+  },
+  "Angle of the pendulum from the upright position": {
+    "ja": "振子の直立からの角度"
+  },
+  "Velocity of the cart": {
+    "ja": "台車の速度"
+  },
+  "Angular velocity of the pendulum": {
+    "ja": "振子の角速度"
+  },
+  "Level of tank 1 (lower), from the operating point": {
+    "ja": "タンク 1（下）の水位（動作点から）"
+  },
+  "Level of tank 2 (lower), from the operating point": {
+    "ja": "タンク 2（下）の水位（動作点から）"
+  },
+  "Level of tank 3 (upper), from the operating point": {
+    "ja": "タンク 3（上）の水位（動作点から）"
+  },
+  "Level of tank 4 (upper), from the operating point": {
+    "ja": "タンク 4（上）の水位（動作点から）"
   }
 }

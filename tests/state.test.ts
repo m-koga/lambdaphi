@@ -15,7 +15,7 @@ import {
   applyScenario,
 } from '../src/ts/080-scenario.ts';
 
-test('every model: its parameters, and matrices of matching sizes', () => {
+test('every model: its parameters, what each state is, and matrices of matching sizes', () => {
   for (const [k, m] of Object.entries(MODELS)) {
     const st = { ...defaultSettings(), model: k as keyof typeof MODELS },
       { sys, errors } = systemOf(st);
@@ -23,6 +23,11 @@ test('every model: its parameters, and matrices of matching sizes', () => {
     assert.ok(sys, k);
     assert.equal(new Set(m.params.map(p => p.sym)).size, m.params.length, `${k}: two parameters with one symbol`);
     assert.equal(sys.states.length, sys.n);
+    assert.equal(m.stateInfo.length, sys.n, `${k}: a description for each state`);
+    assert.ok(
+      m.stateInfo.every(i => i.name && i.unit),
+      k,
+    );
     assert.equal(sys.inputs.length, sys.m);
     assert.equal(sys.outputs.length, sys.p);
     assert.ok(sys.B.every(r => r.length === sys.m) && sys.C.every(r => r.length === sys.n));

@@ -6,7 +6,8 @@
    open while several items are chosen, keepOpen), a click elsewhere or Escape closes it, with the focus back on the
    button; the arrow keys (and Home, End) move between its items. An open list stays inside the window (keepOnScreen,
    as in SigmaOmega): no lower than its bottom (above the bar at the bottom of a phone), the rest scrolling, and moved
-   left when it would pass its right edge. */
+   left when it would pass its right edge. The menu bar shows the icons of the menus whenever they fit on its line
+   (fitMenubar): else the names without icons, else the short names. */
 import { $ } from './400-dom.ts';
 
 /** Makes the element `menu` (its button `btnId` and list `listId`) a menu whose items are items(); focus() is the item
@@ -56,6 +57,24 @@ export function dropdown(
   window.addEventListener('resize', () => keepOnScreen(list, !list.hidden));
   return setOpen;
 }
+
+// the ways the menu bar may be shown, the first that fits on its line chosen: icons and names, names, short names
+const FITS = ['', 'mb-noicons', 'mb-noicons mb-shortnames'];
+/** Shows the menu bar with the icons of its menus when they fit on its line, else without them, else with the short
+ *  names (at start-up, when the window is resized and when the language changes) */
+export function fitMenubar() {
+  const bar = document.querySelector<HTMLElement>('.toolbar');
+  if (!bar) return;
+  for (const fit of FITS) {
+    bar.classList.remove('mb-noicons', 'mb-shortnames');
+    if (fit) bar.classList.add(...fit.split(' '));
+    // its items on one line: the right end of the last (Help) within the bar, and none below the first
+    const items = [...bar.children] as HTMLElement[],
+      top = items[0]?.offsetTop ?? 0;
+    if (bar.scrollWidth <= bar.clientWidth && items.every(el => el.offsetTop === top)) return;
+  }
+}
+addEventListener('resize', fitMenubar);
 
 /** Keeps an open list inside the window: its height to the bottom of the window (above the bar at the bottom of a
  *  phone; at least 160 px), the rest scrolling, and moved left by what passes the right edge */

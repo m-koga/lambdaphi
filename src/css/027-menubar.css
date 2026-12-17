@@ -30,6 +30,7 @@
   color: var(--mb-ink);
   font-weight: 500;
   letter-spacing: 0.01em;
+  white-space: nowrap;
   transition:
     background 0.15s,
     color 0.15s;

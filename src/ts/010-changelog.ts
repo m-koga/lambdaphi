@@ -4,6 +4,20 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.27.0',
+    d: '2026-12-17',
+    en: [
+      'The menus of the menu bar are in the order of SigmaOmega: File, Plots to show, System setup, Analysis and design, Exercises, View settings, Help.',
+      'The menu bar shows the icons of its menus whenever they all fit on one line (as in SigmaOmega); when they do not, it leaves out the icons, then uses the short names.',
+      'The section Plant says what each state of a physical model is, with its unit (as the angular velocity of the shaft and the current of the armature of the DC motor).',
+    ],
+    ja: [
+      'メニューバーのメニューを SigmaOmega と同じ順にした：ファイル、表示する図、系の設定、解析・設計、演習、表示の設定、使い方。',
+      'メニューバーは、すべてのメニューが 1 行に収まるときにアイコンを表示する（SigmaOmega と同じ）。収まらなければアイコンを消し、さらに短い名前にする。',
+      '制御対象の区画に、物理モデルの各状態が何か（DC モーターなら軸の角速度と電機子電流など）を単位とともに示す。',
+    ],
+  },
+  {
     v: '1.26.0',
     d: '2026-12-17',
     en: [

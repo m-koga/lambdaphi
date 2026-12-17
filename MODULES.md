@@ -27,7 +27,7 @@ flowchart TD
   page -->|55| basics
   page -->|50| model
   page -->|63| computing
-  page -->|64| pagebasics
+  page -->|65| pagebasics
   startup -->|1| pagebasics
   startup -->|11| page
 ```
@@ -101,7 +101,7 @@ flowchart TD
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
 | `400-dom.ts` | The page: its elements, the translation of its texts, messages | 020 | 6 | 34 files |
-| `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 1 | 424 436 450 492 |
+| `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 2 | 424 436 450 460 492 |
 | `406-windows.ts` | The separate windows open now: which panel each holds |  | 4 | 480 490 494 |
 | `407-tex.ts` | Formulas typeset in TeX (MathJax), as in SigmaOmega | 400 | 3 | 430 |
 | `410-plot.ts` | Plots on a canvas: axes with round ticks, curves and marks; zoom and the point near | 015 020 | 9 | 412 415 421 423 425 427 428 430 433 445 448 |
@@ -138,7 +138,7 @@ flowchart TD
 | `446-scenario-view.ts` | The name and task of a scenario: the section that writes them, the banner that shows them | 060 112 400 424 | 3 | 450 |
 | `448-export.ts` | Saving files, and the export of the results | 020 057 060 100 102 118 400 410 412 | 3 | 450 |
 | `450-files.ts` | Links and files: the settings in the address of the page or in a JSON file | 020 080 112 400 405 422 440 446 448 | 2 | 470 990 |
-| `460-language.ts` | The language of the page | 015 020 400 422 440 | 3 | 470 990 |
+| `460-language.ts` | The language of the page | 015 020 400 405 422 440 | 3 | 470 990 |
 | `470-link-tab.ts` | A running page opened by links (the textbook's “open in LambdaPhi”) | 020 450 460 | 1 | 990 |
 | `480-manual.ts` | The user manual | 020 400 406 | 4 | 494 990 |
 | `482-change-log.ts` | The change log | 010 020 400 | 1 | 990 |

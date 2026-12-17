@@ -7,11 +7,16 @@
   }
 }
 
-/* The menu bar of a narrow screen: no icons first, then the short names */
-@media (max-width: 1100px) {
-  .toolbar .menu .mb-ic {
-    display: none;
-  }
+/* The menu bar without room for all (fitMenubar of 405-menu.ts, as in SigmaOmega): no icons first, then the short
+   names */
+.toolbar.mb-noicons .menu .mb-ic {
+  display: none;
+}
+.toolbar.mb-shortnames .mb-full {
+  display: none;
+}
+.toolbar.mb-shortnames .mb-short {
+  display: inline;
 }
 @media (max-width: 760px) {
   .toolbar {

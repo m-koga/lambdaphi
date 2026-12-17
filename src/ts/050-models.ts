@@ -30,6 +30,8 @@ interface Model {
   params: readonly Param[];
   /** the symbols of the states, inputs and outputs */
   states: readonly string[];
+  /** what each state is physically (in English, translated with T()) and its unit, shown with the parameters */
+  stateInfo: readonly { name: string; unit: string }[];
   inputs: readonly string[];
   outputs: readonly string[];
   matrices: (p: Record<string, number>) => StateSpace;
@@ -63,6 +65,10 @@ export const MODELS = {
     ],
     // states: angular velocity, current; input: voltage; output: angular velocity
     states: ['ω', 'i'],
+    stateInfo: [
+      { name: 'Angular velocity of the shaft', unit: 'rad/s' },
+      { name: 'Current of the armature', unit: 'A' },
+    ],
     inputs: ['v'],
     outputs: ['ω'],
     matrices: ({ J, b, K, R, L }) => ({
@@ -84,6 +90,10 @@ export const MODELS = {
     ],
     // states: position, velocity; input: force; output: position
     states: ['x', 'v'],
+    stateInfo: [
+      { name: 'Position of the mass', unit: 'm' },
+      { name: 'Velocity of the mass', unit: 'm/s' },
+    ],
     inputs: ['f'],
     outputs: ['x'],
     matrices: ({ m, c, k }) => ({
@@ -109,6 +119,12 @@ export const MODELS = {
     // force on the cart; outputs: position and angle. Linearized about the upright position:
     //   M d²x/dt² = f − m g θ,  M l d²θ/dt² = (M + m) g θ − f
     states: ['x', 'θ', 'ẋ', 'θ̇'],
+    stateInfo: [
+      { name: 'Position of the cart', unit: 'm' },
+      { name: 'Angle of the pendulum from the upright position', unit: 'rad' },
+      { name: 'Velocity of the cart', unit: 'm/s' },
+      { name: 'Angular velocity of the pendulum', unit: 'rad/s' },
+    ],
     inputs: ['f'],
     outputs: ['x', 'θ'],
     matrices: ({ M, m, l, g }) => ({
@@ -151,6 +167,12 @@ export const MODELS = {
     // inputs: the voltages of the two pumps (deviations); outputs: the levels of the lower tanks. Linearized:
     //   dh1/dt = −h1/T1 + h3/T3 + γ1 k v1 / S,  dh3/dt = −h3/T3 + (1 − γ2) k v2 / S,  T_i = (2 S / c) √h_i0
     states: ['h1', 'h2', 'h3', 'h4'],
+    stateInfo: [
+      { name: 'Level of tank 1 (lower), from the operating point', unit: 'cm' },
+      { name: 'Level of tank 2 (lower), from the operating point', unit: 'cm' },
+      { name: 'Level of tank 3 (upper), from the operating point', unit: 'cm' },
+      { name: 'Level of tank 4 (upper), from the operating point', unit: 'cm' },
+    ],
     inputs: ['v1', 'v2'],
     outputs: ['h1', 'h2'],
     tEnd: 300,
