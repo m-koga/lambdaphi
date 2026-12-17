@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.23.0',
+    d: '2026-12-17',
+    en: [
+      'The panel of an exercise chosen (a design task or a self-check exercise, by the menu Exercises, a link or a file) is shown at the top of the views on the right, in a row of its own above the others, instead of under the settings panel (1.22.0); moved elsewhere, it stays there until another exercise is chosen.',
+    ],
+    ja: [
+      '選んだ演習（設計課題か自己採点の演習。メニュー「演習」、リンク、ファイルのいずれでも）の区画を、設定パネルの下（1.22.0）ではなく、右側の図の区画の一番上に 1 段を占めて表示する。ほかの場所へ動かすと、別の演習を選ぶまでそこに置いたまま。',
+    ],
+  },
+  {
     v: '1.22.1',
     d: '2026-12-17',
     en: [

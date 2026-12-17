@@ -33,7 +33,7 @@ import { $ } from './400-dom.ts';
 import { inWindow } from './406-windows.ts';
 import { initCards } from './424-settings-cards.ts';
 import { dragFrom, handleEl, onArrows, smallest } from './488-panel-handles.ts';
-import { initPhoneBar, settingsOnPhone } from './489-phone-bar.ts';
+import { initPhoneBar, settingsOnPhone, viewsOnPhone } from './489-phone-bar.ts';
 
 // v2: the block diagram at the top of the first layout (1.1.17)
 const KEY = 'lambdaphi-layout-v2';
@@ -461,15 +461,14 @@ export function relayout(draw = true) {
   apply();
   if (draw) redraw();
 }
-/** The panel of an exercise chosen, shown in the settings panel on the left (as the exercise cards of SigmaOmega):
- *  the settings unfolded, the panel placed first under them (unless it is in a separate window), and brought into
- *  sight (on a smartphone, the settings shown) */
+/** The panel of an exercise chosen, shown at the top of the views on the right: in a row of its own above the others
+ *  (back from under the settings panel; left alone in a separate window), and brought into sight (on a smartphone,
+ *  the views shown) */
 export function placeExercise(id: PanelId) {
   if (inWindow(id)) return;
-  if (layout.folded) layout = setFolded(layout, false);
-  commit(moveUnder(layout, id, 0, visible()), true);
-  settingsOnPhone();
-  if (layout.under.includes(id)) panelEl(id).scrollIntoView({ block: 'nearest' });
+  commit(movePanel(layout, id, { row: 0, newRow: true }), true);
+  viewsOnPhone();
+  panelEl(id).scrollIntoView({ block: 'nearest' });
 }
 /** Whether a panel may leave the page for a separate window: one panel stays in the views */
 export const mayLeave = (id: PanelId) => canLeaveViews(layout, id, visible());

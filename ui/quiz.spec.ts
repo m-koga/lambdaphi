@@ -172,26 +172,34 @@ test('the menu Exercises stays inside a small window: its topics in columns, the
   }
 });
 
-test('the panel of an exercise chosen goes into the settings panel on the left, unfolded; ⇥ returns it to the views', async ({
+test('the panel of an exercise chosen is shown at the top of the views on the right, above the block diagram', async ({
   page,
 }) => {
   await open(page, '', 'one');
-  const under = () => page.evaluate(() => [...document.querySelectorAll('#underSettings > section')].map(c => c.id));
-  // the settings folded: choosing an exercise unfolds them and shows its panel there
-  await page.click('#sideHide');
-  await expect(page.locator('#settings')).toBeHidden();
+  const rows = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('main > .views > .prow')]
+        .map(r => [...r.children].filter(c => !(c as HTMLElement).hidden).map(c => c.id))
+        .filter(r => r.length),
+    );
   await chooseQuiz(page, 'eig');
-  await expect.poll(under).toEqual(['quizPanel']);
-  await expect(page.locator('#underSettings')).toBeVisible();
+  await expect.poll(async () => (await rows())[0]).toEqual(['quizPanel']);
   await expect(page.locator('#quizPanel')).toBeInViewport();
-  // back to the views: it stays there for the same exercise (another number)
-  await page.click('#quizPanel .pside-out');
-  await expect.poll(under).toEqual([]);
+  // moved down by ⠿ (arrow keys): it stays there for the same exercise (another number)
+  await page.locator('#quizPanel .grip').focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  expect((await rows())[0]).not.toEqual(['quizPanel']);
   await page.fill('#quizN', '2');
   await page.press('#quizN', 'Enter');
   await page.waitForTimeout(200);
-  expect(await under()).toEqual([]);
-  // another exercise: in the settings again, first among the panels there
+  expect((await rows())[0]).not.toEqual(['quizPanel']);
+  // another exercise: at the top again; a design task: its panel at the top, the self-check panel hidden
   await chooseQuiz(page, 'tf');
-  await expect.poll(under).toEqual(['quizPanel']);
+  await expect.poll(async () => (await rows())[0]).toEqual(['quizPanel']);
+  // from under the settings panel too
+  await page.click('#quizPanel .pside-in');
+  await page.click('#designMenuBtn');
+  await page.click('#designMenuList [data-task="servo"]');
+  await expect.poll(async () => (await rows())[0]).toEqual(['taskPanel']);
 });

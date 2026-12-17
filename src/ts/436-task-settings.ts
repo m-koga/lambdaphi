@@ -7,8 +7,8 @@
    exercises are grouped by topic in the order of the chapters of the textbook (EXER_TOPICS), the topics numbered and
    side by side in as many columns as fit, the list scrolling when it is taller than the window. syncTask writes the
    exercise of the settings into the menu and the panel (after every change: a scenario, a file or a reset may change
-   it), and, when another exercise is chosen, has its panel shown in the settings panel on the left (as the exercise
-   cards of SigmaOmega: onExercise, set up by 990-init.ts with placeExercise of 490-panel-layout.ts). */
+   it), and, when another exercise is chosen, has its panel shown at the top of the views on the right (onExercise,
+   set up by 990-init.ts with placeExercise of 490-panel-layout.ts). */
 import { QUIZ_NAMES, type QuizKind } from './056-quiz-kinds.ts';
 import type { PanelId } from './057-panels.ts';
 import type { TaskKind } from './059-kinds.ts';
@@ -25,10 +25,10 @@ import { initQuiz } from './431-quiz-view.ts';
 const numIn = () => $<HTMLInputElement>('taskN'),
   items = () => [...$('designMenuList').querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
 
-// what shows the panel of an exercise in the settings panel, and the exercise shown last (kinds of task and quiz)
+// what shows the panel of an exercise at the top of the views, and the exercise shown last (kinds of task and quiz)
 let showExercise: (id: PanelId) => void = () => {},
   exerciseShown = 'none:none';
-/** Sets what shows the panel of an exercise chosen (another one, by the menu, a link or a file) in the settings panel */
+/** Sets what shows the panel of an exercise chosen (another one, by the menu, a link or a file) at the top of the views */
 export const onExercise = (f: (id: PanelId) => void) => (showExercise = f);
 
 /** Writes the exercise of the settings into the menu (the item checked) and the number of the task into its panel */
