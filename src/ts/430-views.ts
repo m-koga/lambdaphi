@@ -144,10 +144,8 @@ function drawEigs(
       unstable: 'Unstable: an eigenvalue has a positive real part',
     }[st];
   $('eigInfo').innerHTML =
-    `<table class="eig"><tr><th>λ</th><th>${esc(T('Real part'))}</th><th>${esc(T('Imaginary part'))}</th></tr>` +
-    eigs
-      .map(e => `<tr><td>${esc(fmtComplex(e.re, e.im))}</td><td>${fmt(e.re)}</td><td>${fmt(e.im)}</td></tr>`)
-      .join('') +
+    `<table class="eig"><caption>${esc(T('Poles (×)'))}</caption><tr><th>${esc(T('Real part'))}</th><th>${esc(T('Imaginary part'))}</th></tr>` +
+    eigs.map(e => `<tr><td>${fmt(e.re)}</td><td>${fmt(e.im)}</td></tr>`).join('') +
     `</table><p class="verdict ${st}">${esc(T(verdict))}</p>`;
 }
 

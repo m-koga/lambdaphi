@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.26.0',
+    d: '2026-12-17',
+    en: [
+      'The tables of the panel Poles and zeros give only the real and imaginary parts, under the names Poles (×) and Zeros (○): the columns λ and Zeros, which repeated them, are removed.',
+    ],
+    ja: [
+      '極と零点の区画の表は実部と虚部だけを示し、表の名前を「極(×)」と「零点(○)」にした：同じ値を繰り返していた列「λ」と「零点」を削除した。',
+    ],
+  },
+  {
     v: '1.25.1',
     d: '2026-12-17',
     en: [

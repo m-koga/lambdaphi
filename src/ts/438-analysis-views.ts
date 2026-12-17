@@ -48,12 +48,10 @@ function drawZeros(sys: System, st: Settings) {
     near = (a: Complex, b: Complex) => Math.hypot(a.re - b.re, a.im - b.im) < 1e-6 * (1 + Math.hypot(b.re, b.im)),
     cancel = g.zeros.some(z => g.poles.some(p => near(z, p)));
   $('pzInfo').innerHTML =
-    `<table class="eig"><tr><th>${esc(T('Zeros (○)'))}</th><th>${esc(T('Real part'))}</th><th>${esc(T('Imaginary part'))}</th></tr>` +
+    `<table class="eig"><caption>${esc(T('Zeros (○)'))}</caption><tr><th>${esc(T('Real part'))}</th><th>${esc(T('Imaginary part'))}</th></tr>` +
     (g.zeros.length
-      ? g.zeros
-          .map(z => `<tr><td>${esc(fmtComplex(z.re, z.im))}</td><td>${fmt(z.re)}</td><td>${fmt(z.im)}</td></tr>`)
-          .join('')
-      : `<tr><td class="none" colspan="3">${esc(T('none'))}</td></tr>`) +
+      ? g.zeros.map(z => `<tr><td>${fmt(z.re)}</td><td>${fmt(z.im)}</td></tr>`).join('')
+      : `<tr><td class="none" colspan="2">${esc(T('none'))}</td></tr>`) +
     `</table>` +
     (cancel
       ? `<p class="note">${esc(T('A pole and a zero are at the same place: a part of the system is not moved by this input or not seen in this output (Chapter 6).'))}</p>`

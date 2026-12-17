@@ -243,7 +243,7 @@
     "ja": "なし"
   },
   "Zeros (○)": {
-    "ja": "零点（○）"
+    "ja": "零点(○)"
   },
   "A pole and a zero are at the same place: a part of the system is not moved by this input or not seen in this output (Chapter 6).": {
     "ja": "極と零点が同じ位置にあります。系の一部が、この入力では動かないか、この出力には現れません（第 6 章）。"
@@ -1738,5 +1738,8 @@
   },
   "○: the zeros of the transfer function chosen in the panel Transfer function.": {
     "ja": "○：伝達関数の区画で選んだ伝達関数の零点。"
+  },
+  "Poles (×)": {
+    "ja": "極(×)"
   }
 }

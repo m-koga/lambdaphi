@@ -170,7 +170,10 @@ test('the transfer function from the force to the angle of the pendulum', async 
   await expect(page.locator('#tfInfo .tf')).toContainText('−2s2');
   // its two zeros at 0 listed as the eigenvalues are, and drawn with them (the note of ○); no infinite G(0)
   await expect(page.locator('#pzInfo tr')).toHaveCount(3);
-  await expect(page.locator('#pzInfo')).toContainText('零点（○）');
+  await expect(page.locator('#pzInfo caption')).toHaveText('零点(○)');
+  await expect(page.locator('#eigInfo caption')).toHaveText('極(×)');
+  // the real and imaginary parts only
+  await expect(page.locator('#pzInfo tr').nth(1).locator('td')).toHaveCount(2);
   await expect(page.locator('#pzInfo')).not.toContainText('G(0)');
   await expect(page.locator('#eigNote')).toContainText('○：伝達関数の区画で選んだ伝達関数の零点');
 });
