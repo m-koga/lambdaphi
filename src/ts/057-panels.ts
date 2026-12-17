@@ -24,6 +24,8 @@ interface PanelDef {
   /** the smallest width (px): its drawing, its table or its controls still readable (a panel is never narrower than
    *  its content either, whichever is wider) */
   min: number;
+  /** its place in the menu Plots to show (lower first) */
+  plot?: number;
   /** shown at first */
   first?: true;
   /** at the top of the first layout */
@@ -36,23 +38,23 @@ interface PanelDef {
 export const PANELS = {
   taskPanel: { name: 'Design task', min: 200, exercise: true, titleId: 'taskTitle' },
   quizPanel: { name: 'Self-check exercise', min: 240, exercise: true, titleId: 'quizTitle' },
-  timePanel: { name: 'Time response', min: 220, first: true },
-  motionPanel: { name: 'Animation', min: 180 },
-  blockPanel: { name: 'Block diagram', min: 260, first: true, top: true },
-  phasePanel: { name: 'Phase plane', min: 180 },
+  timePanel: { plot: 4, name: 'Time response', min: 220, first: true },
+  motionPanel: { plot: 7, name: 'Animation', min: 180 },
+  blockPanel: { plot: 1, name: 'Block diagram', min: 260, first: true, top: true },
+  phasePanel: { plot: 6, name: 'Phase plane', min: 180 },
   eigPanel: { name: 'Poles and zeros', analysis: true, min: 160, beside: 'phasePanel', share: 1.4 },
   modePanel: { name: 'Modes', item: 'Modes (eigenmodes)', analysis: true, min: 240 },
-  bodePanel: { name: 'Frequency response (Bode plot)', min: 260 },
+  bodePanel: { plot: 5, name: 'Frequency response (Bode plot)', min: 260 },
   coPanel: { name: 'Controllability and observability', analysis: true, min: 140 },
   fbPanel: { name: 'State feedback', analysis: true, min: 140 },
   obsPanel: { name: 'Observer', analysis: true, min: 140 },
   dtPanel: { name: 'Digital control', analysis: true, min: 160 },
   specPanel: { name: 'Design specifications', analysis: true, min: 200 },
-  locusPanel: { name: 'Pole locus', item: 'Pole locus as a parameter changes', min: 240 },
+  locusPanel: { plot: 8, name: 'Pole locus', item: 'Pole locus as a parameter changes', min: 240 },
   dominantPanel: { name: 'Dominant poles (second-order approximation)', analysis: true, min: 240 },
   sweepPanel: { name: 'Parameter sweep', analysis: true, min: 260 },
-  tfPanel: { name: 'Transfer function', min: 140 },
-  sysPanel: { name: 'State equation', min: 140, first: true },
+  tfPanel: { plot: 3, name: 'Transfer function', min: 140 },
+  sysPanel: { plot: 2, name: 'State equation', min: 140, first: true },
 } satisfies Record<string, PanelDef>;
 export type PanelId = keyof typeof PANELS;
 /** The definition of a panel (also read by the build, scripts/panels.ts) */
@@ -64,8 +66,10 @@ export const PANEL_IDS = Object.keys(PANELS) as PanelId[];
 export const FIRST_PANELS = PANEL_IDS.filter(id => def(id).first);
 /** The panels of the menu Analysis and design, in its order */
 export const ANALYSIS_PANELS = PANEL_IDS.filter(id => def(id).analysis);
-/** The panels of the menu Plots to show, in its order (neither analysis nor an exercise) */
-export const PLOT_PANELS = PANEL_IDS.filter(id => !def(id).analysis && !def(id).exercise);
+/** The panels of the menu Plots to show (neither analysis nor an exercise), in its order (plot) */
+export const PLOT_PANELS = PANEL_IDS.filter(id => !def(id).analysis && !def(id).exercise).sort(
+  (a, b) => (def(a).plot ?? Infinity) - (def(b).plot ?? Infinity),
+);
 /** The name of a panel in its menu */
 export const menuName = (id: PanelId) => def(id).item ?? def(id).name;
 /** The smallest width of a panel (px) */

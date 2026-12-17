@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.29.4',
+    d: '2026-12-17',
+    en: [
+      'The menu Plots to show lists its panels in the order Block diagram, State equation, Transfer function, Time response, Bode plot, Phase plane, Animation, Pole locus (their place in the table PANELS: plot).',
+    ],
+    ja: [
+      'メニュー「表示する図」の並びを、ブロック線図、状態方程式、伝達関数、時間応答、ボード線図、位相面、アニメーション、極の軌跡の順にした（表 PANELS の plot で決める）。',
+    ],
+  },
+  {
     v: '1.29.3',
     d: '2026-12-17',
     en: [

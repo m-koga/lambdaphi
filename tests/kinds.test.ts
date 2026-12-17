@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   ANALYSIS_PANELS,
+  def,
   PLOT_PANELS,
   FIRST_PANELS,
   firstRows,
@@ -133,6 +134,18 @@ test('each panel of the table has its section on the page, a menu, a smallest wi
   // the menus: each panel in one, but the panels of the exercises (shown by the menu Exercises) in neither
   assert.deepEqual([...ANALYSIS_PANELS, ...PLOT_PANELS, 'taskPanel', 'quizPanel'].sort(), [...PANEL_IDS].sort());
   assert.ok(PLOT_PANELS.includes('bodePanel') && PLOT_PANELS.includes('locusPanel'));
+  // the order of the menu Plots to show: every panel of it has its place, each a different one
+  assert.deepEqual(PLOT_PANELS, [
+    'blockPanel',
+    'sysPanel',
+    'tfPanel',
+    'timePanel',
+    'bodePanel',
+    'phasePanel',
+    'motionPanel',
+    'locusPanel',
+  ]);
+  assert.ok(PLOT_PANELS.every(id => def(id).plot !== undefined));
 });
 
 test('each kind of control has traits, and the servo systems are those whose reference does not enter as v', () => {

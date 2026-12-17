@@ -118,7 +118,7 @@ missing: the entries of the other tables (type errors), a translation (`tests/i1
   drawn dotted beside the linear response), end time and operating point. Then its scene in `SCENES`
   (`425-motion.ts`, the panel Animation; the type checker asks for it).
 - **Panel**: an entry of `PANELS` (`057-panels.ts`): its heading, the name of its item when it differs (`item`), its
-  menu (`analysis: true` for Analysis and design, else Plots to show; `exercise: true` for none), its smallest width,
+  menu (`analysis: true` for Analysis and design, else Plots to show; `exercise: true` for none), its place in the menu Plots to show (`plot`), its smallest width,
   whether it is shown at first (`first`) and beside which panel it starts (`beside`). Its contents go in
   `src/index.html` as `<template data-panel="ID">…</template>` (optionally starting with `<!--head-->…<!--/head-->`
   for controls beside the heading); the build makes the panel, its heading and its place (`scripts/panels.ts`).

@@ -5,7 +5,7 @@
 Modern Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.29.3** (2026-12-17)
+**Version 1.29.4** (2026-12-17)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -105,7 +105,7 @@ The header has the name, the choice of the language (日本語, English) and the
 | Button | What it does |
 |---|---|
 | **File** | a menu: **Open file** (opens the settings of a saved file), **Save to file** (saves the settings in a JSON file), **Copy link** (copies a link holding the settings in its address), **Name and task of the scenario** (chapter 9), **Compare & reset** (holds responses to compare; chapter 9), **Reset to defaults** (puts every setting back to its first value), **Export results** (the time response, eigenvalues and poles, frequency response, block diagram and matrices in files; chapter 9) |
-| **Plots to show** | chooses the other panels shown: **Time response**, **Animation**, **Block diagram**, **Phase plane**, **Frequency response (Bode plot)**, **Pole locus as a parameter changes**, **Transfer function**, **State equation** (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones. The panels of the exercises are not in this menu: an exercise chosen in **Exercises** shows its panel |
+| **Plots to show** | chooses the other panels shown: **Block diagram**, **State equation**, **Transfer function**, **Time response**, **Frequency response (Bode plot)**, **Phase plane**, **Animation**, **Pole locus as a parameter changes** (the list stays open while several are chosen). At first only **Time response**, **Block diagram** and **State equation** are shown. A panel the settings do not use appears only when they use it. The panels chosen are kept in links and files, and **Reset to defaults** brings back the first ones. The panels of the exercises are not in this menu: an exercise chosen in **Exercises** shows its panel |
 | **System setup** | chooses the section shown in the settings (plant, controller, reference (input), disturbance, measurement noise, actuator saturation, design specifications) (3.2) |
 | **Analysis and design** | chooses the panels of analysis and design: **Poles and zeros**, **Modes (eigenmodes)**, **Controllability and observability**, **State feedback**, **Observer**, **Digital control**, **Design specifications**, **Dominant poles (second-order approximation)**, **Parameter sweep** (the list stays open while several are chosen). A panel the settings do not use appears only when they use it |
 | **Exercises** | a menu: the self-check exercises (fifteen) and the design tasks (four), under topics numbered in the order of the chapters of the textbook (**1. Models and their solutions** to **9. Design tasks**); choose one, or **None (no exercise)**. In a small window it has fewer columns, and the rest scrolls; a design task sets its plant and conditions (the control is removed) and shows the panel **Design task**; a self-check exercise shows the panel **Self-check exercise** (Chapter 8) |

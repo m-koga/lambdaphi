@@ -148,14 +148,14 @@ test('the menus Plots to show and Analysis and design: the time response, the bl
   await page.click('#plotMenuBtn');
   const items = page.locator('#plotMenuList [role="menuitemcheckbox"]');
   await expect(items).toHaveText([
-    '時間応答',
-    'アニメーション',
     'ブロック線図',
-    '位相面',
-    '周波数応答（ボード線図）',
-    'パラメータを変えたときの極の軌跡',
-    '伝達関数',
     '状態方程式',
+    '伝達関数',
+    '時間応答',
+    '周波数応答（ボード線図）',
+    '位相面',
+    'アニメーション',
+    'パラメータを変えたときの極の軌跡',
   ]);
   await expect(page.locator('#plotMenuList [aria-checked="true"]')).toHaveCount(3);
   // the motion checked: shown, the list still open
