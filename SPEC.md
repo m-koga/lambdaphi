@@ -145,7 +145,7 @@ A scenario is `{ format: 1, name, ...settings }` as JSON: every setting, the pan
 
 ## 7. Languages
 
-Japanese, English, Chinese (Simplified), Korean, Thai, French, German, Spanish, Portuguese and Russian, the ten languages of SigmaOmega (`src/ts/015-languages.ts`; the dictionary `src/i18n.json` keyed by the English text). The language is chosen in the header, kept in the browser and given in links; the user manual is written in Japanese and English (the other languages show the English one). Chinese, Korean and Thai are set in their own Noto fonts. On a phone (480 px or less) the header keeps the name and the menu of the languages. Every text of the page has a translation (`tests/i18n.test.ts`). A language is added by `npm run language -- add` (an entry of `LANGUAGES`) and translated with `npm run language -- missing` / `fill`; until its manual is written it shows the English one.
+Japanese, English, Chinese (Simplified), Korean, Thai, French, German, Spanish, Portuguese and Russian, the ten languages of SigmaOmega (`src/ts/015-languages.ts`; the dictionary `src/i18n.json` keyed by the English text). The language is chosen in the header, kept in the browser and given in links; the user manual is written in each of the ten languages (`docs/manual/manual.<lang>.md`). Chinese, Korean and Thai are set in their own Noto fonts. On a phone (480 px or less) the header keeps the name and the menu of the languages. Every text of the page has a translation (`tests/i18n.test.ts`). A language is added by `npm run language -- add` (an entry of `LANGUAGES`) and translated with `npm run language -- missing` / `fill`; until its manual is written it shows the English one.
 
 ## 8. User manual
 

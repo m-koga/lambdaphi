@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-// The user manual: docs/manual/manual.<lang>.md (Japanese and English, written by hand). This script fills its
+// The user manual: docs/manual/manual.<lang>.md (one for each language of the page, written by hand). This script fills its
 // generated blocks
 //   <!-- BEGIN:name --> … <!-- END:name -->
 // the version (from the changelog), the links to the other languages, and the table of contents (from the headings
@@ -14,15 +14,27 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { slug } from './manual-html.ts';
 
+import { LANGUAGES } from '../src/ts/015-languages.ts';
 import { MANUAL_LANGS, type MLang, ROOT, manualPath } from './manual-paths.ts';
 
 export { MANUAL_DIR, MANUAL_LANGS, manualPath } from './manual-paths.ts';
 
-const NAMES: Record<MLang, string> = { ja: '日本語', en: 'English' };
+const NAMES = (l: MLang): string => LANGUAGES[l].name;
+/** The line of the version, in each language */
 const VERSION: Record<MLang, (v: string, d: string) => string> = {
   ja: (v, d) => `**版 ${v}**（${d}）`,
   en: (v, d) => `**Version ${v}** (${d})`,
+  zh: (v, d) => `**版本 ${v}**（${d}）`,
+  ko: (v, d) => `**버전 ${v}** (${d})`,
+  th: (v, d) => `**รุ่น ${v}** (${d})`,
+  fr: (v, d) => `**Version ${v}** (${d})`,
+  de: (v, d) => `**Version ${v}** (${d})`,
+  es: (v, d) => `**Versión ${v}** (${d})`,
+  pt: (v, d) => `**Versão ${v}** (${d})`,
+  ru: (v, d) => `**Версия ${v}** (${d})`,
 };
+/** The heading of the table of contents in each language (left out of the table itself) */
+const CONTENTS = /^(目次|Contents|目录|목차|สารบัญ|Sommaire|Inhalt|Índice|Содержание)$/;
 
 function latest(): { v: string; d: string } {
   const src = fs.readFileSync(path.join(ROOT, 'src', 'ts', '010-changelog.ts'), 'utf8'),
@@ -35,7 +47,7 @@ function latest(): { v: string; d: string } {
 function toc(md: string): string {
   const body = md.replace(/<!-- BEGIN:(\w+) -->[\s\S]*?<!-- END:\1 -->/g, '');
   return [...body.matchAll(/^(##|###) (.+)$/gm)]
-    .filter(m => !/^(目次|Contents)$/.test(m[2]))
+    .filter(m => !CONTENTS.test(m[2]))
     .map(m => `${m[1] === '###' ? '  ' : ''}- [${m[2]}](#${slug(m[2])})`)
     .join('\n');
 }
@@ -46,7 +58,7 @@ export function filled(l: MLang): string {
     { v, d } = latest(),
     blocks: Record<string, string> = {
       version: VERSION[l](v, d),
-      langs: MANUAL_LANGS.map(k => (k === l ? NAMES[k] : `[${NAMES[k]}](manual.${k}.md)`)).join(' | '),
+      langs: MANUAL_LANGS.map(k => (k === l ? NAMES(k) : `[${NAMES(k)}](manual.${k}.md)`)).join(' | '),
       toc: toc(md),
     };
   return md.replace(/<!-- BEGIN:(\w+) -->\n[\s\S]*?<!-- END:\1 -->/g, (all, name: string) =>

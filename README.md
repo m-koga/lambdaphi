@@ -69,7 +69,7 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 - **Modes no gain moves**: the plot of Poles and zeros frames an eigenvalue that is not controllable (dashed square) or not observable (dashed diamond); pole placement and the observer keep them when they are written among the poles and place the rest (Kalman's decomposition, `091-kalman.ts`), and such a pole cannot be dragged. The panel Observer draws the error of the estimate e = x − x̂ against time and checks the separation of the poles of the whole loop.
 - **Calculation steps (by hand)** (menu Analysis and design): how a result of the other panels is found by hand, step by step, with the numbers of the system of the settings: the characteristic polynomial and eigenvalues, the transfer function C(sI − A)⁻¹B + D through the adjugate (roots that cancel named), the controllability and observability matrices block by block with their ranks, and the gains of pole placement and of a full-order observer by Ackermann's formula with the check of the closed-loop polynomial. For checking a calculation done by hand.
 - **Dominant poles (second-order approximation)**: the overshoot, peak time, settling time and rise time that the formulas of the second-order system predict from the ζ and ωn of the dominant poles of the closed loop, beside those of the response; whether the approximation holds (how far the other poles are); the approximation drawn with the response. The poles to place from ζ and ωn (or from the design specifications), placed by state feedback with one button.
-- **User manual** in Japanese and English ([docs/manual](docs/manual/manual.en.md)), also opened by "Help" in the
+- **User manual** in all ten languages ([docs/manual](docs/manual/manual.en.md)), also opened by "Help" in the
   page.
 - **System setup**: a menu as in SigmaOmega shows one section of the settings at a time (plant, controller, reference (input), disturbance, measurement noise, actuator saturation).
 - **Actuator saturation**: each input the controller computes is limited to ±u_max, in every simulation (no anti-windup).
@@ -83,7 +83,7 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 - **Layout**: as in SigmaOmega, the panels are moved by ⠿ (up to four side by side in a row), the bottom edge of a panel sets the height of its drawing, the border between two panels their widths, and the right edge of the settings their width (the block diagram at the top of the first layout; each panel has a smallest width of its own, and every panel a height set by its bottom edge); ≪ above the settings folds them into a narrow button, and ⇔ widens them to half the window; ⇤ in the title of a panel (or a drag onto the settings) places it under the settings, at their width, and ⇥ returns it; the panel of an exercise chosen is shown at the top of the views; ⧉ opens a panel, a section of the settings or the user manual in a separate window of the browser, kept up to date (↩ brings it back); the layout is kept in the browser, and "Reset the layout" in the menu **View settings** brings back the first one.
 - **Links and files**: in the menu File (as in SigmaOmega), "Copy link" puts the settings in the address
   (`#lang=…&s=…`); "Save to file" and "Open file" use a JSON file; "Reset to defaults".
-- **Languages**: Japanese, English, Chinese (Simplified), Korean, Thai, French, German, Spanish, Portuguese and Russian, the ten languages of SigmaOmega (the user manual in Japanese and English).
+- **Languages**: Japanese, English, Chinese (Simplified), Korean, Thai, French, German, Spanish, Portuguese and Russian, the ten languages of SigmaOmega (the user manual in each of them).
 
 ## Files
 
@@ -94,7 +94,7 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 | `src/ts/400–990` | The page: elements, plots, settings panel (its lists built from the tables of choices), motion scenes, views (of the control, of the digital control, of the analysis), animation, `update()`, dragging the poles, links and files, language, the textbook's channel, start-up |
 | `scripts/build.ts`, `scripts/panels.ts` | Builds `index.html` (`npm run build`), with the manual as HTML and the panels made from `PANELS` and their templates |
 | `scripts/language.ts`, `scripts/ui-texts.ts` | The languages: what each lacks, adding one and its translations (`npm run language`) |
-| `docs/manual/` | The user manual (`manual.ja.md`, `manual.en.md`) and its screenshots `img/` |
+| `docs/manual/` | The user manual (`manual.<lang>.md`, one per language) and its screenshots `img/` |
 | `scripts/manual*.ts` | Fills the generated blocks of the manual (version, table of contents) and takes its screenshots (`npm run manual`, `-- --shots`), and turns it into HTML |
 | `MODULES.md`, `scripts/modules.ts` | The layers of `src/ts` and each file: what it holds, imports and exports, and who uses it (`npm run docs`; the rules are checked by `tests/modules.test.ts`) |
 | `scripts/build-core.ts` | Builds `core/lambdaphi-core.js`, the computing layers for the textbook (`npm run core`) |
@@ -112,7 +112,7 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 
 Most of LambdaPhi is made from tables: a new kind of thing is one entry of its table, and the rest of the page (menus,
 settings, saved scenarios, checks) follows. After any of these: add the translations of its names (`src/i18n.json`;
-`npm run language` lists what is missing), describe it in both manuals (`docs/manual/manual.{ja,en}.md`), update
+`npm run language` lists what is missing), describe it in every manual (`docs/manual/manual.<lang>.md`), update
 `SPEC.md` / `SPEC.ja.md`, and run `npm test` and `npm run test:ui`. The type checker and the tests name what is
 missing: the entries of the other tables (type errors), a translation (`tests/i18n.test.ts`), its name in a manual
 (`tests/manual.test.ts`), an incomplete definition (`tests/kinds.test.ts`, `tests/state.test.ts`).

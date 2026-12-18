@@ -5,13 +5,13 @@
 Modern Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.33.0** (2026-12-18)
+**Version 1.34.0** (2026-12-18)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
 
 <!-- BEGIN:langs -->
-[日本語](manual.ja.md) | English
+[日本語](manual.ja.md) | English | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | [ไทย](manual.th.md) | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md)
 <!-- END:langs -->
 
 > This manual is the one the button **Help** of the simulator opens. The names of the screen are those of the English page. The screenshots are only in the version shown on GitHub.
@@ -103,7 +103,7 @@ The names shown on the screen are written in **bold**. An item of the settings i
 
 ### 3.1 The header and the toolbar
 
-The header has the name, the choice of the language (the ten languages of SigmaOmega: 日本語, English, 中文（简体）, 한국어, ไทย, Français, Deutsch, Español, Português, Русский; this manual is in Japanese and English, and the other languages show the English one) and the version (on a phone, the name and the language only). The buttons of the toolbar:
+The header has the name, the choice of the language (the ten languages of SigmaOmega: 日本語, English, 中文（简体）, 한국어, ไทย, Français, Deutsch, Español, Português, Русский; this manual is written in each of them) and the version (on a phone, the name and the language only). The buttons of the toolbar:
 
 | Button | What it does |
 |---|---|

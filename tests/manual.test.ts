@@ -17,7 +17,7 @@ test('the generated blocks of the manual are up to date (npm run manual)', () =>
 test('the manuals have the same sections and screenshots, and every screenshot exists', () => {
   const heads = (l: string) =>
     [...fs.readFileSync(manualPath(l as 'ja'), 'utf8').matchAll(/^(#{2,3}) (\d+(\.\d+)?)/gm)].map(m => m[2]);
-  assert.deepEqual(heads('ja'), heads('en'));
+  for (const l of MANUAL_LANGS) assert.deepEqual(heads(l), heads('en'), l);
   for (const l of MANUAL_LANGS) {
     const md = fs.readFileSync(manualPath(l), 'utf8'),
       imgs = [...md.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map(m => m[1]);
@@ -45,7 +45,7 @@ test('the HTML of the page: headings with ids, tables, no images, bars in cells'
   assert.match(h, /<li>one more<\/li><li>two<\/li>/);
   assert.equal(slug('6.2 最適制御（LQR）'), '62-最適制御lqr');
   const pages = manualHtml();
-  assert.deepEqual(Object.keys(pages).sort(), ['en', 'ja']);
+  assert.deepEqual(Object.keys(pages).sort(), [...MANUAL_LANGS].sort());
   assert.match(pages.ja, /<h2 id="8-設計課題と自己採点の演習">/);
 });
 

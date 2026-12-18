@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.34.0',
+    d: '2026-12-18',
+    en: [
+      'The user manual (Help) in all ten languages: Chinese (Simplified), Korean, Thai, French, German, Spanish, Portuguese and Russian added to Japanese and English, with the names of the screen of each language and screenshots of the page in that language.',
+    ],
+    ja: [
+      '利用者マニュアル（使い方）を 10 言語すべてで書いた：日本語と英語に、中国語（簡体字）、韓国語、タイ語、フランス語、ドイツ語、スペイン語、ポルトガル語、ロシア語を加えた。画面の名前はそれぞれの言語のもの、スクリーンショットもその言語のページ。',
+    ],
+  },
+  {
     v: '1.33.0',
     d: '2026-12-18',
     en: [

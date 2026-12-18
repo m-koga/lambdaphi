@@ -5,13 +5,13 @@
 現代制御シミュレーター
 
 <!-- BEGIN:version -->
-**版 1.33.0**（2026-12-18）
+**版 1.34.0**（2026-12-18）
 <!-- END:version -->
 
 古賀 雅伸（Masanobu Koga）、九州工業大学（Kyushu Institute of Technology）
 
 <!-- BEGIN:langs -->
-日本語 | [English](manual.en.md)
+日本語 | [English](manual.en.md) | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | [ไทย](manual.th.md) | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md)
 <!-- END:langs -->
 
 > このマニュアルは、シミュレーターのボタン **使い方** で開くものと同じです。画面の名前は日本語表示のときのものです。スクリーンショットは GitHub で見る版にだけ入っています。
@@ -103,7 +103,7 @@ dx/dt = A x + B u、　y = C x + D u
 
 ### 3.1 ヘッダーとツールバー
 
-ヘッダーには名前、言語の選択（SigmaOmega と同じ 10 言語：日本語・English・中文（简体）・한국어・ไทย・Français・Deutsch・Español・Português・Русский。このマニュアルは日本語と英語で、ほかの言語では英語版を表示します）、版番号があります（スマートフォンでは名前と言語だけ）。ツールバーのボタンは次のとおりです。
+ヘッダーには名前、言語の選択（SigmaOmega と同じ 10 言語：日本語・English・中文（简体）・한국어・ไทย・Français・Deutsch・Español・Português・Русский。このマニュアルもそれぞれの言語で書いています）、版番号があります（スマートフォンでは名前と言語だけ）。ツールバーのボタンは次のとおりです。
 
 | ボタン | 働き |
 |---|---|
