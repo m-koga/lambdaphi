@@ -108,6 +108,20 @@
     display: none;
   }
 }
+/* a phone: the header keeps the name and the menu of the languages (as in SigmaOmega), so that a long subtitle
+   (as in Russian or German) does not widen the page */
+@media (max-width: 480px) {
+  header .ver,
+  header .app-sub {
+    display: none;
+  }
+  header h1 {
+    font-size: 15px;
+  }
+  header .lang-sel {
+    max-width: 96px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .toolbar .menu-list {
     animation: none;

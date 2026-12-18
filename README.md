@@ -82,7 +82,8 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 - **Menu bar**: in the order of SigmaOmega, with the icons of the menus whenever they all fit on one line.
 - **Layout**: as in SigmaOmega, the panels are moved by ⠿ (up to four side by side in a row), the bottom edge of a panel sets the height of its drawing, the border between two panels their widths, and the right edge of the settings their width (the block diagram at the top of the first layout; each panel has a smallest width of its own, and every panel a height set by its bottom edge); ≪ above the settings folds them into a narrow button, and ⇔ widens them to half the window; ⇤ in the title of a panel (or a drag onto the settings) places it under the settings, at their width, and ⇥ returns it; the panel of an exercise chosen is shown at the top of the views; ⧉ opens a panel, a section of the settings or the user manual in a separate window of the browser, kept up to date (↩ brings it back); the layout is kept in the browser, and "Reset the layout" in the menu **View settings** brings back the first one.
 - **Links and files**: in the menu File (as in SigmaOmega), "Copy link" puts the settings in the address
-  (`#lang=…&s=…`); "Save to file" and "Open file" use a JSON file; "Reset to defaults". Japanese and English.
+  (`#lang=…&s=…`); "Save to file" and "Open file" use a JSON file; "Reset to defaults".
+- **Languages**: Japanese, English, Chinese (Simplified), Korean, Thai, French, German, Spanish, Portuguese and Russian, the ten languages of SigmaOmega (the user manual in Japanese and English).
 
 ## Files
 

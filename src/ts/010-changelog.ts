@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.33.0',
+    d: '2026-12-18',
+    en: [
+      'Ten languages, as SigmaOmega: Chinese (Simplified), Korean, Thai, French, German, Spanish, Portuguese and Russian added to Japanese and English (the user manual stays in Japanese and English; the other languages show the English one). Chinese, Korean and Thai are set in their own Noto fonts.',
+      'Fix: on a phone (480 px or less) the header no longer widens the page: the version and the subtitle are hidden, and the menu of the languages narrowed.',
+    ],
+    ja: [
+      'SigmaOmega と同じ 10 言語：日本語と英語に、中国語（簡体字）、韓国語、タイ語、フランス語、ドイツ語、スペイン語、ポルトガル語、ロシア語を加えた（利用者マニュアルは日本語と英語のまま。ほかの言語では英語のマニュアルを表示する）。中国語・韓国語・タイ語はそれぞれの Noto フォントで表示する。',
+      '修正：スマートフォン（幅 480 px 以下）でヘッダーがページの幅を広げないようにした。版番号と副題を隠し、言語のメニューを細くした。',
+    ],
+  },
+  {
     v: '1.32.0',
     d: '2026-12-17',
     en: [

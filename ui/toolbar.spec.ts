@@ -131,7 +131,7 @@ test('a resized window draws the views again at their new size', async ({ page }
 });
 
 test.describe('a browser in a language the page does not have', () => {
-  test.use({ locale: 'fr-FR' });
+  test.use({ locale: 'it-IT' });
   test('the page starts in English', async ({ page }) => {
     await open(page);
     await expect(page.locator('#langSel')).toHaveValue('en');

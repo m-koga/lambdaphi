@@ -5,7 +5,7 @@
 Modern Control Simulator
 
 <!-- BEGIN:version -->
-**Version 1.32.0** (2026-12-17)
+**Version 1.33.0** (2026-12-18)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -103,7 +103,7 @@ The names shown on the screen are written in **bold**. An item of the settings i
 
 ### 3.1 The header and the toolbar
 
-The header has the name, the choice of the language (日本語, English) and the version. The buttons of the toolbar:
+The header has the name, the choice of the language (the ten languages of SigmaOmega: 日本語, English, 中文（简体）, 한국어, ไทย, Français, Deutsch, Español, Português, Русский; this manual is in Japanese and English, and the other languages show the English one) and the version (on a phone, the name and the language only). The buttons of the toolbar:
 
 | Button | What it does |
 |---|---|
