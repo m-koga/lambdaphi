@@ -393,6 +393,8 @@ tests (a pushed version tag also starts the release, `.github/workflows/release.
 
 ## Development (source files and build)
 
+To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and the rules for changes.
+
 The page is edited in `src/` and built into the single file `index.html`, which is what is published and distributed.
 Do not edit `index.html` directly.
 
@@ -423,7 +425,9 @@ Do not edit `index.html` directly.
 | `PLAN.md` | The plan of the app (in Japanese): functions by chapter, numerical methods, the order of the versions and the progress |
 | `CLAUDE.md`, `.claude/` | For the maintainer only: the procedure for the AI coding assistant he works with (Claude Code; the skill is in Japanese). Not needed to use or contribute |
 | `tests/`, `ui/` | Unit tests and browser tests (see [Automated tests](#automated-tests)) |
-| `LICENSE` | The Apache License 2.0 |
+| `CONTRIBUTING.md`, `CONTRIBUTING.ja.md` | How to set up, build, test and contribute, and the rules for changes |
+| `.github/` | GitHub Actions (`workflows/test.yml` on every push, `workflows/release.yml` for a version tag) and Dependabot (`dependabot.yml`) |
+| `LICENSE`, `NOTICE` | The Apache License 2.0, and the copyright and attribution notice to be passed on with copies |
 
 ```
 npm run build       # build index.html from src/
@@ -639,10 +643,10 @@ change log, and is shown at the top of the page source.
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE) (`Apache-2.0`). Every source file starts with the lines
+Licensed under the [Apache License, Version 2.0](LICENSE) (`Apache-2.0`); see also [NOTICE](NOTICE). Every source file starts with the lines
 `SPDX-License-Identifier: Apache-2.0` and `Copyright 2026 Masanobu Koga` (in the comment syntax of the file); a new
 file needs them too (`tests/license-headers.test.ts` checks it). You may use, copy, modify and distribute the
-software, also in modified form, if you keep the copyright notice and the license and state the changes you made. The
+software, also in modified form, if you keep the copyright notice and the license, state the changes you made, and pass on the NOTICE file. The
 software is provided "as is", without warranties of any kind: check results that matter against other means.
 
 ## Developed with AI assistance

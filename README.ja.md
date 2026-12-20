@@ -246,6 +246,8 @@ npm run coverage -- --unit  # 単体テストだけ（ブラウザ不要）
 
 ## 開発（ソースファイルとビルド）
 
+貢献するときは、準備と変更の決まりを [CONTRIBUTING.ja.md](CONTRIBUTING.ja.md) で見てください。
+
 ページは `src/` で編集し、1 つのファイル `index.html` にビルドします。公開・配布するのはこのファイルです。`index.html` を直接編集しないでください。
 
 | パス | 内容 |
@@ -275,7 +277,9 @@ npm run coverage -- --unit  # 単体テストだけ（ブラウザ不要）
 | `PLAN.md` | アプリの計画（日本語）：章ごとの機能、数値計算の方法、版の順と進み具合 |
 | `CLAUDE.md`、`.claude/` | メンテナー専用：一緒に作業する AI のコーディングアシスタント（Claude Code）のための手順（スキルは日本語）。使うにも貢献するにも不要 |
 | `tests/`、`ui/` | 単体テストとブラウザでの操作テスト（[自動テスト](#自動テスト)） |
-| `LICENSE` | Apache License 2.0 |
+| `CONTRIBUTING.md`、`CONTRIBUTING.ja.md` | 準備、ビルド、テスト、貢献のしかたと変更の決まり |
+| `.github/` | GitHub Actions（push ごとの `workflows/test.yml`、版のタグでの `workflows/release.yml`）と Dependabot（`dependabot.yml`） |
+| `LICENSE`、`NOTICE` | Apache License 2.0 と、複製に添えて渡す著作権と帰属の表示 |
 
 ```
 npm run build       # src/ から index.html をビルド
@@ -403,7 +407,7 @@ Copyright © 2026 Masanobu Koga。この表示はビルドが `package.json` の
 
 ## ライセンス
 
-[Apache License 2.0](LICENSE)（`Apache-2.0`）で公開しています。どのソースファイルも `SPDX-License-Identifier: Apache-2.0` と `Copyright 2026 Masanobu Koga` の行で始まります（そのファイルのコメントの書き方で）。新しいファイルにも必要です（`tests/license-headers.test.ts` が確かめます）。著作権の表示とライセンスを残し、変更した点を示せば、改変したものも含めて使用・複製・改変・配布できます。ソフトウェアは「現状のまま」提供され、いかなる保証もありません。大事な結果はほかの方法でも確かめてください。
+[Apache License 2.0](LICENSE)（`Apache-2.0`）で公開しています。[NOTICE](NOTICE) も見てください。どのソースファイルも `SPDX-License-Identifier: Apache-2.0` と `Copyright 2026 Masanobu Koga` の行で始まります（そのファイルのコメントの書き方で）。新しいファイルにも必要です（`tests/license-headers.test.ts` が確かめます）。著作権の表示とライセンスを残し、変更した点を示し、NOTICE のファイルを渡せば、改変したものも含めて使用・複製・改変・配布できます。ソフトウェアは「現状のまま」提供され、いかなる保証もありません。大事な結果はほかの方法でも確かめてください。
 
 ## AI の支援を受けた開発
 
