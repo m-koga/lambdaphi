@@ -3,6 +3,8 @@
 // Writes CITATION.cff (Citation File Format 1.2.0: how to cite the software; GitHub shows it as "Cite this
 // repository") from package.json and the newest entry of the change log (its version and date).
 // Usage: npm run docs (with MODULES.md); tests/citation.test.ts checks that the file is up to date.
+//        node scripts/gen-docs.ts --notes [X.Y.Z]   (release notes of a version, default the newest, to stdout;
+//                                                  used by .github/workflows/release.yml)
 import fs from 'node:fs';
 import path from 'node:path';
 import { CHANGELOG } from '../src/ts/010-changelog.ts';
@@ -42,8 +44,41 @@ keywords:
 `;
 }
 
+const REPO = 'https://github.com/m-koga/lambdaphi',
+  SITE = 'https://m-koga.github.io/lambdaphi/';
+
+/** Release notes of version v (both languages, with the files of the release) */
+export function releaseNotes(v?: string): string {
+  const e = v ? CHANGELOG.find(x => x.v === v.replace(/^v/, '')) : CHANGELOG[0];
+  if (!e) throw new Error(`version ${v} is not in the change log`);
+  return [
+    `LambdaPhi — Modern Control Simulator v${e.v} (${e.d})`,
+    '',
+    ...e.en.map(i => `- ${i}`),
+    '',
+    '### 日本語',
+    '',
+    ...e.ja.map(i => `- ${i}`),
+    '',
+    '### Files / ファイル',
+    '',
+    `- \`index.html\`: the whole simulator in one file; open it in a browser (it loads fonts and MathJax from the internet). / シミュレーター全体の 1 ファイル。ブラウザで開いて使う（フォントと MathJax をインターネットから読み込む）。`,
+    `- \`lambdaphi-core.js\`: the computing layers for other pages, such as the Web edition of the textbook (\`LambdaPhiCore\`). / ほかのページ（教科書の Web 版など）で使う計算の層。`,
+    `- \`lambdaphi-site-v${e.v}.zip\`: the web site (the page with its manifest and icons) for your own server. / 自分のサーバーに置くためのサイト一式（ページ、マニフェスト、アイコン）。`,
+    '',
+    `Online: ${SITE} · Change log: the version number at the top right of the page, or ${REPO}/blob/v${e.v}/src/ts/010-changelog.ts`,
+    '',
+  ].join('\n');
+}
+
 // run when called as a script (the test imports citation only)
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve(import.meta.filename) &&
+  process.argv[2] === '--notes'
+) {
+  process.stdout.write(releaseNotes(process.argv[3]));
+} else if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {
   fs.writeFileSync(path.join(root, 'CITATION.cff'), citation());
   console.log('wrote CITATION.cff');
 }

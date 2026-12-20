@@ -103,7 +103,8 @@ browser, for a course of modern control and its textbook "Hands-On Modern Contro
 | `SPEC.md`, `SPEC.ja.md` | The specification: screen, settings, views, exercises, files, computation methods, non-functional requirements, development |
 | `ACCURACY.md`, `ACCURACY.ja.md`, `scripts/accuracy*.ts` | The numerical accuracy against exact solutions (`npm run accuracy` prints the tables; `tests/accuracy.test.ts` checks the bounds) |
 | `PERFORMANCE.md`, `PERFORMANCE.ja.md`, `scripts/performance.ts` | The time efficiency measured in Chrome, at normal speed and 4× slower (`npm run performance`; `tests/performance.test.ts`) |
-| `CITATION.cff`, `scripts/gen-docs.ts` | How to cite LambdaPhi, written by `npm run docs` from the change log (`tests/citation.test.ts`) |
+| `CITATION.cff`, `scripts/gen-docs.ts` | How to cite LambdaPhi, written by `npm run docs` from the change log (`tests/citation.test.ts`); `node scripts/gen-docs.ts --notes` writes the notes of a release |
+| `scripts/pages.ts`, `src/manifest.webmanifest` | The GitHub Pages site (`npm run pages` writes `site/`): the page with a link to the web app manifest, the manifest and its icons (`src/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, made by `npm run icon`; `tests/pages.test.ts`) |
 | `PLAN.md` | The plan of the app (in Japanese): functions by chapter, numerical methods, the order of the versions and the progress |
 | `tests/` | Unit tests (`node --test`; what they share in `tests/helpers.ts`): matrices, parser, response, settings and scenarios, analysis, state feedback, servo systems, observers, LQR, digital control, the run of the settings, four-tank system, design tasks, calculation steps, manual, dictionary, tables of kinds, layers (and the length of files and functions, the parts of the style sheet with its `@media` rules last, the development scripts and their browser `scripts/browser.ts`), saved formats (files, links and the stored layout of earlier versions read as they were meant: `tests/saved-formats.json`), leftovers (style rules and layout items nothing uses), held responses, licenses, build, publishing edits |
 | `ui/` | Browser tests (Playwright): the page, toolbar, settings panel, the layout of the panels, state feedback, servo systems, observers, LQR, digital control, several inputs and outputs, design tasks, manual |
@@ -167,6 +168,13 @@ missing: the entries of the other tables (type errors), a translation (`tests/i1
 
 Node.js 22.18 or later. `npm ci`, then `npm test` (build, type check, unit tests) and `npm run test:ui` (browser
 tests; Chrome or `npx playwright install chromium`). `npm run coverage` measures how much of `src/ts` the tests run.
+
+On every push GitHub Actions runs the same tests (`.github/workflows/test.yml`). A version tag pushed by the developer
+(`git tag vX.Y.Z && git push origin vX.Y.Z`, the newest version of the change log) starts the release
+(`.github/workflows/release.yml`, as SigmaOmega): a GitHub release with `index.html` (the whole simulator in one file),
+`lambdaphi-core.js` (the computing layers for other pages) and `lambdaphi-site-vX.Y.Z.zip` (the site for your own
+server), with the notes from the change log, and, when Settings › Pages › Source is "GitHub Actions", the site on
+GitHub Pages (<https://m-koga.github.io/lambdaphi/>; the page can be installed as an app there).
 
 ## License
 

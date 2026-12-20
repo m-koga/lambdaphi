@@ -4,3 +4,5 @@ playwright-report/
 core/
 coverage/
 *.tmp.mjs
+site/
+dist/

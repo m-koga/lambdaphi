@@ -57,6 +57,7 @@ LambdaPhi（λΦ：固有値 λ と遷移行列 Φ）は、ブラウザで動く
 - 数値精度：[ACCURACY.ja.md](ACCURACY.ja.md)（`npm run accuracy -- --lang=ja`）
 - 時間効率：[PERFORMANCE.ja.md](PERFORMANCE.ja.md)（`npm run performance -- --lang=ja`）
 - 引用：[CITATION.cff](CITATION.cff)（`npm run docs` が更新履歴から作る）
+- リリース：開発者が版のタグ（更新履歴の最新の版、`git tag vX.Y.Z && git push origin vX.Y.Z`）を push すると、`.github/workflows/release.yml` が GitHub のリリースを作る（SigmaOmega と同じ）。ファイルは `index.html`（シミュレーター全体の 1 ファイル）、`lambdaphi-core.js`（ほかのページで使う計算の層）、`lambdaphi-site-vX.Y.Z.zip`（自分のサーバーに置くサイト一式）で、説明は更新履歴から作る。Settings › Pages › Source が「GitHub Actions」なら、サイトを GitHub Pages（<https://m-koga.github.io/lambdaphi/>。アプリとしてインストールできる）にも置く。サイトは `npm run pages` が `site/` に書き出す。
 
 ## ファイル、開発、拡張、ライセンス
 

@@ -83,6 +83,7 @@ git -c push.negotiate=true push origin main
   3. そのファイルを Read し、`edit_version`（slug は上、base_version、edits はファイルの中身をそのまま、shared_live、label `vX.Y.Z`）を呼ぶ。old_text・new_text は空白も含めて一字一句写す。1 か所でも合わなければ何も公開されないので、手順 1 からやり直す。
   4. `/tmp/publish-edits-checks.json` の `totalLines` が `read_artifact` の `total_lines` と一致すること、`checks` の各項目を `read_artifact`（offset・limit）で読んだ内容が `text` と一字一句同じであることを確かめる。違っていたら直す置き換えを当て直す。
   - スクリプトが too large と言ったとき（置き換えが 64 個か、置き換え元・置き換え後が合計 64 KiB を超える）と、`edit_version` も権限で拒否されたときは、回避しない。push までで止め、「GitHub には vX.Y.Z を push 済み。アーティファクトの更新は所有者のアカウントで `index.html` を公開する必要がある」と報告する。別の新しいアーティファクトを勝手に作らない。
+- GitHub のリリース：タグは開発者が手で作る（タグの push が拒否されても回避しない）。開発者が `vX.Y.Z` のタグを push すると、`.github/workflows/release.yml` がリリース（`index.html`・`lambdaphi-core.js`・サイトの zip、説明は `node scripts/gen-docs.ts --notes` で更新履歴から）を作り、Pages の公開元が GitHub Actions なら GitHub Pages にも置く（SigmaOmega と同じ）。タグの版が更新履歴の最新でないと失敗する。リリースの後は `gh run list -w Release -L 1` で結果を確かめ、失敗していれば原因を報告する。
 - `PLAN.md` の「進み具合」の表を更新する。
 - 教科書側：版を上げたら `lambdaphi-textbook` で `node tools/numbers.mjs` を動かし、値の変化を確かめる。
 
