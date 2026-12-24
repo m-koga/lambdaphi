@@ -6,11 +6,12 @@
    real and imaginary parts: a block [σ ω; −ω σ]), the controllable or the observable canonical form (one input and
    one output), or it is written. The matrices and the states change; the eigenvalues, the transfer function, the
    ranks of controllability and observability and the output do not (tests/coordinates.test.ts). */
-import { inv, type Mat, mul, rows } from './030-matrix.ts';
+import { type Complex, eig, inv, type Mat, mul, rows } from './030-matrix.ts';
 import { InputError, parseMatrix } from './040-parser.ts';
 import { realize } from './055-poly.ts';
 import type { System } from './060-state.ts';
 import { ctrbMatrix, obsvMatrix, rank, transferFunction } from './090-analysis.ts';
+import { coRanks } from './094-system-facts.ts';
 import { modesOf } from './116-modes.ts';
 
 // T: the changes of coordinates of the panel Change of coordinates
@@ -85,3 +86,13 @@ export const systemIn = (sys: System, m: { A: Mat; B: Mat; C: Mat; D: Mat }): Sy
   ...m,
   states: sys.states.map((_, i) => `z${i + 1}`),
 });
+
+/** What stays the same in the new coordinates, shown side by side: the eigenvalues of A and of T⁻¹AT, and the ranks
+ *  of the controllability and observability matrices of the system and of the system in z */
+export const coordFacts = (sys: System, z: System): { eigs: [Complex[], Complex[]]; ranks: [string, string] } => {
+  const ranks = (s: System) => {
+    const r = coRanks(s);
+    return `${r.c}, ${r.o}`;
+  };
+  return { eigs: [eig(sys.A), eig(z.A)], ranks: [ranks(sys), ranks(z)] };
+};

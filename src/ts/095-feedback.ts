@@ -27,7 +27,7 @@ import {
 } from './030-matrix.ts';
 import { asError, evalExpr, InputError, parseMatrix } from './040-parser.ts';
 import { fmt } from './045-format.ts';
-import { fromRoots } from './055-poly.ts';
+import { charPoly, cleanPoly, fromRoots, type Poly } from './055-poly.ts';
 import { traitsOf } from './059-kinds.ts';
 import type { Settings, System } from './060-state.ts';
 import { type Input, type Response, simulate, simulateNonlinear } from './070-response.ts';
@@ -396,3 +396,8 @@ export function placeMany(A: Mat, B: Mat, poles: Complex[], none: () => InputErr
   if (!best) throw none();
   return best;
 }
+
+/** The characteristic polynomial of the loop, as shown: det(sI − A + BK), or with integrators that of the augmented
+ *  system (from the poles of the loop) */
+export const loopPoly = (sys: Pick<System, 'A' | 'B'>, K: Mat, closedEigs: Complex[], servo: boolean): Poly =>
+  cleanPoly(servo ? fromRoots(closedEigs) : charPoly(sub(sys.A, mul(sys.B, K))));

@@ -279,6 +279,7 @@ They check the following (`tests/` folder).
 | `analysis.test.ts` | Polynomials, realizations, transfer functions, step measures, ranks, controllability and observability, against known results |
 | `state.test.ts` | The settings, the example models, the system of the settings, scenarios and links |
 | `settings.test.ts` | The changes of the settings (`110-settings-changes.ts`): each kind of setting read and written through its table, the values refused, and what a change fills in (poles, gains, weights, the poles moved between s and z) |
+| `system-facts.test.ts` | The facts the panels show, computed below the page: the transfer function matrix with its common factors cancelled, its DC gains and relative gains; the ranks, modes and canonical forms of controllability and observability; the unobservable eigenvalues; the loop polynomial; the eigenvalues and ranks kept by a change of coordinates; the eigen directions of the phase plane; Lyapunov's equation with Q = I by default |
 | `settings-read.test.ts` | The one table of the settings (`SETTING_FIELDS`): every setting has its entry (or is read by `applySettings` itself), every entry is a setting, each default is a value its field takes, and a value outside its limits is refused |
 | `run.test.ts` | The run of the settings (what the page draws): the path chosen for each kind of controller, an impulse on the reference through every path, the comparison with the model before linearization, and the errors of the texts |
 | `feedback.test.ts` | State feedback and pole placement: the poles as text, Ackermann's formula against hand results, the closed loop and its response, and the errors |
@@ -311,7 +312,7 @@ They check the following (`tests/` folder).
 | `language.test.ts` | Adding a language (`scripts/language.ts`): its entry written into `LANGUAGES`, the texts it lacks listed |
 | `manual.test.ts` | The user manual: its generated blocks are up to date, every screenshot it shows exists, its links to sections reach a heading, and the page has its HTML in each language |
 | `leftovers.test.ts` | Leftovers of removed features: style rules and stored layout items that nothing uses any more |
-| `modules.test.ts` | The layers of the script: each file imports only files with a lower number, and the computing layers (below 400) never touch the page; each file holds one topic, said in its title, and is not too long; no function is too long; at most 14 imports and 16 exports a file; the settings changed only through `110` and `112`; the hooks; `MODULES.md` up to date; `$(id)` is given only the ids of the HTML, typed by `src/ts/element-ids.d.ts`, which is up to date |
+| `modules.test.ts` | The layers of the script: each file imports only files with a lower number, and the computing layers (below 400) never touch the page; each file holds one topic, said in its title, and is not too long; no function is too long; at most 14 imports and 16 exports a file; the settings changed only through `110` and `112`; the page imports no value from `030-matrix`, `055-poly` or `090-analysis`; the hooks; `MODULES.md` up to date; `$(id)` is given only the ids of the HTML, typed by `src/ts/element-ids.d.ts`, which is up to date |
 | `accuracy.test.ts` | Numerical accuracy (ACCURACY.md): the results stay within the bounds stated there, against exact solutions or independent references |
 | `performance.test.ts` | Time efficiency (PERFORMANCE.md): the computation of every case stays far below the time of a frame of the slowest devices measured there |
 | `build.test.ts` | The page and the core: the version, the dictionary, and the computing layers as `LambdaPhiCore` |
@@ -496,6 +497,10 @@ shows the imports between the layers as a graph and what each file holds):
 - **The computing layers do not touch the page.** They take the settings and return results, so the unit tests and
   the textbook (`LambdaPhiCore`) use them directly. `update()` (`440-update.ts`) runs the settings once and draws the
   panels shown with the results.
+- **A panel shows; the computing layer computes.** What a panel shows is worked out below 400 (the facts of a system
+  in `094-system-facts.ts`, of a design in its own file: `095`, `098`, `099`, `116`, `128`, `129`), and the page imports
+  no value from the matrices, polynomials or analysis (`030`, `055`, `090`; types are fine; `tests/modules.test.ts`).
+  A new number on a panel is a function of the computing layer with a unit test, called by the view.
 - **A panel is a file.** Each panel registers its view with `addView(panel, { draw(r, run, st), init(ctx) })`
   (`411-panel-views.ts`); it gets the results, the run and the settings as arguments rather than importing `S`, and
   sets up its controls in `init`, whose context gives the settings, `change` and `apply`. `drawViews` and

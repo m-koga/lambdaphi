@@ -5,12 +5,10 @@
    observer, the unit circle), the matrices of the discrete-time model, the poles with their largest |z|, and the
    program of the controller with its button to copy it. */
 import { T } from './020-i18n.ts';
-import { type Complex, eig } from './030-matrix.ts';
+import type { Complex } from './030-matrix.ts';
 import { fmt } from './045-format.ts';
-import { type Poly } from './055-poly.ts';
 import { type Settings, type System } from './060-state.ts';
-import { transferFunction } from './090-analysis.ts';
-import { type Digital, radius } from './099-digital.ts';
+import { type Digital, pulseTransfer, radius, sampledEigs } from './099-digital.ts';
 import { controllerCode } from './101-controller-code.ts';
 import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
@@ -22,7 +20,7 @@ import { complexList, factRow, matHtml, OBS_COLOR, OPEN_COLOR, fracHtml } from '
  *  observer, the unit circle), A_d and B_d, the pulse transfer function, the gains, the poles with their largest |z|
  *  (also with a plant of its own), and the update equations of the controller as a program */
 function drawDigital(sys: System, dig: Digital, loop: Complex[] | null, withPlant: Complex[] | null, st: Settings) {
-  const open = eig(dig.sysd.A),
+  const open = sampledEigs(dig),
     control = !!dig.K,
     marks = [
       ...open.map(e => ({ x: e.re, y: e.im, color: loop ? OPEN_COLOR : COLORS[1] })),
@@ -41,17 +39,11 @@ function drawDigital(sys: System, dig: Digital, loop: Complex[] | null, withPlan
         'Grey ×: the eigenvalues of A_d (e^(λT) of those of A). Red ×: the poles of the digital control system. Blue ×: the poles of the observer. Stable when every pole is inside the unit circle.',
       )
     : T('Red ×: the eigenvalues of A_d (e^(λT) of those of A). Stable when every one is inside the unit circle.');
-  const i = Math.min(st.io.out, sys.p - 1),
-    j = Math.min(st.io.in, sys.m - 1),
-    g = transferFunction(dig.sysd, i, j),
+  const { i, j, num, den } = pulseTransfer(dig, st),
     name =
       sys.m * sys.p > 1
         ? { html: `G<sub>${i + 1}${j + 1}</sub>(z)`, tex: `G_{${i + 1}${j + 1}}(z)` }
         : { html: 'G(z)', tex: 'G(z)' },
-    clean = (p: Poly) => {
-      const big = Math.max(...p.map(Math.abs));
-      return p.map(c => (Math.abs(c) < 1e-10 * big ? 0 : c));
-    },
     radiusRow = (zs: Complex[]) => {
       const rho = radius(zs);
       return `${fmt(rho)} <b class="${rho < 1 ? 'ok' : 'ng'}">${rho < 1 ? '✓' : '✗'}</b>`;
@@ -59,7 +51,7 @@ function drawDigital(sys: System, dig: Digital, loop: Complex[] | null, withPlan
     rowsHtml =
       factRow(T('Sampling period T (s)'), fmt(dig.T)) +
       factRow(T('Eigenvalues of A_d'), complexList(open)) +
-      factRow(T('Pulse transfer function'), fracHtml(clean(g.num), clean(g.den), 'z', name)) +
+      factRow(T('Pulse transfer function'), fracHtml(num, den, 'z', name)) +
       (control
         ? factRow(
             T('Design'),

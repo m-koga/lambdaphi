@@ -14,8 +14,8 @@ import { addView } from './411-panel-views.ts';
 import { fmt } from './045-format.ts';
 import { stabilityOf } from './070-response.ts';
 import { specLimits } from './109-specs.ts';
-import { type Complex, transpose } from './030-matrix.ts';
-import { among, fixedEigs } from './091-kalman.ts';
+import type { Complex } from './030-matrix.ts';
+import { among, fixedEigs, unobservableEigs } from './091-kalman.ts';
 import { chosenTf, clearPanel, OBS_COLOR, OPEN_COLOR, tfMatrixHtml } from './413-view-html.ts';
 
 /** Draws the eigenvalues in the complex plane and lists them with the stability they mean; with a state feedback,
@@ -34,7 +34,7 @@ function drawEigs(
   const eigs = loop ?? closed ?? open,
     // the eigenvalues no K moves (not controllable) and no L moves (not observable), framed where they are
     noK = fixedEigs(sys.A, sys.B),
-    noL = fixedEigs(transpose(sys.A), transpose(sys.C)),
+    noL = unobservableEigs(sys.A, sys.C),
     mark = (e: Complex, color: string, k: boolean, l: boolean) => ({
       x: e.re,
       y: e.im,

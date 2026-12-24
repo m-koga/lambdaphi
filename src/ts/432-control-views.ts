@@ -5,12 +5,12 @@
    the measures of the response against the specifications), or the error of its text. The observer has its own
    panel (439-observer-view.ts). */
 import { T } from './020-i18n.ts';
-import { type Complex, type Mat, mul, sub } from './030-matrix.ts';
+import type { Complex, Mat } from './030-matrix.ts';
 import type { InputError } from './040-parser.ts';
 import { fmt, fmtValue } from './045-format.ts';
-import { charPoly, fromRoots } from './055-poly.ts';
 import { traitsOf } from './059-kinds.ts';
 import { type Settings, type System } from './060-state.ts';
+import { loopPoly } from './095-feedback.ts';
 import type { Servo, ServoMeasures } from './097-servo.ts';
 import type { LqrInfo, Result } from './102-results.ts';
 import { $, esc } from './400-dom.ts';
@@ -30,9 +30,7 @@ function drawFeedback(
   sampled = false,
 ) {
   // with the integrator the poles are those of the augmented system, and so is the polynomial
-  const p = servo ? fromRoots(closedEigs) : charPoly(sub(sys.A, mul(sys.B, K))),
-    big = Math.max(...p.map(Math.abs)),
-    clean = p.map(c => (Math.abs(c) < 1e-10 * big ? 0 : c)),
+  const clean = loopPoly(sys, K, closedEigs, servo),
     rowsU = sys.inputs
       .map(
         (u, i) =>

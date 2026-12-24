@@ -9,7 +9,8 @@ import { type Settings, type System } from './060-state.ts';
 import { T } from './020-i18n.ts';
 import { addView } from './411-panel-views.ts';
 import type { Response } from './070-response.ts';
-import { type Complex, eigenvector } from './030-matrix.ts';
+import type { Complex } from './030-matrix.ts';
+import { realDirections } from './116-modes.ts';
 import { clearPanel } from './413-view-html.ts';
 
 /** Draws the trajectory of two states in the phase plane; for a system of two states, also the vector field of the
@@ -21,14 +22,7 @@ function drawPhase(sys: System, eigs: Complex[], r: Response, st: Settings, nl: 
     two = sys.n === 2 && i !== j && !plain,
     curves: Curve[] = [{ x: r.x.map(v => v[i]), y: r.x.map(v => v[j]), color: COLORS[0] }];
   if (nl) curves.push({ x: nl.x.map(v => v[i]), y: nl.x.map(v => v[j]), color: COLORS[0], dot: true });
-  const lines = two
-    ? eigs
-        .filter((e, k) => Math.abs(e.im) < 1e-12 && eigs.findIndex(f => Math.abs(f.re - e.re) < 1e-9) === k)
-        .map(e => {
-          const v = eigenvector(sys.A, e.re);
-          return { dx: v[i], dy: v[j], color: COLORS[1] };
-        })
-    : [];
+  const lines = two ? realDirections(sys.A, eigs).map(v => ({ dx: v[i], dy: v[j], color: COLORS[1] })) : [];
   drawPlot($('phasePlot'), {
     curves,
     marks: [{ x: r.x[0][i], y: r.x[0][j], color: COLORS[0] }],

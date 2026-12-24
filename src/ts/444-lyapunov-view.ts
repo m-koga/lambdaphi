@@ -6,7 +6,6 @@
    eigenvalues and what they say; V(x(t)) along the free motion from x(0); and for two states the level curves of V
    with the motion crossing them inwards. Q is kept while the page is open. */
 import { T } from './020-i18n.ts';
-import { eye } from './030-matrix.ts';
 import type { InputError } from './040-parser.ts';
 import { fmt } from './045-format.ts';
 import type { Settings } from './060-state.ts';
@@ -36,7 +35,7 @@ function drawLyapunov(r: Result | null, st: Settings) {
     n = ms.F.length;
   let res: ReturnType<typeof lyapunovOf>;
   try {
-    res = lyapunovOf(ms.F, written.trim() ? parseWeight(written, n, 'Q', true) : eye(n));
+    res = lyapunovOf(ms.F, written.trim() ? parseWeight(written, n, 'Q', true) : undefined);
   } catch (e) {
     info.innerHTML = errorHtml(e as InputError);
     return;

@@ -9,12 +9,12 @@ import type { InputError } from './040-parser.ts';
 import { $, byId, esc } from './400-dom.ts';
 import type { Settings, System } from './060-state.ts';
 import { T } from './020-i18n.ts';
-import { type TransferFunction, transferFunction } from './090-analysis.ts';
+import { chosenTransfer, tfMatrixFacts } from './094-system-facts.ts';
 import { fmtComplex } from './045-format.ts';
-import { fromRoots, type Poly } from './055-poly.ts';
+import type { Poly } from './055-poly.ts';
 import { htmlMatrix, htmlPoly, texFrac, texMatrix, texPoly } from './046-tex.ts';
 import { texSpan } from './407-tex.ts';
-import { type Complex, inv, type Mat } from './030-matrix.ts';
+import type { Complex, Mat } from './030-matrix.ts';
 
 /** The colour of the eigenvalues of A when the closed loop is shown too, and of the poles of the observer */
 export const OPEN_COLOR = '#9a9ea6';
@@ -51,61 +51,26 @@ export function clearPanel(canvas: 'timePlot' | 'eigPlot' | 'phasePlot', ...text
 }
 /** The transfer function chosen in the settings (the output and input of the panel Transfer function) and its name */
 export function chosenTf(sys: System, st: Settings) {
-  const i = Math.min(st.io.out, sys.p - 1),
-    j = Math.min(st.io.in, sys.m - 1);
+  const c = chosenTransfer(sys, st);
   return {
-    i,
-    j,
-    g: transferFunction(sys, i, j),
+    ...c,
     name:
       sys.m * sys.p > 1
-        ? { html: `G<sub>${i + 1}${j + 1}</sub>(s)`, tex: `G_{${i + 1}${j + 1}}(s)` }
+        ? { html: `G<sub>${c.i + 1}${c.j + 1}</sub>(s)`, tex: `G_{${c.i + 1}${c.j + 1}}(s)` }
         : { html: 'G(s)', tex: 'G(s)' },
   };
 }
 /** The transfer function matrix of a system of several inputs or outputs (table: each G_ij(s) with its common factors
  *  left), and (gains, when they are finite) its DC gains G(0) and, for as many inputs as outputs, the relative gain
- *  array Λ = G(0) ∘ (G(0)⁻¹)ᵀ */
+ *  array Λ = G(0) ∘ (G(0)⁻¹)ᵀ (tfMatrixFacts of 094-system-facts.ts) */
 export function tfMatrixHtml(sys: System): { table: string; gains: string } {
-  const gs = sys.outputs.map((_, i) => sys.inputs.map((_, j) => transferFunction(sys, i, j))),
-    clean = (p: Poly) => {
-      const big = Math.max(...p.map(Math.abs));
-      return p.map(c => (Math.abs(c) < 1e-10 * big ? 0 : c));
-    },
-    // each element with the poles and zeros it shares cancelled (a common factor of the realization)
-    near = (a: Complex, b: Complex) => Math.hypot(a.re - b.re, a.im - b.im) < 1e-6 * (1 + Math.hypot(b.re, b.im)),
-    frac = (g: TransferFunction) => {
-      const k = g.num.findIndex(c => Math.abs(c) > 1e-12 * Math.max(1, ...g.num.map(Math.abs)));
-      if (k < 0) return '0';
-      const zs = [...g.zeros],
-        ps = g.poles.filter(p => {
-          const i = zs.findIndex(z => near(z, p));
-          if (i < 0) return true;
-          zs.splice(i, 1);
-          return false;
-        }),
-        lead = g.num[k] / g.den[0],
-        num = fromRoots(zs).map(c => c * lead),
-        den = fromRoots(ps);
-      return fracHtml(clean(num), clean(den));
-    },
-    G0 = gs.map(r => r.map(g => g.dcGain)),
+  const { G, G0, rga: L } = tfMatrixFacts(sys),
     head = `<tr><th></th>${sys.inputs.map(u => `<th>${esc(u)}</th>`).join('')}</tr>`,
-    table = `<table class="facts tfm">${head}${gs
-      .map((r, i) => `<tr><th>${esc(sys.outputs[i])}</th>${r.map(g => `<td>${frac(g)}</td>`).join('')}</tr>`)
-      .join('')}</table>`;
-  let rga = '';
-  if (sys.m === sys.p && G0.flat().every(Number.isFinite))
-    try {
-      const Gi = inv(G0);
-      if (Gi.flat().every(Number.isFinite))
-        rga = matHtml(
-          'Λ',
-          G0.map((r, i) => r.map((x, j) => x * Gi[j][i])),
-        );
-    } catch {
-      rga = '';
-    }
+    table = `<table class="facts tfm">${head}${G.map(
+      (r, i) =>
+        `<tr><th>${esc(sys.outputs[i])}</th>${r.map(g => `<td>${g ? fracHtml(g.num, g.den) : '0'}</td>`).join('')}</tr>`,
+    ).join('')}</table>`,
+    rga = L ? matHtml('Λ', L) : '';
   return {
     table: `<h3 class="sub">${esc(T('Transfer function matrix G(s)'))}</h3>${table}`,
     // (none when a gain is infinite: an integrator, as the cart of the pendulum)

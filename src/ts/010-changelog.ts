@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.34.3',
+    d: '2026-12-24',
+    en: [
+      'Development: the panels show what the computing layer works out. What they computed with matrices and polynomials themselves is now below the page, where the unit tests and the textbook reach it: the transfer function matrix with its relative gains, the ranks and canonical forms of controllability and observability (094-system-facts.ts), the observer’s poles and controller, the loop polynomial, the pulse transfer function, the coordinates, the unobservable eigenvalues and the eigen directions of the phase plane (tests/system-facts.test.ts).',
+      'Development: no file of the page imports a value from the matrices, the polynomials or the analysis (030, 055, 090; types only), checked by tests/modules.test.ts.',
+    ],
+    ja: [
+      '開発：区画は計算の層が求めたものを表示するようにした。区画が行列や多項式で自分で計算していたものを、単体テストと教科書が使えるページの下の層に移した：伝達関数行列と相対ゲイン、可制御性・可観測性の階数と正準形（094-system-facts.ts）、オブザーバの極と制御器、ループの特性多項式、パルス伝達関数、座標変換、不可観測な固有値、相平面の固有ベクトルの方向（tests/system-facts.test.ts）。',
+      '開発：ページのファイルは行列・多項式・解析（030、055、090）から値を import しない（型だけ）。tests/modules.test.ts が確かめる。',
+    ],
+  },
+  {
     v: '1.34.2',
     d: '2026-12-24',
     en: [

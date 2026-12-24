@@ -68,6 +68,8 @@ export const fixedEigs = (A: Mat, B: Mat): Complex[] => {
   return A22.length ? eig(A22) : [];
 };
 /** Whether z is one of the eigenvalues zs (to the accuracy of the numbers shown) */
+/** The eigenvalues that are not observable from y = Cx (fixed whatever the observer gain L is): those of the dual */
+export const unobservableEigs = (A: Mat, C: Mat): Complex[] => fixedEigs(transpose(A), transpose(C));
 export const among = (z: Complex, zs: Complex[]): boolean =>
   zs.some(f => Math.hypot(f.re - z.re, f.im - z.im) <= 1e-3 * (1 + Math.hypot(f.re, f.im)));
 /** The poles written without the eigenvalues that cannot move (each once), or null when one of those is missing */

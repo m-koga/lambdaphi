@@ -18,10 +18,12 @@
      input held just before the sample. */
 import { type Complex, eig, expm, eye, type Mat, mul, mulVec, rows, solve, sub, zeros } from './030-matrix.ts';
 import { asError, InputError, parseMatrix } from './040-parser.ts';
+import { cleanPoly } from './055-poly.ts';
 import { generatorOf, noiseSequence, signalAt } from './058-signals.ts';
 import { type Control, type Design, traitsOf } from './059-kinds.ts';
 import type { Settings, System } from './060-state.ts';
 import { type Input, STEPS, SUBSTEPS } from './070-response.ts';
+import { chosenTransfer } from './094-system-facts.ts';
 import { type Lqr, dlqrOf, parseWeight } from './093-lqr.ts';
 import { type GainErrors, parsePoles, placePoles } from './095-feedback.ts';
 import { placeDual } from './096-observer.ts';
@@ -56,6 +58,13 @@ export const sOfZ = (z: Complex, T: number): Complex | null => {
 };
 /** The largest |z| of a list (the system is stable when it is below 1) */
 export const radius = (zs: Complex[]): number => Math.max(0, ...zs.map(z => Math.hypot(z.re, z.im)));
+/** The eigenvalues of the sampled A_d (e^(λT) of those of A) */
+export const sampledEigs = (dig: Pick<Digital, 'sysd'>): Complex[] => eig(dig.sysd.A);
+/** The pulse transfer function chosen in the settings (output i, input j), its coefficients as shown */
+export function pulseTransfer(dig: Pick<Digital, 'sysd'>, st: Settings) {
+  const { i, j, g } = chosenTransfer(dig.sysd, st);
+  return { i, j, num: cleanPoly(g.num), den: cleanPoly(g.den) };
+}
 
 /** The digital controller of the settings */
 export interface Digital {

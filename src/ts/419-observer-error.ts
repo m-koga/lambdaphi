@@ -5,11 +5,11 @@
    what it follows (ė = (A − LC)e for a full-order observer, whatever the control and the input are), and whether the
    poles of the whole loop are those of the control and those of the observer (the separation principle). */
 import { T } from './020-i18n.ts';
-import { type Complex, eig } from './030-matrix.ts';
+import type { Complex } from './030-matrix.ts';
 import type { Settings, System } from './060-state.ts';
 import type { Response } from './070-response.ts';
 import { withoutFixed } from './091-kalman.ts';
-import type { Observer } from './096-observer.ts';
+import { type Observer, observerPoles } from './096-observer.ts';
 import type { ObserverResponse } from './098-observer-loop.ts';
 import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
@@ -40,7 +40,7 @@ export function drawError(sys: System, o: Observer | null, response: Response, s
   $('obsErrLegend').innerHTML = curves
     .map(c => `<span><i style="border-color:${c.color}"></i>${esc(c.name)}</span>`)
     .join('');
-  const list = { list: complexList(eig(o.Ao)).replace(/<[^>]*>/g, '') },
+  const list = { list: complexList(observerPoles(o)).replace(/<[^>]*>/g, '') },
     why =
       o.kind === 'full'
         ? T(

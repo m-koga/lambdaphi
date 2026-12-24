@@ -8,11 +8,13 @@
      settings give the same response): z(t + h) = e^{Fh} z(t) + Γ ν_k. The model before linearization is
      integrated by the Runge–Kutta method, with the same observer. */
 import { expm, type Mat, mul, mulVec, scale, zeros } from './030-matrix.ts';
+import { cleanPoly, fromRoots, type Poly } from './055-poly.ts';
 import { generatorOf, noiseSequence } from './058-signals.ts';
 import { traitsOf } from './059-kinds.ts';
 import type { System } from './060-state.ts';
+import { transferFunction } from './090-analysis.ts';
 import { type Input, STEPS, SUBSTEPS } from './070-response.ts';
-import { type Observer } from './096-observer.ts';
+import { type Observer, observerPoles } from './096-observer.ts';
 import { type Disturbance, linearDeriv, saturate, type Servo, type ServoResponse } from './097-servo.ts';
 
 /** The response with an observer: also the estimate and the measured output at each time */
@@ -378,4 +380,22 @@ export function simulateObserver(
   return out;
 }
 
-/** The poles of the observer: eig(Ao) */
+/** What the panel of the observer shows: its poles and characteristic polynomial, the error |x − x̂| of each state at
+ *  the end (one below the accuracy of the response, relative to the size of the state, as 0), and with a control the
+ *  controller from each measured output to the input as a transfer function */
+export function observerFacts(sys: System, o: Observer, s: Servo | null, r: ObserverResponse) {
+  const poles = observerPoles(o),
+    err = sys.states.map((_, i) => {
+      const e = Math.abs(r.x.at(-1)![i] - r.xhat.at(-1)![i]),
+        size = Math.max(1, ...r.x.map(x => Math.abs(x[i])));
+      return e < 1e-6 * size ? 0 : e;
+    }),
+    c = s && s.K ? controllerSystem(sys, s, o) : null,
+    controllers: { y: string; num: Poly; den: Poly }[] = c
+      ? sys.outputs.map((y, j) => {
+          const tf = transferFunction(c, 0, j);
+          return { y, num: tf.num, den: tf.den };
+        })
+      : [];
+  return { poles, poly: cleanPoly(fromRoots(poles)), err, controllers };
+}

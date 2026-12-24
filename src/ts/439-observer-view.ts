@@ -7,15 +7,13 @@
    which follows ė = (A − LC)e whatever the control is, and the separation of the poles of the whole loop into those of
    the control and those of the observer; or the error of its text. */
 import { T } from './020-i18n.ts';
-import { type Complex, eig } from './030-matrix.ts';
+import type { Complex } from './030-matrix.ts';
 import type { InputError } from './040-parser.ts';
 import { fmt } from './045-format.ts';
-import { fromRoots } from './055-poly.ts';
 import type { System } from './060-state.ts';
-import { transferFunction } from './090-analysis.ts';
 import { type Observer } from './096-observer.ts';
 import type { Servo } from './097-servo.ts';
-import { controllerSystem, type ObserverResponse } from './098-observer-loop.ts';
+import { observerFacts, type ObserverResponse } from './098-observer-loop.ts';
 import { $, esc } from './400-dom.ts';
 import { addView } from './411-panel-views.ts';
 import { fracHtml, complexList, errorHtml, matHtml, polyHtml } from './413-view-html.ts';
@@ -34,30 +32,14 @@ function drawObserver(
   poles: { loop: Complex[] | null; closed: Complex[] | null },
   response: ObserverResponse,
 ) {
-  const loop = poles.loop;
-  const r = response,
-    obsPoles = eig(o.Ao),
-    p = fromRoots(eig(o.Ao)),
-    big = Math.max(...p.map(Math.abs)),
-    clean = p.map(c => (Math.abs(c) < 1e-10 * big ? 0 : c)),
-    // an error below the accuracy of the response (relative to the size of the state) is shown as 0
-    err = sys.states.map((_, i) => {
-      const e = Math.abs(r.x.at(-1)![i] - r.xhat.at(-1)![i]),
-        size = Math.max(1, ...r.x.map(x => Math.abs(x[i])));
-      return e < 1e-6 * size ? 0 : e;
-    }),
-    rowsTf =
-      s && s.K
-        ? (() => {
-            const c = controllerSystem(sys, s, o);
-            return sys.outputs
-              .map((y, j) => {
-                const tf = transferFunction(c, 0, j);
-                return `<tr><th>${esc(T('Controller from {y} to {u}', { y, u: sys.inputs[0] }))}</th><td colspan="2">${fracHtml(tf.num, tf.den)}</td></tr>`;
-              })
-              .join('');
-          })()
-        : '';
+  const loop = poles.loop,
+    { poles: obsPoles, poly: clean, err, controllers } = observerFacts(sys, o, s, response),
+    rowsTf = controllers
+      .map(
+        ({ y, num, den }) =>
+          `<tr><th>${esc(T('Controller from {y} to {u}', { y, u: sys.inputs[0] }))}</th><td colspan="2">${fracHtml(num, den)}</td></tr>`,
+      )
+      .join('');
   $('obsInfo').innerHTML =
     `<div class="mats">${matHtml('L', o.L)}</div>` +
     `<table class="facts">` +
@@ -65,7 +47,7 @@ function drawObserver(
     (o.g.length > 1
       ? `<tr><th>${esc(T('Weights of the outputs'))}</th><td colspan="2">[${o.g.map(v => fmt(v)).join(', ')}]</td></tr>`
       : '') +
-    `<tr><th>${esc(T('Poles of the observer'))}</th><td colspan="2">${complexList(eig(o.Ao))}</td></tr>` +
+    `<tr><th>${esc(T('Poles of the observer'))}</th><td colspan="2">${complexList(obsPoles)}</td></tr>` +
     `<tr><th>${esc(T('Characteristic polynomial'))}</th><td colspan="2">${polyHtml(clean)}</td></tr>` +
     `<tr><th>${esc(T('|x − x̂| at the end'))}</th><td colspan="2">${err.map((e, i) => `${esc(sys.states[i])}: ${fmt(e)}`).join(', ')}</td></tr>` +
     (loop ? `<tr><th>${esc(T('Poles of the whole loop'))}</th><td colspan="2">${complexList(loop)}</td></tr>` : '') +

@@ -10,7 +10,7 @@
 import { type Complex, eig, eye, inv, type Mat, mul, sub, transpose } from './030-matrix.ts';
 import { fmt, fmtComplex } from './045-format.ts';
 import { htmlMatrix, htmlPoly, texMatrix, texPoly } from './046-tex.ts';
-import { charPoly, fromRoots, type Poly, polyAdd, roots } from './055-poly.ts';
+import { charPoly, cleanPoly, fromRoots, type Poly, polyAdd, roots } from './055-poly.ts';
 import type { Settings, System } from './060-state.ts';
 import { ctrbMatrix, obsvMatrix, rank } from './090-analysis.ts';
 import { fixedEigs } from './091-kalman.ts';
@@ -56,10 +56,7 @@ const EQ = L('=');
 const cx = (z: Complex) => fmtComplex(z.re, z.im).replace('-', '−');
 const cxList = (zs: Complex[]) => zs.map(cx).join(', ');
 // a polynomial with its coefficients near zero (round-off, far below the largest) set to zero
-const clean = (p: Poly): Poly => {
-  const big = Math.max(...p.map(Math.abs), 1e-300);
-  return p.map(c => (Math.abs(c) < 1e-10 * big ? 0 : c));
-};
+const clean = cleanPoly;
 // the eigenvalues in a fixed order: by real part, then by imaginary part
 const sorted = (zs: Complex[]) => [...zs].sort((a, b) => a.re - b.re || a.im - b.im);
 // the matrix polynomial α(A) = Aⁿ + α₁Aⁿ⁻¹ + … + αₙI of the coefficients α (highest power first)

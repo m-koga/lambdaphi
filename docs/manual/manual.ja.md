@@ -5,7 +5,7 @@
 現代制御シミュレーター
 
 <!-- BEGIN:version -->
-**版 1.34.2**（2026-12-24）
+**版 1.34.3**（2026-12-24）
 <!-- END:version -->
 
 古賀 雅伸（Masanobu Koga）、九州工業大学（Kyushu Institute of Technology）

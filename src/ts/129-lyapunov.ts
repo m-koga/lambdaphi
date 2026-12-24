@@ -6,13 +6,13 @@
    when every eigenvalue of F has a negative real part; then V(x) = xᵀPx is positive and decreases along every motion,
    V̇ = −xᵀQx. The free motion x(t) = e^{Ft}x(0), V along it, and for two states the level curves V(x) = c (ellipses)
    that the motion crosses inwards. */
-import { eig, expm, type Mat, scale } from './030-matrix.ts';
+import { eig, expm, eye, type Mat, scale } from './030-matrix.ts';
 import { InputError } from './040-parser.ts';
 import { lyap } from './093-lqr.ts';
 
-/** The solution P (symmetrized), its eigenvalues (real, in increasing order) and whether it is positive definite;
- *  an InputError when the equation has no unique solution (two eigenvalues of F add up to zero) */
-export function lyapunovOf(F: Mat, Q: Mat): { P: Mat; eigP: number[]; definite: boolean } {
+/** The solution P (symmetrized; Q = I when not given), its eigenvalues (real, in increasing order) and whether it is
+ *  positive definite; an InputError when the equation has no unique solution (two eigenvalues of F add up to zero) */
+export function lyapunovOf(F: Mat, Q: Mat = eye(F.length)): { P: Mat; eigP: number[]; definite: boolean } {
   let X: Mat;
   try {
     X = lyap(F, Q);

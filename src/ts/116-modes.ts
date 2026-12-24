@@ -8,7 +8,7 @@
    has terms t e^{λt}: no decomposition is given then. With an observer, the modes of the state feedback (the
    separation principle: the error e = x − x̂ has the modes of A − LC); with digital control, those of the
    continuous-time design. */
-import { type Complex, eig, type Mat, solve } from './030-matrix.ts';
+import { type Complex, eig, eigenvector, type Mat, solve } from './030-matrix.ts';
 import { type Settings } from './060-state.ts';
 import { initialState } from './062-system-of.ts';
 import { servoLoop } from './097-servo.ts';
@@ -202,3 +202,10 @@ export function modeMotion(m: Mode, t: number[]): number[][] {
     return a.map((x, i) => 2 * e * (x * co - b[i] * si) + 0);
   });
 }
+
+/** The directions of the real eigenvalues of A (each once): the lines a motion follows in the phase plane when it
+ *  starts on them */
+export const realDirections = (A: Mat, eigs: Complex[]): number[][] =>
+  eigs
+    .filter((e, k) => Math.abs(e.im) < 1e-12 && eigs.findIndex(f => Math.abs(f.re - e.re) < 1e-9) === k)
+    .map(e => eigenvector(A, e.re));

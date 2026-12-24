@@ -290,6 +290,27 @@ test('a file registers the view of at most one panel', () => {
 
 // the views draw from what they are given: the results, the run and the settings (draw), and the settings of their
 // context (init); they never read the shared settings S (411-panel-views.ts)
+// the page shows what the computing layer works out: no file of the page imports a value (types are fine) from the
+// matrices, the polynomials or the analysis, so that what a panel shows is computed below it, where the unit tests
+// and the textbook's computing layer reach it
+test('the page imports no value from the matrices, the polynomials or the analysis', () => {
+  const RAW = ['030-matrix.ts', '055-poly.ts', '090-analysis.ts'];
+  const found = files()
+    .filter(f => Number(f.slice(0, 3)) >= PAGE_LAYER)
+    .flatMap(f =>
+      [...src(f).matchAll(/^import \{([^}]*)\} from '\.\/([\w.-]+\.ts)';/gm)]
+        .filter(m => RAW.includes(m[2]))
+        .flatMap(m =>
+          m[1]
+            .split(',')
+            .map(n => n.trim())
+            .filter(n => n && !n.startsWith('type ')),
+        )
+        .map(n => `${f}: ${n}`),
+    );
+  assert.deepEqual(found, []);
+});
+
 test('the views take the settings as an argument: no file that registers a view imports S', () => {
   const readers = files().filter(
     f => /^addView\(/m.test(src(f)) && /import \{[^}]*(?<![\w.])S\b[^}]*\} from '\.\/060-state\.ts'/.test(src(f)),

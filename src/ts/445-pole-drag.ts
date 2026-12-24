@@ -5,10 +5,10 @@
    pair moves together (the conjugate follows). The poles are rounded to a step that suits the scale of the plot and
    written back into the text of the poles, so that the response follows as they move. An eigenvalue no gain moves
    (not controllable for K, not observable for L: framed in the plot, 091-kalman.ts) stays: pressed, it says why. */
-import { type Complex, transpose } from './030-matrix.ts';
+import type { Complex } from './030-matrix.ts';
 import { S } from './060-state.ts';
 import { systemOf } from './062-system-of.ts';
-import { among, fixedEigs } from './091-kalman.ts';
+import { among, fixedEigs, unobservableEigs } from './091-kalman.ts';
 import { parsePoles, polesText } from './095-feedback.ts';
 import { setText } from './110-settings-changes.ts';
 import { T } from './020-i18n.ts';
@@ -39,7 +39,7 @@ const fields = (): Field[] =>
 function fixedOf(field: Field): Complex[] {
   const sys = systemOf(S).sys;
   if (!sys) return [];
-  return field === 'poles' ? fixedEigs(sys.A, sys.B) : fixedEigs(transpose(sys.A), transpose(sys.C));
+  return field === 'poles' ? fixedEigs(sys.A, sys.B) : unobservableEigs(sys.A, sys.C);
 }
 
 // the plot of the poles connected to the dragging (once, at start-up); update: what draws the page again

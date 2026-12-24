@@ -6,13 +6,19 @@
    the ranks of controllability and observability), the states z(t) = T⁻¹x(t) of the time response, and
    "Use these matrices". The choice and the T written are kept while the page is open. */
 import { T } from './020-i18n.ts';
-import { eig } from './030-matrix.ts';
 import type { InputError } from './040-parser.ts';
 import type { Settings } from './060-state.ts';
-import { ctrbMatrix, obsvMatrix, rank } from './090-analysis.ts';
 import { withoutFixed } from './091-kalman.ts';
 import type { Result } from './102-results.ts';
-import { changeOf, COORD_NAMES, type CoordKind, coordKinds, statesIn, systemIn } from './128-coordinates.ts';
+import {
+  changeOf,
+  COORD_NAMES,
+  coordFacts,
+  type CoordKind,
+  coordKinds,
+  statesIn,
+  systemIn,
+} from './128-coordinates.ts';
 import { $, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
 import { addView } from './411-panel-views.ts';
@@ -51,8 +57,8 @@ function drawCoord(r: Result | null, st: Settings) {
   }
   plot.hidden = false;
   const z = systemIn(r.sys, m),
-    e1 = eig(r.sys.A),
-    e2 = eig(m.A),
+    facts = coordFacts(r.sys, z),
+    [e1, e2] = facts.eigs,
     g1 = chosenTf(r.sys, st),
     g2 = chosenTf(z, st),
     near = (a: number[], b: number[]) => {
@@ -62,7 +68,6 @@ function drawCoord(r: Result | null, st: Settings) {
         big = Math.max(1, ...pa.map(Math.abs));
       return pa.every((x, i) => Math.abs(x - pb[i]) <= 1e-6 * big);
     },
-    ranks = (s: typeof z) => `${rank(ctrbMatrix(s.A, s.B))}, ${rank(obsvMatrix(s.A, s.C))}`,
     row = (name: string, a: string, b: string, ok: boolean) =>
       `<tr><th>${esc(name)}</th><td>${a}</td><td>${b}</td><td>${same(ok)}</td></tr>`;
   info.innerHTML =
@@ -77,9 +82,9 @@ function drawCoord(r: Result | null, st: Settings) {
     ) +
     row(
       T('Ranks of the controllability and observability matrices'),
-      ranks(r.sys),
-      ranks(z),
-      ranks(r.sys) === ranks(z),
+      facts.ranks[0],
+      facts.ranks[1],
+      facts.ranks[0] === facts.ranks[1],
     ) +
     `</table>` +
     `<button type="button" id="coordUse">${esc(T('Use these matrices'))}</button>`;
