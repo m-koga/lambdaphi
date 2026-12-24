@@ -54,12 +54,12 @@ flowchart TD
 | `055-poly.ts` | Polynomials, and the realizations of a transfer function | 030 | 12 | 059 060 062 090 095 127 128 413 432 433 439 441 |
 | `056-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 3 | 060 061 063 112 125 126 431 436 |
 | `057-panels.ts` | The panels of the views: one table |  | 10 | 14 files |
-| `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 11 | 060 063 070 097 098 099 107 110 125 |
+| `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 11 | 060 063 070 097 098 099 107 125 |
 | `059-kinds.ts` | The kinds of the settings and their names | 055 | 16 | 23 files |
 | `060-state.ts` | The settings S | 030 040 050 054 055 056 057 058 059 | 10 | 70 files |
 | `061-topics.ts` | The topics of the menu Exercises | 056 059 | 2 | 436 |
 | `062-system-of.ts` | The system defined by the settings | 030 040 050 055 060 | 2 | 100 110 113 114 116 118 420 422 445 |
-| `063-settings-read.ts` | Reading a scenario into the settings | 050 054 056 057 058 059 060 | 1 | 080 431 436 |
+| `063-settings-read.ts` | The fields of the settings, and reading a scenario into them | 050 054 056 057 058 059 060 | 8 | 080 110 431 436 |
 
 ## computing (070–399)
 
@@ -85,7 +85,7 @@ flowchart TD
 | `107-task.ts` | Design tasks: the kinds, and a task made from its kind and number | 058 060 103 104 105 106 | 5 | 108 436 437 |
 | `108-task-grade.ts` | Grading a design task | 060 100 103 107 | 2 | 437 |
 | `109-specs.ts` | The design specifications: each limit checked, ✓ or ✗ | 030 054 060 090 097 099 102 | 4 | 117 418 428 429 430 |
-| `110-settings-changes.ts` | The changes of the settings: the one way the page changes S | 040 054 058 059 060 062 095 097 099 | 12 | 112 422 423 424 428 445 |
+| `110-settings-changes.ts` | The changes of the settings: the one way the page changes S | 040 054 059 060 062 063 095 097 099 | 12 | 112 422 423 424 428 445 |
 | `112-settings-actions.ts` | The changes of a whole part of the settings: model, matrices, task, panels, reset | 030 040 050 056 057 059 060 110 | 10 | 114 117 420 421 422 427 431 436 446 450 492 |
 | `113-dominant.ts` | Dominant poles: the second-order approximation | 030 059 060 062 097 099 | 7 | 428 |
 | `114-locus.ts` | The locus of the poles as a parameter changes | 030 040 050 059 060 062 097 112 | 5 | 117 421 427 |

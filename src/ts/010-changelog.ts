@@ -4,6 +4,18 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.34.2',
+    d: '2026-12-24',
+    en: [
+      'Development: one table of the settings, SETTING_FIELDS (063-settings-read.ts): each setting by its path with its kind and the values it takes. Reading a file or a link and the page’s changes of a number, a choice or an on/off setting (110-settings-changes.ts) take their limits and names from it, so a new setting is its field, its default and one entry (tests/settings-read.test.ts checks every setting has one).',
+      'Development: the list of the kinds of self-check exercise follows from their names (QUIZ_NAMES), one place fewer for a new exercise.',
+    ],
+    ja: [
+      '開発：設定の 1 つの表 SETTING_FIELDS（063-settings-read.ts）。各設定をその道筋で、種類と取る値とともに書く。ファイルやリンクの読み込みと、ページでの数・選択・オンオフの設定の変更（110-settings-changes.ts）は範囲と名前をここから取るので、新しい設定は欄と既定値と 1 項目で足りる（tests/settings-read.test.ts がすべての設定に項目があることを確かめる）。',
+      '開発：自己採点の演習の種類の一覧を、その名前（QUIZ_NAMES）から作るようにした。新しい演習で書く場所が 1 つ減った。',
+    ],
+  },
+  {
     v: '1.34.1',
     d: '2026-12-24',
     en: [

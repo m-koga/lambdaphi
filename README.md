@@ -279,6 +279,7 @@ They check the following (`tests/` folder).
 | `analysis.test.ts` | Polynomials, realizations, transfer functions, step measures, ranks, controllability and observability, against known results |
 | `state.test.ts` | The settings, the example models, the system of the settings, scenarios and links |
 | `settings.test.ts` | The changes of the settings (`110-settings-changes.ts`): each kind of setting read and written through its table, the values refused, and what a change fills in (poles, gains, weights, the poles moved between s and z) |
+| `settings-read.test.ts` | The one table of the settings (`SETTING_FIELDS`): every setting has its entry (or is read by `applySettings` itself), every entry is a setting, each default is a value its field takes, and a value outside its limits is refused |
 | `run.test.ts` | The run of the settings (what the page draws): the path chosen for each kind of controller, an impulse on the reference through every path, the comparison with the model before linearization, and the errors of the texts |
 | `feedback.test.ts` | State feedback and pole placement: the poles as text, Ackermann's formula against hand results, the closed loop and its response, and the errors |
 | `servo.test.ts` | Servo systems: the precompensation N against the hand result, the integrator against a constant disturbance and a wrong model, the augmented system, the joined simulation against the plain one, and the measures |
@@ -534,11 +535,15 @@ missing: the entries of the other tables (type errors), a translation (`tests/i1
 - **Section of the settings**: an entry of `CARD_NAMES` (`059-kinds.ts`) and its markup
   `<div class="scard" data-card="KEY" hidden>` in `src/index.html`; it is listed in the menu System setup
   (`424-settings-cards.ts`; a section opened from the menu File, as `scenario` and `compare`, is left out there).
-- **Setting**: its field in `Settings`, its default in `defaultSettings` and its reading from a scenario in
-  `applySettings` (`060-state.ts`, `063-settings-read.ts`), and how the page changes it in
-  `110-settings-changes.ts` (`NUMBER_SETTINGS`, `CHOICE_SETTINGS`, `FLAG_SETTINGS`, or `setText`). The keys of the
-  saved scenarios are recorded in `tests/saved-formats.json`: a new key is added there; a key changed or removed needs
-  a step that reads the old data as it was meant (never change the saved entries).
+- **Setting**: its field in `Settings` and its default in `defaultSettings` (`060-state.ts`), and its entry in
+  `SETTING_FIELDS` (`063-settings-read.ts`): its path (`'tEnd'`, `'dist.amp'`) and its kind with the values it takes
+  (`text`, `number(ok)`, `whole(ok)`, `flag`, or `choice(names)`). Reading it from a file or a link
+  (`applySettings`) follows; `tests/settings-read.test.ts` checks that every setting has its entry and that its
+  default is a value it takes. If the page changes it from an input, an entry `number('path')`, `choice('path')` or
+  `flag('path')` in `110-settings-changes.ts` takes its limits or names from there (with a function of its own when
+  the change fills in something else, as the control its poles). The keys of the saved scenarios are recorded in
+  `tests/saved-formats.json`: a new key is added there; a key changed or removed needs a step that reads the old data
+  as it was meant (never change the saved entries).
 - **Kind of controller, gain, observer or digital design**: an entry of `CONTROL_NAMES`, `GAIN_BY_NAMES`,
   `PLACE_BY_NAMES`, `OBSERVER_NAMES`, `DESIGN_NAMES` or `REALIZATION_NAMES` (`059-kinds.ts`), and the change of the
   setting in `CHOICE_SETTINGS` (`110`). A kind of control is described by what it does (`traitsOf`: feedback, servo,
@@ -547,7 +552,7 @@ missing: the entries of the other tables (type errors), a translation (`tests/i1
   (`058-signals.ts`): its value and its generator (`tests/kinds.test.ts` checks that they agree).
 - **Design specification**: an entry of `SPEC_KINDS` (`054-spec-kinds.ts`: its group, label, name, ≤ or ≥, id and
   setting) and its measure in `109-specs.ts`; its setting, input, check and saved scenarios follow.
-- **Self-check exercise**: an entry of `QUIZ_NAMES` (`056-quiz-kinds.ts`) and of `QUIZZES` (`125-quiz.ts`: its seed,
+- **Self-check exercise**: an entry of `QUIZ_NAMES` (`056-quiz-kinds.ts`; `QUIZ_KINDS` follows) and of `QUIZZES` (`125-quiz.ts`: its seed,
   the maker of its problem `make`, its question `ask`, its answers, how the simulator shows it `use` and the panel
   that shows the answer `panel`), its steps in `quizSteps` (`126-quiz-steps.ts`) and its place under a topic in
   `EXER_TOPICS` (`061-topics.ts`, the menu Exercises; `tests/kinds.test.ts` checks every kind is there once). Hand

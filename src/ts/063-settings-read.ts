@@ -1,82 +1,154 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Reading a scenario into the settings =================
-   applySettings() puts the values of a scenario (a file, a link, the textbook's states) into the settings: each field
-   of the right kind and within its limits is taken, the others keep their defaults (tests/saved-formats.test.ts
-   keeps what earlier versions saved reading as it was meant). */
+/* ================= The fields of the settings, and reading a scenario into them =================
+   SETTING_FIELDS is the one table of the plain settings: each by its path in Settings ('tEnd', 'dist.amp') with its
+   kind and the values it takes (a text, a number or a whole number and its limits, on/off, or one of the names of a
+   table). applySettings() puts the values of a scenario (a file, a link, the textbook's states) into the settings by
+   it: each field of the right kind and within its limits is taken, the others keep their defaults
+   (tests/saved-formats.test.ts keeps what earlier versions saved reading as it was meant); the page's changes of the
+   settings (110-settings-changes.ts) take their limits and names from it too. The settings that are more than a
+   value (the model and its parameters, the specifications, the scenario's text, the panels) are read below it.
+   A new setting: its field in Settings, its default (060-state.ts) and its entry here (tests/settings-read.test.ts
+   checks that every setting has one). */
 import { isModelKey } from './050-models.ts';
 import { SPEC_KEYS, specMax } from './054-spec-kinds.ts';
-import { QUIZ_KINDS, type QuizKind } from './056-quiz-kinds.ts';
+import { QUIZ_KINDS } from './056-quiz-kinds.ts';
 import { PANEL_IDS } from './057-panels.ts';
-import { DIST_KINDS, type DistKind, INPUT_KINDS, type InputKind } from './058-signals.ts';
+import { DIST_NAMES, INPUT_NAMES } from './058-signals.ts';
 import {
-  type Control,
-  type Design,
-  type GainBy,
-  type ObserverKind,
   PLACE_BY_NAMES,
   CONTROL_NAMES,
   GAIN_BY_NAMES,
   OBSERVER_NAMES,
   DESIGN_NAMES,
   CARD_NAMES,
-  type CardKey,
-  type PlaceBy,
-  type TaskKind,
+  REALIZATION_NAMES,
   TASK_KINDS,
 } from './059-kinds.ts';
 import { defaultSettings, MAX_STATES, S, SCENARIO_TEXT_MAX, SCENARIO_TITLE_MAX, type Settings } from './060-state.ts';
 
-// the settings kept as objects of their own: the disturbance, the specifications, the design task, the sampling, the
-// input and output of the transfer function shown and the states of the phase plane
-function applyGroups(o: Record<string, unknown>, next: Settings) {
-  if (o.dist && typeof o.dist === 'object') {
-    const d = o.dist as Record<string, unknown>;
-    if ((DIST_KINDS as readonly unknown[]).includes(d.kind)) next.dist.kind = d.kind as DistKind;
-    for (const k of ['amp', 't0', 'freq', 'ch'] as const)
-      if (typeof d[k] === 'number' && Number.isFinite(d[k]) && (k === 'amp' || (d[k] as number) >= 0))
-        next.dist[k] = d[k] as number;
+/** The kind of a field and the values it takes */
+export type Field =
+  | { kind: 'text' }
+  | { kind: 'number'; ok: (x: number) => boolean }
+  | { kind: 'whole'; ok: (x: number) => boolean }
+  | { kind: 'flag' }
+  | { kind: 'choice'; names: Readonly<Record<string, string>> };
+const text: Field = { kind: 'text' },
+  flag: Field = { kind: 'flag' },
+  // a finite number, and its limits
+  number = (ok: (x: number) => boolean = () => true): Field => ({ kind: 'number', ok }),
+  whole = (ok: (x: number) => boolean): Field => ({ kind: 'whole', ok }),
+  choice = (names: Readonly<Record<string, string>>): Field => ({ kind: 'choice', names }),
+  // the names of a list of kinds (the kinds of exercises and design tasks have their names in their own files)
+  listed = (kinds: readonly string[]) => choice(Object.fromEntries(kinds.map(k => [k, k]))),
+  positive = (x: number) => x > 0,
+  nonNegative = (x: number) => x >= 0,
+  // the number of an exercise or a design task
+  serial = (x: number) => x >= 1 && x <= 9999;
+
+/** The plain settings, by their paths in Settings */
+export const SETTING_FIELDS = {
+  // the system: its matrices, its transfer function, the initial state, and the form it is realized in
+  A: text,
+  B: text,
+  C: text,
+  D: text,
+  num: text,
+  den: text,
+  x0: text,
+  realization: choice(REALIZATION_NAMES),
+  // the input and the time
+  input: choice(INPUT_NAMES),
+  amp: number(),
+  freq: number(positive),
+  ch: whole(nonNegative),
+  tEnd: number(x => x > 0 && x <= 1e6),
+  'plot.x': flag,
+  'plot.y': flag,
+  'plot.u': flag,
+  // the control and its gain
+  control: choice(CONTROL_NAMES),
+  gainBy: choice(GAIN_BY_NAMES),
+  placeBy: choice(PLACE_BY_NAMES),
+  poles: text,
+  K: text,
+  weights: text,
+  Q: text,
+  R: text,
+  compare: flag,
+  mismatch: flag,
+  // the observer and the noise of the measurement
+  observer: choice(OBSERVER_NAMES),
+  obsPoles: text,
+  xhat0: text,
+  noise: number(nonNegative),
+  'sat.on': flag,
+  'sat.max': number(positive),
+  // the disturbance
+  'dist.kind': choice(DIST_NAMES),
+  'dist.amp': number(),
+  'dist.t0': number(nonNegative),
+  'dist.freq': number(nonNegative),
+  'dist.ch': number(nonNegative),
+  // the output a servo follows (−1: all)
+  track: whole(x => x >= -1),
+  // the design task and the exercise
+  'task.kind': listed(TASK_KINDS),
+  'task.n': whole(serial),
+  'quiz.kind': listed(QUIZ_KINDS),
+  'quiz.n': whole(serial),
+  // digital control
+  'sample.on': flag,
+  'sample.delay': flag,
+  'sample.design': choice(DESIGN_NAMES),
+  'sample.T': number(x => x > 0 && x <= 1e3),
+  'sample.quant': number(nonNegative),
+  // the transfer function shown, and the states of the phase plane
+  'io.in': whole(nonNegative),
+  'io.out': whole(nonNegative),
+  'phase.x': whole(x => x >= 0 && x < MAX_STATES),
+  'phase.y': whole(x => x >= 0 && x < MAX_STATES),
+  // the section of the settings shown
+  card: choice(CARD_NAMES),
+} satisfies Record<string, Field>;
+export type SettingPath = keyof typeof SETTING_FIELDS;
+/** The settings that are more than a value, read by applySettings itself (tests/settings-read.test.ts) */
+export const SPECIAL_SETTINGS = ['model', 'params', 'plantParams', 'spec', 'scenario', 'panels'] as const;
+
+/** Whether a field takes a value */
+export function takes(f: Field, v: unknown): boolean {
+  switch (f.kind) {
+    case 'text':
+      return typeof v === 'string';
+    case 'flag':
+      return typeof v === 'boolean';
+    case 'choice':
+      return typeof v === 'string' && Object.hasOwn(f.names, v);
+    case 'number':
+      return typeof v === 'number' && Number.isFinite(v) && f.ok(v);
+    case 'whole':
+      return typeof v === 'number' && Number.isInteger(v) && f.ok(v);
   }
-  if (o.spec && typeof o.spec === 'object')
-    for (const k of SPEC_KEYS) {
-      const v = (o.spec as Record<string, unknown>)[k];
-      if (typeof v === 'number' && v > 0 && v <= specMax(k)) next.spec[k] = v;
-    }
-  if (o.task && typeof o.task === 'object') {
-    const t = o.task as Record<string, unknown>;
-    if ((TASK_KINDS as readonly unknown[]).includes(t.kind)) next.task.kind = t.kind as TaskKind;
-    if (typeof t.n === 'number' && Number.isInteger(t.n) && t.n >= 1 && t.n <= 9999) next.task.n = t.n;
-  }
-  if (o.quiz && typeof o.quiz === 'object') {
-    const q = o.quiz as Record<string, unknown>;
-    if ((QUIZ_KINDS as readonly unknown[]).includes(q.kind)) next.quiz.kind = q.kind as QuizKind;
-    if (typeof q.n === 'number' && Number.isInteger(q.n) && q.n >= 1 && q.n <= 9999) next.quiz.n = q.n;
-  }
-  if (o.sample && typeof o.sample === 'object') {
-    const v = o.sample as Record<string, unknown>;
-    if (typeof v.on === 'boolean') next.sample.on = v.on;
-    if (typeof v.delay === 'boolean') next.sample.delay = v.delay;
-    if (typeof v.design === 'string' && Object.hasOwn(DESIGN_NAMES, v.design)) next.sample.design = v.design as Design;
-    if (typeof v.T === 'number' && v.T > 0 && v.T <= 1e3) next.sample.T = v.T;
-    if (typeof v.quant === 'number' && v.quant >= 0 && Number.isFinite(v.quant)) next.sample.quant = v.quant;
-  }
-  if (o.io && typeof o.io === 'object')
-    for (const k of ['in', 'out'] as const) {
-      const v = (o.io as Record<string, unknown>)[k];
-      if (typeof v === 'number' && Number.isInteger(v) && v >= 0) next.io[k] = v;
-    }
-  if (o.phase && typeof o.phase === 'object')
-    for (const k of ['x', 'y'] as const) {
-      const v = (o.phase as Record<string, unknown>)[k];
-      if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < MAX_STATES) next.phase[k] = v;
-    }
+}
+/** The value of a path in an object (undefined when it has none) */
+export function valueAt(o: unknown, path: string): unknown {
+  let v = o;
+  for (const k of path.split('.')) v = v && typeof v === 'object' ? (v as Record<string, unknown>)[k] : undefined;
+  return v;
+}
+/** Puts a value at a path of the settings */
+export function putAt(st: Settings, path: SettingPath, v: unknown) {
+  const ks = path.split('.'),
+    last = ks.pop()!;
+  let o = st as unknown as Record<string, unknown>;
+  for (const k of ks) o = o[k] as Record<string, unknown>;
+  o[last] = v;
 }
 
-/** Puts the values of a scenario (or any object) into the settings: the fields of the right kind are taken, the
- *  others keep their values (default: from the default settings) */
-export function applySettings(d: unknown, st: Settings = S, base: Settings = defaultSettings()) {
-  const o = (d && typeof d === 'object' ? d : {}) as Record<string, unknown>,
-    next = base;
+// the settings that are more than a value: the parameters of the models, the specifications, the scenario's title and
+// text, and the panels shown
+function applySpecial(o: Record<string, unknown>, next: Settings) {
   if (isModelKey(o.model)) next.model = o.model;
   for (const f of ['params', 'plantParams'] as const)
     if (o[f] && typeof o[f] === 'object')
@@ -84,51 +156,11 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
         if (next[f][k] && v && typeof v === 'object')
           for (const [sym, x] of Object.entries(v as Record<string, unknown>))
             if (sym in next[f][k] && typeof x === 'number' && Number.isFinite(x)) next[f][k][sym] = x;
-  for (const f of [
-    'A',
-    'B',
-    'C',
-    'D',
-    'num',
-    'den',
-    'x0',
-    'poles',
-    'K',
-    'weights',
-    'Q',
-    'R',
-    'obsPoles',
-    'xhat0',
-  ] as const)
-    if (typeof o[f] === 'string') next[f] = o[f] as string;
-  if (o.realization === 'controllable' || o.realization === 'observable') next.realization = o.realization;
-  if ((INPUT_KINDS as readonly unknown[]).includes(o.input)) next.input = o.input as InputKind;
-  if (typeof o.control === 'string' && Object.hasOwn(CONTROL_NAMES, o.control)) next.control = o.control as Control;
-  if (typeof o.gainBy === 'string' && Object.hasOwn(GAIN_BY_NAMES, o.gainBy)) next.gainBy = o.gainBy as GainBy;
-  if (typeof o.placeBy === 'string' && Object.hasOwn(PLACE_BY_NAMES, o.placeBy)) next.placeBy = o.placeBy as PlaceBy;
-  const num = (f: 'amp' | 'freq' | 'ch' | 'tEnd', ok: (x: number) => boolean) => {
-    if (typeof o[f] === 'number' && ok(o[f] as number)) next[f] = o[f] as number;
-  };
-  num('amp', Number.isFinite);
-  num('freq', x => x > 0 && Number.isFinite(x));
-  num('ch', x => Number.isInteger(x) && x >= 0);
-  num('tEnd', x => x > 0 && x <= 1e6);
-  if (o.plot && typeof o.plot === 'object')
-    for (const k of ['x', 'y', 'u'] as const) {
-      const v = (o.plot as Record<string, unknown>)[k];
-      if (typeof v === 'boolean') next.plot[k] = v;
+  if (o.spec && typeof o.spec === 'object')
+    for (const k of SPEC_KEYS) {
+      const v = (o.spec as Record<string, unknown>)[k];
+      if (typeof v === 'number' && v > 0 && v <= specMax(k)) next.spec[k] = v;
     }
-  if (typeof o.compare === 'boolean') next.compare = o.compare;
-  if (typeof o.mismatch === 'boolean') next.mismatch = o.mismatch;
-  if (typeof o.observer === 'string' && Object.hasOwn(OBSERVER_NAMES, o.observer))
-    next.observer = o.observer as ObserverKind;
-  if (typeof o.noise === 'number' && Number.isFinite(o.noise) && o.noise >= 0) next.noise = o.noise;
-  if (o.sat && typeof o.sat === 'object') {
-    const v = o.sat as Record<string, unknown>;
-    if (typeof v.on === 'boolean') next.sat.on = v.on;
-    if (typeof v.max === 'number' && Number.isFinite(v.max) && v.max > 0) next.sat.max = v.max;
-  }
-  if (typeof o.card === 'string' && Object.hasOwn(CARD_NAMES, o.card)) next.card = o.card as CardKey;
   if (o.scenario && typeof o.scenario === 'object') {
     const sc = o.scenario as Record<string, unknown>;
     if (typeof sc.title === 'string') next.scenario.title = sc.title.slice(0, SCENARIO_TITLE_MAX);
@@ -137,7 +169,17 @@ export function applySettings(d: unknown, st: Settings = S, base: Settings = def
   // the panels shown: a list of them, or 'all' (as the links of the textbook give)
   if (o.panels === 'all') next.panels = [...PANEL_IDS];
   else if (Array.isArray(o.panels)) next.panels = PANEL_IDS.filter(id => (o.panels as unknown[]).includes(id));
-  if (typeof o.track === 'number' && Number.isInteger(o.track) && o.track >= -1) next.track = o.track;
-  applyGroups(o, next);
+}
+
+/** Puts the values of a scenario (or any object) into the settings: the fields of the right kind are taken, the
+ *  others keep their values (default: from the default settings) */
+export function applySettings(d: unknown, st: Settings = S, base: Settings = defaultSettings()) {
+  const o = (d && typeof d === 'object' ? d : {}) as Record<string, unknown>,
+    next = base;
+  for (const [path, f] of Object.entries(SETTING_FIELDS) as [SettingPath, Field][]) {
+    const v = valueAt(o, path);
+    if (takes(f, v)) putAt(next, path, v);
+  }
+  applySpecial(o, next);
   Object.assign(st, next);
 }

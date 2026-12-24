@@ -2,7 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The changes of the settings: the one way the page changes S =================
    Each kind of setting is a table (a choice, a number, an on/off setting, an index into the states, inputs or
-   outputs) whose entries read and write one setting and fill in what the change needs: a new kind of control the
+   outputs) whose entries read and write one setting (by its path in SETTING_FIELDS of 063-settings-read.ts, whose
+   limits and names they take) and fill in what the change needs: a new kind of control the
    poles or gain it needs, an observer its poles, the weights of several inputs, a change between the continuous and
    the discrete-time design the poles moved between s and z. The page calls these functions (tests/modules.test.ts:
    the files of the page do not assign S) and then writes S back into its inputs; every change can be tested without
@@ -10,19 +11,10 @@
    the panels, a reset) are in 112-settings-actions.ts. */
 import { parseMatrix } from './040-parser.ts';
 import { SPEC_KEYS, SPEC_KINDS, type SpecKey, type SpecSetting, specMax } from './054-spec-kinds.ts';
-import { DIST_NAMES, INPUT_NAMES } from './058-signals.ts';
-import {
-  CARD_NAMES,
-  CONTROL_NAMES,
-  DESIGN_NAMES,
-  GAIN_BY_NAMES,
-  OBSERVER_NAMES,
-  PLACE_BY_NAMES,
-  REALIZATION_NAMES,
-  traitsOf,
-} from './059-kinds.ts';
+import { traitsOf } from './059-kinds.ts';
 import { S, type Settings } from './060-state.ts';
 import { systemOf } from './062-system-of.ts';
+import { type Field, putAt, SETTING_FIELDS, type SettingPath, valueAt } from './063-settings-read.ts';
 import { parsePoles, polesText } from './095-feedback.ts';
 import { tracksOf } from './097-servo.ts';
 import { sOfZ, zOfS } from './099-digital.ts';
@@ -137,59 +129,30 @@ export function setText(f: TextField | 'obsPoles' | 'xhat0', text: string, st: S
 
 // an entry of a table of settings: how it is read and written (with what the change fills in)
 type Entry<V> = { get(st: Settings): V; set(st: Settings, v: V): void };
-const choice = <K extends string>(
-  names: Record<K, string>,
-  get: (st: Settings) => K,
-  set: (st: Settings, v: K) => void,
-) => ({ names, get, set }) as Entry<string> & { names: Record<string, string> };
-/** The choices of the settings, with the table of names each takes its values from (059-kinds.ts, 058-signals.ts) */
+// a setting of SETTING_FIELDS (063-settings-read.ts) by its path: read and written there, or written by set (to fill
+// in what the change needs)
+const at = <V>(path: SettingPath, set?: (st: Settings, v: V) => void): Entry<V> => ({
+  get: st => valueAt(st, path) as V,
+  set: set ?? ((st, v) => putAt(st, path, v)),
+});
+// a choice: the names it takes are those of its field
+const choice = (path: SettingPath, set?: (st: Settings, v: string) => void) => {
+  const f: Field = SETTING_FIELDS[path];
+  if (f.kind !== 'choice') throw new Error(`${path} is not a choice`);
+  return { ...at<string>(path, set), names: f.names as Record<string, string> };
+};
+/** The choices of the settings, with the table of names each takes its values from (SETTING_FIELDS) */
 export const CHOICE_SETTINGS = {
-  realization: choice(
-    REALIZATION_NAMES,
-    st => st.realization,
-    (st, v) => void (st.realization = v),
-  ),
-  input: choice(
-    INPUT_NAMES,
-    st => st.input,
-    (st, v) => void (st.input = v),
-  ),
-  control: choice(
-    CONTROL_NAMES,
-    st => st.control,
-    (st, v) => newControl(Object.assign(st, { control: v })),
-  ),
-  gainBy: choice(
-    GAIN_BY_NAMES,
-    st => st.gainBy,
-    (st, v) => newControl(Object.assign(st, { gainBy: v })),
-  ),
-  placeBy: choice(
-    PLACE_BY_NAMES,
-    st => st.placeBy,
-    (st, v) => defaultWeights(Object.assign(st, { placeBy: v })),
-  ),
-  observer: choice(
-    OBSERVER_NAMES,
-    st => st.observer,
-    (st, v) => defaultObserver(Object.assign(st, { observer: v })),
-  ),
-  distKind: choice(
-    DIST_NAMES,
-    st => st.dist.kind,
-    (st, v) => void (st.dist.kind = v),
-  ),
+  realization: choice('realization'),
+  input: choice('input'),
+  control: choice('control', (st, v) => newControl(Object.assign(st, { control: v }))),
+  gainBy: choice('gainBy', (st, v) => newControl(Object.assign(st, { gainBy: v }))),
+  placeBy: choice('placeBy', (st, v) => defaultWeights(Object.assign(st, { placeBy: v }))),
+  observer: choice('observer', (st, v) => defaultObserver(Object.assign(st, { observer: v }))),
+  distKind: choice('dist.kind'),
   // the section of the settings shown (the menu System setup)
-  card: choice(
-    CARD_NAMES,
-    st => st.card,
-    (st, v) => void (st.card = v),
-  ),
-  design: choice(
-    DESIGN_NAMES,
-    st => st.sample.design,
-    (st, v) => changeDesign(st, () => (st.sample.design = v)),
-  ),
+  card: choice('card'),
+  design: choice('sample.design', (st, v) => changeDesign(st, () => putAt(st, 'sample.design', v))),
 };
 /** Sets a choice; a value that is not one of its names is refused (false) */
 export function setChoice(k: keyof typeof CHOICE_SETTINGS, v: string, st: Settings = S): boolean {
@@ -201,8 +164,6 @@ export function setChoice(k: keyof typeof CHOICE_SETTINGS, v: string, st: Settin
 
 // a number: how it is read from its text (null: refused, the setting kept)
 type NumberEntry = Entry<number> & { read(text: string): number | null };
-const number = (get: (st: Settings) => number, set: (st: Settings, v: number) => void, read: NumberEntry['read']) =>
-  ({ get, set, read }) as NumberEntry;
 /** A number from its text: an empty text is no value (NaN) */
 export const given = (text: string) => (text.trim() === '' ? NaN : Number(text));
 const when = (ok: (x: number) => boolean) => (text: string) =>
@@ -211,70 +172,35 @@ const when = (ok: (x: number) => boolean) => (text: string) =>
   // empty (or negative) is none (0)
   orNaN = (text: string) => (given(text) > 0 ? given(text) : NaN),
   orZero = (text: string) => (given(text) >= 0 ? given(text) : 0);
+// a number of SETTING_FIELDS: read from its text within the limits of its field, or as read says
+const number = (path: SettingPath, read?: NumberEntry['read']): NumberEntry => {
+  const f: Field = SETTING_FIELDS[path];
+  if (f.kind !== 'number') throw new Error(`${path} is not a number`);
+  return { ...at<number>(path), read: read ?? when(f.ok) };
+};
 // the numbers of the design specifications (054-spec-kinds.ts), by the keys of their settings: positive, at most their
 // largest value (above: refused), empty for none
 function specNumbers() {
-  const entry = (k: SpecKey) =>
-    number(
-      st => st.spec[k],
-      (st, v) => void (st.spec[k] = v),
-      text => (given(text) > specMax(k) ? null : orNaN(text)),
-    );
+  const entry = (k: SpecKey): NumberEntry => ({
+    get: st => st.spec[k],
+    set: (st, v) => void (st.spec[k] = v),
+    read: text => (given(text) > specMax(k) ? null : orNaN(text)),
+  });
   return Object.fromEntries(SPEC_KEYS.map(k => [SPEC_KINDS[k].setting, entry(k)])) as Record<SpecSetting, NumberEntry>;
 }
 /** The numbers of the settings, each with the values it takes */
 export const NUMBER_SETTINGS = {
-  amp: number(
-    st => st.amp,
-    (st, v) => void (st.amp = v),
-    when(() => true),
-  ),
-  freq: number(
-    st => st.freq,
-    (st, v) => void (st.freq = v),
-    when(x => x > 0),
-  ),
-  tEnd: number(
-    st => st.tEnd,
-    (st, v) => void (st.tEnd = v),
-    when(x => x > 0 && x <= 1e6),
-  ),
+  amp: number('amp'),
+  freq: number('freq'),
+  tEnd: number('tEnd'),
   ...specNumbers(),
-  noise: number(
-    st => st.noise,
-    (st, v) => void (st.noise = v),
-    orZero,
-  ),
-  distAmp: number(
-    st => st.dist.amp,
-    (st, v) => void (st.dist.amp = v),
-    when(() => true),
-  ),
-  distT0: number(
-    st => st.dist.t0,
-    (st, v) => void (st.dist.t0 = v),
-    when(x => x >= 0),
-  ),
-  distFreq: number(
-    st => st.dist.freq,
-    (st, v) => void (st.dist.freq = v),
-    when(x => x >= 0),
-  ),
-  sampleT: number(
-    st => st.sample.T,
-    (st, v) => void (st.sample.T = v),
-    when(x => x > 0 && x <= 1e3),
-  ),
-  quant: number(
-    st => st.sample.quant,
-    (st, v) => void (st.sample.quant = v),
-    orZero,
-  ),
-  satMax: number(
-    st => st.sat.max,
-    (st, v) => void (st.sat.max = v),
-    when(x => x > 0),
-  ),
+  noise: number('noise', orZero),
+  distAmp: number('dist.amp'),
+  distT0: number('dist.t0'),
+  distFreq: number('dist.freq'),
+  sampleT: number('sample.T'),
+  quant: number('sample.quant', orZero),
+  satMax: number('sat.max'),
 };
 /** Sets a number from the text written; a text it does not take is refused (false) */
 export function setNumber(k: keyof typeof NUMBER_SETTINGS, text: string, st: Settings = S): boolean {
@@ -285,46 +211,24 @@ export function setNumber(k: keyof typeof NUMBER_SETTINGS, text: string, st: Set
   return true;
 }
 
-const flag = (get: (st: Settings) => boolean, set: (st: Settings, v: boolean) => void) =>
-  ({ get, set }) as Entry<boolean>;
+const flag = (path: SettingPath, set?: (st: Settings, v: boolean) => void) => {
+  if (SETTING_FIELDS[path].kind !== 'flag') throw new Error(`${path} is not on or off`);
+  return at<boolean>(path, set);
+};
 /** The settings turned on or off */
 export const FLAG_SETTINGS = {
-  plotX: flag(
-    st => st.plot.x,
-    (st, v) => void (st.plot.x = v),
-  ),
-  plotY: flag(
-    st => st.plot.y,
-    (st, v) => void (st.plot.y = v),
-  ),
-  plotU: flag(
-    st => st.plot.u,
-    (st, v) => void (st.plot.u = v),
-  ),
-  compare: flag(
-    st => st.compare,
-    (st, v) => void (st.compare = v),
-  ),
+  plotX: flag('plot.x'),
+  plotY: flag('plot.y'),
+  plotU: flag('plot.u'),
+  compare: flag('compare'),
   // the plant starts equal to the model, to be changed from there
-  mismatch: flag(
-    st => st.mismatch,
-    (st, v) => {
-      st.mismatch = v;
-      if (v && st.params[st.model]) st.plantParams[st.model] = { ...st.params[st.model] };
-    },
-  ),
-  sampled: flag(
-    st => st.sample.on,
-    (st, v) => changeDesign(st, () => (st.sample.on = v)),
-  ),
-  delay: flag(
-    st => st.sample.delay,
-    (st, v) => void (st.sample.delay = v),
-  ),
-  saturated: flag(
-    st => st.sat.on,
-    (st, v) => void (st.sat.on = v),
-  ),
+  mismatch: flag('mismatch', (st, v) => {
+    st.mismatch = v;
+    if (v && st.params[st.model]) st.plantParams[st.model] = { ...st.params[st.model] };
+  }),
+  sampled: flag('sample.on', (st, v) => changeDesign(st, () => (st.sample.on = v))),
+  delay: flag('sample.delay'),
+  saturated: flag('sat.on'),
 };
 /** Turns a setting on or off */
 export function setFlag(k: keyof typeof FLAG_SETTINGS, on: boolean, st: Settings = S) {

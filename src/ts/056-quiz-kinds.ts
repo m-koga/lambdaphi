@@ -2,31 +2,12 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The kinds of self-check exercise and their names =================
    The kinds of the menu Exercises under the heading Self-check exercise, in the order of the chapters (the problems,
-   their answers and their steps: 125-quiz.ts, 126-quiz-steps.ts). A new kind is an entry here and in QUIZZES of
-   125-quiz.ts (tests/quiz.test.ts checks). */
+   their answers and their steps: 125-quiz.ts, 126-quiz-steps.ts). A new kind is an entry of QUIZ_NAMES (its key and
+   its name; QUIZ_KINDS follows), then of QUIZZES of 125-quiz.ts and of a topic of 061-topics.ts (the type checker and
+   tests/quiz.test.ts, tests/kinds.test.ts ask for them). */
 
-/** The kinds of self-check exercise ('none': no exercise) */
-export const QUIZ_KINDS = [
-  'none',
-  'lin',
-  'expm',
-  'eig',
-  'tf',
-  'spec2',
-  'co',
-  'place',
-  'servo',
-  'observer',
-  'sep',
-  'lqr',
-  'c2d',
-  'dstab',
-  'deadbeat',
-  'rga',
-] as const;
-export type QuizKind = (typeof QUIZ_KINDS)[number];
 // T: the names of the kinds of self-check exercise
-export const QUIZ_NAMES: Record<Exclude<QuizKind, 'none'>, string> = {
+export const QUIZ_NAMES = {
   lin: 'Linearization about an equilibrium',
   expm: 'The matrix exponential and the zero-input response',
   eig: 'Eigenvalues and stability',
@@ -43,3 +24,6 @@ export const QUIZ_NAMES: Record<Exclude<QuizKind, 'none'>, string> = {
   deadbeat: 'Deadbeat control',
   rga: 'Relative gain array',
 };
+/** The kinds of self-check exercise ('none': no exercise), in the order of their names */
+export const QUIZ_KINDS = ['none', ...(Object.keys(QUIZ_NAMES) as (keyof typeof QUIZ_NAMES)[])] as const;
+export type QuizKind = 'none' | keyof typeof QUIZ_NAMES;

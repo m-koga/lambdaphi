@@ -142,6 +142,7 @@ node --test --test-name-pattern="Riccati"        # 名前が合うテストだ�
 | `analysis.test.ts` | 多項式、実現、伝達関数、ステップ応答の指標、ランク、可制御性と可観測性を既知の結果と比べる |
 | `state.test.ts` | 設定、例の系、設定の系、例題とリンク |
 | `settings.test.ts` | 設定の変更（`110-settings-changes.ts`）：設定の種類ごとに表を通した読み書き、受け付けない値、変更に伴う補完（極・ゲイン・重み、s と z の間の極の移し替え） |
+| `settings-read.test.ts` | 設定の 1 つの表（`SETTING_FIELDS`）：どの設定にも項目がある（または `applySettings` が自分で読む）、どの項目も設定である、既定値はその項目の取る値である、範囲外の値は受け取らない |
 | `run.test.ts` | 設定の実行（ページが描くもの）：制御の種類ごとに選ぶ道筋、どの道筋でも目標値のインパルス、線形化の前のモデルとの比較、文字の誤り |
 | `feedback.test.ts` | 状態フィードバックと極配置：文字で書いた極、アッカーマンの公式を手計算と比べる、閉ループとその応答、誤り |
 | `servo.test.ts` | サーボ系：前置補償 N を手計算と比べる、一定外乱と誤ったモデルに対する積分器、拡大系、つないだシミュレーションを普通のものと比べる、指標 |
@@ -346,11 +347,11 @@ LambdaPhi のほとんどは表から作られています。新しい種類は�
 - **区画**：`PANELS`（`057-panels.ts`）の 1 項目。見出し、違うときは項目の名前（`item`）、メニュー（`analysis: true` なら「解析・設計」、ほかは「表示する図」。`exercise: true` ならどちらにも出さない）、「表示する図」での位置（`plot`）、最小の幅、初めに表示するか（`first`）、どの区画の横から始めるか（`beside`）。中身は `src/index.html` に `<template data-panel="ID">…</template>` で書きます（見出しの横に置く操作は先頭の `<!--head-->…<!--/head-->`）。区画・見出し・置き場所はビルドが作ります（`scripts/panels.ts`）。描き方はそのためのファイルで `addView('ID', { draw: (r, run, st) => … })` と登録します（共通の HTML は `413-view-html.ts`）。メニューの項目、×、⇤、⧉、配置での置き場所はそれに従います。
 - **ほかのファイルが動く時点**：`Hooks`（`401-hooks.ts`）のフック。その時点を知るファイルが `emit` で実行し、動くファイルが `on` で加わります（`tests/modules.test.ts` が両方を確かめ、`MODULES.md` が一覧にします）。
 - **設定の区画**：`CARD_NAMES`（`059-kinds.ts`）の 1 項目と、`src/index.html` の `<div class="scard" data-card="KEY" hidden>`。メニュー「系の設定」に並びます（`424-settings-cards.ts`。`scenario` と `compare` のようにメニュー「ファイル」から開く区画はそこに並べない）。
-- **設定**：`Settings` の欄、`defaultSettings` の既定値、`applySettings` での例題からの読み込み（`060-state.ts`、`063-settings-read.ts`）、`110-settings-changes.ts` でのページからの変更（`NUMBER_SETTINGS`、`CHOICE_SETTINGS`、`FLAG_SETTINGS`、または `setText`）。保存した例題のキーは `tests/saved-formats.json` に記録してあります。新しいキーはそこに足します。キーを変えたりなくしたりするときは、古いデータを元の意味で読む手順が要ります（保存した項目は決して書き換えない）。
+- **設定**：`Settings` の欄と `defaultSettings` の既定値（`060-state.ts`）、`SETTING_FIELDS`（`063-settings-read.ts`）の 1 項目：その道筋（`'tEnd'`、`'dist.amp'`）と、種類と取る値（`text`、`number(ok)`、`whole(ok)`、`flag`、`choice(names)`）。ファイルやリンクからの読み込み（`applySettings`）はこれに従います。`tests/settings-read.test.ts` が、どの設定にも項目があり、既定値がその項目の取る値であることを確かめます。ページの入力から変えるなら、`110-settings-changes.ts` の `number('道筋')`、`choice('道筋')`、`flag('道筋')` がそこから範囲や名前を取ります（ほかのものも埋める変更、たとえば制御が極を埋めるときは、その関数を添える）。保存した例題のキーは `tests/saved-formats.json` に記録してあります。新しいキーはそこに足します。キーを変えたりなくしたりするときは、古いデータを元の意味で読む手順が要ります（保存した項目は決して書き換えない）。
 - **制御・ゲイン・オブザーバ・ディジタル制御の設計の種類**：`CONTROL_NAMES`、`GAIN_BY_NAMES`、`PLACE_BY_NAMES`、`OBSERVER_NAMES`、`DESIGN_NAMES`、`REALIZATION_NAMES`（`059-kinds.ts`）の 1 項目と、`CHOICE_SETTINGS`（`110`）での設定の変更。制御の種類は名前でなく性質（`traitsOf`：フィードバック、サーボ、前置補償、積分器）で扱うので、既存の種類と同じ性質なら、ほかに変えるものはありません。
 - **入力・外乱の種類**：`INPUT_NAMES` か `DIST_NAMES` の 1 項目と、`SIGNALS`（`058-signals.ts`）の信号（値と生成器。`tests/kinds.test.ts` が一致を確かめます）。
 - **設計仕様**：`SPEC_KINDS`（`054-spec-kinds.ts`：群、ラベル、名前、≤ か ≥、id、設定）の 1 項目と、`109-specs.ts` の測り方。設定、入力、判定、保存した例題はそれに従います。
-- **自己採点の演習**：`QUIZ_NAMES`（`056-quiz-kinds.ts`）と `QUIZZES`（`125-quiz.ts`：種、問題を作る `make`、問い `ask`、答え、シミュレーターでの見せ方 `use`、答えを示す区画 `panel`）の 1 項目、`quizSteps`（`126-quiz-steps.ts`）の解き方、`EXER_TOPICS`（`061-topics.ts`、メニュー「演習」）での話題の中の位置（`tests/kinds.test.ts` がどの種類も 1 度だけあることを確かめます）。確かめに使う手計算の公式は `124-quiz-formulas.ts` に置きます。
+- **自己採点の演習**：`QUIZ_NAMES`（`056-quiz-kinds.ts`。`QUIZ_KINDS` はこれに従う）と `QUIZZES`（`125-quiz.ts`：種、問題を作る `make`、問い `ask`、答え、シミュレーターでの見せ方 `use`、答えを示す区画 `panel`）の 1 項目、`quizSteps`（`126-quiz-steps.ts`）の解き方、`EXER_TOPICS`（`061-topics.ts`、メニュー「演習」）での話題の中の位置（`tests/kinds.test.ts` がどの種類も 1 度だけあることを確かめます）。確かめに使う手計算の公式は `124-quiz-formulas.ts` に置きます。
 - **設計課題**：`TaskKindDef` をもつファイル（`104-task-motor.ts` のように：名前、目標、種、仕様、課題の作り方）、`TASK_KINDS`（`059-kinds.ts`）と `TASKS`（`107-task.ts`）の 1 項目、`EXER_TOPICS` での位置。採点は `108-task-grade.ts` を使います。
 - **書き出し**：`EXPORTS`（`448-export.ts`）の 1 項目。「ファイル › 結果の書き出し」でのラベルと作るファイル（名前、文字か画像、種類）。結果から作る文字列は `118-export.ts` に置きます（ページなしでテストする）。
 - **制御器のプログラムの言語**：`CODE_LANGS`（`101-controller-code.ts`）の 1 項目。
