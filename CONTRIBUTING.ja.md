@@ -33,7 +33,8 @@ npm run language   # 言語ごとに足りないもの
 - **拡張。** 例の系・区画・設定の区画・設定・制御や入力や外乱の種類・設計仕様・自己採点の演習・設計課題・書き出し・言語の新しい種類は、それぞれの表の 1 項目です（README の「拡張」）。そのあと名前の訳を加え、すべての言語のマニュアルに説明を書き、SPEC と README を両方の言語で更新します。足りないものは型検査とテストが示します：ほかの表の項目（型のエラー）、訳（`tests/i18n.test.ts`）、マニュアルでの名前（`tests/manual.test.ts`）、不完全な定義（`tests/kinds.test.ts`、`tests/state.test.ts`）。
 - **保存したデータ。** ファイル、リンク（教科書のものも）、ブラウザに保存した配置は、以前と同じ意味に読み続けなければなりません（`tests/saved-formats.test.ts`）。設定や配置の項目を変えるときも `tests/saved-formats.json` の保存した項目は書き換えず、古いデータを読む手順を足してから、新しいキーを記録します。
 - **仕様書。** `SPEC.md`／`SPEC.ja.md` に書いてある内容を変えたときは、両方を更新します。
-- **教科書。** 教科書『動かしてわかる現代制御』（`m-koga/lambdaphi-textbook`）は、グローバルの `S`、`loadScenarioFromURL`、`<meta name="version">`、`src/ts/015-languages.ts` の言語、リンクの例題 `#lang=…&s=…`、チャンネル `lambdaphi`、`npm run core` の計算の層を使います。これらを変えるときは、そのことを明記してください。
+- **教科書。** 教科書『動かしてわかる現代制御』（`m-koga/lambdaphi-textbook`）は、グローバルの `S`、`loadScenarioFromURL`、`<meta name="version">`、`src/ts/015-languages.ts` の言語、リンクの例題 `#lang=…&s=…`、チャンネル `lambdaphi`、`npm run core` の計算の層（その公開 API、`scripts/core-api.ts`）を使います。これらを変えるときは、そのことを明記してください。
+- **再利用。** コアは 1 つのモジュールです。2 つのファイルが同じ名前を export しません（型も。`tests/modules.test.ts`）。ほかのページが使う名前は公開 API（`scripts/core-api.ts`）に足します。2 度書いたコードは 1 つの関数にします。`SHARED`（`scripts/shared.ts`）のスクリプトは SigmaOmega と同じファイルです。同じままになるように変え（LambdaPhi に固有のことは `scripts/app.ts` へ）、`node scripts/shared.ts --copy` で写します（[REUSE.md](REUSE.md)）。
 - **ページの要素。** `$(id)` は HTML にある id だけを受け取ります（要素の型はビルドが書く `src/ts/element-ids.d.ts` から決まります）。データから作る id は `byId<E>(id)` で探します。
 - **区画は表示し、計算の層が計算する。** 区画が表示する数や行列は、表示の中でなく 400 未満の関数で求めます（単体テストを付けます）。ページは `030-matrix`・`055-poly`・`090-analysis` から値を import しません（`tests/modules.test.ts`）。
 - **ファイルと関数の長さ。** `src/ts` の各ファイルは 1 つの話題を持ち、それをタイトルに書きます。ファイルの番号はその層を表します（README の「スクリプトの構成」）。新しいファイルにはその層の、関係するファイルの間の空いた番号を付け、番号の小さいファイルからだけ import します。ファイルは 600 行以内、関数は 80 行以内にします（`tests/modules.test.ts`）。長くなったら名前付きの部分に分けてください。

@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as esbuild from 'esbuild';
 import { mdToHtml } from './manual-html.ts';
-import { withPanels } from './panels.ts';
+import { expandPanels } from './panels.ts';
 import { update as updateElementIds } from './gen-element-ids.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
@@ -88,11 +88,14 @@ export function version(): string {
 }
 
 // esbuild: the bundle of the entry (and its source map, with sourceMap)
-function esbundle(entryText: string, { minify = false, sourceMap = false } = {}): { js: string; map: string | null } {
+function esbundle(
+  entryText: string,
+  { minify = false, sourceMap = false, format = 'iife' as 'iife' | 'esm' } = {},
+): { js: string; map: string | null } {
   const out = esbuild.buildSync({
     stdin: { contents: entryText, resolveDir: path.join(SRC, 'ts'), sourcefile: 'entry.js', loader: 'js' },
     bundle: true,
-    format: 'iife',
+    format,
     target: 'es2022',
     charset: 'utf8',
     legalComments: 'none',
@@ -112,9 +115,13 @@ function dictionaryText(dictionary: boolean): string {
   return dict;
 }
 
-/** Bundles the files with esbuild and puts the dictionary at its placeholder (or {} with dictionary: false) */
-export function bundle(entryText: string, { minify = false, dictionary = true } = {}): string {
-  const { js } = esbundle(entryText, { minify });
+/** Bundles the files with esbuild (a script, or with format 'esm' an ES module) and puts the dictionary at its
+ *  placeholder (or {} with dictionary: false) */
+export function bundle(
+  entryText: string,
+  { minify = false, dictionary = true, format = 'iife' as 'iife' | 'esm' } = {},
+): string {
+  const { js } = esbundle(entryText, { minify, format });
   if (js.split(I18N_MARK).length !== 2) throw new Error('the placeholder of the dictionary must appear exactly once');
   return js.replace(I18N_MARK, () => dictionaryText(dictionary));
 }
@@ -178,7 +185,7 @@ export function build(): { html: string; version: string; files: number } {
     // the script, with the dictionary and the user manual (at the placeholder of 480-manual.ts)
     { js } = pageScript();
   // the panels first, from their templates (before the script, whose text could look like a template)
-  let html = withPanels(read('index.html'));
+  let html = expandPanels(read('index.html'));
   for (const ph of ['@@VERSION@@', '/*@@CSS@@*/\n', '//@@JS@@\n', '@@ICON@@', '@@ICON_URI@@', '@@TOUCH_ICON@@'])
     if (html.split(ph).length !== 2) throw new Error(`the placeholder ${ph.trim()} must appear exactly once`);
   const ic = icon();

@@ -12,7 +12,7 @@ export const PANELS_MARK = '<!--@@PANELS@@-->';
 const TEMPLATE = /\n?[ \t]*<template data-panel="(\w+)">\n([\s\S]*?)\n[ \t]*<\/template>/g;
 
 /** The page with its panels made from their templates (the templates taken out) */
-export function withPanels(html: string): string {
+export function expandPanels(html: string): string {
   const parts = new Map<string, string>();
   for (const m of html.matchAll(TEMPLATE)) {
     if (parts.has(m[1])) throw new Error(`src/index.html: two templates of the panel ${m[1]}`);

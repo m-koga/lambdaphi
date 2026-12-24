@@ -85,7 +85,7 @@ LambdaPhi は、ブラウザで動く状態方程式のシミュレーターで�
 LambdaPhi は次の 3 つの方法で使えます。
 
 - **オンライン**：<https://m-koga.github.io/lambdaphi/>（GitHub Pages。リリースごとに更新）。スマートフォンやパソコンでは、アプリとしてインストールできます（ホーム画面に追加、またはブラウザのメニューの「インストール」）。
-- **ダウンロード**：各[リリース](https://github.com/m-koga/lambdaphi/releases)に、シミュレーター全体を 1 ファイルにした `index.html` があります。保存してブラウザで開きます。`lambdaphi-site-vX.Y.Z.zip` は自分のサーバーに置くためのサイト一式（ページ、マニフェスト、アイコン）、`lambdaphi-core.js` はほかのページで使う計算の層です。
+- **ダウンロード**：各[リリース](https://github.com/m-koga/lambdaphi/releases)に、シミュレーター全体を 1 ファイルにした `index.html` があります。保存してブラウザで開きます。`lambdaphi-site-vX.Y.Z.zip` は自分のサーバーに置くためのサイト一式（ページ、マニフェスト、アイコン）、`lambdaphi-core.js`・`.mjs`（とその型 `.d.ts`・`.d.mts`）はほかのページやプログラムで使う計算の層です（[REUSE.md](REUSE.md)）。
 - **ソースから**：`npm ci && npm run build` の後、`index.html` を開きます。
 
 ページはフォントと数式の組版（MathJax）をインターネットから読み込みます。接続がなくても動きますが、フォントはパソコンのものになり、数式は HTML のまま表示されます。
@@ -143,6 +143,8 @@ node --test --test-name-pattern="Riccati"        # 名前が合うテストだ�
 | `state.test.ts` | 設定、例の系、設定の系、例題とリンク |
 | `settings.test.ts` | 設定の変更（`110-settings-changes.ts`）：設定の種類ごとに表を通した読み書き、受け付けない値、変更に伴う補完（極・ゲイン・重み、s と z の間の極の移し替え） |
 | `system-facts.test.ts` | 区画が表示するもので、ページの下で計算するもの：共通因子を約した伝達関数行列、直流ゲインと相対ゲイン。可制御性・可観測性の階数、モード、正準形。不可観測な固有値。ループの特性多項式。座標変換で変わらない固有値と階数。相平面の固有ベクトルの方向。Q を省いたときは Q = I とするリアプノフ方程式 |
+| `core-api.test.ts` | コア（SigmaOmega と共有）：公開 API のすべての名前がスクリプトと ES モジュールにあり、ページにはそのグローバルがある。モジュールは Node で動いてページと同じ値を計算し、その型でプログラムとページのスクリプトの型検査が通る |
+| `shared.test.ts` | SigmaOmega と共有するスクリプト：どれもここにあり、どちらか一方のアプリの名前を含まない。アプリの記述（`scripts/app.ts`） |
 | `settings-read.test.ts` | 設定の 1 つの表（`SETTING_FIELDS`）：どの設定にも項目がある（または `applySettings` が自分で読む）、どの項目も設定である、既定値はその項目の取る値である、範囲外の値は受け取らない |
 | `run.test.ts` | 設定の実行（ページが描くもの）：制御の種類ごとに選ぶ道筋、どの道筋でも目標値のインパルス、線形化の前のモデルとの比較、文字の誤り |
 | `feedback.test.ts` | 状態フィードバックと極配置：文字で書いた極、アッカーマンの公式を手計算と比べる、閉ループとその応答、誤り |
@@ -175,7 +177,7 @@ node --test --test-name-pattern="Riccati"        # 名前が合うテストだ�
 | `language.test.ts` | 言語の追加（`scripts/language.ts`）：`LANGUAGES` への項目の書き込み、足りない文字列の一覧 |
 | `manual.test.ts` | 利用者マニュアル：生成部分が最新、表示するスクリーンショットがあり、節へのリンクが見出しに届き、ページに各言語の HTML があること |
 | `leftovers.test.ts` | なくした機能の残り：もう使われていないスタイルの規則と保存した配置の項目 |
-| `modules.test.ts` | スクリプトの層：各ファイルは番号の小さいファイルだけを import し、計算の層（400 未満）はページに触れない。1 ファイル 1 話題で題を書き、長すぎない。関数も長すぎない。1 ファイルの import は 14 個まで、export は 16 個まで。設定を変えるのは `110` と `112` だけ。ページは `030-matrix`・`055-poly`・`090-analysis` から値を import しない。フック。`MODULES.md` が最新。`$(id)` には HTML の id だけを渡し、その型を決める `src/ts/element-ids.d.ts` が最新である |
+| `modules.test.ts` | スクリプトの層：各ファイルは番号の小さいファイルだけを import し、計算の層（400 未満）はページに触れない。1 ファイル 1 話題で題を書き、長すぎない。関数も長すぎない。1 ファイルの import は 14 個まで、export は 16 個まで。設定を変えるのは `110` と `112` だけ。ページは `030-matrix`・`055-poly`・`090-analysis` から値を import しない。2 つのファイルが同じ名前を export しない（型も）。フック。`MODULES.md` が最新。`$(id)` には HTML の id だけを渡し、その型を決める `src/ts/element-ids.d.ts` が最新である |
 | `accuracy.test.ts` | 数値精度（ACCURACY.md）：厳密解や独立した参照値に対し、そこに書いた範囲に収まること |
 | `performance.test.ts` | 時間効率（PERFORMANCE.md）：どの場合の計算も、そこで測った最も遅い機器の 1 コマの時間よりずっと短いこと |
 | `build.test.ts` | ページと計算の層：版、辞書、`LambdaPhiCore` としての計算の層 |
@@ -276,14 +278,15 @@ npm run build && npm run pixcmp -- /tmp/index.before.html
 | `scripts/build.ts`、`scripts/panels.ts` | `index.html` をビルドする（`npm run build`）。マニュアルの HTML と、`PANELS` とひな形から作る区画を含む |
 | `scripts/manual*.ts` | マニュアルの生成部分（版、目次）を埋め、スクリーンショットを撮り（`npm run manual`、`-- --shots`）、HTML にする |
 | `scripts/language.ts`、`scripts/ui-texts.ts` | 言語：それぞれに足りないもの、言語の追加と訳（`npm run language`） |
-| `scripts/build-core.ts` | ほかのページで使う計算の層 `core/lambdaphi-core.js` を作る（`npm run core`。コミットせず、リリースごとに添付）。`LambdaPhiCore` を設定する。教科書『動かしてわかる現代制御』の数値と Web 版が使う |
+| `scripts/build-core.ts`、`scripts/core-api.ts` | ほかのページやプログラムで使う計算の層（コア）を作る（`npm run core`。コミットせず、リリースごとに添付）：`core/lambdaphi-core.js`（`LambdaPhiCore` を設定する）、`.mjs`（ES モジュール。Node でも使える）、その型 `.d.mts`・`.d.ts`。`scripts/core-api.ts` は版が変わっても保つ名前（公開 API）の一覧。教科書『動かしてわかる現代制御』の数値と Web 版が使う（[REUSE.md](REUSE.md)） |
+| `scripts/app.ts`、`scripts/shared.ts`、`REUSE.md` | SigmaOmega と共有するスクリプト（`SHARED`。2 つのアプリで同じファイル）は、LambdaPhi に固有のことを `scripts/app.ts` から取る。`node scripts/shared.ts` は `../sigmaomega` と違うものを一覧にし、`--copy` でそちらに写す |
 | `MODULES.md`、`scripts/modules.ts` | `src/ts` の層と各ファイル：持つもの、import と export、使うファイル（`npm run docs`。手で直さない） |
 | `CITATION.cff`、`scripts/gen-docs.ts` | LambdaPhi の引用のしかた。`npm run docs` が更新履歴から作る。`node scripts/gen-docs.ts --notes` はリリースの説明を書く |
 | `scripts/pixcmp.ts` | 前の版と新しい版を同じ場合で描き、すべての canvas と区画を完全に比べる（`npm run pixcmp -- <前の index.html>`） |
 | `src/ts/element-ids.d.ts`、`scripts/gen-element-ids.ts` | HTML のすべての id の要素の型（`$(id)` のため）。ビルドが書く（手で直さない） |
 | `scripts/coverage.ts` | 単体とブラウザのテストによる `src/ts` のカバレッジ（`npm run coverage`、`-- --unit`。`coverage/` に書く） |
 | `scripts/publish-edits.ts` | 公開中のページを新しいページにする置き換え。アーティファクトを編集できるが所有していないアカウントから公開するときに使う（`npm run edits -- <公開中の版>`） |
-| `scripts/browser.ts` | 開発用スクリプトのブラウザ（スクリーンショット、アイコン、時間の測定）：`CHROME_PATH`、あれば `/usr/bin/google-chrome`、なければ Playwright の Chromium |
+| `scripts/browser.ts` | 開発用スクリプトのブラウザ（スクリーンショット、アイコン、時間の測定）：`CHROME_PATH`、あれば `/usr/bin/google-chrome`、なければ Playwright の Chromium。複数のページを同時に扱う（`JOBS`） |
 | `SPEC.md`、`SPEC.ja.md` | 仕様書：画面、設定、表示、演習、ファイル、計算方法、非機能要件、開発 |
 | `ACCURACY.md`、`ACCURACY.ja.md`、`scripts/accuracy*.ts` | 厳密解に対する数値精度（`npm run accuracy` が表を出す） |
 | `PERFORMANCE.md`、`PERFORMANCE.ja.md`、`scripts/performance.ts` | Chrome で通常の速さと 4 倍遅くして測った時間効率（`npm run performance`） |
@@ -301,7 +304,7 @@ npm run typecheck   # src/ts、スクリプト、テストを TypeScript で型�
 npm run format      # TypeScript のファイルを Prettier で整形（npm run format:check は確かめるだけ）
 npm test            # ビルド、型チェック、単体テスト
 npm run docs        # MODULES.md と CITATION.cff
-npm run core        # core/lambdaphi-core.js（ほかのページで使う計算の層）
+npm run core        # core/lambdaphi-core.{js,mjs,d.mts,d.ts}（ほかのページやプログラムで使う計算の層）
 npm run accuracy    # 厳密解と比べ、ACCURACY.md の表を出す
 npm run performance # Chrome で時間を測り、PERFORMANCE.md の表を出す（約 3 分）
 npm run edits -- 1.34.0   # 公開中の版 1.34.0 から index.html への置き換え
@@ -386,7 +389,7 @@ LambdaPhi のほとんどは表から作られています。新しい種類は�
 - 新しい版は `CHANGELOG` の先頭に、英語の項目を `en`、日本語の項目を `ja` に書きます（同じ数・同じ順）。
 - `npm run docs` が [CITATION.cff](CITATION.cff)（最新の項目の版と日付）と `MODULES.md` を作ります。直接編集しないでください。
 - README は英語（[README.md](README.md)）と日本語（このファイル）があります。内容が変わったら両方を更新してください。
-- **リリース。** メンテナーが最新の版のタグを手で push してリリースします：`git tag v1.34.0 && git push origin v1.34.0`。するとワークフロー `.github/workflows/release.yml` が、タグが更新履歴の最新の版であることを確かめ、単体テストを実行し、`index.html`、`lambdaphi-core.js`（`npm run core`）、サイトの zip を付けた GitHub のリリースを作ります。説明は更新履歴の英語と日本語から作ります（`node scripts/gen-docs.ts --notes`）。GitHub Pages の公開元が GitHub Actions のとき（Settings › Pages › Source: GitHub Actions）は、続けて `main` で自分をもう一度動かし、タグのサイト（`npm run pages`）を <https://m-koga.github.io/lambdaphi/> に置きます（環境 `github-pages` はタグからでなく `main` からだけ配置を許すため）。ワークフローを手で動かすと（Actions › Release › Run workflow）、今の `main`、または *tag* に指定した版のタグを、リリースなしで Pages に置きます。
+- **リリース。** メンテナーが最新の版のタグを手で push してリリースします：`git tag v1.34.0 && git push origin v1.34.0`。するとワークフロー `.github/workflows/release.yml` が、タグが更新履歴の最新の版であることを確かめ、単体テストを実行し、`index.html`、コア `lambdaphi-core.js`・`.mjs`・`.d.mts`・`.d.ts`（`npm run core`）、サイトの zip を付けた GitHub のリリースを作ります。説明は更新履歴の英語と日本語から作ります（`node scripts/gen-docs.ts --notes`）。GitHub Pages の公開元が GitHub Actions のとき（Settings › Pages › Source: GitHub Actions）は、続けて `main` で自分をもう一度動かし、タグのサイト（`npm run pages`）を <https://m-koga.github.io/lambdaphi/> に置きます（環境 `github-pages` はタグからでなく `main` からだけ配置を許すため）。ワークフローを手で動かすと（Actions › Release › Run workflow）、今の `main`、または *tag* に指定した版のタグを、リリースなしで Pages に置きます。
 - **DOI。** リポジトリを [Zenodo](https://zenodo.org/) に結び付けると（GitHub でサインインし、リポジトリをオンにする）、リリースごとに DOI が付きます。Zenodo は `CITATION.cff` を読みます。
 
 ## 使っているもの

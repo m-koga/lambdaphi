@@ -5,7 +5,7 @@
 Simulador de control moderno
 
 <!-- BEGIN:version -->
-**Versión 1.34.3** (2026-12-24)
+**Versión 1.34.4** (2026-12-24)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology

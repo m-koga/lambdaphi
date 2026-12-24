@@ -4,7 +4,7 @@
 #   build:   check that the tag is the newest version of the change log, run the unit tests, write the GitHub Pages
 #            site (npm run pages) and the release notes (from the change log)
 #   release: publish a GitHub release with index.html, the computing layers for other pages (lambdaphi-core.js,
-#            npm run core) and the site as a zip file, then start this workflow again on main for the tag (the
+#            .mjs, .d.mts and .d.ts, npm run core) and the site as a zip file, then start this workflow again on main for the tag (the
 #            github-pages environment lets only main deploy, not tags)
 #   pages:   deploy the site to GitHub Pages, in a run on main, only when Pages is set to deploy from GitHub Actions
 #            (Settings › Pages › Build and deployment › Source: GitHub Actions); otherwise this job is skipped

@@ -14,7 +14,7 @@ import { SPEC_KEYS, SPEC_KINDS, type SpecKey, type SpecSetting, specMax } from '
 import { traitsOf } from './059-kinds.ts';
 import { S, type Settings } from './060-state.ts';
 import { systemOf } from './062-system-of.ts';
-import { type Field, putAt, SETTING_FIELDS, type SettingPath, valueAt } from './063-settings-read.ts';
+import { type FieldKind, putAt, SETTING_FIELDS, type SettingPath, valueAt } from './063-settings-read.ts';
 import { parsePoles, polesText } from './095-feedback.ts';
 import { tracksOf } from './097-servo.ts';
 import { sOfZ, zOfS } from './099-digital.ts';
@@ -137,7 +137,7 @@ const at = <V>(path: SettingPath, set?: (st: Settings, v: V) => void): Entry<V> 
 });
 // a choice: the names it takes are those of its field
 const choice = (path: SettingPath, set?: (st: Settings, v: string) => void) => {
-  const f: Field = SETTING_FIELDS[path];
+  const f: FieldKind = SETTING_FIELDS[path];
   if (f.kind !== 'choice') throw new Error(`${path} is not a choice`);
   return { ...at<string>(path, set), names: f.names as Record<string, string> };
 };
@@ -174,7 +174,7 @@ const when = (ok: (x: number) => boolean) => (text: string) =>
   orZero = (text: string) => (given(text) >= 0 ? given(text) : 0);
 // a number of SETTING_FIELDS: read from its text within the limits of its field, or as read says
 const number = (path: SettingPath, read?: NumberEntry['read']): NumberEntry => {
-  const f: Field = SETTING_FIELDS[path];
+  const f: FieldKind = SETTING_FIELDS[path];
   if (f.kind !== 'number') throw new Error(`${path} is not a number`);
   return { ...at<number>(path), read: read ?? when(f.ok) };
 };

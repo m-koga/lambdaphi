@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-// Makes the PNG icons from src/icon.svg (run again after changing it: npm run icon && npm run build), as SigmaOmega
+// Make the PNG icons from src/icon.svg (run again after changing it: npm run icon && npm run build)
 //   src/icon-180.png           home screen of iOS (apple-touch-icon, put into the page by the build); full-bleed,
 //                              because the phone rounds the corners itself
 //   src/icon-192.png, -512.png the web app manifest (Android and desktop install), purpose "any": with the rounded

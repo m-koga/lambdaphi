@@ -311,16 +311,21 @@ function addUnderButtons(id: PanelId) {
     panelEl(id).append(b);
   }
 }
-// the bottom edge of a panel: the height of its drawing (or of its body)
-function addHeight(id: PanelId) {
-  const edge = handleEl('hgrip', 'height');
-  panelEl(id).append(edge);
-  const set = (h: number | null) => commit(setHeight(layout, id, h));
-  dragLayout(edge, () => {
-    const h0 = drawingOf(id)!.getBoundingClientRect().height;
+// a handle that sizes a part: dragged (the layout for a move of dx, dy from where the drag started), double-clicked
+// (back to the first size) and moved a step with the arrow keys (null: no change)
+function sizeHandle(
+  handle: HTMLElement,
+  h: {
+    drag: () => (dx: number, dy: number) => Layout;
+    reset: () => Layout | null;
+    step: (dir: 'left' | 'right' | 'up' | 'down') => Layout | null;
+  },
+) {
+  dragLayout(handle, () => {
+    const to = h.drag();
     return {
-      move(_dx, dy) {
-        layout = setHeight(layout, id, h0 + dy);
+      move(dx, dy) {
+        layout = to(dx, dy);
         applySizes();
       },
       end: () => {
@@ -329,9 +334,27 @@ function addHeight(id: PanelId) {
       },
     };
   });
-  edge.addEventListener('dblclick', () => set(null));
-  onArrows(edge, dir => {
-    if (dir === 'up' || dir === 'down') set(drawingOf(id)!.getBoundingClientRect().height + (dir === 'up' ? -10 : 10));
+  handle.addEventListener('dblclick', () => {
+    const l = h.reset();
+    if (l) commit(l);
+  });
+  onArrows(handle, dir => {
+    const l = h.step(dir);
+    if (l) commit(l);
+  });
+}
+// the bottom edge of a panel: the height of its drawing (or of its body)
+function addHeight(id: PanelId) {
+  const edge = handleEl('hgrip', 'height'),
+    height = () => drawingOf(id)!.getBoundingClientRect().height;
+  panelEl(id).append(edge);
+  sizeHandle(edge, {
+    drag: () => {
+      const h0 = height();
+      return (_dx, dy) => setHeight(layout, id, h0 + dy);
+    },
+    reset: () => setHeight(layout, id, null),
+    step: dir => (dir === 'up' || dir === 'down' ? setHeight(layout, id, height() + (dir === 'up' ? -10 : 10)) : null),
   });
 }
 // the next panel shown in the row of a panel
@@ -359,28 +382,20 @@ function addBorder(id: PanelId) {
       wb,
     };
   };
-  dragLayout(border, () => {
-    const start = layout,
-      s0 = share(0);
-    return {
-      move(dx) {
-        if (!s0) return;
-        layout = resizeBorder(start, id, s0.b, (s0.wa + dx) / (s0.wa + s0.wb), s0.lo, s0.hi);
-        applySizes();
-      },
-      end: () => {
-        save();
-        redraw();
-      },
-    };
-  });
-  border.addEventListener('dblclick', () => {
-    const b = nextShown(panelEl(id));
-    if (b) commit(resetBorder(layout, id, b.id as PanelId));
-  });
-  onArrows(border, dir => {
-    const s = share(dir === 'left' ? -20 : dir === 'right' ? 20 : 0);
-    if (s && (dir === 'left' || dir === 'right')) commit(resizeBorder(layout, id, s.b, s.f, s.lo, s.hi));
+  sizeHandle(border, {
+    drag: () => {
+      const start = layout,
+        s0 = share(0);
+      return dx => (s0 ? resizeBorder(start, id, s0.b, (s0.wa + dx) / (s0.wa + s0.wb), s0.lo, s0.hi) : layout);
+    },
+    reset: () => {
+      const b = nextShown(panelEl(id));
+      return b ? resetBorder(layout, id, b.id as PanelId) : null;
+    },
+    step: dir => {
+      const s = share(dir === 'left' ? -20 : dir === 'right' ? 20 : 0);
+      return s && (dir === 'left' || dir === 'right') ? resizeBorder(layout, id, s.b, s.f, s.lo, s.hi) : null;
+    },
   });
 }
 // the right edge of the settings: their width, leaving room for the views
@@ -405,22 +420,14 @@ function addSide() {
     width = () => settings.getBoundingClientRect().width,
     room = () => mainEl().getBoundingClientRect().width - VIEWS_MIN - 58;
   settings.append(edge);
-  dragLayout(edge, () => {
-    const w0 = width();
-    return {
-      move(dx) {
-        layout = setSide(layout, w0 + dx, room());
-        applySizes();
-      },
-      end: () => {
-        save();
-        redraw();
-      },
-    };
-  });
-  edge.addEventListener('dblclick', () => commit(setSide(layout, 0)));
-  onArrows(edge, dir => {
-    if (dir === 'left' || dir === 'right') commit(setSide(layout, width() + (dir === 'left' ? -10 : 10), room()));
+  sizeHandle(edge, {
+    drag: () => {
+      const w0 = width();
+      return dx => setSide(layout, w0 + dx, room());
+    },
+    reset: () => setSide(layout, 0),
+    step: dir =>
+      dir === 'left' || dir === 'right' ? setSide(layout, width() + (dir === 'left' ? -10 : 10), room()) : null,
   });
 }
 

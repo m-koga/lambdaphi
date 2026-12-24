@@ -22,7 +22,7 @@ test('the change log: versions in decreasing order, the same number of items in 
   });
 });
 test('the core computes as the page does', () => {
-  const { js, version } = buildCore(),
+  const { js, version } = buildCore({ types: false }),
     ctx: Record<string, unknown> = { TextEncoder, TextDecoder, btoa, atob };
   vm.runInNewContext(js, ctx);
   const core = ctx.LambdaPhiCore as Record<string, any>;

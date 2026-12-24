@@ -28,18 +28,18 @@ import {
 import { defaultSettings, MAX_STATES, S, SCENARIO_TEXT_MAX, SCENARIO_TITLE_MAX, type Settings } from './060-state.ts';
 
 /** The kind of a field and the values it takes */
-export type Field =
+export type FieldKind =
   | { kind: 'text' }
   | { kind: 'number'; ok: (x: number) => boolean }
   | { kind: 'whole'; ok: (x: number) => boolean }
   | { kind: 'flag' }
   | { kind: 'choice'; names: Readonly<Record<string, string>> };
-const text: Field = { kind: 'text' },
-  flag: Field = { kind: 'flag' },
+const text: FieldKind = { kind: 'text' },
+  flag: FieldKind = { kind: 'flag' },
   // a finite number, and its limits
-  number = (ok: (x: number) => boolean = () => true): Field => ({ kind: 'number', ok }),
-  whole = (ok: (x: number) => boolean): Field => ({ kind: 'whole', ok }),
-  choice = (names: Readonly<Record<string, string>>): Field => ({ kind: 'choice', names }),
+  number = (ok: (x: number) => boolean = () => true): FieldKind => ({ kind: 'number', ok }),
+  whole = (ok: (x: number) => boolean): FieldKind => ({ kind: 'whole', ok }),
+  choice = (names: Readonly<Record<string, string>>): FieldKind => ({ kind: 'choice', names }),
   // the names of a list of kinds (the kinds of exercises and design tasks have their names in their own files)
   listed = (kinds: readonly string[]) => choice(Object.fromEntries(kinds.map(k => [k, k]))),
   positive = (x: number) => x > 0,
@@ -111,13 +111,13 @@ export const SETTING_FIELDS = {
   'phase.y': whole(x => x >= 0 && x < MAX_STATES),
   // the section of the settings shown
   card: choice(CARD_NAMES),
-} satisfies Record<string, Field>;
+} satisfies Record<string, FieldKind>;
 export type SettingPath = keyof typeof SETTING_FIELDS;
 /** The settings that are more than a value, read by applySettings itself (tests/settings-read.test.ts) */
 export const SPECIAL_SETTINGS = ['model', 'params', 'plantParams', 'spec', 'scenario', 'panels'] as const;
 
 /** Whether a field takes a value */
-export function takes(f: Field, v: unknown): boolean {
+export function takes(f: FieldKind, v: unknown): boolean {
   switch (f.kind) {
     case 'text':
       return typeof v === 'string';
@@ -176,7 +176,7 @@ function applySpecial(o: Record<string, unknown>, next: Settings) {
 export function applySettings(d: unknown, st: Settings = S, base: Settings = defaultSettings()) {
   const o = (d && typeof d === 'object' ? d : {}) as Record<string, unknown>,
     next = base;
-  for (const [path, f] of Object.entries(SETTING_FIELDS) as [SettingPath, Field][]) {
+  for (const [path, f] of Object.entries(SETTING_FIELDS) as [SettingPath, FieldKind][]) {
     const v = valueAt(o, path);
     if (takes(f, v)) putAt(next, path, v);
   }

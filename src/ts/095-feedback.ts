@@ -119,16 +119,18 @@ export function placeGain(
   const U = ctrbMatrix(A, B);
   if (rank(U) < n) {
     // not controllable: the poles of the controllable part placed, the others kept (they must be among the poles)
-    const split = controllablePart(A, B),
-      fixed = split.A22.length ? eig(split.A22) : [],
-      left = withoutFixed(poles, fixed);
-    if (!left)
-      throw new InputError(
-        'The system is not controllable: no K moves the eigenvalues {list}; write them among the poles',
-        {
-          list: eigList(fixed),
-        },
-      );
+    const { split, left } = reachablePoles(
+      A,
+      B,
+      poles,
+      list =>
+        new InputError(
+          'The system is not controllable: no K moves the eigenvalues {list}; write them among the poles',
+          {
+            list,
+          },
+        ),
+    );
     if (split.r === 0) return { K: zeros(m, n), g: null };
     const part = placeGain({ ...sys, A: split.A11, B: split.B1, n: split.r }, left, weights);
     return { K: liftGain(part.K, split, m), g: part.g };
@@ -144,6 +146,22 @@ export function placeGain(
   }
   const r = placeMany(A, B, poles, () => new InputError('No gain places these poles'));
   return { K: r.K, g: r.g.length ? r.g : null };
+}
+/** The split of an (A, B) that is not controllable into its controllable part and the rest (controllablePart), and
+ *  the poles left for the controllable part: the eigenvalues of the rest, which no gain moves, taken out of the poles.
+ *  They must be among the poles: otherwise the error that fail makes with their list. Placing the gain and placing
+ *  the observer (its dual) both use it. */
+export function reachablePoles(
+  A: Mat,
+  B: Mat,
+  poles: Complex[],
+  fail: (list: string) => InputError,
+): { split: ReturnType<typeof controllablePart>; left: Complex[] } {
+  const split = controllablePart(A, B),
+    fixed = split.A22.length ? eig(split.A22) : [],
+    left = withoutFixed(poles, fixed);
+  if (!left) throw fail(eigList(fixed));
+  return { split, left };
 }
 /** A list of eigenvalues as text, a complex pair once as −1±2j */
 export function eigList(zs: Complex[]): string {

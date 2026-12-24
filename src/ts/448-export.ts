@@ -83,6 +83,18 @@ function blockSVG(): { svg: string; w: number; h: number } {
       .replace('<svg ', `<svg width="${d.w}" height="${d.h}" `);
   return { svg, w: d.w, h: d.h };
 }
+// a picture (an image or a canvas) as PNG of w × h pixels, on white
+function pngOnWhite(src: CanvasImageSource, w: number, h: number): Promise<Blob | null> {
+  const out = document.createElement('canvas');
+  out.width = w;
+  out.height = h;
+  const g = out.getContext('2d');
+  if (!g) return Promise.resolve(null);
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, w, h);
+  g.drawImage(src, 0, 0, w, h);
+  return new Promise(res => out.toBlob(b => res(b), 'image/png'));
+}
 // the block diagram as PNG: at twice its size, on white
 async function blockPNG(): Promise<Blob | null> {
   const { svg, w, h } = blockSVG(),
@@ -91,15 +103,7 @@ async function blockPNG(): Promise<Blob | null> {
     const img = new Image();
     img.src = url;
     await img.decode();
-    const out = document.createElement('canvas');
-    out.width = 2 * w;
-    out.height = 2 * h;
-    const g = out.getContext('2d');
-    if (!g) return null;
-    g.fillStyle = '#fff';
-    g.fillRect(0, 0, out.width, out.height);
-    g.drawImage(img, 0, 0, out.width, out.height);
-    return await new Promise(res => out.toBlob(b => res(b), 'image/png'));
+    return await pngOnWhite(img, 2 * w, 2 * h);
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -163,15 +167,7 @@ function imageName(c: HTMLCanvasElement): string {
 }
 /** The image of a plot on a white background, at the pixels of the canvas */
 async function plotImage(c: HTMLCanvasElement): Promise<Blob | null> {
-  const out = document.createElement('canvas');
-  out.width = c.width;
-  out.height = c.height;
-  const g = out.getContext('2d');
-  if (!g) return null;
-  g.fillStyle = '#fff';
-  g.fillRect(0, 0, out.width, out.height);
-  g.drawImage(c, 0, 0);
-  return new Promise(res => out.toBlob(b => res(b), 'image/png'));
+  return pngOnWhite(c, c.width, c.height);
 }
 // the buttons at the top right of the plot under the pointer (kept while the pointer is on them)
 function placeTools(e: PointerEvent) {

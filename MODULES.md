@@ -40,7 +40,7 @@ flowchart TD
 | `010-changelog.ts` | Change log: one entry per version, the newest first |  | 1 | 118 482 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 425 460 |
 | `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 39 files |
-| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 19 | 44 files |
+| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 44 files |
 | `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 5 | 22 files |
 | `045-format.ts` | The format of numbers on the page and in the exported text |  | 3 | 22 files |
 | `046-tex.ts` | The TeX and HTML of numbers, matrices and polynomials | 030 045 | 6 | 127 413 |
@@ -56,7 +56,7 @@ flowchart TD
 | `057-panels.ts` | The panels of the views: one table |  | 10 | 14 files |
 | `058-signals.ts` | The signals of the input and of the disturbance: their names, values and generators |  | 11 | 060 063 070 097 098 099 107 125 |
 | `059-kinds.ts` | The kinds of the settings and their names | 055 | 16 | 23 files |
-| `060-state.ts` | The settings S | 030 040 050 054 055 056 057 058 059 | 10 | 71 files |
+| `060-state.ts` | The settings S | 030 040 050 054 055 056 057 058 059 | 9 | 71 files |
 | `061-topics.ts` | The topics of the menu Exercises | 056 059 | 2 | 436 |
 | `062-system-of.ts` | The system defined by the settings | 030 040 050 055 060 | 2 | 100 110 113 114 116 118 420 422 445 |
 | `063-settings-read.ts` | The fields of the settings, and reading a scenario into them | 050 054 056 057 058 059 060 | 8 | 080 110 431 436 |
@@ -71,9 +71,9 @@ flowchart TD
 | `091-kalman.ts` | The controllable part of a system (Kalman's decomposition) | 030 090 | 6 | 095 096 127 418 419 443 445 |
 | `093-lqr.ts` | Optimal control (LQR) | 030 040 060 | 9 | 095 097 099 102 129 444 |
 | `094-system-facts.ts` | The facts of a system that the panels show | 030 055 060 090 | 4 | 099 128 413 441 |
-| `095-feedback.ts` | State feedback u = −K x + v and pole placement | 030 040 045 055 059 060 070 090 091 093 | 14 | 13 files |
+| `095-feedback.ts` | State feedback u = −K x + v and pole placement | 030 040 045 055 059 060 070 090 091 093 | 15 | 13 files |
 | `096-observer.ts` | Observers: their design (Chapters 9 and 10) | 030 040 060 090 091 095 | 5 | 098 099 100 102 419 439 |
-| `097-servo.ts` | Servo systems, disturbances and a plant that differs from the model (Chapter 8) | 030 040 058 059 060 070 093 095 | 15 | 13 files |
+| `097-servo.ts` | Servo systems, disturbances and a plant that differs from the model (Chapter 8) | 030 040 058 059 060 070 093 095 | 16 | 13 files |
 | `098-observer-loop.ts` | The control with an observer: its loop and response (Chapters 9 and 10) | 030 055 058 059 060 070 090 096 097 | 5 | 100 102 119 419 439 |
 | `099-digital.ts` | Digital control: discretization and the controller at the sampling times | 030 040 055 058 059 060 070 093 094 095 096 097 | 11 | 100 101 102 109 110 113 433 |
 | `100-run.ts` | The settings run: the system, its controller and its response | 040 050 059 060 062 070 095 096 097 098 099 | 2 | 102 103 108 117 411 415 423 428 429 440 448 452 |

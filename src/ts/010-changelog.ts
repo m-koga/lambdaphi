@@ -4,6 +4,22 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.34.4',
+    d: '2026-12-24',
+    en: [
+      'Development: the core for other pages and programs is also an ES module (lambdaphi-core.mjs, for a page or Node) with its types (lambdaphi-core.d.mts, and lambdaphi-core.d.ts for the global LambdaPhiCore), attached to every release. Its public API, the names kept from one version to the next, is listed in scripts/core-api.ts; tests/core-api.test.ts checks that it is there, that the module computes as the page does in Node, and that its types check a program (REUSE.md).',
+      'Development: no two files export the same name, types included, so that the core is one module (three types renamed; tests/modules.test.ts).',
+      'Development: code written twice is one function: A·x + B·u (affine), the reference signal of the simulations, the poles no gain moves (for the gain and the observer), the TeX and HTML of a polynomial, the rows of the parameters, the pictures as PNG on white, and the handles that size a panel or the settings.',
+      'Development: the development scripts shared with SigmaOmega (the build of the core, the browser of the scripts, the types of the ids, the icons, the site, publishing as replacements, and their tests) are the same file in both apps; what is particular to LambdaPhi is in scripts/app.ts. node scripts/shared.ts lists what differs from ../sigmaomega and --copy copies it there (tests/shared.test.ts, REUSE.md).',
+    ],
+    ja: [
+      '開発：ほかのページやプログラムで使うコアを ES モジュール（lambdaphi-core.mjs。ページでも Node でも使える）としても作り、その型（lambdaphi-core.d.mts と、グローバル LambdaPhiCore 用の lambdaphi-core.d.ts）とともにリリースに添付する。版が変わっても保つ名前（公開 API）を scripts/core-api.ts に一覧にした。tests/core-api.test.ts が、その名前があること、モジュールが Node でページと同じ値を計算すること、その型でプログラムの型検査が通ることを確かめる（REUSE.md）。',
+      '開発：2 つのファイルが同じ名前を export しないようにした（型も）。コアを 1 つのモジュールにするため（3 つの型の名前を変えた。tests/modules.test.ts）。',
+      '開発：2 度書いていたコードを 1 つの関数にした：A·x + B·u（affine）、シミュレーションの目標値の信号、ゲインで動かない極の扱い（ゲインとオブザーバ）、多項式の TeX と HTML、パラメータの行、白地の PNG の画像、区画と設定パネルの大きさを変える取っ手。',
+      '開発：SigmaOmega と共有する開発用スクリプト（コアのビルド、スクリプトのブラウザ、id の型、アイコン、サイト、置き換えによる公開、そのテスト）を 2 つのアプリで同じファイルにした。LambdaPhi に固有のことは scripts/app.ts にある。node scripts/shared.ts が ../sigmaomega との違いを一覧にし、--copy でそちらに写す（tests/shared.test.ts、REUSE.md）。',
+    ],
+  },
+  {
     v: '1.34.3',
     d: '2026-12-24',
     en: [

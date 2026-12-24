@@ -16,8 +16,8 @@ import { type Complex, eig, eye, inv, type Mat, mul, part, rows, sub, transpose,
 import { asError, InputError, parseMatrix } from './040-parser.ts';
 import type { Settings, System } from './060-state.ts';
 import { ctrbMatrix, rank } from './090-analysis.ts';
-import { controllablePart, liftGain, withoutFixed } from './091-kalman.ts';
-import { eigList, parsePoles, placeMany } from './095-feedback.ts';
+import { liftGain } from './091-kalman.ts';
+import { parsePoles, placeMany, reachablePoles } from './095-feedback.ts';
 
 export interface Observer {
   kind: 'full' | 'reduced';
@@ -48,16 +48,15 @@ export function placeDual(A: Mat, C: Mat, poles: Complex[]): { L: Mat; g: number
   // the observability of (A, C): the controllability of (Aᵀ, Cᵀ); not observable, the poles of the observable part
   // placed and the others kept (they must be among the poles)
   if (rank(ctrbMatrix(At, transpose(C))) < n) {
-    const split = controllablePart(At, transpose(C)),
-      fixed = split.A22.length ? eig(split.A22) : [],
-      left = withoutFixed(poles, fixed);
-    if (!left)
-      throw new InputError(
-        'The system is not observable: no L moves the eigenvalues {list}; write them among the poles',
-        {
-          list: eigList(fixed),
-        },
-      );
+    const { split, left } = reachablePoles(
+      At,
+      transpose(C),
+      poles,
+      list =>
+        new InputError('The system is not observable: no L moves the eigenvalues {list}; write them among the poles', {
+          list,
+        }),
+    );
     if (split.r === 0) return { L: zeros(n, p), g: [] };
     const part = placeDual(transpose(split.A11), transpose(split.B1), left);
     return { L: transpose(liftGain(transpose(part.L), split, p)), g: part.g };

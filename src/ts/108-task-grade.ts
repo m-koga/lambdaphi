@@ -7,11 +7,11 @@
      - each specification, on the response shown (and on the model before linearization when the task says so). */
 import type { Settings } from './060-state.ts';
 import { runSettings } from './100-run.ts';
-import { measure, type Requirement, type SpecKey, type TaskDef } from './103-task-base.ts';
+import { measure, type Requirement, type TaskSpecKey, type TaskDef } from './103-task-base.ts';
 import { taskOf } from './107-task.ts';
 
 // T: the labels
-const SPEC_LABELS: Record<SpecKey, string> = {
+const SPEC_LABELS: Record<TaskSpecKey, string> = {
   overshoot: 'Overshoot (%)',
   settling: 'Settling time (2 %) (s)',
   umax: 'Largest |u|',
@@ -86,7 +86,7 @@ export function gradeTask(st: Settings): Grade | null {
     run = runSettings(def.nonlinear ? { ...st, compare: true } : st),
     lin = run.sim ? measure(run.sim.response, st) : null,
     nl = def.nonlinear && run.sim?.nonlinear ? measure(run.sim.nonlinear, st) : null,
-    check = (m: Record<SpecKey, number> | null, isNl: boolean) =>
+    check = (m: Record<TaskSpecKey, number> | null, isNl: boolean) =>
       def.specs.map(({ key, limit }) => {
         const value = m ? m[key] : NaN;
         return { label: SPEC_LABELS[key], value, limit, ok: value <= limit, nl: isNl };

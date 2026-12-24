@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-// The files of the GitHub Pages site (as SigmaOmega): index.html (the build of src/, with a link to the web app manifest and the
+// The files of the GitHub Pages site: index.html (the build of src/, with a link to the web app manifest and the
 // colour of the browser's title bar added in its head), the manifest src/manifest.webmanifest and the icons it
 // names (src/icon-192.png, icon-512.png, icon-maskable-512.png; made by npm run icon). The claude.ai artifact
 // cannot hold these extra files, so the page there has no manifest.

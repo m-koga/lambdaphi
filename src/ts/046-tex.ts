@@ -19,39 +19,34 @@ export const texMatrix = (M: Mat): string =>
   M.length && M[0].length
     ? `\\begin{bmatrix}${M.map(r => r.map(x => texNum(x)).join(' & ')).join(' \\\\ ')}\\end{bmatrix}`
     : '[\\;]';
-/** A polynomial in v in TeX, highest power first: 2s^{2} - 3s + 1 */
-export function texPoly(p: number[], v = 's'): string {
+// a polynomial in v, highest power first, in a notation: its minus sign, a coefficient and v to a power (above 1)
+function polyText(
+  p: number[],
+  v: string,
+  w: { minus: string; num: (a: number) => string; pow: (e: number) => string },
+) {
   const n = p.length - 1,
     terms = p
       .map((c, k) => ({ c, e: n - k }))
       .filter(t => t.c !== 0)
       .map((t, i) => {
         const a = Math.abs(t.c),
-          sign = t.c < 0 ? (i ? ' - ' : '-') : i ? ' + ' : '',
-          coef = a === 1 && t.e > 0 ? '' : texNum(a),
-          pow = t.e === 0 ? '' : t.e === 1 ? v : `${v}^{${t.e}}`;
+          sign = t.c < 0 ? (i ? ` ${w.minus} ` : w.minus) : i ? ' + ' : '',
+          coef = a === 1 && t.e > 0 ? '' : w.num(a),
+          pow = t.e === 0 ? '' : t.e === 1 ? v : w.pow(t.e);
         return sign + coef + pow;
       });
   return terms.length ? terms.join('') : '0';
 }
+/** A polynomial in v in TeX, highest power first: 2s^{2} - 3s + 1 */
+export const texPoly = (p: number[], v = 's'): string =>
+  polyText(p, v, { minus: '-', num: a => texNum(a), pow: e => `${v}^{${e}}` });
 /** A fraction of two polynomials in TeX */
 export const texFrac = (num: number[], den: number[], v = 's'): string =>
   `\\dfrac{${texPoly(num, v)}}{${texPoly(den, v)}}`;
 /** A polynomial in v as HTML, highest power first: 2s<sup>2</sup> − 3s + 1 */
-export function htmlPoly(p: number[], v = 's'): string {
-  const n = p.length - 1,
-    terms = p
-      .map((c, k) => ({ c, e: n - k }))
-      .filter(t => t.c !== 0)
-      .map((t, i) => {
-        const a = Math.abs(t.c),
-          sign = t.c < 0 ? (i ? ' − ' : '−') : i ? ' + ' : '',
-          coef = a === 1 && t.e > 0 ? '' : fmt(a),
-          pow = t.e === 0 ? '' : t.e === 1 ? v : `${v}<sup>${t.e}</sup>`;
-        return sign + coef + pow;
-      });
-  return terms.length ? terms.join('') : '0';
-}
+export const htmlPoly = (p: number[], v = 's'): string =>
+  polyText(p, v, { minus: '−', num: a => fmt(a), pow: e => `${v}<sup>${e}</sup>` });
 /** A matrix as an HTML table of its numbers */
 export const htmlMatrix = (M: Mat): string =>
   `<table>${M.map(r => `<tr>${r.map(x => `<td>${fmt(x)}</td>`).join('')}</tr>`).join('')}</table>`;

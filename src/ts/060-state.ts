@@ -181,7 +181,7 @@ export interface System {
   nonlinear?: (x: number[], u: number[]) => number[];
 }
 /** The fields of the settings whose text can be wrong */
-export type Field =
+type ErrorField =
   | 'A'
   | 'B'
   | 'C'
@@ -198,4 +198,4 @@ export type Field =
   | 'plant'
   | 'obsPoles'
   | 'xhat0';
-export type Errors = Partial<Record<Field, InputError>>;
+export type Errors = Partial<Record<ErrorField, InputError>>;

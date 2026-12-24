@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 // Generate src/ts/element-ids.d.ts: the element type of every id in the page, for $(id) in src/ts.
-// Ids are collected from src/index.html (with the panels made from their templates, scripts/panels.ts) and from the HTML
-// written in src/ts/*.ts:
+// Ids are collected from src/index.html (with the panels made from their definitions, scripts/panels.ts) and from the HTML written in src/ts/*.ts:
 //   <input id="Tsim" ...>      → "Tsim": HTMLInputElement
 //   <input id="in-${k}" ...>   → [id: `in-${string}`]: HTMLInputElement   (ids built in the script)
 // Called by scripts/build.ts; the file is written only when it changes.
 import fs from 'node:fs';
 import path from 'node:path';
-import { withPanels } from './panels.ts';
+import { expandPanels } from './panels.ts';
 
 const SRC = path.join(import.meta.dirname, '..', 'src');
 const OUT = path.join(SRC, 'ts', 'element-ids.d.ts');
@@ -61,9 +60,9 @@ function generate(): string {
     else if (!cur) map.set(key, { t, where });
   };
   for (const file of files) {
-    // the page with its panels made from their templates (scripts/panels.ts)
+    // the page with its panels made from their definitions (scripts/panels.ts)
     const raw = fs.readFileSync(file, 'utf8'),
-      text = file.endsWith('index.html') ? withPanels(raw) : raw,
+      text = file.endsWith('index.html') ? expandPanels(raw) : raw,
       where = path.relative(SRC, file).replace(/\\/g, '/');
     for (const m of text.matchAll(/<([a-zA-Z][a-zA-Z0-9]*)\b[^<>]*?\sid=(["'])([^"']*)\2/g)) {
       const tag = m[1].toLowerCase(),

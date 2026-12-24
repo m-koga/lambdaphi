@@ -188,7 +188,8 @@ There are three ways to use LambdaPhi:
   computer the page can be installed as an app (Add to Home Screen, or Install in the browser's menu).
 - **Download**: each [release](https://github.com/m-koga/lambdaphi/releases) has `index.html`, the whole simulator in
   one file: save it and open it in a browser. `lambdaphi-site-vX.Y.Z.zip` holds the web site (page, manifest and
-  icons) for your own server, and `lambdaphi-core.js` the computing layers for other pages.
+  icons) for your own server, and `lambdaphi-core.js` / `.mjs` (with their types `.d.ts` / `.d.mts`) the computing
+  layers for other pages and programs ([REUSE.md](REUSE.md)).
 - **From the source**: `npm ci && npm run build`, then open `index.html`.
 
 The page loads its fonts and the formula renderer (MathJax) from the internet; without a connection it still works,
@@ -280,6 +281,8 @@ They check the following (`tests/` folder).
 | `state.test.ts` | The settings, the example models, the system of the settings, scenarios and links |
 | `settings.test.ts` | The changes of the settings (`110-settings-changes.ts`): each kind of setting read and written through its table, the values refused, and what a change fills in (poles, gains, weights, the poles moved between s and z) |
 | `system-facts.test.ts` | The facts the panels show, computed below the page: the transfer function matrix with its common factors cancelled, its DC gains and relative gains; the ranks, modes and canonical forms of controllability and observability; the unobservable eigenvalues; the loop polynomial; the eigenvalues and ranks kept by a change of coordinates; the eigen directions of the phase plane; Lyapunov's equation with Q = I by default |
+| `core-api.test.ts` | The core (shared with SigmaOmega): every name of the public API is in the script and the ES module, the page has its globals, the module runs in Node and computes as the page does, and its types check a program and a page script |
+| `shared.test.ts` | The scripts shared with SigmaOmega: each is here and names no single app; the description of the app (`scripts/app.ts`) |
 | `settings-read.test.ts` | The one table of the settings (`SETTING_FIELDS`): every setting has its entry (or is read by `applySettings` itself), every entry is a setting, each default is a value its field takes, and a value outside its limits is refused |
 | `run.test.ts` | The run of the settings (what the page draws): the path chosen for each kind of controller, an impulse on the reference through every path, the comparison with the model before linearization, and the errors of the texts |
 | `feedback.test.ts` | State feedback and pole placement: the poles as text, Ackermann's formula against hand results, the closed loop and its response, and the errors |
@@ -312,7 +315,7 @@ They check the following (`tests/` folder).
 | `language.test.ts` | Adding a language (`scripts/language.ts`): its entry written into `LANGUAGES`, the texts it lacks listed |
 | `manual.test.ts` | The user manual: its generated blocks are up to date, every screenshot it shows exists, its links to sections reach a heading, and the page has its HTML in each language |
 | `leftovers.test.ts` | Leftovers of removed features: style rules and stored layout items that nothing uses any more |
-| `modules.test.ts` | The layers of the script: each file imports only files with a lower number, and the computing layers (below 400) never touch the page; each file holds one topic, said in its title, and is not too long; no function is too long; at most 14 imports and 16 exports a file; the settings changed only through `110` and `112`; the page imports no value from `030-matrix`, `055-poly` or `090-analysis`; the hooks; `MODULES.md` up to date; `$(id)` is given only the ids of the HTML, typed by `src/ts/element-ids.d.ts`, which is up to date |
+| `modules.test.ts` | The layers of the script: each file imports only files with a lower number, and the computing layers (below 400) never touch the page; each file holds one topic, said in its title, and is not too long; no function is too long; at most 14 imports and 16 exports a file; the settings changed only through `110` and `112`; the page imports no value from `030-matrix`, `055-poly` or `090-analysis`; no two files export the same name, types included; the hooks; `MODULES.md` up to date; `$(id)` is given only the ids of the HTML, typed by `src/ts/element-ids.d.ts`, which is up to date |
 | `accuracy.test.ts` | Numerical accuracy (ACCURACY.md): the results stay within the bounds stated there, against exact solutions or independent references |
 | `performance.test.ts` | Time efficiency (PERFORMANCE.md): the computation of every case stays far below the time of a frame of the slowest devices measured there |
 | `build.test.ts` | The page and the core: the version, the dictionary, and the computing layers as `LambdaPhiCore` |
@@ -427,14 +430,15 @@ Do not edit `index.html` directly.
 | `scripts/build.ts`, `scripts/panels.ts` | Builds `index.html` (`npm run build`), with the manual as HTML and the panels made from `PANELS` and their templates |
 | `scripts/manual*.ts` | Fills the generated blocks of the manual (version, table of contents) and takes its screenshots (`npm run manual`, `-- --shots`), and turns it into HTML |
 | `scripts/language.ts`, `scripts/ui-texts.ts` | The languages: what each lacks, adding one and its translations (`npm run language`) |
-| `scripts/build-core.ts` | Builds `core/lambdaphi-core.js`, the computing layers for other pages (`npm run core`; not committed, attached to every release), which sets `LambdaPhiCore`. The textbook *Hands-On Modern Control* uses it for its numbers and its Web edition |
+| `scripts/build-core.ts`, `scripts/core-api.ts` | Builds the core, the computing layers for other pages and programs (`npm run core`; not committed, attached to every release): `core/lambdaphi-core.js` (sets `LambdaPhiCore`), `.mjs` (an ES module, also for Node), and their types `.d.mts` / `.d.ts`. `scripts/core-api.ts` lists its public API, the names kept from one version to the next. The textbook *Hands-On Modern Control* uses it for its numbers and its Web edition ([REUSE.md](REUSE.md)) |
+| `scripts/app.ts`, `scripts/shared.ts`, `REUSE.md` | The scripts shared with SigmaOmega (`SHARED`, the same file in both apps) take what is particular to LambdaPhi from `scripts/app.ts`; `node scripts/shared.ts` lists those that differ from `../sigmaomega`, `--copy` copies them there |
 | `MODULES.md`, `scripts/modules.ts` | The layers of `src/ts` and each file: what it holds, imports and exports, and who uses it (`npm run docs`; do not edit) |
 | `CITATION.cff`, `scripts/gen-docs.ts` | How to cite LambdaPhi, written by `npm run docs` from the change log; `node scripts/gen-docs.ts --notes` writes the notes of a release |
 | `scripts/coverage.ts` | Test coverage of `src/ts` by the unit and browser tests (`npm run coverage`, `-- --unit`; written to `coverage/`) |
 | `scripts/publish-edits.ts` | The edits that turn the published page into the new one, for publishing from an account that may edit the artifact but does not own it (`npm run edits -- <live version>`) |
 | `scripts/pixcmp.ts` | Renders an old and a new build in the same cases and compares every canvas and panel exactly (`npm run pixcmp -- <old index.html>`) |
 | `src/ts/element-ids.d.ts`, `scripts/gen-element-ids.ts` | The type of the element of every id of the HTML, for `$(id)`: written by the build (do not edit) |
-| `scripts/browser.ts` | The browser of the development scripts (screenshots, icons, timing): `CHROME_PATH`, or `/usr/bin/google-chrome` when it exists, or Playwright's own Chromium |
+| `scripts/browser.ts` | The browser of the development scripts (screenshots, icons, timing): `CHROME_PATH`, or `/usr/bin/google-chrome` when it exists, or Playwright's own Chromium; pages worked on several at a time (`JOBS`) |
 | `SPEC.md`, `SPEC.ja.md` | The specification: screen, settings, views, exercises, files, computation methods, non-functional requirements, development |
 | `ACCURACY.md`, `ACCURACY.ja.md`, `scripts/accuracy*.ts` | The numerical accuracy against exact solutions (`npm run accuracy` prints the tables) |
 | `PERFORMANCE.md`, `PERFORMANCE.ja.md`, `scripts/performance.ts` | The time efficiency measured in Chrome, at normal speed and 4× slower (`npm run performance`) |
@@ -452,7 +456,7 @@ npm run typecheck   # type-check src/ts, the scripts and the tests with TypeScri
 npm run format      # format the TypeScript files with Prettier (npm run format:check only checks)
 npm test            # build, type-check, then run the unit tests
 npm run docs        # MODULES.md and CITATION.cff
-npm run core        # core/lambdaphi-core.js, the computing layers for other pages
+npm run core        # core/lambdaphi-core.{js,mjs,d.mts,d.ts}, the computing layers for other pages and programs
 npm run accuracy    # compare the results with exact solutions and print the tables of ACCURACY.md
 npm run performance # measure the times in Chrome and print the tables of PERFORMANCE.md (about 3 minutes)
 npm run edits -- 1.34.0   # text replacements from the published version 1.34.0 to index.html
@@ -622,7 +626,7 @@ missing: the entries of the other tables (type errors), a translation (`tests/i1
 - **Releases.** The maintainer makes a release by hand by pushing a tag of the newest version:
   `git tag v1.34.0 && git push origin v1.34.0`. The workflow `.github/workflows/release.yml` then checks that the tag
   is the newest version of the change log, runs the unit tests, and publishes a GitHub release with `index.html`,
-  `lambdaphi-core.js` (`npm run core`) and the site as a zip file, its notes taken from the change log in English and
+  the core `lambdaphi-core.js`, `.mjs`, `.d.mts` and `.d.ts` (`npm run core`) and the site as a zip file, its notes taken from the change log in English and
   Japanese (`node scripts/gen-docs.ts --notes`). When GitHub Pages is set to deploy from GitHub Actions (Settings ›
   Pages › Source: GitHub Actions), it then starts itself again on `main` for that tag and deploys the site of the tag
   (`npm run pages`) to <https://m-koga.github.io/lambdaphi/> (the `github-pages` environment lets only `main` deploy,

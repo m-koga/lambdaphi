@@ -41,15 +41,19 @@ export function renderParams() {
         .join('') +
       `</table>`
     : '';
-  if (!model) return;
+  if (model) paramRows(box, model, false);
+}
+// the rows of the parameters of a model (or, with plant, of the plant simulated): symbol, name, value, unit
+function paramRows(box: HTMLElement, model: NonNullable<ReturnType<typeof modelOf>>, plant: boolean) {
+  const values = (plant ? S.plantParams : S.params)[S.model];
   for (const p of model.params) {
     const row = document.createElement('label');
     row.className = 'param';
-    row.innerHTML = `<span class="sym">${esc(p.sym)}</span><span>${esc(T(p.name))}</span><input type="number" step="any" data-sym="${esc(p.sym)}"><span class="unit">${esc(p.unit)}</span>`;
+    row.innerHTML = `<span class="sym">${esc(p.sym)}</span><span>${esc(T(p.name))}</span><input type="number" step="any" data-${plant ? 'plant' : 'sym'}="${esc(p.sym)}"><span class="unit">${esc(p.unit)}</span>`;
     const inp = row.querySelector('input')!;
-    inp.value = String(S.params[S.model][p.sym]);
+    inp.value = String(values[p.sym]);
     inp.addEventListener('input', () => {
-      setParam(p.sym, inp.value);
+      setParam(p.sym, inp.value, plant);
       changed();
     });
     box.append(row);
@@ -61,19 +65,7 @@ export function renderPlantParams() {
     box = $('plantParams');
   box.innerHTML = '';
   box.hidden = !model || !S.mismatch;
-  if (!model) return;
-  for (const p of model.params) {
-    const row = document.createElement('label');
-    row.className = 'param';
-    row.innerHTML = `<span class="sym">${esc(p.sym)}</span><span>${esc(T(p.name))}</span><input type="number" step="any" data-plant="${esc(p.sym)}"><span class="unit">${esc(p.unit)}</span>`;
-    const inp = row.querySelector('input')!;
-    inp.value = String(S.plantParams[S.model][p.sym]);
-    inp.addEventListener('input', () => {
-      setParam(p.sym, inp.value, true);
-      changed();
-    });
-    box.append(row);
-  }
+  if (model) paramRows(box, model, true);
 }
 // the choices of the input the signal is applied to
 export function renderChannels() {

@@ -16,7 +16,7 @@
      the model before linearization), with the disturbance on its input. The measurements get the noise of the
      settings and are rounded to the step of the A/D conversion; with a feedthrough D, the measurement uses the
      input held just before the sample. */
-import { type Complex, eig, expm, eye, type Mat, mul, mulVec, rows, solve, sub, zeros } from './030-matrix.ts';
+import { affine, type Complex, eig, expm, eye, type Mat, mul, mulVec, rows, solve, sub, zeros } from './030-matrix.ts';
 import { asError, InputError, parseMatrix } from './040-parser.ts';
 import { cleanPoly } from './055-poly.ts';
 import { generatorOf, noiseSequence, signalAt } from './058-signals.ts';
@@ -27,7 +27,7 @@ import { chosenTransfer } from './094-system-facts.ts';
 import { type Lqr, dlqrOf, parseWeight } from './093-lqr.ts';
 import { type GainErrors, parsePoles, placePoles } from './095-feedback.ts';
 import { placeDual } from './096-observer.ts';
-import { type Disturbance, saturate, type ServoResponse, servoOf, tracksOf } from './097-servo.ts';
+import { type Disturbance, refAt, saturate, type ServoResponse, servoOf, tracksOf } from './097-servo.ts';
 
 /** The zero-order-hold discretization of (A, B) with the period T */
 export function c2d(A: Mat, B: Mat, T: number): { Ad: Mat; Bd: Mat } {
@@ -244,11 +244,11 @@ function loopStep(dig: Digital, plantD: System, s: number[]): number[] {
     K = dig.K ?? zeros(m, n),
     uc = K.map(row => -row.reduce((acc, k, j) => acc + k * e[j], 0) - (q ? dig.kz! * z : 0)),
     ua = nd ? up : uc,
-    y = mulVec(C, x).map((v, i) => v + D[i].reduce((acc, d, j) => acc + d * ua[j], 0)),
-    out = mulVec(A, x).map((v, i) => v + B[i].reduce((acc, b, j) => acc + b * ua[j], 0));
+    y = affine(C, x, D, ua),
+    out = affine(A, x, B, ua);
   if (no) {
     const { A: Ad, B: Bd } = dig.sysd,
-      yh = mulVec(C, xh).map((v, i) => v + D[i].reduce((acc, d, j) => acc + d * ua[j], 0)),
+      yh = affine(C, xh, D, ua),
       L = dig.L!;
     out.push(
       ...mulVec(Ad, xh).map(
@@ -365,7 +365,6 @@ export interface DigitalResponse extends ServoResponse {
   xhat: number[][] | null;
   ks: number[];
 }
-const refAt = (r: Input, t: number) => (r.kind === 'impulse' ? 0 : signalAt(r.kind, r.amp, r.freq, t));
 export function simulateDigital(
   plant: System,
   dig: Digital,

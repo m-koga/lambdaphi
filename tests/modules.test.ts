@@ -290,6 +290,19 @@ test('a file registers the view of at most one panel', () => {
 
 // the views draw from what they are given: the results, the run and the settings (draw), and the settings of their
 // context (init); they never read the shared settings S (411-panel-views.ts)
+// the names of every file are those of one script (the page puts them on globalThis, the core in one module and its
+// types in one file): no two files export the same name, types included
+test('no two files export the same name', () => {
+  const seen = new Map<string, string>(),
+    twice: string[] = [];
+  for (const f of files())
+    for (const n of exportsOf(f)) {
+      if (seen.has(n)) twice.push(`${n}: ${seen.get(n)} and ${f}`);
+      seen.set(n, f);
+    }
+  assert.deepEqual(twice, []);
+});
+
 // the page shows what the computing layer works out: no file of the page imports a value (types are fine) from the
 // matrices, the polynomials or the analysis, so that what a panel shows is computed below it, where the unit tests
 // and the textbook's computing layer reach it

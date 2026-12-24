@@ -12,7 +12,7 @@ import {
   SPECIAL_SETTINGS,
   takes,
   valueAt,
-  type Field,
+  type FieldKind,
 } from '../src/ts/063-settings-read.ts';
 
 // the paths of the values of the default settings ('tEnd', 'dist.amp'), the special ones left whole
@@ -25,7 +25,7 @@ function leaves(o: Record<string, unknown>, at = ''): string[] {
         : [at + k],
   );
 }
-const FIELDS = SETTING_FIELDS as Record<string, Field>;
+const FIELDS = SETTING_FIELDS as Record<string, FieldKind>;
 
 test('every setting has its entry in SETTING_FIELDS (or is read by applySettings itself), and every entry is a setting', () => {
   const d = defaultSettings() as unknown as Record<string, unknown>,

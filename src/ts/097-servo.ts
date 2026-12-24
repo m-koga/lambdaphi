@@ -14,6 +14,7 @@
      before linearization is integrated by the Runge–Kutta method. The input recorded is the output of the
      controller u (the plant receives u + d). */
 import {
+  affine,
   type Complex,
   eig,
   expm,
@@ -268,8 +269,9 @@ export function servoPoles(sys: System, s: Servo): Complex[] {
   return s.K ? eig(servoLoop(sys, s as Servo & { K: Mat }).A) : eig(sys.A);
 }
 
-// the value of the reference (or of the input v) and of the disturbance at the time t (t0 already rounded)
-const refAt = (r: Input, t: number) => (r.kind === 'impulse' ? 0 : signalAt(r.kind, r.amp, r.freq, t));
+/** The value of the reference (or of the input v) at the time t: an impulse is given as a jump of the state, not here */
+export const refAt = (r: Input, t: number) => (r.kind === 'impulse' ? 0 : signalAt(r.kind, r.amp, r.freq, t));
+// the value of the disturbance at the time t (t0 already rounded)
 const distAt = (d: Disturbance, t: number) => (t < d.t0 - 1e-12 ? 0 : signalAt(d.kind, d.amp, d.freq, t - d.t0));
 
 // what the two simulations of simulateServo share: the plant and the controller, the times, how the reference
@@ -318,7 +320,7 @@ function servoSim(
     out.t.push(t);
     out.x.push(x);
     out.u.push(u);
-    out.y.push(mulVec(C, x).map((v, i) => v + D[i].reduce((acc, dd, j) => acc + dd * w[j], 0)));
+    out.y.push(affine(C, x, D, w));
     out.r.push(rv);
     out.d.push(dv);
   };
@@ -349,9 +351,8 @@ function servoStepped(
       const rv = refAt(r, t),
         dv = distAt(dist, t),
         w = ctrl(x, z, rv).map((v, i) => v + (i === dch ? dv : 0)),
-        y = (i: number) =>
-          C[i].reduce((acc, c, j) => acc + c * x[j], 0) + D[i].reduce((acc, dd, j) => acc + dd * w[j], 0);
-      return [f(x, w), Array.from({ length: q }, (_, l) => (l === ref ? rv : 0) - y(tracks[l]))];
+        y = affine(C, x, D, w);
+      return [f(x, w), Array.from({ length: q }, (_, l) => (l === ref ? rv : 0) - y[tracks[l]])];
     };
   let [x, z] = jump(x0.slice(), new Array<number>(q).fill(0));
   const step = (v: number[], dv: number[], c: number) => v.map((a, i) => a + c * dv[i]);
@@ -424,7 +425,7 @@ export const saturate = (u: number, sat: number) => (u > sat ? sat : u < -sat ? 
 export const linearDeriv =
   ({ A, B }: Pick<System, 'A' | 'B'>) =>
   (x: number[], w: number[]) =>
-    A.map((row, i) => row.reduce((acc, a, j) => acc + a * x[j], 0) + B[i].reduce((acc, b, j) => acc + b * w[j], 0));
+    affine(A, x, B, w);
 
 /** The response of the plant with the controller (null: none) from the initial state x0, to the reference r (the
  *  input v without a servo) and the disturbance d, over 0 ≤ t ≤ tEnd at N + 1 times; with nonlinear, the model

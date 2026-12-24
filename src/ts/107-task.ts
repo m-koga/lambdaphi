@@ -11,7 +11,7 @@ import {
   measures,
   sig2,
   sig2Up,
-  type SpecKey,
+  type TaskSpecKey,
   type TaskDef,
   type TaskKindDef,
   type TaskType,
@@ -38,7 +38,7 @@ const cache = new Map<string, TaskDef>();
 function specsOf(def: TaskDef): TaskDef['specs'] {
   const m = measures(def.reference)!,
     nl = def.nonlinear ? measures(def.reference, true)! : null,
-    worst = (k: SpecKey) => Math.max(m[k], nl ? nl[k] : -Infinity);
+    worst = (k: TaskSpecKey) => Math.max(m[k], nl ? nl[k] : -Infinity);
   return TASKS[def.kind].specs.map(k => ({
     key: k,
     limit:

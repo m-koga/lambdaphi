@@ -5,7 +5,7 @@
    sine or a ramp), joined to the plant: the joined system has no input, and its solution at the sample times is exact,
    z(t + h) = e^{Fh} z(t), with the matrix exponential e^{Fh} computed once. An impulse of area a on the input j moves
    the initial state by a times the column j of B (the response from t = 0+). */
-import { type Complex, eig, expm, mulVec, scale, zeros } from './030-matrix.ts';
+import { affine, type Complex, eig, expm, mulVec, scale, zeros } from './030-matrix.ts';
 import { generatorOf, type InputKind, signalAt } from './058-signals.ts';
 import type { System } from './060-state.ts';
 
@@ -54,7 +54,7 @@ export function simulate(sys: System, x0: number[], input: Input, tEnd: number, 
     out.t.push(k * h);
     out.x.push(x);
     out.u.push(u);
-    out.y.push(mulVec(C, x).map((v, i) => v + D[i].reduce((s, d, j) => s + d * u[j], 0)));
+    out.y.push(affine(C, x, D, u));
     z = mulVec(E, z);
   }
   return out;
@@ -101,7 +101,7 @@ export function simulateNonlinear(
     out.t.push(t);
     out.x.push(x);
     out.u.push(u);
-    out.y.push(mulVec(C, x).map((v, i) => v + D[i].reduce((s, d, j) => s + d * u[j], 0)));
+    out.y.push(affine(C, x, D, u));
     for (let j = 0; j < SUBSTEPS && k < N; j++) {
       const ts = t + j * h,
         k1 = f(x, inputAt(input, m, ts)),

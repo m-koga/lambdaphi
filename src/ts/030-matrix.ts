@@ -39,6 +39,9 @@ export function mul(A: Mat, B: Mat): Mat {
   return C;
 }
 export const mulVec = (A: Mat, x: Vec): Vec => A.map(r => r.reduce((s, a, j) => s + a * x[j], 0));
+/** A x + B u: the derivative of a state-space model (A, B) or its output (C, D) */
+export const affine = (A: Mat, x: Vec, B: Mat, u: Vec): Vec =>
+  A.map((r, i) => r.reduce((s, a, j) => s + a * x[j], 0) + B[i].reduce((s, b, j) => s + b * u[j], 0));
 /** The 1-norm: the largest sum of the absolute values of a column */
 const norm1 = (A: Mat): number =>
   Array.from({ length: cols(A) }, (_, j) => A.reduce((s, r) => s + Math.abs(r[j]), 0)).reduce(

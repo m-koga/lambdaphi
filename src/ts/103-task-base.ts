@@ -26,7 +26,7 @@ import { runSettings } from './100-run.ts';
 /** The kinds of task (without 'none') */
 export type TaskType = Exclude<TaskKind, 'none'>;
 /** The quantities a specification bounds from above */
-export type SpecKey = 'overshoot' | 'settling' | 'umax' | 'error' | 'theta' | 'settle5';
+export type TaskSpecKey = 'overshoot' | 'settling' | 'umax' | 'error' | 'theta' | 'settle5';
 /** A requirement of structure: what the settings must be */
 export type Requirement = 'integral' | 'statefb' | 'observer' | 'sampled' | 'trackX';
 
@@ -42,7 +42,7 @@ export interface TaskDef {
   goal: string;
   vars: Record<string, string | number>;
   require: Requirement[];
-  specs: { key: SpecKey; limit: number }[];
+  specs: { key: TaskSpecKey; limit: number }[];
   /** whether the specifications are checked on the model before linearization too */
   nonlinear: boolean;
 }
@@ -53,7 +53,7 @@ export interface TaskKindDef {
   name: string;
   goal: string;
   seed: number;
-  specs: SpecKey[];
+  specs: TaskSpecKey[];
   make: (n: number, rnd: () => number) => TaskDef;
 }
 
@@ -69,7 +69,7 @@ export const vec = (v: number[]) => `[${v.map(x => sig2(x)).join(' ')}]`;
 export const poles = (v: number[]) => v.map(x => String(sig2(x))).join(', ');
 
 /** The measures of the response for the specifications (NaN where one cannot be measured) */
-export function measure(res: Response, st: Settings): Record<SpecKey, number> {
+export function measure(res: Response, st: Settings): Record<TaskSpecKey, number> {
   const until = st.dist.kind !== 'none' ? st.dist.t0 : Infinity,
     r = (res as Partial<ServoResponse>).r ?? res.t.map(() => st.amp),
     m = res.y.length > 1 ? servoMeasures({ ...res, r } as ServoResponse, 0, until) : null,
@@ -99,7 +99,7 @@ export function base(model: Settings['model'], params: Record<string, number>): 
 /** The settings of a design: the setup of a task with the settings of the design */
 export const withRef = (st: Settings, ref: Partial<Settings>): Settings => ({ ...structuredClone(st), ...ref });
 /** The measures of the response of settings (of the nonlinear model with nl) */
-export function measures(st: Settings, nl = false): Record<SpecKey, number> | null {
+export function measures(st: Settings, nl = false): Record<TaskSpecKey, number> | null {
   const sim = runSettings(st).sim,
     res = nl ? sim?.nonlinear : sim?.response;
   return res ? measure(res, st) : null;

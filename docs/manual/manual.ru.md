@@ -5,7 +5,7 @@
 Симулятор современной теории управления
 
 <!-- BEGIN:version -->
-**Версия 1.34.3** (2026-12-24)
+**Версия 1.34.4** (2026-12-24)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
