@@ -56,7 +56,7 @@ export function initFiles() {
     }
   });
   $('saveFile').addEventListener('click', () => saveFile('lambdaphi.json', JSON.stringify(scenarioOf(), null, 2)));
-  const fileInput = $<HTMLInputElement>('fileInput');
+  const fileInput = $('fileInput');
   $('openFile').addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', async () => {
     const f = fileInput.files?.[0];

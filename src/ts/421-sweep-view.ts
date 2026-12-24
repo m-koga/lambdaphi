@@ -9,8 +9,7 @@ import { T } from './020-i18n.ts';
 import { fmt, fmtValue } from './045-format.ts';
 import type { Settings } from './060-state.ts';
 import { polesText } from './095-feedback.ts';
-import { setChoice, setText } from './110-settings-changes.ts';
-import { setParam } from './112-settings-actions.ts';
+import { putChange } from './112-settings-actions.ts';
 import { type LocusParam, locusParams } from './114-locus.ts';
 import { parseSweep, sweepDefaults, sweepNow, sweepOf, type SweepRow } from './117-sweep.ts';
 import { $, esc } from './400-dom.ts';
@@ -34,18 +33,18 @@ const STABILITY = { stable: 'stable', boundary: 'marginal', unstable: 'unstable'
 // the choices of the parameter and of the variable drawn, and the values written
 function fillControls(st: Settings, outputs: string[], inputs: string[]) {
   const params = locusParams(st),
-    sel = $<HTMLSelectElement>('sweepParam');
+    sel = $('sweepParam');
   if (!params.some(p => p.key === chosen)) {
     chosen = params[0]?.key ?? '';
     values = chosen ? sweepDefaults(st, chosen) : [];
   }
   sel.innerHTML = params.map(p => `<option value="${esc(p.key)}">${esc(T(p.name))}</option>`).join('');
   sel.value = chosen;
-  const input = $<HTMLInputElement>('sweepVals');
+  const input = $('sweepVals');
   if (document.activeElement !== input) input.value = values.join(', ');
   const opts = [...outputs.map((s, j) => [`y:${j}`, s]), ...inputs.map((s, k) => [`u:${k}`, s])];
   if (!opts.some(([v]) => v === shown)) shown = 'y:0';
-  const v = $<HTMLSelectElement>('sweepVar'),
+  const v = $('sweepVar'),
     html = opts.map(([o, s]) => `<option value="${o}">${esc(s)}</option>`).join('');
   if (v.innerHTML !== html) v.innerHTML = html;
   v.value = shown;
@@ -91,7 +90,7 @@ function drawSweep(st: Settings, ok: boolean, outputs: string[] = [], inputs: st
     rows = [];
     $('sweepTable').innerHTML = `<p class="note">${esc(text)}</p>`;
     $('sweepLegend').innerHTML = '';
-    drawPlot($<HTMLCanvasElement>('sweepPlot'), { xLabel: T('Time t (s)'), yLabel: '' });
+    drawPlot($('sweepPlot'), { xLabel: T('Time t (s)'), yLabel: '' });
   };
   if (!ok) return empty(T('The settings have an error.'));
   fillControls(st, outputs, inputs);
@@ -100,7 +99,7 @@ function drawSweep(st: Settings, ok: boolean, outputs: string[] = [], inputs: st
   const key = chosen;
   rows = sweepOf(st, key, values);
   const [kind, idx] = [shown[0], Number(shown.slice(2))];
-  drawPlot($<HTMLCanvasElement>('sweepPlot'), {
+  drawPlot($('sweepPlot'), {
     curves: rows.flatMap((w, i) =>
       w.r
         ? [
@@ -115,7 +114,7 @@ function drawSweep(st: Settings, ok: boolean, outputs: string[] = [], inputs: st
         : [],
     ),
     xLabel: T('Time t (s)'),
-    yLabel: $<HTMLSelectElement>('sweepVar').selectedOptions[0]?.textContent ?? '',
+    yLabel: $('sweepVar').selectedOptions[0]?.textContent ?? '',
   });
   $('sweepLegend').innerHTML = rows
     .map(
@@ -129,29 +128,25 @@ function drawSweep(st: Settings, ok: boolean, outputs: string[] = [], inputs: st
 // the choices, the values and the rows
 function initSweep({ settings: st, apply, change }: ViewContext) {
   $('sweepParam').addEventListener('change', () => {
-    chosen = $<HTMLSelectElement>('sweepParam').value as LocusParam;
+    chosen = $('sweepParam').value as LocusParam;
     values = sweepDefaults(st, chosen);
     change();
   });
   $('sweepVals').addEventListener('change', () => {
     if (!chosen) return;
-    values = parseSweep($<HTMLInputElement>('sweepVals').value, chosen);
-    $<HTMLInputElement>('sweepVals').value = values.join(', ');
+    values = parseSweep($('sweepVals').value, chosen);
+    $('sweepVals').value = values.join(', ');
     change();
   });
   $('sweepVar').addEventListener('change', () => {
-    shown = $<HTMLSelectElement>('sweepVar').value;
+    shown = $('sweepVar').value;
     change();
   });
   $('sweepTable').addEventListener('click', e => {
     const tr = (e.target as HTMLElement).closest<HTMLElement>('tr[data-row]'),
       c = tr && rows[Number(tr.dataset.row)]?.change;
     if (!c) return;
-    if ('K' in c) {
-      setChoice('gainBy', 'gain');
-      setText('K', c.K);
-    } else if ('R' in c) setText('R', c.R);
-    else setParam(c.sym, c.value);
+    putChange(c);
     // a factor of the gain or of the weight is of the value now: it starts again from it
     if (chosen === 'gain' || chosen === 'rho') values = sweepDefaults(st, chosen);
     apply();

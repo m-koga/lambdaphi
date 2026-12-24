@@ -54,7 +54,7 @@ description: Use when changing, testing or releasing the LambdaPhi (Modern Contr
 ## 2. 進め方
 
 1. 今のコードを読む。表に足せるものは表に足す。
-2. 画面で確かめる：Playwright の一時スクリプトでスクリーンショットを撮り、Read で見る。終わったら消す。
+2. 画面で確かめる：Playwright の一時スクリプトでスクリーンショットを撮り、Read で見る。終わったら消す。作り直しなど表示を変えないはずの変更では、変更の前に `cp index.html /tmp/index.before.html` し、後で `npm run build && npm run pixcmp -- /tmp/index.before.html` が `identical` になることを確かめる（約 1 分）。ページの要素は `$(id)`（HTML にある id。型はビルドが作る `src/ts/element-ids.d.ts`）、データから作る id は `byId<E>(id)`。
 3. テスト：単体 `tests/*.test.ts`（設定を変えて実行する共通の準備は `tests/helpers.ts` の `settingsWith`・`runWith`・`SECOND_ORDER`）、ブラウザ `ui/*.spec.ts`（`./fixtures.ts` の `test`・`expect`・`open`。ページのエラーで失敗する）。数値の計算を変えたら、解析解か信頼できる参照値と比べるテストを足す。
    新しい機能や分岐には、それを実行するテストを足す。`npm run coverage`（単体とブラウザ、約 3 分。`-- --unit` は単体だけ）でファイルごとのカバレッジを見て、`coverage/uncovered-lines.txt` の行が新しく増えていないことを確かめる（2026-12-15、v1.0.1 で行の 99.6 %）。
 4. 版番号を上げ、更新履歴（en と ja を同じ数・同じ順）を `src/ts/010-changelog.ts` の先頭に書く。README（英語・日本語）を更新する。書かれている動作が変わるときは仕様書（`SPEC.md`・`SPEC.ja.md`）も両方の言語で更新する。計算や描画を変えて精度や時間が変わったら、`npm run accuracy`（`-- --lang=ja`）と `npm run performance`（約 3 分）の表で `ACCURACY*.md`・`PERFORMANCE*.md` を更新する。`npm run docs` は `MODULES.md` と `CITATION.cff`（更新履歴の最新の版と日付）を作る（手で直さない）。

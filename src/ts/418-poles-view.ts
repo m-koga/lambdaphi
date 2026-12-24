@@ -42,7 +42,7 @@ function drawEigs(
       square: k && among(e, noK),
       diamond: l && among(e, noL),
     });
-  drawPlot($<HTMLCanvasElement>('eigPlot'), {
+  drawPlot($('eigPlot'), {
     marks: [
       ...(closed || observer ? open.map(e => mark(e, OPEN_COLOR, true, true)) : []),
       ...(closed ?? (observer ? [] : open)).map(e => mark(e, COLORS[1], true, !closed)),

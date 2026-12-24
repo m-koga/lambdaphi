@@ -18,7 +18,7 @@ const logHtml = () =>
 
 /** Writes the version into the header and makes it open the change log (once, at start-up) */
 export function initChangeLog() {
-  const dlg = $<HTMLDialogElement>('logDlg');
+  const dlg = $('logDlg');
   $('ver').textContent = 'v' + CHANGELOG[0].v;
   $('ver').addEventListener('click', () => {
     $('logBody').innerHTML = logHtml();

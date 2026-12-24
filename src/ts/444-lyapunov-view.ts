@@ -25,8 +25,8 @@ let written = '';
 /** Shows P and what it says, V along the free motion, and for two states its level curves */
 function drawLyapunov(r: Result | null, st: Settings) {
   const info = $('lyapInfo'),
-    vPlot = $<HTMLCanvasElement>('lyapPlot'),
-    plane = $<HTMLCanvasElement>('lyapPlane');
+    vPlot = $('lyapPlot'),
+    plane = $('lyapPlane');
   vPlot.hidden = plane.hidden = true;
   if (!r) {
     info.innerHTML = '';
@@ -89,8 +89,8 @@ addView('lyapPanel', {
   draw: (r, _run, st) => drawLyapunov(r, st),
   init: ({ change }) =>
     $('lyapQ').addEventListener('change', () => {
-      if ($<HTMLInputElement>('lyapQ').value === written) return;
-      written = $<HTMLInputElement>('lyapQ').value;
+      if ($('lyapQ').value === written) return;
+      written = $('lyapQ').value;
       change();
     }),
 });

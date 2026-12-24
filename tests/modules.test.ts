@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
 import { PAGE_LAYER, scriptFiles } from '../scripts/build.ts';
+import { generate as generateElementIds, OUT as ELEMENT_IDS_OUT } from '../scripts/gen-element-ids.ts';
 import {
   elementUsers,
   exportsOf,
@@ -227,6 +228,15 @@ test('an element of the page is used by one file, or by the one that shows it an
 
 test('MODULES.md is up to date (npm run docs)', () => {
   assert.equal(fs.readFileSync(MODULES_MD, 'utf8'), modulesMd());
+});
+
+/* The ids of the page are typed: $(id) takes only an id of the HTML (src/index.html and the HTML of the scripts), with
+   the type of its element, from src/ts/element-ids.d.ts that the build makes (scripts/gen-element-ids.ts); an id made
+   from data is looked up with byId. */
+test('src/ts/element-ids.d.ts is up to date (npm run build), and $ is given no type of element by hand', () => {
+  assert.equal(fs.readFileSync(ELEMENT_IDS_OUT, 'utf8'), generateElementIds());
+  const typed = files().flatMap(f => (src(f).match(/\$<[^>]+>\(/g) ?? []).map(m => `${f}: ${m}`));
+  assert.deepEqual(typed, [], 'use $(id) for an id of the HTML (its type is known) and byId<E>(id) for another');
 });
 
 /* The style sheet is one file for each part of the page (src/css), joined in the order of their numbers: a later rule

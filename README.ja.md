@@ -173,7 +173,7 @@ node --test --test-name-pattern="Riccati"        # 名前が合うテストだ�
 | `language.test.ts` | 言語の追加（`scripts/language.ts`）：`LANGUAGES` への項目の書き込み、足りない文字列の一覧 |
 | `manual.test.ts` | 利用者マニュアル：生成部分が最新、表示するスクリーンショットがあり、節へのリンクが見出しに届き、ページに各言語の HTML があること |
 | `leftovers.test.ts` | なくした機能の残り：もう使われていないスタイルの規則と保存した配置の項目 |
-| `modules.test.ts` | スクリプトの層：各ファイルは番号の小さいファイルだけを import し、計算の層（400 未満）はページに触れない。1 ファイル 1 話題で題を書き、長すぎない。関数も長すぎない。1 ファイルの import は 14 個まで、export は 16 個まで。設定を変えるのは `110` と `112` だけ。フック。`MODULES.md` が最新 |
+| `modules.test.ts` | スクリプトの層：各ファイルは番号の小さいファイルだけを import し、計算の層（400 未満）はページに触れない。1 ファイル 1 話題で題を書き、長すぎない。関数も長すぎない。1 ファイルの import は 14 個まで、export は 16 個まで。設定を変えるのは `110` と `112` だけ。フック。`MODULES.md` が最新。`$(id)` には HTML の id だけを渡し、その型を決める `src/ts/element-ids.d.ts` が最新である |
 | `accuracy.test.ts` | 数値精度（ACCURACY.md）：厳密解や独立した参照値に対し、そこに書いた範囲に収まること |
 | `performance.test.ts` | 時間効率（PERFORMANCE.md）：どの場合の計算も、そこで測った最も遅い機器の 1 コマの時間よりずっと短いこと |
 | `build.test.ts` | ページと計算の層：版、辞書、`LambdaPhiCore` としての計算の層 |
@@ -240,6 +240,15 @@ npm run coverage            # 単体テストとブラウザでの操作テス�
 npm run coverage -- --unit  # 単体テストだけ（ブラウザ不要）
 ```
 
+### 画素の比較
+
+```
+cp index.html /tmp/index.before.html          # 変更の前
+npm run build && npm run pixcmp -- /tmp/index.before.html
+```
+
+前の版と新しい版を同じ設定の 26 の場合（すべての例のモデル、制御、オブザーバ、サーボ系、デジタル制御、設計課題、演習。`scripts/pixcmp.ts` の `CASES`）で描き、すべての canvas とすべての区画の HTML を完全に比べる（`identical`、または違いごと）。表示を変えないはずの変更（作り直し、テストの変更）はこれで確かめる。
+
 テストを実行しながら `src/ts/*.ts` のどこが実行されたかを記録し、ファイルごとに、単体テスト・ブラウザのテスト・両方で実行したコードの行の割合と、実行した関数の数を表にします（`scripts/coverage.ts`）。一度も実行しなかった関数は `coverage/uncovered.txt`、行は `coverage/uncovered-lines.txt` に一覧します。版 1.34.0 では、テスト全体でコードの行の 99.0 %（単体テスト 62.3 %、ブラウザのテスト 94.4 %）、関数 1973 個のうち 1946 個を実行しています。
 
 機能を追加・変更したら、公開する前に `npm test`（ページの変更なら `npm run test:ui` も）を実行し、すべてのテストが通ることを確かめてください。GitHub に push するたびに、GitHub Actions（`.github/workflows/test.yml`）が同じテストを実行します（版のタグを push するとリリースも始まります。`.github/workflows/release.yml`、[版の管理と更新履歴](#版の管理と更新履歴)）。結果はリポジトリの「Actions」タブで見られます。
@@ -268,6 +277,8 @@ npm run coverage -- --unit  # 単体テストだけ（ブラウザ不要）
 | `scripts/build-core.ts` | ほかのページで使う計算の層 `core/lambdaphi-core.js` を作る（`npm run core`。コミットせず、リリースごとに添付）。`LambdaPhiCore` を設定する。教科書『動かしてわかる現代制御』の数値と Web 版が使う |
 | `MODULES.md`、`scripts/modules.ts` | `src/ts` の層と各ファイル：持つもの、import と export、使うファイル（`npm run docs`。手で直さない） |
 | `CITATION.cff`、`scripts/gen-docs.ts` | LambdaPhi の引用のしかた。`npm run docs` が更新履歴から作る。`node scripts/gen-docs.ts --notes` はリリースの説明を書く |
+| `scripts/pixcmp.ts` | 前の版と新しい版を同じ場合で描き、すべての canvas と区画を完全に比べる（`npm run pixcmp -- <前の index.html>`） |
+| `src/ts/element-ids.d.ts`、`scripts/gen-element-ids.ts` | HTML のすべての id の要素の型（`$(id)` のため）。ビルドが書く（手で直さない） |
 | `scripts/coverage.ts` | 単体とブラウザのテストによる `src/ts` のカバレッジ（`npm run coverage`、`-- --unit`。`coverage/` に書く） |
 | `scripts/publish-edits.ts` | 公開中のページを新しいページにする置き換え。アーティファクトを編集できるが所有していないアカウントから公開するときに使う（`npm run edits -- <公開中の版>`） |
 | `scripts/browser.ts` | 開発用スクリプトのブラウザ（スクリーンショット、アイコン、時間の測定）：`CHROME_PATH`、あれば `/usr/bin/google-chrome`、なければ Playwright の Chromium |

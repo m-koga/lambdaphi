@@ -11,7 +11,7 @@ import { openCardOf } from './424-settings-cards.ts';
 
 // the name and task whose banner was hidden by ×
 let hiddenFor = '';
-const input = (id: 'scTitle' | 'scText') => $<HTMLInputElement | HTMLTextAreaElement>(id);
+const input = (id: 'scTitle' | 'scText') => $(id);
 const keyOf = () => `${S.scenario.title}\n${S.scenario.text}`;
 
 // the task as paragraphs (separated by blank lines), its other line breaks kept

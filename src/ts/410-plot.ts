@@ -127,16 +127,22 @@ interface Box {
   Y: (y: number) => number;
   font: string;
 }
-// sizes the canvas to its box, clears it, and finds the ranges of the axes (the same scale on both in a plane)
-function plotBox(canvas: HTMLCanvasElement, spec: PlotSpec): Box {
+/** Sizes a canvas to its box at the resolution of the screen and clears it: its context, drawn in CSS pixels, and
+ *  its width and height (H when it has no height yet, as before it is laid out) */
+export function sizeCanvas(canvas: HTMLCanvasElement, H0 = 300) {
   const dpr = window.devicePixelRatio || 1,
     W = canvas.clientWidth || 600,
-    H = canvas.clientHeight || 300;
+    H = canvas.clientHeight || H0;
   canvas.width = Math.round(W * dpr);
   canvas.height = Math.round(H * dpr);
   const g = canvas.getContext('2d')!;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, W, H);
+  return { g, W, H };
+}
+// sizes the canvas to its box, clears it, and finds the ranges of the axes (the same scale on both in a plane)
+function plotBox(canvas: HTMLCanvasElement, spec: PlotSpec): Box {
+  const { g, W, H } = sizeCanvas(canvas);
   const font = LANGUAGES[LANG].font,
     L = 56,
     R = 14,

@@ -11,7 +11,7 @@ import { traitsOf } from './059-kinds.ts';
 import type { Settings } from './060-state.ts';
 import type { Result } from './102-results.ts';
 import { type Bode, BODE_NAMES, type BodeKind, bodeKinds, bodeOf } from './119-frequency.ts';
-import { $, esc } from './400-dom.ts';
+import { $, byId, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
 import { addView, type ViewContext } from './411-panel-views.ts';
 import type { Run } from './100-run.ts';
@@ -19,7 +19,7 @@ import type { Run } from './100-run.ts';
 // what the plot is of (kept while the settings offer it)
 let chosen: BodeKind = 'plant';
 const GREY = '#9a9ea6';
-const canvas = (id: 'bodeMag' | 'bodePhase') => $<HTMLCanvasElement>(id);
+const canvas = (id: 'bodeMag' | 'bodePhase') => byId<HTMLCanvasElement>(id);
 
 // the two plots: the gain and the phase, with 0 dB and −180°, and the crossovers of a loop
 function plots(b: Bode | null) {
@@ -87,7 +87,7 @@ function drawBode(r: Result | null, _run: Run, st: Settings) {
     return;
   }
   const kinds = bodeKinds(r, st),
-    sel = $<HTMLSelectElement>('bodeKind');
+    sel = $('bodeKind');
   if (!kinds.includes(chosen)) chosen = 'plant';
   const html = kinds.map(k => `<option value="${k}">${esc(T(BODE_NAMES[k]))}</option>`).join('');
   if (sel.innerHTML !== html) sel.innerHTML = html;
@@ -106,7 +106,7 @@ export const bodeKindShown = (r: Result, st: Settings): BodeKind =>
 // the choice of what the plot is of
 function initBode({ change }: ViewContext) {
   $('bodeKind').addEventListener('change', () => {
-    chosen = $<HTMLSelectElement>('bodeKind').value as BodeKind;
+    chosen = $('bodeKind').value as BodeKind;
     change();
   });
 }

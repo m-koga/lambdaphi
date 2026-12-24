@@ -12,12 +12,13 @@ import { stabilityOf } from './070-response.ts';
 import { runSettings } from './100-run.ts';
 import { type Result, resultOf } from './102-results.ts';
 import { polesOf, responseOf, specChecks } from './109-specs.ts';
+import type { ParamChange } from './112-settings-actions.ts';
 import { locusChange, type LocusParam } from './114-locus.ts';
 
 /** The most values of a sweep */
 const SWEEP_MAX = 8;
 /** The change of the settings that puts a value in them (as locusChange of 114-locus.ts) */
-type SweepChange = NonNullable<ReturnType<typeof locusChange>>;
+type SweepChange = ParamChange;
 /** The run of one value: its results (null: the settings have an error there) and what the table shows */
 export interface SweepRow {
   value: number;

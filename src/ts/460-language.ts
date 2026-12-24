@@ -15,7 +15,7 @@ export function setLang(l: Lang) {
     localStorage.setItem(LANG_KEY, l);
   } catch (e) {}
   document.documentElement.lang = LANGUAGES[l].tag;
-  $<HTMLSelectElement>('langSel').value = l;
+  $('langSel').value = l;
   applyI18n();
   fitMenubar();
   fillSettings();
@@ -23,7 +23,7 @@ export function setLang(l: Lang) {
 }
 /** The language menu (once, at start-up) */
 export function initLanguage() {
-  const sel = $<HTMLSelectElement>('langSel');
+  const sel = $('langSel');
   sel.innerHTML = (Object.keys(LANGUAGES) as Lang[])
     .map(l => `<option value="${l}">${LANGUAGES[l].name}</option>`)
     .join('');

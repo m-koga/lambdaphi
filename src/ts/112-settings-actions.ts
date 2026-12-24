@@ -11,7 +11,7 @@ import { QUIZ_KINDS } from './056-quiz-kinds.ts';
 import { PANEL_IDS, type PanelId } from './057-panels.ts';
 import { TASK_KINDS } from './059-kinds.ts';
 import { defaultSettings, S, SCENARIO_TEXT_MAX, SCENARIO_TITLE_MAX, type Settings } from './060-state.ts';
-import { given } from './110-settings-changes.ts';
+import { given, setChoice, setText } from './110-settings-changes.ts';
 
 /** Sets the name and the task of the scenario (cut to their longest) */
 export function setScenario(title: string, text: string, st: Settings = S) {
@@ -29,6 +29,17 @@ export function setModel(key: string, st: Settings = S): boolean {
 export function setParam(sym: string, text: string, plant = false, st: Settings = S) {
   const values = (plant ? st.plantParams : st.params)[st.model];
   if (values && sym in values) values[sym] = given(text);
+}
+/** A change of the settings that puts one value in them (a point of the locus, a row of the sweep): the gain
+ *  written, the weight R, or a parameter of the model */
+export type ParamChange = { K: string } | { R: string } | { sym: string; value: string };
+/** Puts a change in the settings: the gain written (and K given so), the weight R, or the parameter */
+export function putChange(c: ParamChange, st: Settings = S) {
+  if ('K' in c) {
+    setChoice('gainBy', 'gain', st);
+    setText('K', c.K, st);
+  } else if ('R' in c) setText('R', c.R, st);
+  else setParam(c.sym, c.value, false, st);
 }
 /** Makes matrices the user's own system ('custom'), to edit them */
 export function useMatrices(m: { A: Mat; B: Mat; C: Mat; D: Mat }, st: Settings = S) {

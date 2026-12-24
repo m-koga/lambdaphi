@@ -5,10 +5,10 @@
    file, 104–106), so that the same number always gives the same task; its specifications are the performance of its
    reference design with some slack, so that every task can be met. A new kind is a new entry of TASKS (and of
    TASK_KINDS, 059-kinds.ts). */
+import { uniformOf } from './058-signals.ts';
 import type { Settings } from './060-state.ts';
 import {
   measures,
-  random,
   sig2,
   sig2Up,
   type SpecKey,
@@ -54,7 +54,7 @@ export function taskOf(kind: TaskType, n: number): TaskDef {
   const key = `${kind}:${n}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const def = TASKS[kind].make(n, random(TASKS[kind].seed * 100003 + n * 7919));
+  const def = TASKS[kind].make(n, uniformOf(TASKS[kind].seed * 100003 + n * 7919));
   def.specs = specsOf(def);
   cache.set(key, def);
   return def;

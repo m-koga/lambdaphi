@@ -310,7 +310,7 @@ They check the following (`tests/` folder).
 | `language.test.ts` | Adding a language (`scripts/language.ts`): its entry written into `LANGUAGES`, the texts it lacks listed |
 | `manual.test.ts` | The user manual: its generated blocks are up to date, every screenshot it shows exists, its links to sections reach a heading, and the page has its HTML in each language |
 | `leftovers.test.ts` | Leftovers of removed features: style rules and stored layout items that nothing uses any more |
-| `modules.test.ts` | The layers of the script: each file imports only files with a lower number, and the computing layers (below 400) never touch the page; each file holds one topic, said in its title, and is not too long; no function is too long; at most 14 imports and 16 exports a file; the settings changed only through `110` and `112`; the hooks; `MODULES.md` up to date |
+| `modules.test.ts` | The layers of the script: each file imports only files with a lower number, and the computing layers (below 400) never touch the page; each file holds one topic, said in its title, and is not too long; no function is too long; at most 14 imports and 16 exports a file; the settings changed only through `110` and `112`; the hooks; `MODULES.md` up to date; `$(id)` is given only the ids of the HTML, typed by `src/ts/element-ids.d.ts`, which is up to date |
 | `accuracy.test.ts` | Numerical accuracy (ACCURACY.md): the results stay within the bounds stated there, against exact solutions or independent references |
 | `performance.test.ts` | Time efficiency (PERFORMANCE.md): the computation of every case stays far below the time of a frame of the slowest devices measured there |
 | `build.test.ts` | The page and the core: the version, the dictionary, and the computing layers as `LambdaPhiCore` |
@@ -386,6 +386,18 @@ share of code lines run by the unit tests, the browser tests and both together, 
 in `coverage/uncovered-lines.txt`. At version 1.34.0 the tests together run 99.0 % of the code lines (the unit tests
 62.3 %, the browser tests 94.4 %) and 1946 of 1973 functions.
 
+### Pixel comparison
+
+```
+cp index.html /tmp/index.before.html          # before the change
+npm run build && npm run pixcmp -- /tmp/index.before.html
+```
+
+renders the old and the new build with the same settings in 26 cases (every example model, the controls, observers,
+servo systems, digital control, design tasks and exercises; `CASES` of `scripts/pixcmp.ts`) and compares every canvas
+and the HTML of every panel exactly (`identical`, or each difference). A change that should alter nothing shown (a
+refactoring, a change of the tests) is checked with it.
+
 After adding or changing features, run `npm test` (and `npm run test:ui` for changes to the page) and make sure all
 tests pass before publishing. On every push to GitHub, GitHub Actions (`.github/workflows/test.yml`) runs the same
 tests (a pushed version tag also starts the release, `.github/workflows/release.yml`; see
@@ -418,6 +430,8 @@ Do not edit `index.html` directly.
 | `CITATION.cff`, `scripts/gen-docs.ts` | How to cite LambdaPhi, written by `npm run docs` from the change log; `node scripts/gen-docs.ts --notes` writes the notes of a release |
 | `scripts/coverage.ts` | Test coverage of `src/ts` by the unit and browser tests (`npm run coverage`, `-- --unit`; written to `coverage/`) |
 | `scripts/publish-edits.ts` | The edits that turn the published page into the new one, for publishing from an account that may edit the artifact but does not own it (`npm run edits -- <live version>`) |
+| `scripts/pixcmp.ts` | Renders an old and a new build in the same cases and compares every canvas and panel exactly (`npm run pixcmp -- <old index.html>`) |
+| `src/ts/element-ids.d.ts`, `scripts/gen-element-ids.ts` | The type of the element of every id of the HTML, for `$(id)`: written by the build (do not edit) |
 | `scripts/browser.ts` | The browser of the development scripts (screenshots, icons, timing): `CHROME_PATH`, or `/usr/bin/google-chrome` when it exists, or Playwright's own Chromium |
 | `SPEC.md`, `SPEC.ja.md` | The specification: screen, settings, views, exercises, files, computation methods, non-functional requirements, development |
 | `ACCURACY.md`, `ACCURACY.ja.md`, `scripts/accuracy*.ts` | The numerical accuracy against exact solutions (`npm run accuracy` prints the tables) |

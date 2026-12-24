@@ -29,7 +29,7 @@ function drawPhase(sys: System, eigs: Complex[], r: Response, st: Settings, nl: 
           return { dx: v[i], dy: v[j], color: COLORS[1] };
         })
     : [];
-  drawPlot($<HTMLCanvasElement>('phasePlot'), {
+  drawPlot($('phasePlot'), {
     curves,
     marks: [{ x: r.x[0][i], y: r.x[0][j], color: COLORS[0] }],
     xLabel: sys.states[i],

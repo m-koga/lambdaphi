@@ -14,7 +14,7 @@ export const MANUAL = '@@MANUAL@@' as unknown as Record<string, string>;
 /** Opens the manual (at the section of an id, if given): in its dialog, or in its separate window when it is in one
  *  (494-panel-windows.ts) */
 export function openManual(id = '') {
-  const dlg = $<HTMLDialogElement>('manualDlg'),
+  const dlg = $('manualDlg'),
     body = $('manualBody');
   body.innerHTML = MANUAL[LANG] ?? MANUAL.en ?? '';
   if (inWindow('manual')) windowOf('manual')?.focus();
@@ -28,7 +28,7 @@ export function openManual(id = '') {
  *  back into it */
 export const manualBody = {
   take: () => {
-    $<HTMLDialogElement>('manualDlg').close();
+    $('manualDlg').close();
     return $('manualBody');
   },
   put: (el: HTMLElement) => $('manualDlg').append(el),
@@ -36,7 +36,7 @@ export const manualBody = {
 
 export function initManual() {
   $('openManual').addEventListener('click', () => openManual());
-  $('closeManual').addEventListener('click', () => $<HTMLDialogElement>('manualDlg').close());
+  $('closeManual').addEventListener('click', () => $('manualDlg').close());
   $('manualBody').addEventListener('click', e => {
     const a = (e.target as HTMLElement).closest('a');
     const href = a?.getAttribute('href') ?? '';

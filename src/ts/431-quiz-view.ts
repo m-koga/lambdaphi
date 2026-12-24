@@ -15,7 +15,7 @@ import { applySettings } from './063-settings-read.ts';
 import { setPanel, setQuiz } from './112-settings-actions.ts';
 import { parseEntry, type QuizAnswer, quizAnswers, quizAsk, quizOk, quizProblem, quizSettings } from './125-quiz.ts';
 import { quizSteps } from './126-quiz-steps.ts';
-import { $, esc } from './400-dom.ts';
+import { $, byId, esc } from './400-dom.ts';
 import { addView } from './411-panel-views.ts';
 import { fillSettings } from './422-settings-input.ts';
 import { matHtml } from './413-view-html.ts';
@@ -97,7 +97,7 @@ function renderSteps() {
 // Check: each entry right or wrong (with the true values once the answer is shown)
 function check() {
   const rows = answers().map((a, i) => {
-    const e = parseEntry($<HTMLInputElement>(`quizIn${i}`).value);
+    const e = parseEntry(byId<HTMLInputElement>(`quizIn${i}`).value);
     return { ok: e !== null && quizOk(a, e), a };
   });
   const n = rows.filter(r => r.ok).length;
@@ -126,7 +126,7 @@ function drawQuiz(st: Settings) {
   $('quizPanel').hidden = st.quiz.kind === 'none';
   if (st.quiz.kind === 'none') return;
   shown = { kind: st.quiz.kind, n: st.quiz.n };
-  if (document.activeElement !== $('quizN')) $<HTMLInputElement>('quizN').value = String(shown.n);
+  if (document.activeElement !== $('quizN')) $('quizN').value = String(shown.n);
   const key = `${shown.kind}:${shown.n}:${LANG}`;
   if (key === shownKey) return;
   const sameProblem = shownKey.startsWith(`${shown.kind}:${shown.n}:`);
@@ -154,8 +154,8 @@ function drawQuiz(st: Settings) {
 // the controls of the panel (st: the settings they change; change: what to do after)
 function initQuiz(st: Settings, change: () => void) {
   $('quizN').addEventListener('change', () => {
-    setQuiz(st.quiz.kind, Math.round(Number($<HTMLInputElement>('quizN').value)), st);
-    $<HTMLInputElement>('quizN').value = String(st.quiz.n);
+    setQuiz(st.quiz.kind, Math.round(Number($('quizN').value)), st);
+    $('quizN').value = String(st.quiz.n);
     change();
   });
   $('quizNew').addEventListener('click', () => {

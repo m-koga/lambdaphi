@@ -24,7 +24,7 @@ import {
   type TextField,
 } from './110-settings-changes.ts';
 import { setModel, useMatrices } from './112-settings-actions.ts';
-import { $, esc } from './400-dom.ts';
+import { $, byId, esc } from './400-dom.ts';
 import {
   areaEl,
   changed,
@@ -99,7 +99,7 @@ const INDEX_INPUTS: Record<string, keyof typeof INDEX_SETTINGS> = {
   track: 'track',
   distCh: 'distCh',
 };
-const select = (id: string) => $<HTMLSelectElement>(id),
+const select = (id: string) => byId<HTMLSelectElement>(id),
   textEl = (id: string) => (id.startsWith('mat') ? areaEl(id) : inputEl(id));
 
 // S written into the inputs (but the lists of states, inputs and outputs, which renderChannels builds)
@@ -172,10 +172,10 @@ export const CHOICES: Record<string, Record<string, string>> = Object.fromEntrie
 );
 function fillChoices() {
   for (const [id, names] of Object.entries(CHOICES))
-    $<HTMLSelectElement>(id).innerHTML = Object.entries(names)
+    byId<HTMLSelectElement>(id).innerHTML = Object.entries(names)
       .map(([k, en]) => `<option value="${esc(k)}" data-i18n data-en="${esc(en)}">${esc(T(en))}</option>`)
       .join('');
-  $<HTMLSelectElement>('codeLang').innerHTML = Object.entries(CODE_LANGS)
+  $('codeLang').innerHTML = Object.entries(CODE_LANGS)
     .map(([k, l]) => `<option value="${esc(k)}">${esc(l.name)}</option>`)
     .join('');
 }

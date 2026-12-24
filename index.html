@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="1.34.0">
+<meta name="version" content="1.34.1">
 <title>LambdaPhi — Modern Control Simulator</title>
 <meta name="claude:search" content="A browser simulator of state equations for a course of modern control. Enter the matrices A, B, C, D or pick an example system such as a DC motor or a cart inverted pendulum, and see the time response of the states and the eigenvalues of A in the complex plane. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -2108,6 +2108,20 @@ body.popwin.popwin-manual {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "1.34.1",
+      d: "2026-12-24",
+      en: [
+        "Development: the ids of the page are typed. $(id) takes only an id of the HTML, with the type of its element, from src/ts/element-ids.d.ts that the build makes (scripts/gen-element-ids.ts, as in SigmaOmega); an id made from data is looked up with byId (tests/modules.test.ts).",
+        "Development: npm run pixcmp -- <old index.html> renders an old and a new build in 26 cases (every example model, the controls, observers, servo systems, digital control, tasks and exercises) and compares every canvas and the HTML of every panel exactly, to check that a refactoring changes nothing shown.",
+        "Development: duplicated code removed: a change of the locus or the sweep is put in the settings in one place (putChange), a canvas is sized in one place (sizeCanvas), and the design tasks use the one seeded random generator (uniformOf)."
+      ],
+      ja: [
+        "開発：ページの要素の id に型を付けた。$(id) は HTML にある id だけを受け取り、その要素の型はビルドが作る src/ts/element-ids.d.ts から決まる（scripts/gen-element-ids.ts。SigmaOmega と同じ）。データから作る id は byId で探す（tests/modules.test.ts）。",
+        "開発：npm run pixcmp -- <前の index.html> で、前の版と新しい版を 26 の場合（すべての例のモデル、制御、オブザーバ、サーボ系、デジタル制御、設計課題、自己採点の演習）で描き、すべての canvas とすべての区画の HTML を完全に比べる。作り直しで表示が変わらないことを確かめる。",
+        "開発：重複したコードを除いた：軌跡と掃引の値を設定に入れる処理を 1 か所に（putChange）、canvas の大きさを合わせる処理を 1 か所に（sizeCanvas）、設計課題の乱数を共通の生成器に（uniformOf）。"
+      ]
+    },
     {
       v: "1.34.0",
       d: "2026-12-18",
@@ -13930,22 +13944,11 @@ body.popwin.popwin-manual {
     measure: () => measure,
     measures: () => measures,
     poles: () => poles,
-    random: () => random,
     sig2: () => sig2,
     sig2Up: () => sig2Up,
     vec: () => vec,
     withRef: () => withRef
   });
-  function random(seed) {
-    let a = seed >>> 0;
-    return () => {
-      a = a + 1831565813 >>> 0;
-      let t = a;
-      t = Math.imul(t ^ t >>> 15, t | 1);
-      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
-      return ((t ^ t >>> 14) >>> 0) / 4294967296;
-    };
-  }
   var sig2 = (x) => Number(x.toPrecision(2));
   function sig2Up(x) {
     if (!(x > 0) || !Number.isFinite(x)) return x;
@@ -14160,7 +14163,7 @@ body.popwin.popwin-manual {
     const key2 = `${kind2}:${n2}`;
     const hit = cache.get(key2);
     if (hit) return hit;
-    const def2 = TASKS[kind2].make(n2, random(TASKS[kind2].seed * 100003 + n2 * 7919));
+    const def2 = TASKS[kind2].make(n2, uniformOf(TASKS[kind2].seed * 100003 + n2 * 7919));
     def2.specs = specsOf(def2);
     cache.set(key2, def2);
     return def2;
@@ -14593,6 +14596,7 @@ body.popwin.popwin-manual {
   // src/ts/112-settings-actions.ts
   var settings_actions_exports = {};
   __export(settings_actions_exports, {
+    putChange: () => putChange,
     resetSettings: () => resetSettings,
     setModel: () => setModel,
     setPanel: () => setPanel,
@@ -14615,6 +14619,13 @@ body.popwin.popwin-manual {
   function setParam(sym2, text2, plant = false, st = S) {
     const values3 = (plant ? st.plantParams : st.params)[st.model];
     if (values3 && sym2 in values3) values3[sym2] = given(text2);
+  }
+  function putChange(c, st = S) {
+    if ("K" in c) {
+      setChoice("gainBy", "gain", st);
+      setText("K", c.K, st);
+    } else if ("R" in c) setText("R", c.R, st);
+    else setParam(c.sym, c.value, false, st);
   }
   function useMatrices(m, st = S) {
     const num12 = (x) => String(Number(x.toPrecision(12)) + 0);
@@ -16755,11 +16766,13 @@ body.popwin.popwin-manual {
     addDocument: () => addDocument,
     allDocuments: () => allDocuments,
     applyI18n: () => applyI18n,
+    byId: () => byId,
     eachDocument: () => eachDocument,
     esc: () => esc2,
     toast: () => toast
   });
-  function $(id) {
+  var $ = (id) => byId(id);
+  function byId(id) {
     let el = document.getElementById(id);
     for (const d of otherDocs) el ??= d.getElementById(id);
     if (!el) throw new Error(`no element #${id}`);
@@ -16964,6 +16977,7 @@ body.popwin.popwin-manual {
     frameOf: () => frameOf,
     panPlot: () => panPlot,
     pointNear: () => pointNear,
+    sizeCanvas: () => sizeCanvas,
     zoomPlot: () => zoomPlot,
     zoomed: () => zoomed
   });
@@ -16989,13 +17003,17 @@ body.popwin.popwin-manual {
     return [lo - m, hi + m];
   }
   var label = (v) => v !== 0 && (Math.abs(v) >= 1e5 || Math.abs(v) < 1e-3) ? v.toExponential(2).replace(/\.?0+e/, "e").replace("e+", "e") : String(Number(v.toPrecision(6)));
-  function plotBox(canvas3, spec) {
-    const dpr = window.devicePixelRatio || 1, W = canvas3.clientWidth || 600, H = canvas3.clientHeight || 300;
+  function sizeCanvas(canvas3, H0 = 300) {
+    const dpr = window.devicePixelRatio || 1, W = canvas3.clientWidth || 600, H = canvas3.clientHeight || H0;
     canvas3.width = Math.round(W * dpr);
     canvas3.height = Math.round(H * dpr);
     const g = canvas3.getContext("2d");
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
+    return { g, W, H };
+  }
+  function plotBox(canvas3, spec) {
+    const { g, W, H } = sizeCanvas(canvas3);
     const font = LANGUAGES[LANG].font, L2 = 56, R = 14, Tp = 12, B = 40, pw = W - L2 - R, ph = H - Tp - B;
     const xs = [
       ...(spec.curves ?? []).flatMap((c) => c.x),
@@ -17456,7 +17474,7 @@ ${yl}: ${fmt(p.y)}`;
     return tex === void 0 ? `<span class="matv">${name} ${texSpan(`= ${texMatrix(M2)}`, `=${table4}`)}</span>` : `<span class="matv">${texSpan(`${tex} = ${texMatrix(M2)}`, `${name} =${table4}`)}</span>`;
   }
   function clearPanel(canvas3, ...texts) {
-    const c = $(canvas3);
+    const c = byId(canvas3);
     c.getContext("2d").clearRect(0, 0, c.width, c.height);
     for (const id of texts) $(id).innerHTML = "";
   }
@@ -17510,7 +17528,7 @@ ${yl}: ${fmt(p.y)}`;
   });
   var chosen = "plant";
   var GREY = "#9a9ea6";
-  var canvas = (id) => $(id);
+  var canvas = (id) => byId(id);
   function plots(b) {
     const xLabel = T("Angular frequency ω (rad/s)");
     if (!b) {
@@ -17732,8 +17750,8 @@ ${yl}: ${fmt(p.y)}`;
     showInputFields: () => showInputFields
   });
   var changed = () => emit("settingsChanged");
-  var inputEl = (id) => $(id);
-  var areaEl = (id) => $(id);
+  var inputEl = (id) => byId(id);
+  var areaEl = (id) => byId(id);
   function renderParams() {
     const model = modelOf(S.model), box = $("paramBox");
     box.innerHTML = "";
@@ -17785,7 +17803,7 @@ ${yl}: ${fmt(p.y)}`;
     $("chRow").hidden = names2.length < 2;
     const states = sys ? sys.states : [];
     for (const k of ["x", "y"]) {
-      const ax = $(k === "x" ? "phaseX" : "phaseY");
+      const ax = byId(k === "x" ? "phaseX" : "phaseY");
       ax.innerHTML = states.map((n2, i) => `<option value="${i}">${esc2(n2)}</option>`).join("");
       ax.value = String(Math.min(S.phase[k], Math.max(0, states.length - 1)));
     }
@@ -17805,7 +17823,7 @@ ${yl}: ${fmt(p.y)}`;
       ["bodeIn", "bodeInRow", sys ? sys.inputs : [], "in"],
       ["bodeOut", "bodeOutRow", sys ? sys.outputs : [], "out"]
     ]) {
-      const sl = $(id);
+      const sl = byId(id);
       sl.innerHTML = list.map((n2, i) => `<option value="${i}">${esc2(n2)}</option>`).join("");
       sl.value = String(Math.min(S.io[k], Math.max(0, list.length - 1)));
       $(row).hidden = list.length < 2;
@@ -17948,11 +17966,7 @@ ${yl}: ${fmt(p.y)}`;
     $("sweepTable").addEventListener("click", (e) => {
       const tr = e.target.closest("tr[data-row]"), c = tr && rows2[Number(tr.dataset.row)]?.change;
       if (!c) return;
-      if ("K" in c) {
-        setChoice("gainBy", "gain");
-        setText("K", c.K);
-      } else if ("R" in c) setText("R", c.R);
-      else setParam(c.sym, c.value);
+      putChange(c);
       if (chosen2 === "gain" || chosen2 === "rho") values = sweepDefaults(st, chosen2);
       apply2();
     });
@@ -18029,7 +18043,7 @@ ${yl}: ${fmt(p.y)}`;
     track: "track",
     distCh: "distCh"
   };
-  var select = (id) => $(id);
+  var select = (id) => byId(id);
   var textEl = (id) => id.startsWith("mat") ? areaEl(id) : inputEl(id);
   function fillValues() {
     for (const [id, f] of Object.entries(TEXT_INPUTS)) textEl(id).value = S[f];
@@ -18091,7 +18105,7 @@ ${yl}: ${fmt(p.y)}`;
   );
   function fillChoices() {
     for (const [id, names2] of Object.entries(CHOICES))
-      $(id).innerHTML = Object.entries(names2).map(([k, en]) => `<option value="${esc2(k)}" data-i18n data-en="${esc2(en)}">${esc2(T(en))}</option>`).join("");
+      byId(id).innerHTML = Object.entries(names2).map(([k, en]) => `<option value="${esc2(k)}" data-i18n data-en="${esc2(en)}">${esc2(T(en))}</option>`).join("");
     $("codeLang").innerHTML = Object.entries(CODE_LANGS).map(([k, l]) => `<option value="${esc2(k)}">${esc2(l.name)}</option>`).join("");
   }
   function fillSettings() {
@@ -18446,12 +18460,7 @@ ${yl}: ${fmt(p.y)}`;
   function drawScene(canvas3, model, p, r, k, ghost) {
     const scene = sceneOf(model);
     if (!scene) return;
-    const dpr = window.devicePixelRatio || 1, W = canvas3.clientWidth || 600, H = canvas3.clientHeight || 220;
-    canvas3.width = Math.round(W * dpr);
-    canvas3.height = Math.round(H * dpr);
-    const g = canvas3.getContext("2d");
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, W, H);
+    const { g, W, H } = sizeCanvas(canvas3, 220);
     scene.draw(g, W, H, p, r, Math.min(k, r.x.length - 1), ghost);
   }
 
@@ -18535,11 +18544,7 @@ ${yl}: ${fmt(p.y)}`;
       if (!shown3 || !chosen3) return;
       const i = nearest(shown3, e), c = i < 0 ? null : locusChange(st, chosen3, shown3.factors[i]);
       if (!c) return;
-      if ("K" in c) {
-        setChoice("gainBy", "gain");
-        setText("K", c.K);
-      } else if ("R" in c) setText("R", c.R);
-      else setParam(c.sym, c.value);
+      putChange(c);
       apply2();
     });
   }
@@ -18548,7 +18553,7 @@ ${yl}: ${fmt(p.y)}`;
   // src/ts/428-dominant-view.ts
   var dominant_view_exports = {};
   var val2 = (x) => fmtValue(x);
-  var num2 = (id) => Number($(id).value);
+  var num2 = (id) => Number(byId(id).value);
   function table3(p, m, peak) {
     const rows3 = [
       [T("Overshoot (%)"), p.overshoot, m?.overshoot ?? NaN],
@@ -18770,7 +18775,7 @@ ${yl}: ${fmt(p.y)}`;
   }
   function check() {
     const rows3 = answers().map((a, i) => {
-      const e = parseEntry($(`quizIn${i}`).value);
+      const e = parseEntry(byId(`quizIn${i}`).value);
       return { ok: e !== null && quizOk(a, e), a };
     });
     const n2 = rows3.filter((r) => r.ok).length;
@@ -19490,7 +19495,7 @@ ${yl}: ${fmt(p.y)}`;
         if (drag2.pair >= 0) drag2.poles[drag2.pair] = { re: p.re, im: -p.im };
       }
       setText(drag2.field, polesText(drag2.poles, 6));
-      $(drag2.field).value = S[drag2.field];
+      byId(drag2.field).value = S[drag2.field];
       update2();
     });
     const end = () => {
@@ -19797,7 +19802,7 @@ ${S.scenario.text}`;
   __export(compare_exports, {
     initCompare: () => initCompare
   });
-  var input2 = (id) => $(id);
+  var input2 = (id) => byId(id);
   function drawHeld() {
     const held2 = heldResponses(), n2 = held2.length;
     $("heldInfo").textContent = n2 ? T("Holding {n} (grey lines in the time response)", { n: n2 }) : T("Held responses are drawn as grey lines under the current time response (up to 4).");

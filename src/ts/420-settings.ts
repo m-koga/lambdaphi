@@ -10,14 +10,14 @@ import { traitsOf } from './059-kinds.ts';
 import { type Errors, S } from './060-state.ts';
 import { systemOf } from './062-system-of.ts';
 import { setParam } from './112-settings-actions.ts';
-import { $, esc } from './400-dom.ts';
+import { $, byId, esc } from './400-dom.ts';
 import { emit } from './401-hooks.ts';
 
 /** Tells that the settings changed (the hook settingsChanged) */
 export const changed = () => emit('settingsChanged');
 /** An input or a text area of the panel, by its id */
-export const inputEl = (id: string) => $<HTMLInputElement>(id);
-export const areaEl = (id: string) => $<HTMLTextAreaElement>(id);
+export const inputEl = (id: string) => byId<HTMLInputElement>(id);
+export const areaEl = (id: string) => byId<HTMLTextAreaElement>(id);
 
 // the parameters of the model, one row each: symbol, name, value, unit
 export function renderParams() {
@@ -78,7 +78,7 @@ export function renderPlantParams() {
 // the choices of the input the signal is applied to
 export function renderChannels() {
   const { sys } = systemOf(),
-    sel = $<HTMLSelectElement>('inputCh'),
+    sel = $('inputCh'),
     // a servo following several outputs: the reference goes to one of them
     multi = !!sys && sys.p > 1 && S.track < 0 && traitsOf(S.control).servo,
     names = sys ? (multi ? sys.outputs.map(o => `r → ${o}`) : sys.inputs) : [];
@@ -88,15 +88,15 @@ export function renderChannels() {
   // the states on the axes of the phase plane
   const states = sys ? sys.states : [];
   for (const k of ['x', 'y'] as const) {
-    const ax = $<HTMLSelectElement>(k === 'x' ? 'phaseX' : 'phaseY');
+    const ax = byId<HTMLSelectElement>(k === 'x' ? 'phaseX' : 'phaseY');
     ax.innerHTML = states.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
     ax.value = String(Math.min(S.phase[k], Math.max(0, states.length - 1)));
   }
   // the input and output of the transfer function shown
   // the output followed by a servo, and the input the disturbance is added to
-  const track = $<HTMLSelectElement>('track'),
+  const track = $('track'),
     outs = sys ? sys.outputs : [],
-    dch = $<HTMLSelectElement>('distCh'),
+    dch = $('distCh'),
     ins = sys ? sys.inputs : [];
   track.innerHTML =
     outs.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('') +
@@ -116,7 +116,7 @@ export function renderChannels() {
     ['bodeIn', 'bodeInRow', sys ? sys.inputs : [], 'in'],
     ['bodeOut', 'bodeOutRow', sys ? sys.outputs : [], 'out'],
   ] as const) {
-    const sl = $<HTMLSelectElement>(id);
+    const sl = byId<HTMLSelectElement>(id);
     sl.innerHTML = list.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
     sl.value = String(Math.min(S.io[k], Math.max(0, list.length - 1)));
     $(row).hidden = list.length < 2;

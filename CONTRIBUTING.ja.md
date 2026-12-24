@@ -18,6 +18,7 @@ npm run test:ui    # ブラウザのテスト（Playwright）
 npm run format     # TypeScript のファイルを整形（CI は npm run format:check で確かめる）
 npm run docs       # MODULES.md と CITATION.cff を作り直す
 npm run accuracy   # 結果を厳密解と比べる（ACCURACY.md の表）
+npm run pixcmp -- /tmp/index.before.html  # 前の版と新しい版の表示を比べる（作り直しで何も変わらないこと）
 npm run performance  # Chrome で時間を計測する（PERFORMANCE.md の表）
 npm run language   # 言語ごとに足りないもの
 ```
@@ -33,6 +34,7 @@ npm run language   # 言語ごとに足りないもの
 - **保存したデータ。** ファイル、リンク（教科書のものも）、ブラウザに保存した配置は、以前と同じ意味に読み続けなければなりません（`tests/saved-formats.test.ts`）。設定や配置の項目を変えるときも `tests/saved-formats.json` の保存した項目は書き換えず、古いデータを読む手順を足してから、新しいキーを記録します。
 - **仕様書。** `SPEC.md`／`SPEC.ja.md` に書いてある内容を変えたときは、両方を更新します。
 - **教科書。** 教科書『動かしてわかる現代制御』（`m-koga/lambdaphi-textbook`）は、グローバルの `S`、`loadScenarioFromURL`、`<meta name="version">`、`src/ts/015-languages.ts` の言語、リンクの例題 `#lang=…&s=…`、チャンネル `lambdaphi`、`npm run core` の計算の層を使います。これらを変えるときは、そのことを明記してください。
+- **ページの要素。** `$(id)` は HTML にある id だけを受け取ります（要素の型はビルドが書く `src/ts/element-ids.d.ts` から決まります）。データから作る id は `byId<E>(id)` で探します。
 - **ファイルと関数の長さ。** `src/ts` の各ファイルは 1 つの話題を持ち、それをタイトルに書きます。ファイルの番号はその層を表します（README の「スクリプトの構成」）。新しいファイルにはその層の、関係するファイルの間の空いた番号を付け、番号の小さいファイルからだけ import します。ファイルは 600 行以内、関数は 80 行以内にします（`tests/modules.test.ts`）。長くなったら名前付きの部分に分けてください。
 - **数値精度。** 計算を変えたときも `tests/accuracy.test.ts` が通る必要があります。結果が変わったら `npm run accuracy` を実行し、`ACCURACY.md`・`ACCURACY.ja.md` の表を更新します。
 - **時間効率。** 計算や描画を変えたときも `tests/performance.test.ts` が通る必要があります。時間が目立って変わったら `npm run performance` を実行し、`PERFORMANCE.md` と `PERFORMANCE.ja.md` の表を更新してください。

@@ -22,7 +22,7 @@ const sub = (html: string) => html.replace(/\bU_([co])\b/g, 'U<sub>$1</sub>');
 
 /** Shows the steps of the calculation chosen (nothing when the settings have an error) */
 function drawSteps(r: Result | null, st: Settings) {
-  const sel = $<HTMLSelectElement>('stepsKind'),
+  const sel = $('stepsKind'),
     body = $('stepsBody');
   if (!r) {
     body.innerHTML = '';
@@ -50,7 +50,7 @@ addView('stepsPanel', {
   draw: (r, _run, st) => drawSteps(r, st),
   init: ({ change }) =>
     $('stepsKind').addEventListener('change', () => {
-      chosen = $<HTMLSelectElement>('stepsKind').value as CalcKind;
+      chosen = $('stepsKind').value as CalcKind;
       change();
     }),
 });

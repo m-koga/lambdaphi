@@ -22,6 +22,7 @@
     "coverage": "node scripts/coverage.ts",
     "accuracy": "node scripts/accuracy.ts",
     "performance": "node scripts/performance.ts",
+    "pixcmp": "node scripts/pixcmp.ts",
     "icon": "node scripts/icon-png.ts",
     "language": "node scripts/language.ts"
   },

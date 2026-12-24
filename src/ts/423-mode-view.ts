@@ -57,7 +57,7 @@ function table(modes: Mode[], plain: boolean, x0: number[]) {
 
 // the choices of the variable drawn: the states, then the outputs
 function fillChoices(states: string[], outputs: string[]) {
-  const sel = $<HTMLSelectElement>('modeVar'),
+  const sel = $('modeVar'),
     opts = [...states.map((s, i) => [`x:${i}`, s]), ...outputs.map((s, j) => [`y:${j}`, `${T('Output')} ${s}`])];
   if (!opts.some(([v]) => v === shown)) shown = 'x:0';
   const html = opts.map(([v, s]) => `<option value="${v}">${esc(s)}</option>`).join('');
@@ -82,7 +82,7 @@ function motionText(r: Result, closed: boolean, plain: boolean) {
 
 // the panel of the modes (r: null when the settings have an error)
 function drawModes(r: Result | null, _run: Run, st: Settings) {
-  const empty = () => drawPlot($<HTMLCanvasElement>('modePlot'), { xLabel: T('Time t (s)'), yLabel: '' });
+  const empty = () => drawPlot($('modePlot'), { xLabel: T('Time t (s)'), yLabel: '' });
   $('modeLegend').innerHTML = '';
   vectors = [];
   if (!r) {
@@ -117,13 +117,13 @@ function drawModes(r: Result | null, _run: Run, st: Settings) {
     pick = (x: number[]) => (kind === 'x' ? x[idx] : ms.C[idx].reduce((s, c, l) => s + c * x[l], 0)),
     parts = d.modes.map(m => modeMotion(m, t).map(pick)),
     sum = t.map((_, i) => parts.reduce((s, p) => s + p[i], 0));
-  drawPlot($<HTMLCanvasElement>('modePlot'), {
+  drawPlot($('modePlot'), {
     curves: [
       { x: t, y: sum, color: COLORS[0], dash: false, name: T('Sum: e^(Ft) x(0)') },
       ...parts.map((y, k) => ({ x: t, y, color: colorOf(k), dash: true, name: T('Mode {k}', { k: k + 1 }) })),
     ],
     xLabel: T('Time t (s)'),
-    yLabel: $<HTMLSelectElement>('modeVar').selectedOptions[0]?.textContent ?? '',
+    yLabel: $('modeVar').selectedOptions[0]?.textContent ?? '',
   });
   $('modeLegend').innerHTML =
     `<span><i style="border-color:${COLORS[0]}"></i>${esc(T('Sum: e^(Ft) x(0)'))}</span>` +
@@ -138,7 +138,7 @@ function drawModes(r: Result | null, _run: Run, st: Settings) {
 // the choice of the variable and the buttons x(0) = v
 function initModes({ change, apply }: ViewContext) {
   $('modeVar').addEventListener('change', () => {
-    shown = $<HTMLSelectElement>('modeVar').value;
+    shown = $('modeVar').value;
     change();
   });
   $('modeInfo').addEventListener('click', e => {

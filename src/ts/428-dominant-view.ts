@@ -13,14 +13,14 @@ import type { Result } from './102-results.ts';
 import { polesOf, responseOf } from './109-specs.ts';
 import { setChoice, setText } from './110-settings-changes.ts';
 import { approxStep, designPoles, dominantOf, fromSpecs, holds, predicted } from './113-dominant.ts';
-import { $, esc } from './400-dom.ts';
+import { $, byId, esc } from './400-dom.ts';
 import { COLORS, drawPlot } from './410-plot.ts';
 import { addView, type ViewContext } from './411-panel-views.ts';
 import type { Run } from './100-run.ts';
 
 // a value, or — when there is none
 const val = (x: number) => fmtValue(x);
-const num = (id: 'domZeta' | 'domWn') => Number($<HTMLInputElement>(id).value);
+const num = (id: 'domZeta' | 'domWn') => Number(byId<HTMLInputElement>(id).value);
 
 // the table of the measures: the formulas beside the response
 function table(
@@ -50,7 +50,7 @@ function drawDominant(r: Result | null, _run: Run, st: Settings) {
     $('domInfo').innerHTML =
       `<p class="note">${esc(r ? T('The poles are not all stable: no dominant poles.') : T('The settings have an error.'))}</p>`;
     $('domLegend').innerHTML = '';
-    drawPlot($<HTMLCanvasElement>('domPlot'), { xLabel: T('Time t (s)'), yLabel: '' });
+    drawPlot($('domPlot'), { xLabel: T('Time t (s)'), yLabel: '' });
     return;
   }
   const p = predicted(d),
@@ -79,7 +79,7 @@ function drawDominant(r: Result | null, _run: Run, st: Settings) {
       dash: false,
       name: resp.servo ? T('Output followed / final value') : T('Step response / final value'),
     });
-  drawPlot($<HTMLCanvasElement>('domPlot'), { curves, xLabel: T('Time t (s)'), yLabel: '' });
+  drawPlot($('domPlot'), { curves, xLabel: T('Time t (s)'), yLabel: '' });
   $('domLegend').innerHTML =
     (resp
       ? `<span><i style="border-color:${COLORS[0]}"></i>${esc(resp.servo ? T('Output followed / final value') : T('Step response / final value'))}</span>`
@@ -103,8 +103,8 @@ function initDominant({ settings: st, apply }: ViewContext) {
       $('domPoles').textContent = T('Write the overshoot and the settling time in the design specifications first.');
       return;
     }
-    $<HTMLInputElement>('domZeta').value = String(Number(z.zeta.toPrecision(4)));
-    $<HTMLInputElement>('domWn').value = String(Number(z.wn.toPrecision(4)));
+    $('domZeta').value = String(Number(z.zeta.toPrecision(4)));
+    $('domWn').value = String(Number(z.wn.toPrecision(4)));
     drawDesign(st);
   });
   // the poles into the settings (with state feedback by pole placement when there is no control yet)

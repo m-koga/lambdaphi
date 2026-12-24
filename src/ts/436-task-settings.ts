@@ -23,7 +23,7 @@ import { $, applyI18n } from './400-dom.ts';
 import { dropdown } from './405-menu.ts';
 import { fillSettings } from './422-settings-input.ts';
 
-const numIn = () => $<HTMLInputElement>('taskN'),
+const numIn = () => $('taskN'),
   items = () => [...$('designMenuList').querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
 
 // the exercise shown last (kinds of task and quiz)

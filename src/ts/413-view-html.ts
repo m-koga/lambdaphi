@@ -6,7 +6,7 @@
    poles of an observer; the emptying of a panel; and the transfer function chosen in the panel Transfer function with
    the matrix G(s), its DC gains and relative gains (shown by the panels Transfer function and Poles and zeros). */
 import type { InputError } from './040-parser.ts';
-import { $, esc } from './400-dom.ts';
+import { $, byId, esc } from './400-dom.ts';
 import type { Settings, System } from './060-state.ts';
 import { T } from './020-i18n.ts';
 import { type TransferFunction, transferFunction } from './090-analysis.ts';
@@ -45,7 +45,7 @@ export function matHtml(name: string, M: Mat, tex?: string): string {
 }
 /** A panel emptied (the settings have an error): its canvas cleared and its texts removed */
 export function clearPanel(canvas: 'timePlot' | 'eigPlot' | 'phasePlot', ...texts: string[]) {
-  const c = $<HTMLCanvasElement>(canvas);
+  const c = byId<HTMLCanvasElement>(canvas);
   c.getContext('2d')!.clearRect(0, 0, c.width, c.height);
   for (const id of texts) $(id).innerHTML = '';
 }

@@ -94,7 +94,7 @@ function drawTime(
   };
   if (joined && servo && st.plot.y) grey(joined.r, T('r (reference)'), false);
   if (joined && st.dist.kind !== 'none' && st.plot.u) grey(joined.d, T('d (disturbance)'), true);
-  drawPlot($<HTMLCanvasElement>('timePlot'), {
+  drawPlot($('timePlot'), {
     curves,
     xLabel: T('Time t (s)'),
     yLabel: '',

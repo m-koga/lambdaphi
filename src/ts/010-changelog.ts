@@ -4,6 +4,20 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.34.1',
+    d: '2026-12-24',
+    en: [
+      'Development: the ids of the page are typed. $(id) takes only an id of the HTML, with the type of its element, from src/ts/element-ids.d.ts that the build makes (scripts/gen-element-ids.ts, as in SigmaOmega); an id made from data is looked up with byId (tests/modules.test.ts).',
+      'Development: npm run pixcmp -- <old index.html> renders an old and a new build in 26 cases (every example model, the controls, observers, servo systems, digital control, tasks and exercises) and compares every canvas and the HTML of every panel exactly, to check that a refactoring changes nothing shown.',
+      'Development: duplicated code removed: a change of the locus or the sweep is put in the settings in one place (putChange), a canvas is sized in one place (sizeCanvas), and the design tasks use the one seeded random generator (uniformOf).',
+    ],
+    ja: [
+      '開発：ページの要素の id に型を付けた。$(id) は HTML にある id だけを受け取り、その要素の型はビルドが作る src/ts/element-ids.d.ts から決まる（scripts/gen-element-ids.ts。SigmaOmega と同じ）。データから作る id は byId で探す（tests/modules.test.ts）。',
+      '開発：npm run pixcmp -- <前の index.html> で、前の版と新しい版を 26 の場合（すべての例のモデル、制御、オブザーバ、サーボ系、デジタル制御、設計課題、自己採点の演習）で描き、すべての canvas とすべての区画の HTML を完全に比べる。作り直しで表示が変わらないことを確かめる。',
+      '開発：重複したコードを除いた：軌跡と掃引の値を設定に入れる処理を 1 か所に（putChange）、canvas の大きさを合わせる処理を 1 か所に（sizeCanvas）、設計課題の乱数を共通の生成器に（uniformOf）。',
+    ],
+  },
+  {
     v: '1.34.0',
     d: '2026-12-18',
     en: [

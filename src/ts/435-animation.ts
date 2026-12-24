@@ -15,13 +15,13 @@ let shown: { model: ModelKey; p: Record<string, number>; r: Response; ghost?: Re
   playing = false,
   start = 0,
   t0 = 0;
-const slider = () => $<HTMLInputElement>('tSlider');
+const slider = () => $('tSlider');
 
 // the sample of the slider, drawn
 function frame() {
   if (!shown) return;
   const k = Number(slider().value);
-  drawScene($<HTMLCanvasElement>('motion'), shown.model, shown.p, shown.r, k, shown.ghost);
+  drawScene($('motion'), shown.model, shown.p, shown.r, k, shown.ghost);
   $('tNow').textContent = `t = ${fmt(shown.r.t[Math.min(k, shown.r.t.length - 1)], 3)} s`;
 }
 function setPlaying(on: boolean) {

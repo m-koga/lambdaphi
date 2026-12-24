@@ -9,7 +9,7 @@ import { LANG } from './020-i18n.ts';
 import { fmt } from './045-format.ts';
 import { type ModelKey, MODELS } from './050-models.ts';
 import type { Response } from './070-response.ts';
-import { COLORS } from './410-plot.ts';
+import { COLORS, sizeCanvas } from './410-plot.ts';
 
 type Ctx = CanvasRenderingContext2D;
 interface Scene {
@@ -275,13 +275,6 @@ export function drawScene(
   // (none for a system given as matrices or a transfer function)
   const scene = sceneOf(model);
   if (!scene) return;
-  const dpr = window.devicePixelRatio || 1,
-    W = canvas.clientWidth || 600,
-    H = canvas.clientHeight || 220;
-  canvas.width = Math.round(W * dpr);
-  canvas.height = Math.round(H * dpr);
-  const g = canvas.getContext('2d')!;
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.clearRect(0, 0, W, H);
+  const { g, W, H } = sizeCanvas(canvas, 220);
   scene.draw(g, W, H, p, r, Math.min(k, r.x.length - 1), ghost);
 }

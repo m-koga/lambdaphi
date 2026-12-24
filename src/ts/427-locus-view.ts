@@ -10,8 +10,7 @@ import type { Complex } from './030-matrix.ts';
 import { fmt } from './045-format.ts';
 import type { Settings } from './060-state.ts';
 import { polesText } from './095-feedback.ts';
-import { setChoice, setText } from './110-settings-changes.ts';
-import { setParam } from './112-settings-actions.ts';
+import { putChange } from './112-settings-actions.ts';
 import { type Locus, locusChange, locusOf, type LocusParam, locusParams } from './114-locus.ts';
 import { $, esc } from './400-dom.ts';
 import { drawPlot, frameOf } from './410-plot.ts';
@@ -24,7 +23,7 @@ const NOW = '#c62828',
 // the parameter chosen, and the locus drawn (null: none)
 let chosen: LocusParam | '' = '',
   shown: Locus | null = null;
-const canvas = () => $<HTMLCanvasElement>('locusPlot');
+const canvas = () => $('locusPlot');
 
 // the plot of the locus, with the poles of the factor pointed at (if any)
 function plot(l: Locus, pick: Complex[] | null) {
@@ -69,7 +68,7 @@ function drawLocus(st: Settings, ok: boolean) {
   const panel = $('locusPanel');
   if (panel.classList.contains('off') || panel.hidden) return;
   const params = locusParams(st),
-    sel = $<HTMLSelectElement>('locusParam');
+    sel = $('locusParam');
   if (!params.some(p => p.key === chosen)) chosen = params[0]?.key ?? '';
   sel.innerHTML = params.map(p => `<option value="${esc(p.key)}">${esc(T(p.name))}</option>`).join('');
   sel.value = chosen;
@@ -86,7 +85,7 @@ function drawLocus(st: Settings, ok: boolean) {
 // the choice of the parameter and the pointer on the locus
 function initLocus({ settings: st, apply }: ViewContext) {
   $('locusParam').addEventListener('change', () => {
-    chosen = $<HTMLSelectElement>('locusParam').value as LocusParam;
+    chosen = $('locusParam').value as LocusParam;
     drawLocus(st, true);
   });
   canvas().addEventListener('mousemove', e => {
@@ -105,11 +104,7 @@ function initLocus({ settings: st, apply }: ViewContext) {
     const i = nearest(shown, e),
       c = i < 0 ? null : locusChange(st, chosen, shown.factors[i]);
     if (!c) return;
-    if ('K' in c) {
-      setChoice('gainBy', 'gain');
-      setText('K', c.K);
-    } else if ('R' in c) setText('R', c.R);
-    else setParam(c.sym, c.value);
+    putChange(c);
     apply();
   });
 }

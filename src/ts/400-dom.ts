@@ -3,12 +3,16 @@
 /* ================= The page: its elements, the translation of its texts, messages ================= */
 import { T } from './020-i18n.ts';
 
-/** The element of an id, in the page or in one of its separate windows (throws if there is none) */
-export function $<E extends HTMLElement = HTMLElement>(id: string): E {
+/** The element of an id of the page, in the page or in one of its separate windows (throws if there is none): only
+ *  the ids of the HTML (src/index.html, and the HTML the scripts write), each with the type of its element
+ *  (src/ts/element-ids.d.ts, made by the build from them), so that a wrong id or element is an error of the types */
+export const $ = <K extends keyof ElementById>(id: K): ElementById[K] => byId<ElementById[K]>(id as string);
+/** The element of any id, as $ (for an id made from data, as of a panel) */
+export function byId<E extends Element = HTMLElement>(id: string): E {
   let el = document.getElementById(id);
   for (const d of otherDocs) el ??= d.getElementById(id);
   if (!el) throw new Error(`no element #${id}`);
-  return el as E;
+  return el as unknown as E;
 }
 // the documents of the separate windows that hold panels of the page (494-panel-windows.ts), and what each
 // document needs (the listeners of the zoom of the plots, for one): set up in the page and in each of them

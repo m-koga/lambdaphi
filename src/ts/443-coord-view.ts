@@ -28,9 +28,9 @@ const same = (ok: boolean) => `<span class="${ok ? 'yes' : 'no'}">${ok ? '✓' :
 
 /** Shows the change chosen, what it keeps, and the states in z */
 function drawCoord(r: Result | null, st: Settings) {
-  const sel = $<HTMLSelectElement>('coordKind'),
+  const sel = $('coordKind'),
     info = $('coordInfo'),
-    plot = $<HTMLCanvasElement>('coordPlot');
+    plot = $('coordPlot');
   if (!r) {
     info.innerHTML = '';
     return;
@@ -102,13 +102,13 @@ addView('coordPanel', {
   draw: (r, _run, st) => drawCoord(r, st),
   init: ({ change }) => {
     $('coordKind').addEventListener('change', () => {
-      chosen = $<HTMLSelectElement>('coordKind').value as CoordKind;
+      chosen = $('coordKind').value as CoordKind;
       change();
     });
     // drawn again only when T changed (a click on a button of the panel after the input keeps the button)
     $('coordT').addEventListener('change', () => {
-      if ($<HTMLInputElement>('coordT').value === written) return;
-      written = $<HTMLInputElement>('coordT').value;
+      if ($('coordT').value === written) return;
+      written = $('coordT').value;
       change();
     });
   },

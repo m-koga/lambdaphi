@@ -20,6 +20,7 @@ npm run docs       # regenerate MODULES.md and CITATION.cff
 npm run accuracy   # compare the results with exact solutions (the tables of ACCURACY.md)
 npm run performance  # measure the times in Chrome (the tables of PERFORMANCE.md)
 npm run language   # what each language still lacks
+npm run pixcmp -- /tmp/index.before.html  # compare what an old and a new build show (a refactoring changes nothing)
 ```
 
 All of `npm test`, `npm run test:ui`, `npm run check` and `npm run format:check` must pass; GitHub Actions runs them on every pull request. README.md lists every test file and every source file.
@@ -33,6 +34,7 @@ All of `npm test`, `npm run test:ui`, `npm run check` and `npm run format:check`
 - **Saved data.** Files, links (also those of the textbook) and the layout kept by the browser must go on reading as they were meant (`tests/saved-formats.test.ts`). When a setting or an item of the layout changes, never change the saved entries of `tests/saved-formats.json`: add a step that reads the old data, then record the new keys.
 - **Specification.** When a change alters what `SPEC.md` / `SPEC.ja.md` describe, update both.
 - **The textbook.** The textbook *Hands-On Modern Control* (`m-koga/lambdaphi-textbook`) depends on the global `S`, `loadScenarioFromURL`, `<meta name="version">`, the languages in `src/ts/015-languages.ts`, the scenario in a link `#lang=…&s=…`, the channel `lambdaphi` and the computing layers of `npm run core`. Do not change these without saying so.
+- **Elements of the page.** `$(id)` takes only an id of the HTML (its element's type comes from `src/ts/element-ids.d.ts`, which the build writes); look an id made from data up with `byId<E>(id)`.
 - **Files and function length.** A file of `src/ts` holds one topic, named in its title, and its number says its layer (see "Structure of the script" in README); a new file takes a free number in its layer, between the files it belongs with, and a file imports only from lower numbers. A file is at most 600 lines and a function at most 80 (`tests/modules.test.ts`); split a longer one into named parts.
 - **Numerical accuracy.** A change of the computation must keep `tests/accuracy.test.ts` passing. Run `npm run accuracy` and update the tables in `ACCURACY.md` and `ACCURACY.ja.md` when the results change.
 - **Time efficiency.** A change of the computation or the drawing must keep `tests/performance.test.ts` passing. When the times change noticeably, run `npm run performance` and update the tables in `PERFORMANCE.md` and `PERFORMANCE.ja.md`.

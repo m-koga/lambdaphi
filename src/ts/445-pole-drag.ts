@@ -12,7 +12,7 @@ import { among, fixedEigs } from './091-kalman.ts';
 import { parsePoles, polesText } from './095-feedback.ts';
 import { setText } from './110-settings-changes.ts';
 import { T } from './020-i18n.ts';
-import { $, toast } from './400-dom.ts';
+import { $, byId, toast } from './400-dom.ts';
 import { frameOf } from './410-plot.ts';
 import { addSetup } from './411-panel-views.ts';
 
@@ -44,7 +44,7 @@ function fixedOf(field: Field): Complex[] {
 
 // the plot of the poles connected to the dragging (once, at start-up); update: what draws the page again
 function initPoleDrag(update: () => void) {
-  const canvas = $<HTMLCanvasElement>('eigPlot');
+  const canvas = $('eigPlot');
   let drag: { field: Field; poles: Complex[]; k: number; pair: number } | null = null;
   const at = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
@@ -114,7 +114,7 @@ function initPoleDrag(update: () => void) {
       if (drag.pair >= 0) drag.poles[drag.pair] = { re: p.re, im: -p.im };
     }
     setText(drag.field, polesText(drag.poles, 6));
-    $<HTMLInputElement>(drag.field).value = S[drag.field];
+    byId<HTMLInputElement>(drag.field).value = S[drag.field];
     update();
   });
   const end = () => {

@@ -29,7 +29,7 @@ function drawDigital(sys: System, dig: Digital, loop: Complex[] | null, withPlan
       ...(loop ?? []).map(e => ({ x: e.re, y: e.im, color: COLORS[1] })),
       ...(dig.obsPoles ?? []).map(e => ({ x: e.re, y: e.im, color: OBS_COLOR })),
     ];
-  drawPlot($<HTMLCanvasElement>('zPlot'), {
+  drawPlot($('zPlot'), {
     marks,
     xLabel: T('Real part'),
     yLabel: T('Imaginary part'),

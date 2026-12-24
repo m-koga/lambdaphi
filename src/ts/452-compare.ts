@@ -9,12 +9,12 @@ import { S } from './060-state.ts';
 import { clearHeld, heldColor, heldResponses, holdResponse, MAX_HELD, setHeldLabel } from './070-response.ts';
 import { runSettings } from './100-run.ts';
 import { resultOf } from './102-results.ts';
-import { $ } from './400-dom.ts';
+import { $, byId } from './400-dom.ts';
 import { openCardOf } from './424-settings-cards.ts';
 import { update } from './440-update.ts';
 import { resetAll } from './450-files.ts';
 
-const input = (id: string) => $<HTMLInputElement>(id);
+const input = (id: string) => byId<HTMLInputElement>(id);
 
 /** The number of held responses, and a field for the label of each, its colour beside it */
 function drawHeld() {
@@ -44,7 +44,7 @@ function drawHeld() {
     }),
   );
   input('holdLabel').placeholder = T('Held {n}', { n: Math.min(n + 1, MAX_HELD) });
-  $<HTMLButtonElement>('clearHold').disabled = !n;
+  $('clearHold').disabled = !n;
 }
 
 /** Connects the section and its item of the menu File (once, at start-up) */

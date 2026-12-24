@@ -22,6 +22,7 @@ import path from 'node:path';
 import * as esbuild from 'esbuild';
 import { mdToHtml } from './manual-html.ts';
 import { withPanels } from './panels.ts';
+import { update as updateElementIds } from './gen-element-ids.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'src');
@@ -196,12 +197,14 @@ if (process.argv[1] === import.meta.filename) {
   const { html, version: v, files } = build();
   if (process.argv.includes('--check')) {
     const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
-    if (cur !== html) {
-      console.error('index.html is not up to date with src/. Run: npm run build');
+    if (cur !== html || !updateElementIds({ check: true })) {
+      console.error('index.html or src/ts/element-ids.d.ts is not up to date with src/. Run: npm run build');
       process.exit(1);
     }
     console.log(`index.html is up to date (v${v})`);
   } else {
+    // the types of the ids of the page, for $ (scripts/gen-element-ids.ts; written when they change)
+    updateElementIds();
     fs.writeFileSync(OUT, html);
     console.log(`index.html built: v${v}, ${files} script files, ${(Buffer.byteLength(html) / 1024).toFixed(0)} KB`);
   }

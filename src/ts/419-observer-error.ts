@@ -36,7 +36,7 @@ export function drawError(sys: System, o: Observer | null, response: Response, s
       // the estimate: the hat on the letter of the name (x̂1, ω̂)
       name: `${name} − ${[...name][0]}\u0302${[...name].slice(1).join('')}`,
     }));
-  drawPlot($<HTMLCanvasElement>('obsErrPlot'), { curves, xLabel: T('Time t (s)'), yLabel: 'e' });
+  drawPlot($('obsErrPlot'), { curves, xLabel: T('Time t (s)'), yLabel: 'e' });
   $('obsErrLegend').innerHTML = curves
     .map(c => `<span><i style="border-color:${c.color}"></i>${esc(c.name)}</span>`)
     .join('');
