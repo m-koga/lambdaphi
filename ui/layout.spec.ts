@@ -256,13 +256,22 @@ test('the smallest width of each panel: a border stops there, and a narrow windo
   // the block diagram at its own smallest width (260 px), not narrower
   expect(Math.abs((await box(page, '#blockPanel')).width - 260)).toBeLessThan(3);
   // and dragged far to the right: the time response at its smallest (220 px, widened by its title row, which keeps
-  // clear of the buttons ⧉, ⇤ and ×: 252 px)
+  // clear of the buttons ⧉, ⇤ and ×: about 250 px, as wide as the names of the row in the language of the page)
   const c = await box(page, '#blockPanel .wgrip');
   await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
   await page.mouse.down();
   await page.mouse.move(1399, c.y + c.height / 2, { steps: 8 });
   await page.mouse.up();
-  expect(Math.abs((await box(page, '#timePanel')).width - 252)).toBeLessThan(3);
+  const least = await page.$eval('#timePanel', el => {
+    const e = el as HTMLElement,
+      w = e.style.width;
+    e.style.width = 'min-content';
+    const m = e.getBoundingClientRect().width;
+    e.style.width = w;
+    return m;
+  });
+  expect(least).toBeGreaterThan(240);
+  expect(Math.abs((await box(page, '#timePanel')).width - Math.max(220, least))).toBeLessThan(3);
 });
 
 test('every panel has a height: the block diagram drawn taller, the state equation scrolled within its own', async ({
