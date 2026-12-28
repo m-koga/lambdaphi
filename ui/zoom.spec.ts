@@ -47,7 +47,7 @@ test('the tooltip gives the values of the point near the pointer, with the name 
     shown = await page.locator('#plotTip').isVisible();
   }
   expect(shown).toBe(true);
-  await expect(page.locator('#plotTip')).toContainText('時間 t (s): ');
+  await expect(page.locator('#plotTip')).toContainText('時間 t（s）: ');
   await page.mouse.move(5, 5);
   await expect(page.locator('#plotTip')).toBeHidden();
 });

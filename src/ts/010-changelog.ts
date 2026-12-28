@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.34.5',
+    d: '2026-12-28',
+    en: [
+      'Fix: in Japanese, the units and marks after a name are in full-width parentheses everywhere, as most names already were (angular frequency, end time, time t, rise time ≤, peak time, gain, phase, and the tables of the poles and the zeros).',
+    ],
+    ja: [
+      '修正：日本語の表示で、名前の後ろに付く単位や記号の括弧をすべて全角にした（多くの項目はすでに全角だった。角周波数、終了時刻、時間 t、立ち上がり時間 ≤、行き過ぎ時間、ゲイン、位相、極と零点の表の名前）。',
+    ],
+  },
+  {
     v: '1.34.4',
     d: '2026-12-24',
     en: [
