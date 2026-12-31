@@ -5,7 +5,11 @@
    far the pointer moved and can be cancelled with Esc; the arrow keys step it; the smallest width of a panel is
    measured on the page. Nothing here knows the layout. */
 
-// T: the names of the handles (the title and the label of each)
+// the names of the handles (the title and the label of each)
+// T: Move the panel (drag, or the arrow keys)
+// T: Height of the panel (drag, or the arrow keys; double-click: back)
+// T: Widths of the panels side by side (drag, or the arrow keys; double-click: back)
+// T: Width of the settings (drag, or the arrow keys; double-click: back)
 const HANDLES = {
   move: 'Move the panel (drag, or the arrow keys)',
   height: 'Height of the panel (drag, or the arrow keys; double-click: back)',

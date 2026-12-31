@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.34.8',
+    d: '2026-12-31',
+    en: [
+      "Development: more files are the same as GammaDelta's: the dialog of the user manual (480), the handles of the panels (488) and the test of the site for GitHub Pages (its names from scripts/app.ts). The rows of the text of a matrix are read by one function of the shared parser (matrixRows of 040-parser.ts, with its test).",
+    ],
+    ja: [
+      '開発：GammaDelta と同じファイルを増やした：利用者マニュアルのダイアログ（480）、パネルの取っ手（488）、GitHub Pages のサイトのテスト（名前は scripts/app.ts から）。行列の文字列の行は共有の構文解析の 1 つの関数（040-parser.ts の matrixRows、テストつき）で読む。',
+    ],
+  },
+  {
     v: '1.34.7',
     d: '2026-12-31',
     en: [
