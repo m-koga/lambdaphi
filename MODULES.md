@@ -41,7 +41,7 @@ flowchart TD
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 425 460 |
 | `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 39 files |
 | `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 44 files |
-| `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 5 | 22 files |
+| `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 6 | 22 files |
 | `045-format.ts` | The format of numbers on the page and in the exported text |  | 3 | 22 files |
 | `046-tex.ts` | The TeX and HTML of numbers, matrices and polynomials | 030 045 | 6 | 127 413 |
 

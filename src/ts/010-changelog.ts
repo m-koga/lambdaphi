@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.34.6',
+    d: '2026-12-31',
+    en: [
+      'Development: the reader of expressions is a class on a reader of a text (TextReader of 040-parser.ts, the same file as in GammaDelta, where its reader of transfer functions in s uses it too), in place of one function of 77 lines; with a test of the reader (tests/parser.test.ts, shared with GammaDelta).',
+    ],
+    ja: [
+      '開発：式の読み取りを、77 行の 1 つの関数から、テキストを読む道具（040-parser.ts の TextReader。GammaDelta と同じファイルで、GammaDelta では s の伝達関数の読み取りもこれを使う）の上のクラスにした。その道具のテストを加えた（tests/parser.test.ts、GammaDelta と共有）。',
+    ],
+  },
+  {
     v: '1.34.5',
     d: '2026-12-28',
     en: [
