@@ -5,7 +5,7 @@
 现代控制仿真器
 
 <!-- BEGIN:version -->
-**版本 1.34.6**（2026-12-31）
+**版本 1.34.7**（2026-12-31）
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology

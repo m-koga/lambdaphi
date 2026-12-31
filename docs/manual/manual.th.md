@@ -5,7 +5,7 @@
 ซิมูเลเตอร์ระบบควบคุมสมัยใหม่
 
 <!-- BEGIN:version -->
-**รุ่น 1.34.6** (2026-12-31)
+**รุ่น 1.34.7** (2026-12-31)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology

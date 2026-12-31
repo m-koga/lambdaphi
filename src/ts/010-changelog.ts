@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.34.7',
+    d: '2026-12-31',
+    en: [
+      'Development: the double QR step of the eigenvalues (030-matrix.ts, the same file as in GammaDelta) is split into named parts, its start and its reflections of the rows and the columns, in place of one function of 72 lines; the page is drawn as before (npm run pixcmp: identical).',
+    ],
+    ja: [
+      '開発：固有値の 2 重 QR ステップ（030-matrix.ts、GammaDelta と同じファイル）を、72 行の 1 つの関数から、名前のある部分（はじめ、行と列の鏡映）に分けた。ページの描画は変わらない（npm run pixcmp：一致）。',
+    ],
+  },
+  {
     v: '1.34.6',
     d: '2026-12-31',
     en: [
