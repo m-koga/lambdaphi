@@ -40,3 +40,28 @@
   margin-inline: auto;
   aspect-ratio: 1;
 }
+
+/* the sketch of the physical model in the card Plant (414-plant-sketch.ts) */
+.plant-sketch { margin: 4px 0 8px; }
+.plant-sketch[hidden] { display: none; }
+.plant-sketch-svg { width: 100%; max-width: 420px; height: auto; display: block; font: 11px system-ui, sans-serif; }
+.plant-sketch-svg text { fill: var(--ink); }
+.plant-sketch-svg text.small { font-size: 9.5px; fill: var(--muted); }
+.plant-sketch-svg text.in { fill: #c0392b; }
+.plant-sketch-svg text.in2 { fill: #d9822b; }
+.plant-sketch-svg text.out { fill: #1f6fd6; }
+.plant-sketch-svg .sub { font-size: 8px; }
+.plant-sketch-svg .ln, .plant-sketch-svg .ar { fill: none; stroke: var(--ink); stroke-width: 1.3; }
+.plant-sketch-svg .ln.in, .plant-sketch-svg .ar.in { stroke: #c0392b; }
+.plant-sketch-svg .ln.in2 { stroke: #d9822b; }
+.plant-sketch-svg .ar.out { stroke: #1f6fd6; stroke-width: 1.6; }
+.plant-sketch-svg .ln.thin { stroke: var(--muted); stroke-width: 1; }
+.plant-sketch-svg .ln.shaft { stroke-width: 3; }
+.plant-sketch-svg .ln.rod { stroke-width: 2.4; }
+.plant-sketch-svg .dash { stroke-dasharray: 3 2; }
+.plant-sketch-svg marker path { fill: var(--ink); }
+.plant-sketch-svg .blk { fill: #fff; stroke: var(--ink); stroke-width: 1.3; }
+.plant-sketch-svg .blk.b1 { fill: #e7eefb; }
+.plant-sketch-svg .blk.b2 { fill: #fdf0dc; }
+.plant-sketch-svg .wall { stroke: var(--ink); stroke-width: 3; }
+.plant-sketch-svg .water { fill: #bcd5f5; }

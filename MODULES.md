@@ -21,13 +21,13 @@ flowchart TD
   model -->|6| basics
   computing -->|45| basics
   computing -->|79| model
-  pagebasics -->|20| basics
+  pagebasics -->|21| basics
   pagebasics -->|11| model
   pagebasics -->|16| computing
   page -->|60| basics
   page -->|54| model
   page -->|76| computing
-  page -->|95| pagebasics
+  page -->|96| pagebasics
   startup -->|1| model
   startup -->|1| pagebasics
   startup -->|11| page
@@ -39,7 +39,7 @@ flowchart TD
 |---|---|---|---|---|
 | `010-changelog.ts` | Change log: one entry per version, the newest first |  | 1 | 118 482 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 425 460 |
-| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 39 files |
+| `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 40 files |
 | `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 44 files |
 | `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 7 | 22 files |
 | `045-format.ts` | The format of numbers on the page and in the exported text |  | 3 | 22 files |
@@ -117,6 +117,7 @@ flowchart TD
 | `411-panel-views.ts` | The views of the panels: one table they register in | 057 060 100 102 | 6 | 25 files |
 | `412-plot-zoom.ts` | The zoom of the plots and their tooltips | 020 045 400 410 | 2 | 448 |
 | `413-view-html.ts` | What the views share: formulas and tables as HTML, the transfer function chosen | 020 030 040 045 046 055 060 094 400 407 | 11 | 14 files |
+| `414-plant-sketch.ts` | The sketch of the plant in the card Plant | 020 | 1 | 420 |
 | `415-bode-view.ts` | The panel of the frequency response: the Bode plot | 020 045 059 060 100 102 119 400 410 411 | 1 | 448 |
 | `416-phase-view.ts` | The view of the phase plane | 020 030 060 070 116 400 410 411 413 | 0 |  |
 | `417-system-view.ts` | The view of the state equation: the matrices of the system and its sizes | 020 060 400 411 413 | 0 |  |
@@ -127,7 +128,7 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `420-settings.ts` | The settings panel: the rows each setting needs, and the errors of the texts | 020 050 059 060 062 112 400 401 | 8 | 422 440 |
+| `420-settings.ts` | The settings panel: the rows each setting needs, and the errors of the texts | 020 050 059 060 062 112 400 401 414 | 8 | 422 440 |
 | `421-sweep-view.ts` | The panel of the parameter sweep | 020 045 060 095 112 114 117 400 410 411 | 0 |  |
 | `422-settings-input.ts` | The settings panel: its inputs, connected to the settings S | 020 050 054 060 062 101 110 112 400 420 | 5 | 431 433 436 441 443 450 460 990 |
 | `423-mode-view.ts` | The panel of the modes: the free motion as a sum of modes | 020 030 040 045 060 095 100 102 110 116 400 410 411 | 0 |  |

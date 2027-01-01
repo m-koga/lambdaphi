@@ -164,6 +164,7 @@ interface ElementById {
   "placeRow": HTMLDivElement;
   "plantBox": HTMLDivElement;
   "plantParams": HTMLDivElement;
+  "plantSketch": HTMLDivElement;
   "play": HTMLButtonElement;
   "plotMenu": HTMLDivElement;
   "plotMenuBtn": HTMLButtonElement;
@@ -172,6 +173,7 @@ interface ElementById {
   "plotTools": HTMLDivElement;
   "poles": HTMLInputElement;
   "polesRow": HTMLDivElement;
+  "psArrow": HTMLElementTagNameMap['marker'];
   "pzInfo": HTMLDivElement;
   "quizAsk": HTMLParagraphElement;
   "quizCheck": HTMLButtonElement;

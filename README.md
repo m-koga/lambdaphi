@@ -16,7 +16,7 @@ formulas); it is built from the sources in `src/`.
 
 ### System setup
 
-- **Plant**: an example system with its physical parameters (DC motor, mass-spring-damper, cart inverted pendulum
+- **Plant**: an example system with its physical parameters and a schematic sketch (DC motor, mass-spring-damper, cart inverted pendulum
   linearized about the upright position, four-tank system with two pumps linearized about its operating point), or
   the matrices A, B, C, D written as `[0 1; -2 -3]` (with expressions and `pi`); "Edit as matrices" copies the
   matrices of an example to edit them. A system can also be entered as a transfer function N(s)/D(s), realized in a

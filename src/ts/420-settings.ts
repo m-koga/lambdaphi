@@ -12,6 +12,7 @@ import { systemOf } from './062-system-of.ts';
 import { setParam } from './112-settings-actions.ts';
 import { $, byId, esc } from './400-dom.ts';
 import { emit } from './401-hooks.ts';
+import { plantSketch } from './414-plant-sketch.ts';
 
 /** Tells that the settings changed (the hook settingsChanged) */
 export const changed = () => emit('settingsChanged');
@@ -29,6 +30,11 @@ export function renderParams() {
   $('toMatrices').hidden = S.model === 'custom';
   $('compareRow').hidden = !model?.nonlinear;
   $('plantBox').hidden = !model;
+  // the sketch of a physical model (none for a system written by the user)
+  const sketch = $('plantSketch');
+  sketch.innerHTML = plantSketch(S.model);
+  sketch.hidden = !sketch.innerHTML;
+  if (model) sketch.setAttribute('aria-label', T(model.name));
   renderPlantParams();
   // what the states of a physical model are, after its parameters
   $('stateBox').innerHTML = model

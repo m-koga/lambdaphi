@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.35.0',
+    d: '2027-01-01',
+    en: [
+      'The card Plant shows a schematic sketch of the physical model under the choice of the model, as in GammaDelta: the armature circuit (v, R, L, i) and the shaft (K, J, b) of the DC motor, the mass-spring-damper (f, x), the cart inverted pendulum (f, x, θ from the upright position, l, g) and the four-tank system (the pumps with their shares γ₁, γ₂, the levels h₁, h₂), with the symbols of the parameters, the inputs in red and the outputs in blue. The systems written as matrices or as a transfer function have none.',
+    ],
+    ja: [
+      'カード「制御対象」で、モデルの選択の下に物理モデルの概略図を示す（GammaDelta と同じ）：DC モーターの電機子回路（v、R、L、i）と軸（K、J、b）、ばね・質量・ダンパ（f、x）、台車型倒立振子（f、x、倒立位置からの θ、l、g）、4 タンク系（配分 γ₁、γ₂ をもつポンプ、水位 h₁、h₂）。パラメータの記号を書き、入力を赤、出力を青で示す。行列や伝達関数で入れた系には図はない。',
+    ],
+  },
+  {
     v: '1.34.9',
     d: '2027-01-01',
     en: [

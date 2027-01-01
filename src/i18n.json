@@ -7577,5 +7577,93 @@
     "es": "El sistema no es observable: no tiene forma canónica observable",
     "pt": "O sistema não é observável: não tem forma canônica observável",
     "ru": "Система не наблюдаема: у неё нет наблюдаемой канонической формы"
+  },
+  "voltage": {
+    "ja": "電圧",
+    "zh": "电压",
+    "ko": "전압",
+    "th": "แรงดันไฟฟ้า",
+    "fr": "tension",
+    "de": "Spannung",
+    "es": "tensión",
+    "pt": "tensão",
+    "ru": "напряжение"
+  },
+  "force": {
+    "ja": "力",
+    "zh": "力",
+    "ko": "힘",
+    "th": "แรง",
+    "fr": "force",
+    "de": "Kraft",
+    "es": "fuerza",
+    "pt": "força",
+    "ru": "сила"
+  },
+  "position": {
+    "ja": "位置",
+    "zh": "位置",
+    "ko": "위치",
+    "th": "ตำแหน่ง",
+    "fr": "position",
+    "de": "Position",
+    "es": "posición",
+    "pt": "posição",
+    "ru": "положение"
+  },
+  "angle": {
+    "ja": "角度",
+    "zh": "角度",
+    "ko": "각도",
+    "th": "มุม",
+    "fr": "angle",
+    "de": "Winkel",
+    "es": "ángulo",
+    "pt": "ângulo",
+    "ru": "угол"
+  },
+  "Cart": {
+    "ja": "台車",
+    "zh": "小车",
+    "ko": "대차",
+    "th": "รถเข็น",
+    "fr": "Chariot",
+    "de": "Wagen",
+    "es": "Carro",
+    "pt": "Carro",
+    "ru": "Тележка"
+  },
+  "Pump 1": {
+    "ja": "ポンプ 1",
+    "zh": "泵 1",
+    "ko": "펌프 1",
+    "th": "ปั๊ม 1",
+    "fr": "Pompe 1",
+    "de": "Pumpe 1",
+    "es": "Bomba 1",
+    "pt": "Bomba 1",
+    "ru": "Насос 1"
+  },
+  "Pump 2": {
+    "ja": "ポンプ 2",
+    "zh": "泵 2",
+    "ko": "펌프 2",
+    "th": "ปั๊ม 2",
+    "fr": "Pompe 2",
+    "de": "Pumpe 2",
+    "es": "Bomba 2",
+    "pt": "Bomba 2",
+    "ru": "Насос 2"
+  },
+  "level": {
+    "ja": "水位",
+    "zh": "液位",
+    "ko": "수위",
+    "th": "ระดับน้ำ",
+    "fr": "niveau",
+    "de": "Füllstand",
+    "es": "nivel",
+    "pt": "nível",
+    "ru": "уровень"
   }
 }
