@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.34.9',
+    d: '2027-01-01',
+    en: [
+      'Development: the helpers zeros, eye, add, sub, scale and transpose of the matrices (030-matrix.ts, the same file as in GammaDelta) are plain loops, faster than Array.from and map, with the same arithmetic and results.',
+    ],
+    ja: [
+      '開発：行列の基本の関数 zeros・eye・add・sub・scale・transpose（030-matrix.ts、GammaDelta と同じファイル）を、Array.from と map より速い単純なループにした。計算の順と結果は同じ。',
+    ],
+  },
+  {
     v: '1.34.8',
     d: '2026-12-31',
     en: [
