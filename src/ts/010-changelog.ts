@@ -4,6 +4,16 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.35.1',
+    d: '2027-01-02',
+    en: [
+      'Development: the test coverage measured correctly: the browser tests write the coverage of a page before it is reloaded or left (it was lost, so that code run before a reload looked untested, as in GammaDelta). The code lines run by the tests: 99.2 % → 99.6 %; the functions never run: 28 → 20.',
+    ],
+    ja: [
+      '開発：テストの網羅率を正しく測る。ブラウザのテストはページを読み込み直す・移る前にその記録を書き出す（これまでは失われ，読み込み直しの前に実行したコードが試されていないように見えていた。GammaDelta と同じ）。テストで実行するコードの行：99.2 % → 99.6 %，一度も実行しない関数：28 → 20。',
+    ],
+  },
+  {
     v: '1.35.0',
     d: '2027-01-01',
     en: [

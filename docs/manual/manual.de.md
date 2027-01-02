@@ -5,7 +5,7 @@
 Simulator für moderne Regelungstechnik
 
 <!-- BEGIN:version -->
-**Version 1.35.0** (2027-01-01)
+**Version 1.35.1** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology

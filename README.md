@@ -388,8 +388,9 @@ npm run coverage -- --unit  # unit tests only (no browser needed)
 This runs the tests while recording which parts of `src/ts/*.ts` are executed, and prints a table per file with the
 share of code lines run by the unit tests, the browser tests and both together, and the functions run
 (`scripts/coverage.ts`). The functions that never ran are listed in `coverage/uncovered.txt`, the lines that never ran
-in `coverage/uncovered-lines.txt`. At version 1.34.0 the tests together run 99.0 % of the code lines (the unit tests
-62.3 %, the browser tests 94.4 %) and 1946 of 1973 functions.
+in `coverage/uncovered-lines.txt`. At version 1.35.1 the tests together run 99.6 % of the code lines (the unit tests
+63.5 %, the browser tests 95.9 %) and 1933 of 1953 functions. (The coverage of a page is written before each reload or
+navigation of a test, `ui/fixtures.ts`: it would be lost otherwise.)
 
 ### Pixel comparison
 

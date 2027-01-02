@@ -5,7 +5,7 @@
 현대 제어 시뮬레이터
 
 <!-- BEGIN:version -->
-**버전 1.35.0** (2027-01-01)
+**버전 1.35.1** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
