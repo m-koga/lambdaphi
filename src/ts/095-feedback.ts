@@ -116,10 +116,13 @@ export function placeGain(
 ): { K: Mat; g: number[] | null } {
   const { A, B, n, m } = sys;
   if (poles.length !== n) throw new InputError('Write {n} poles (the number of states)', { n });
-  const U = ctrbMatrix(A, B);
-  if (rank(U) < n) {
-    // not controllable: the poles of the controllable part placed, the others kept (they must be among the poles)
-    const { split, left } = reachablePoles(
+  const U = ctrbMatrix(A, B),
+    // not controllable: the poles of the controllable part placed, the others kept (they must be among the poles); a
+    // controllable part of every state (the controllability matrix so badly scaled that its rank, with the tolerance
+    // of rank, is less than n, while its columns still span the states) is placed as a controllable system
+    split = rank(U) < n ? controllablePart(A, B) : null;
+  if (split && split.r < n) {
+    const { left } = reachablePoles(
       A,
       B,
       poles,

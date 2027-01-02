@@ -10,11 +10,16 @@
      rank [A − λI; C] = n. A complex λ is tested through the real matrix [[Re M, −Im M], [Im M, Re M]], whose rank is
      twice the rank of M.
    - The measures of a step response: final value, rise time (10–90 % of the final value), overshoot and settling
-     time (2 %), both relative to the final value (as in the textbook), and the time of the peak. */
-import { type Complex, eig, type Mat, cols, mul, rows, solve } from './030-matrix.ts';
+     time (2 %), both relative to the final value (as in the textbook), and the time of the peak. They are found on
+     4000 points of the response, then exactly between two of them (085-root.ts): the step response at any time t
+     and its derivative come from one matrix exponential of [[A, B_j], [0, 0]] t, which holds e^{At} and
+     ∫₀ᵗ e^{Aτ} dτ B_j; the rise and settling times are the times the response reaches its levels, the peak the time its
+     derivative is zero. */
+import { type Complex, eig, expm, type Mat, cols, mul, rows, solve, zeros } from './030-matrix.ts';
 import { charPoly, type Poly, polyAdd, polyEval, roots, trim } from './055-poly.ts';
 import type { System } from './060-state.ts';
 import { simulate } from './070-response.ts';
+import { rootIn } from './085-root.ts';
 
 /** The singular values of a matrix, in decreasing order */
 export function singularValues(M: Mat): number[] {
@@ -165,22 +170,54 @@ export function stepMeasures(sys: System, eigs: Complex[], i: number, j: number)
     N = 4000,
     r = simulate(sys, new Array<number>(sys.n).fill(0), { kind: 'step', amp: 1, freq: 1, ch: j }, T, N),
     y = r.y.map(v => v[i] / final),
-    // the time at which y/final first reaches the level v (linear interpolation)
+    step = stepAt(sys, i, j),
+    at = (t: number) => {
+      const v = step(t);
+      return { y: v.y / final, dy: v.dy / final };
+    },
+    // the time at which y/final first reaches the level v: between the two points around it, exactly
     reach = (v: number) => {
       const k = y.findIndex(z => z >= v);
-      return k <= 0 ? 0 : r.t[k - 1] + ((v - y[k - 1]) / (y[k] - y[k - 1])) * (r.t[k] - r.t[k - 1]);
+      return k <= 0 ? 0 : rootIn(t => at(t).y - v, r.t[k - 1], r.t[k]);
     };
   let peak = 0;
   y.forEach((v, k) => (v > y[peak] ? (peak = k) : 0));
   let last = -1;
   y.forEach((v, k) => (Math.abs(v - 1) > 0.02 ? (last = k) : 0));
+  // the peak: where the derivative is zero between the points around the largest one (else that point)
+  const tp = peak > 0 && peak < N ? rootIn(t => at(t).dy, r.t[peak - 1], r.t[peak + 1]) : NaN,
+    peakTime = Number.isNaN(tp) ? r.t[peak] : tp,
+    yp = Number.isNaN(tp) ? y[peak] : Math.max(y[peak], at(tp).y),
+    // the settling time: where |y − 1| falls to 2 % for the last time, between the last point outside and the next
+    settling = last < 0 ? 0 : last >= N ? r.t[N] : rootIn(t => Math.abs(at(t).y - 1) - 0.02, r.t[last], r.t[last + 1]);
   return {
     final,
     rise: reach(0.9) - reach(0.1),
-    peakTime: r.t[peak],
-    overshoot: Math.max(0, (y[peak] - 1) * 100),
-    settling: last < 0 ? 0 : r.t[Math.min(last + 1, N)],
+    peakTime,
+    overshoot: Math.max(0, (yp - 1) * 100),
+    settling,
     t: r.t,
     y: r.y.map(v => v[i]),
+  };
+}
+
+/** The unit step response from input j to output i at any time t, and its derivative (from a zero state):
+ *  e^{Mt} with M = [[A, B_j], [0, 0]] is [[e^{At}, ∫₀ᵗ e^{Aτ} dτ B_j], [0, 1]], and dy/dt = C_i e^{At} B_j */
+export function stepAt(sys: Pick<System, 'A' | 'B' | 'C' | 'D'>, i: number, j: number) {
+  const n = sys.A.length,
+    M = zeros(n + 1, n + 1);
+  for (let a = 0; a < n; a++) {
+    for (let b = 0; b < n; b++) M[a][b] = sys.A[a][b];
+    M[a][n] = sys.B[a][j];
+  }
+  return (t: number) => {
+    const E = expm(M.map(r => r.map(x => x * t)));
+    let y = sys.D[i][j],
+      dy = 0;
+    for (let a = 0; a < n; a++) {
+      y += sys.C[i][a] * E[a][n];
+      for (let b = 0; b < n; b++) dy += sys.C[i][a] * E[a][b] * sys.B[b][j];
+    }
+    return { y, dy };
   };
 }

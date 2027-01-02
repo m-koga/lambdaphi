@@ -285,3 +285,20 @@ test('pole placement of a system that is not controllable places its controllabl
   const e3 = eig(sub(three.A, mul(three.B, K3))).sort((a, b) => a.re - b.re || a.im - b.im);
   assert.ok(Math.abs(e3[0].re + 4) < 1e-8 && Math.abs(e3[1].re + 1) < 1e-8 && Math.abs(Math.abs(e3[1].im) - 1) < 1e-8);
 });
+
+test('placeGain: a controllability matrix too badly scaled for rank still places the poles (no endless split)', () => {
+  // singular values of [B AB A²B] from 10⁹ to 10⁻²: rank counts 2, the columns still span the three states
+  const A = [
+      [-1, 1, 0],
+      [0, -100, 1],
+      [0, 0, -1000],
+    ],
+    B = [[0], [0], [1000]],
+    sys = { A, B, C: [[1, 0, 0]], D: [[0]], n: 3, m: 1, p: 1 } as unknown as System,
+    poles = [-5, -100, -1000].map(re => ({ re, im: 0 })),
+    { K } = placeGain(sys, poles),
+    got = eig(sub(A, mul(B, K)))
+      .map(z => z.re)
+      .sort((a, b) => a - b);
+  [-1000, -100, -5].forEach((p, i) => assert.ok(Math.abs(got[i] - p) < 1e-6 * Math.abs(p), String(got)));
+});

@@ -9,18 +9,21 @@
      a servo, a disturbance or a plant of its own   the joined simulation (Chapter 8)
      otherwise                 the response of Chapters 1–7
    The design tasks grade with it, so that a task is graded by the very response the page shows. */
+import type { Mat } from './030-matrix.ts';
 import { asError } from './040-parser.ts';
 import { modelOf } from './050-models.ts';
 import { traitsOf } from './059-kinds.ts';
 import { type Errors, type Settings, type System } from './060-state.ts';
 import { initialState, systemOf } from './062-system-of.ts';
 import { type Response, simulate, simulateNonlinear, STEPS } from './070-response.ts';
+import { stepAt } from './090-analysis.ts';
 import { closedLoop, simulateLoop } from './095-feedback.ts';
 import { initialEstimate, type Observer, observerOf } from './096-observer.ts';
 import {
   makeServo,
   type Servo,
   type ServoMeasures,
+  servoLoop,
   servoMeasures,
   servoOf,
   type ServoResponse,
@@ -100,6 +103,36 @@ function partsOf(st: Settings): Run {
   }
   return { errors, sys, x0, fb, dg, ob, xh0, plant, sim: null };
 }
+// the response of the output followed at any time (stepAt), when the loop is linear and starts at rest with a step of
+// the reference (linear: no sampling, noise, observer or limit of u): that of servoLoop with the plant simulated, used
+// only where it agrees with the points of the response before the time until (so that no path of the simulation is
+// taken for another)
+function exactAt(
+  plant: System,
+  act: Servo | null,
+  res: Response,
+  st: Settings,
+  x0: number[],
+  until: number,
+  linear: boolean,
+) {
+  if (!linear || st.input !== 'step' || x0.some(v => v !== 0) || !act?.K || !traitsOf(act.mode).servo) return undefined;
+  const loop = servoLoop(plant, act as Servo & { K: Mat }),
+    i = act.track,
+    j = Math.max(0, act.tracks.indexOf(act.track));
+  if (i >= loop.C.length || j >= (loop.B[0]?.length ?? 0)) return undefined;
+  const step = stepAt(loop, i, j),
+    at = (t: number) => {
+      const v = step(t);
+      return { y: st.amp * v.y, dy: st.amp * v.dy };
+    },
+    before = res.t.filter(t => t < until - 1e-12),
+    scale = Math.max(1e-300, ...res.y.slice(0, before.length).map(v => Math.abs(v[i])));
+  for (let k = 0; k < before.length; k += 25)
+    if (!(Math.abs(at(res.t[k]).y - res.y[k][i]) <= 1e-8 * scale)) return undefined;
+  return at;
+}
+
 // the response of the parts, with the path that fits the settings, and the controller acting with its measures
 function simulationOf(run: Run, st: Settings): NonNullable<Run['sim']> {
   const { sys, x0, fb, dg, ob, xh0, plant } = run as Run & { sys: System; x0: number[]; plant: System };
@@ -160,7 +193,8 @@ function simulationOf(run: Run, st: Settings): NonNullable<Run['sim']> {
     actServo = !!act && traitsOf(act.mode).servo,
     // the measures of a servo: before a disturbance starts, if it does within the time shown
     until = st.dist.kind !== 'none' ? st.dist.t0 : Infinity,
-    measures = actServo ? servoMeasures(response as ServoResponse, act!.track, until) : null;
+    exact = exactAt(plant, act, response, st, x0, until, !dig && !withObs && !Number.isFinite(sat)),
+    measures = actServo ? servoMeasures(response as ServoResponse, act!.track, until, exact) : null;
   return {
     servo,
     K,

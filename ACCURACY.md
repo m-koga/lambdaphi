@@ -4,7 +4,7 @@
 
 English | [日本語](ACCURACY.ja.md)
 
-LambdaPhi computes its results numerically, in double-precision floating point (about 16 significant digits), so they carry small errors. This document states how large those errors are, how this was found and where the limits lie, so that you can judge how far to trust a number on the screen. It describes version 1.18.0. Every table in [Results](#results) is printed by `npm run accuracy` (`scripts/accuracy.ts`, from the cases of `scripts/accuracy-cases.ts`), and `tests/accuracy.test.ts` checks the bounds below on every change.
+LambdaPhi computes its results numerically, in double-precision floating point (about 16 significant digits), so they carry small errors. This document states how large those errors are, how this was found and where the limits lie, so that you can judge how far to trust a number on the screen. It describes version 1.36.0. Every table in [Results](#results) is printed by `npm run accuracy` (`scripts/accuracy.ts`, from the cases of `scripts/accuracy-cases.ts` and `tests/reference/`), and `tests/accuracy.test.ts` and `tests/reference.test.ts` check the bounds below on every change.
 
 ## Summary
 
@@ -19,12 +19,13 @@ Compared with exact solutions (closed forms, known spectra, analytic responses),
 | Pole placement (state feedback, observer, one or several inputs) | The poles of the closed loop within 10⁻¹³ of those asked for |
 | LQR (Riccati equation) | 10⁻¹⁵ relative (residual of the equation; closed forms) |
 | Zero-order hold (A_d, B_d) | 10⁻¹⁶ relative |
-| Overshoot | Within 0.001 percentage point |
-| Peak time, rise time, settling time | Within 0.2 % (the response is read at 4000 points) |
+| Overshoot | The rounding of the arithmetic (10⁻¹¹ percentage point) |
+| Peak time, rise time, settling time | The rounding of the arithmetic (10⁻¹⁵ relative): found exactly between the 4000 points of the response (since version 1.36) |
 | Bode plot | The rounding of the arithmetic (10⁻¹³ dB and degrees) |
-| Gain margin, phase margin | Within 0.005 dB and 0.001° (read from the 400 points of the plot) |
+| Gain margin, phase margin | The rounding of the arithmetic (10⁻¹⁴ dB and degrees): found exactly between the 400 points of the plot (since version 1.36) |
 | Modes (the free motion as a sum of modes) | 10⁻¹⁴ relative to e^{At} x(0) |
 | Model before linearization (Runge–Kutta) | 10⁻¹⁴ relative for the cart inverted pendulum (against 16 times as many steps) |
+| Against python-control 0.10.2 and slycot (seven systems: the four example models, a lightly damped, a stiff and a 2 × 2 system with D ≠ 0) | Eigenvalues, e^A, G(jω), G(0), LQR, zero-order hold, Ackermann's gain and the margins agree within 10⁻⁹ (mostly 10⁻¹⁵; the stiff system loses a few digits); the step-response measures within the spacing of python-control's 2 000 001 points (10⁻⁶) |
 
 What to keep in mind is in [Limits](#limits-and-what-to-keep-in-mind).
 
@@ -57,10 +58,10 @@ The model before linearization (the cart inverted pendulum) is integrated by the
 ### Analysis and design
 
 - Transfer function from input j to output i: D(s) = det(sI − A) and, since B<sub>j</sub>C<sub>i</sub> has rank 1, N(s) = det(sI − A + B<sub>j</sub>C<sub>i</sub>) − det(sI − A) (+ D<sub>ij</sub> D(s)); the poles are the eigenvalues of A, the zeros the roots of N (eigenvalues of its companion matrix).
-- Step-response measures: the exact step response at 4000 points over 12 time constants of the slowest pole; the rise time by linear interpolation between the points, the peak and the settling time at the points.
+- Step-response measures: the exact step response at 4000 points over 12 time constants of the slowest pole; then, between the two points around each crossing, the time the response reaches 10 %, 90 % and (for the last time) the ±2 % band, and the time its derivative is zero at the peak, found by the Illinois method (`085-root.ts`) from the response at any time (one matrix exponential of [[A, B_j], [0, 0]] t gives e^{At} and ∫₀ᵗ e^{Aτ} dτ B_j). The measures of a servo system are read on the points of the response shown (501), and found exactly in the same way when the loop is linear (no sampling, noise, observer or limit of u), starts at rest and follows a step, the exact response having been checked against those points.
 - Pole placement: Ackermann's formula for one input; with several inputs, the inputs joined by weights or the smallest gain from a Sylvester equation. The observer by the dual system.
 - LQR: the Riccati equation solved by the sign function of the Hamiltonian matrix, then refined by two steps of Kleinman's iteration (each a Lyapunov equation).
-- Frequency response: G(jω) = C(jωI − A)⁻¹B + D by solving a linear system at each of 400 log-spaced ω; the margins by linear interpolation between those points (in log ω).
+- Frequency response: G(jω) = C(jωI − A)⁻¹B + D by solving a linear system at each of 400 log-spaced ω; each crossing of the loop (|L| = 1, phase −180°) is found between two of those points, then exactly in log ω from L(jω) (the Illinois method).
 - Parameter sweep and pole locus: the same computations repeated for each value.
 
 ## How the accuracy was evaluated
@@ -74,7 +75,8 @@ Each computation is compared with a result known exactly:
 - the step-response measures with the closed forms of ωn²/(s² + 2ζωn s + ωn²) (the overshoot and the peak time) and with the rise and settling times found from the analytic response by bisection;
 - the designs by checking the eigenvalues of A − BK and A − LC, the LQR with closed forms and with the residual of the Riccati equation;
 - the frequency response with the closed form of a second-order system, the margins with those of L(s) = 2/(s(s + 1)(s + 2)) (GM = 20 log₁₀ 3 at ω = √2; the phase margin at the root of |L(jω)| = 1 found by bisection);
-- the modes with e<sup>At</sup> x(0), and the model before linearization with the same computation at 16 times as many steps.
+- the modes with e<sup>At</sup> x(0), and the model before linearization with the same computation at 16 times as many steps;
+- seven systems with python-control 0.10.2 and slycot 0.7.1 (SLICOT): `npm run reference` writes their values into `tests/reference/values.json` (committed, so the tests need no Python). python-control reads the step-response measures on 2 000 001 points, so it is the reference that limits that comparison.
 
 ## Results
 
@@ -123,10 +125,10 @@ The errors are relative (to the size of the result) unless the column says other
 
 | Case | Overshoot (percentage points) | Peak time | Rise time | Settling time |
 | --- | --- | --- | --- | --- |
-| ζ = 0.2, ωn = 1 | 3.5×10<sup>-4</sup> | 1.1×10<sup>-3</sup> | 6.9×10<sup>-6</sup> | 1.6×10<sup>-4</sup> |
-| ζ = 0.5, ωn = 1 | 4.7×10<sup>-5</sup> | 6.6×10<sup>-4</sup> | 5.4×10<sup>-6</sup> | 7.0×10<sup>-4</sup> |
-| ζ = 0.7, ωn = 1 | 8.9×10<sup>-6</sup> | 4.5×10<sup>-4</sup> | 1.2×10<sup>-6</sup> | 6.8×10<sup>-4</sup> |
-| ζ = 0.9, ωn = 1 | 3.1×10<sup>-8</sup> | 8.9×10<sup>-5</sup> | 7.3×10<sup>-7</sup> | 8.6×10<sup>-5</sup> |
+| ζ = 0.2, ωn = 1 | 1.3×10<sup>-13</sup> | 0 | 1.8×10<sup>-16</sup> | 5.4×10<sup>-16</sup> |
+| ζ = 0.5, ωn = 1 | 1.1×10<sup>-14</sup> | 1.2×10<sup>-16</sup> | 1.4×10<sup>-16</sup> | 8.6×10<sup>-15</sup> |
+| ζ = 0.7, ωn = 1 | 5.9×10<sup>-14</sup> | 2.6×10<sup>-15</sup> | 1.9×10<sup>-15</sup> | 2.1×10<sup>-15</sup> |
+| ζ = 0.9, ωn = 1 | 2.4×10<sup>-13</sup> | 3.0×10<sup>-15</sup> | 2.0×10<sup>-15</sup> | 1.7×10<sup>-15</sup> |
 
 ### Pole placement (the eigenvalues of A − BK against the poles asked for)
 
@@ -154,10 +156,10 @@ The errors are relative (to the size of the result) unless the column says other
 | Zero-order hold A_d, B_d (double integrator, 1/(s + 2), T = 0.1), relative | 4.6×10<sup>-16</sup> |
 | Bode plot of ζ = 0.1, ωn = 2: gain (dB) | 2.8×10<sup>-14</sup> |
 | Bode plot of ζ = 0.1, ωn = 2: phase (°) | 5.7×10<sup>-14</sup> |
-| L = 2/(s(s + 1)(s + 2)): gain margin (dB) | 1.2×10<sup>-3</sup> |
-| … its phase crossover ω, relative | 2.5×10<sup>-8</sup> |
-| … phase margin (°) | 4.0×10<sup>-5</sup> |
-| … its gain crossover ω, relative | 3.8×10<sup>-5</sup> |
+| L = 2/(s(s + 1)(s + 2)): gain margin (dB) | 0 |
+| … its phase crossover ω, relative | 1.6×10<sup>-16</sup> |
+| … phase margin (°) | 7.1×10<sup>-15</sup> |
+| … its gain crossover ω, relative | 0 |
 
 ### Modes, eigenvectors and the model before linearization
 
@@ -167,12 +169,36 @@ The errors are relative (to the size of the result) unless the column says other
 | eigenvector of −1 of [0 1; −2 −3] | 1.1×10<sup>-16</sup> |
 | cart inverted pendulum before linearization against 16 times the steps | 1.7×10<sup>-14</sup> |
 
+### Against python-control 0.10.2 (slycot 0.7.1, NumPy 2.5.3, SciPy 1.18.1): matrices and designs
+
+| Case | Eigenvalues | e^A | G(jω) | G(0) | LQR K | LQR P | LQR poles | Zero-order hold | Ackermann K | Ranks |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dcmotor | 0 | 2.3×10<sup>-14</sup> | 1.7×10<sup>-16</sup> | 1.7×10<sup>-16</sup> | 5.5×10<sup>-16</sup> | 5.1×10<sup>-16</sup> | 0 | 2.5×10<sup>-16</sup> | 0 | same |
+| msd | 0 | 1.2×10<sup>-15</sup> | 1.1×10<sup>-16</sup> | 0 | 4.7×10<sup>-16</sup> | 1.8×10<sup>-16</sup> | 0 | 1.6×10<sup>-16</sup> | 0 | same |
+| pendulum | 0 | 1.3×10<sup>-14</sup> | 1.9×10<sup>-15</sup> | — | 1.9×10<sup>-15</sup> | 1.7×10<sup>-15</sup> | 1.4×10<sup>-14</sup> | 2.6×10<sup>-16</sup> | 1.6×10<sup>-16</sup> | same |
+| fourtank | 0 | 2.3×10<sup>-16</sup> | 2.2×10<sup>-15</sup> | 1.5×10<sup>-15</sup> | 2.5×10<sup>-14</sup> | 4.1×10<sup>-14</sup> | 2.7×10<sup>-16</sup> | 2.3×10<sup>-16</sup> | — | same |
+| lowdamp | 4.3×10<sup>-18</sup> | 4.0×10<sup>-16</sup> | 1.1×10<sup>-14</sup> | 2.2×10<sup>-16</sup> | 1.4×10<sup>-15</sup> | 9.9×10<sup>-16</sup> | 7.5×10<sup>-16</sup> | 1.4×10<sup>-16</sup> | 0 | same |
+| stiff | 0 | 3.7×10<sup>-13</sup> | 1.7×10<sup>-16</sup> | 0 | 1.5×10<sup>-12</sup> | 1.4×10<sup>-11</sup> | 8.1×10<sup>-14</sup> | 2.3×10<sup>-15</sup> | 0 | differ (tolerance) |
+| mimoD | 2.0×10<sup>-16</sup> | 8.3×10<sup>-15</sup> | 9.3×10<sup>-15</sup> | 9.7×10<sup>-15</sup> | 5.4×10<sup>-16</sup> | 5.3×10<sup>-16</sup> | 4.7×10<sup>-16</sup> | 2.5×10<sup>-16</sup> | — | same |
+
+### Against python-control: step response (its 2 000 001 points) and stability margins
+
+| Case | Overshoot (points) | Peak time | Rise time | Settling time | Spacing of its points / settling time | Gain margin (dB) | Phase margin (°) | Crossovers |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dcmotor | 1.8×10<sup>-9</sup> | 4.3×10<sup>-7</sup> | 2.8×10<sup>-6</sup> | 9.4×10<sup>-7</sup> | 1.4×10<sup>-6</sup> | — | 0 | 1.8×10<sup>-16</sup> |
+| msd | 1.5×10<sup>-11</sup> | 4.3×10<sup>-7</sup> | 2.8×10<sup>-6</sup> | 9.4×10<sup>-7</sup> | 1.4×10<sup>-6</sup> | — | 0 | 0 |
+| pendulum | 0 | — | 5.2×10<sup>-8</sup> | 6.5×10<sup>-7</sup> | 1.0×10<sup>-6</sup> | 5.3×10<sup>-15</sup> | 1.7×10<sup>-13</sup> | 2.4×10<sup>-15</sup> |
+| fourtank | 0 | — | 2.6×10<sup>-7</sup> | 2.5×10<sup>-7</sup> | 1.5×10<sup>-6</sup> | — | — | — |
+| lowdamp | 3.6×10<sup>-10</sup> | 1.5×10<sup>-6</sup> | 5.9×10<sup>-6</sup> | 2.6×10<sup>-8</sup> | 1.6×10<sup>-6</sup> | — | 0 | 0 |
+| stiff | 0 | — | 4.0×10<sup>-7</sup> | 1.3×10<sup>-6</sup> | 1.5×10<sup>-6</sup> | — | 2.3×10<sup>-10</sup> | 1.7×10<sup>-11</sup> |
+| mimoD | 5.7×10<sup>-10</sup> | 2.6×10<sup>-6</sup> | 3.2×10<sup>-6</sup> | 4.2×10<sup>-7</sup> | 1.9×10<sup>-6</sup> | — | — | — |
 
 ## Limits and what to keep in mind
 
 - **Repeated eigenvalues.** An eigenvalue repeated k times in a Jordan block (for example two equal poles placed for a system of one input) is computed only to about 10⁻¹⁶ᐟᵏ: the two poles −2, −2 may be shown as −2 ± 10⁻⁸ j. This is a property of the problem: a perturbation ε of the matrix moves such eigenvalues by about ε<sup>1/k</sup>. The modes panel recognizes such a block and gives no decomposition.
-- **Step-response measures.** The response is read at 4000 points, so the peak and settling times are correct to the spacing of the points (0.3 ‰ of the time shown) and the overshoot to 0.001 point. A very slow pole next to fast ones makes the time shown long and the spacing coarse.
-- **Margins.** They are read from the 400 points of the Bode plot with interpolation, so a margin is correct to about 0.005 dB and 0.001°; the crossover frequencies to 10⁻⁴ relative. A loop with a crossing outside the range of the plot (two decades beyond the eigenvalues) shows ∞.
+- **Step-response measures.** They are found exactly between the 4000 points of the response, but on the crossing the points show: a response that rises above a level and falls back between two points (a very fast mode next to a slow one) is not seen. The measures of a servo system with sampling, noise, an observer or a limit of u are read on the 501 points of the response shown (to 0.2 % of the time shown).
+- **Margins.** Each is found exactly at the first crossing the 400 points of the plot show; a loop with several crossings gives the first (python-control's `stability_margins` gives the smallest), and a crossing outside the range of the plot (two decades beyond the eigenvalues) shows ∞.
+- **Ranks of badly scaled matrices.** The rank counts the singular values above 10⁻¹⁰ of the largest (numpy: above the rounding, about 10⁻¹⁶). A controllability matrix whose singular values spread over more than ten decades (the stiff system of the comparison, 10⁹ … 10⁻²) is counted as rank-deficient: the system is shown as not controllable, though its poles can still be placed.
 - **The model before linearization** is integrated with a fixed step; a much faster motion than that of the example models would need more steps.
 - **Large or ill-conditioned systems.** The numbers above are for systems of up to eight states with well-separated eigenvalues. The error of the eigenvalues and of pole placement grows with the condition number of the eigenvectors and of the controllability matrix; placing poles far from the eigenvalues of a large system (Ackermann's formula) loses digits.
 - **What is shown.** Numbers are shown with four significant digits, much coarser than the errors above.
@@ -182,5 +208,6 @@ The errors are relative (to the size of the result) unless the column says other
 ```bash
 npm run accuracy              # the tables of this document (English)
 npm run accuracy -- --lang=ja # the tables of ACCURACY.ja.md
-node --test tests/accuracy.test.ts
+npm run reference             # the values of python-control again (pip install control slycot)
+node --test tests/accuracy.test.ts tests/reference.test.ts
 ```

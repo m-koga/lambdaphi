@@ -179,6 +179,7 @@ node --test --test-name-pattern="Riccati"        # 名前が合うテストだ�
 | `leftovers.test.ts` | なくした機能の残り：もう使われていないスタイルの規則と保存した配置の項目 |
 | `modules.test.ts` | スクリプトの層：各ファイルは番号の小さいファイルだけを import し、計算の層（400 未満）はページに触れない。1 ファイル 1 話題で題を書き、長すぎない。関数も長すぎない。1 ファイルの import は 14 個まで、export は 16 個まで。設定を変えるのは `110` と `112` だけ。ページは `030-matrix`・`055-poly`・`090-analysis` から値を import しない。2 つのファイルが同じ名前を export しない（型も）。フック。`MODULES.md` が最新。`$(id)` には HTML の id だけを渡し、その型を決める `src/ts/element-ids.d.ts` が最新である |
 | `accuracy.test.ts` | 数値精度（ACCURACY.md）：厳密解や独立した参照値に対し、そこに書いた範囲に収まること |
+| `reference.test.ts` | 計算の層を 7 つの系で python-control・slycot と比べる（`tests/reference/`、`npm run reference`）：固有値、e^A、G(jω)、LQR、零次ホールド、アッカーマンのゲイン、ステップ応答の指標、余裕 |
 | `performance.test.ts` | 時間効率（PERFORMANCE.md）：どの場合の計算も、そこで測った最も遅い機器の 1 コマの時間よりずっと短いこと |
 | `build.test.ts` | ページと計算の層：版、辞書、`LambdaPhiCore` としての計算の層 |
 | `pages.test.ts` | GitHub Pages のファイル（`scripts/pages.ts`）：ページは `index.html` とマニフェストのリンクとテーマの色だけが違い、マニフェストがアプリと、正しい大きさで存在するアイコンを指すこと。更新履歴から作るリリースの説明 |

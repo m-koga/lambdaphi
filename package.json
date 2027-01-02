@@ -21,6 +21,7 @@
     "docs": "node scripts/modules.ts && node scripts/gen-docs.ts",
     "coverage": "node scripts/coverage.ts",
     "accuracy": "node scripts/accuracy.ts",
+    "reference": "node scripts/reference.ts",
     "performance": "node scripts/performance.ts",
     "pixcmp": "node scripts/pixcmp.ts",
     "icon": "node scripts/icon-png.ts",

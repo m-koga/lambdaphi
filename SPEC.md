@@ -163,11 +163,11 @@ Japanese, English, Chinese (Simplified), Korean, Thai, French, German, Spanish, 
 | Time response | The input made by a generator joined to the plant; the joined system without input solved exactly at 501 times, z(t + h) = e^{Fh} z(t). Servo systems, disturbances, observers with noise (held over each step) the same way; digital control exactly between the samples |
 | Model before linearization | Classical Runge–Kutta, 20 steps in each interval of the record |
 | Transfer function | D(s) = det(sI − A), N(s) = det(sI − A + B_jC_i) − det(sI − A) (+ D_ij D(s)); zeros from the companion matrix |
-| Step measures | The step response at 4000 points over 12 time constants of the slowest pole; rise time 10–90 % interpolated, overshoot and settling time (2 %) relative to the final value |
+| Step measures | The step response at 4000 points over 12 time constants of the slowest pole; rise time 10–90 %, overshoot and settling time (2 %) relative to the final value, each found between two points and then exactly from the response at any time (085-root.ts; version 1.36). Those of a servo system: on the points of the response shown, exactly when the loop is linear, starts at rest and follows a step |
 | Pole placement | Ackermann's formula; several inputs by weights or the smallest gain (Sylvester equation); observers by the dual system |
 | LQR | Riccati equation by the sign function of the Hamiltonian, refined by two steps of Kleinman's iteration; discrete LQR by the discrete Riccati equation |
 | Zero-order hold | [A_d B_d; 0 I] = exp([A B; 0 0] T) |
-| Frequency response | (jωI − A)X = B solved at 400 log-spaced ω, two decades around the eigenvalues; margins by interpolation |
+| Frequency response | (jωI − A)X = B solved at 400 log-spaced ω, two decades around the eigenvalues; the crossings of the margins found between two points and then exactly from L(jω) (version 1.36) |
 | Noise | A seeded pseudo-random generator (mulberry32) |
 
 The numerical accuracy of these methods is in [ACCURACY.md](ACCURACY.md) (`npm run accuracy`; `tests/accuracy.test.ts` checks the bounds). The times measured in Chrome, at normal speed and with the processor slowed down 4 times, are in [PERFORMANCE.md](PERFORMANCE.md) (`npm run performance`; `tests/performance.test.ts`).

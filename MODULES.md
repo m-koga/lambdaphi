@@ -19,7 +19,7 @@ flowchart TD
   page["page 420–989"]
   startup["start-up 990–999"]
   model -->|6| basics
-  computing -->|45| basics
+  computing -->|46| basics
   computing -->|79| model
   pagebasics -->|21| basics
   pagebasics -->|11| model
@@ -40,7 +40,7 @@ flowchart TD
 | `010-changelog.ts` | Change log: one entry per version, the newest first |  | 1 | 118 482 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 425 460 |
 | `020-i18n.ts` | Internationalization: the dictionary and T() (the languages: 015) | 015 | 7 | 40 files |
-| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 44 files |
+| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 45 files |
 | `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 7 | 22 files |
 | `045-format.ts` | The format of numbers on the page and in the exported text |  | 3 | 22 files |
 | `046-tex.ts` | The TeX and HTML of numbers, matrices and polynomials | 030 045 | 6 | 127 413 |
@@ -67,16 +67,17 @@ flowchart TD
 |---|---|---|---|---|
 | `070-response.ts` | The time response of a linear system, and the eigenvalues of A | 030 058 060 | 16 | 16 files |
 | `080-scenario.ts` | Scenarios: the settings as data, in a file or in a link | 060 063 | 6 | 450 |
-| `090-analysis.ts` | Analysis: transfer functions, step-response measures, controllability and observability | 030 055 060 070 | 8 | 091 094 095 096 098 109 127 128 |
+| `085-root.ts` | A root of a function in an interval |  | 1 | 090 097 119 |
+| `090-analysis.ts` | Analysis: transfer functions, step-response measures, controllability and observability | 030 055 060 070 085 | 9 | 091 094 095 096 098 100 109 127 128 |
 | `091-kalman.ts` | The controllable part of a system (Kalman's decomposition) | 030 090 | 6 | 095 096 127 418 419 443 445 |
 | `093-lqr.ts` | Optimal control (LQR) | 030 040 060 | 9 | 095 097 099 102 129 444 |
 | `094-system-facts.ts` | The facts of a system that the panels show | 030 055 060 090 | 4 | 099 128 413 441 |
 | `095-feedback.ts` | State feedback u = −K x + v and pole placement | 030 040 045 055 059 060 070 090 091 093 | 15 | 13 files |
 | `096-observer.ts` | Observers: their design (Chapters 9 and 10) | 030 040 060 090 091 095 | 5 | 098 099 100 102 419 439 |
-| `097-servo.ts` | Servo systems, disturbances and a plant that differs from the model (Chapter 8) | 030 040 058 059 060 070 093 095 | 16 | 13 files |
+| `097-servo.ts` | Servo systems, disturbances and a plant that differs from the model (Chapter 8) | 030 040 058 059 060 070 085 093 095 | 16 | 13 files |
 | `098-observer-loop.ts` | The control with an observer: its loop and response (Chapters 9 and 10) | 030 055 058 059 060 070 090 096 097 | 5 | 100 102 119 419 439 |
 | `099-digital.ts` | Digital control: discretization and the controller at the sampling times | 030 040 055 058 059 060 070 093 094 095 096 097 | 11 | 100 101 102 109 110 113 433 |
-| `100-run.ts` | The settings run: the system, its controller and its response | 040 050 059 060 062 070 095 096 097 098 099 | 2 | 102 103 108 117 411 415 423 428 429 440 448 452 |
+| `100-run.ts` | The settings run: the system, its controller and its response | 030 040 050 059 060 062 070 090 095 096 097 098 099 | 2 | 102 103 108 117 411 415 423 428 429 440 448 452 |
 | `101-controller-code.ts` | The digital controller as a program (Chapter 12) | 030 059 060 099 | 3 | 422 433 |
 | `102-results.ts` | The results of a run: what the views show | 030 059 060 070 093 095 096 097 098 099 100 | 3 | 18 files |
 | `103-task-base.ts` | Design tasks: what a task is, and the parts every kind of task uses | 059 060 070 097 100 | 13 | 104 105 106 107 108 436 |
@@ -94,7 +95,7 @@ flowchart TD
 | `116-modes.ts` | The decomposition of the free motion into modes | 030 060 062 097 102 | 6 | 128 416 423 444 |
 | `117-sweep.ts` | The sweep of a parameter: the settings run for several values | 030 060 070 100 102 109 112 114 | 5 | 421 |
 | `118-export.ts` | The results as files: the time response, the poles, the matrices | 010 030 040 060 062 102 | 5 | 448 |
-| `119-frequency.ts` | The frequency response: the Bode plot and the stability margins | 030 059 060 097 098 102 | 7 | 415 448 |
+| `119-frequency.ts` | The frequency response: the Bode plot and the stability margins | 030 059 060 085 097 098 102 | 7 | 415 448 |
 | `120-block-diagram.ts` | The block diagram of the whole system | 020 059 060 | 3 | 434 448 |
 | `121-layout-under.ts` | Panels under the settings panel (as in SigmaOmega) | 057 115 | 3 | 490 |
 | `124-quiz-formulas.ts` | Self-check exercises: the formulas of the hand solutions | 030 | 15 | 125 126 |

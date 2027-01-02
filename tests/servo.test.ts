@@ -17,8 +17,10 @@ import {
   servoMeasures,
   servoOf,
   servoPoles,
+  type ServoResponse,
   simulateServo,
 } from '../src/ts/097-servo.ts';
+import { runWith, SECOND_ORDER } from './helpers.ts';
 
 const close = (a: number, b: number, tol = 1e-9) =>
   assert.ok(Math.abs(a - b) <= tol * (1 + Math.abs(b)), `${a} is not ${b}`);
@@ -163,4 +165,32 @@ test('a servo with two inputs following two outputs: no steady-state error and n
   // LQR for the augmented system with q integrators
   const l = servoOf(sys, { ...st, gainBy: 'lqr', Q: '[1 1 10 10]', R: '[1 1]' })!.servo!;
   assert.ok(Math.max(...servoPoles(sys, l).map(z => z.re)) < 0);
+});
+
+test('servo measures: exact between the points of the response for a linear loop, as on the points otherwise', () => {
+  const c = {
+      ...SECOND_ORDER,
+      control: 'integral' as const,
+      gainBy: 'poles' as const,
+      poles: '-2, -2+2j, -2-2j',
+      input: 'step' as const,
+      tEnd: 6,
+    },
+    { r } = runWith(c),
+    m = r.measures!,
+    res = r.response as ServoResponse,
+    grid = servoMeasures(res, 0),
+    t = res.t,
+    y = (x: number) => {
+      // the response at any time by a fine simulation: the 2 % level is crossed at the settling time
+      const k = t.findIndex(v => v > x);
+      return res.y[k - 1][0] + ((x - t[k - 1]) / (t[k] - t[k - 1])) * (res.y[k][0] - res.y[k - 1][0]);
+    };
+  // the settling time falls between two points, before the one the points alone give
+  assert.ok(!t.includes(m.settling) && m.settling < grid.settling && m.settling > grid.settling - (t[1] - t[0]));
+  assert.ok(Math.abs(Math.abs(y(m.settling) / m.final - 1) - 0.02) < 2e-3);
+  assert.ok(Math.abs(m.rise - grid.rise) < 1e-3 && m.overshoot >= grid.overshoot);
+  // with a limit on u the simulation is not that of a linear loop: the measures are read on the points
+  const sat = runWith({ ...c, sat: { on: true, max: 1e6 } }).r.measures!;
+  assert.ok(res.t.includes(sat.settling), String(sat.settling));
 });

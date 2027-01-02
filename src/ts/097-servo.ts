@@ -33,6 +33,7 @@ import { type DistKind, generatorOf, signalAt } from './058-signals.ts';
 import { type Control, traitsOf } from './059-kinds.ts';
 import type { Settings, System } from './060-state.ts';
 import { type Input, type Response, STEPS, SUBSTEPS } from './070-response.ts';
+import { rootIn } from './085-root.ts';
 import type { Lqr } from './093-lqr.ts';
 import { feedbackOf, type GainErrors, lqrOfSettings, parsePoles, placeGain, weightsOf } from './095-feedback.ts';
 
@@ -448,7 +449,9 @@ export function simulateServo(
 
 /** Measures of the response of the output i in a servo system, before the time until (a disturbance): its final
  *  value, the steady-state error r − y at the end, the overshoot (% of the final value), the rise time (10–90 %)
- *  and the settling time (±2 % of the final value), and the largest |u| of each input */
+ *  and the settling time (±2 % of the final value), and the largest |u| of each input. They are read on the points of
+ *  the response, and, given the response at any time (at: a linear loop with no noise, limit or sampling), found
+ *  exactly between two of them (085-root.ts) */
 export interface ServoMeasures {
   final: number;
   error: number;
@@ -457,7 +460,12 @@ export interface ServoMeasures {
   settling: number;
   maxU: number[];
 }
-export function servoMeasures(res: ServoResponse, i: number, until = Infinity): ServoMeasures {
+export function servoMeasures(
+  res: ServoResponse,
+  i: number,
+  until = Infinity,
+  at?: (t: number) => { y: number; dy: number },
+): ServoMeasures {
   // only the part of the response before the time until (the start of a disturbance)
   const k1 = res.t.findIndex(t => t >= until - 1e-12),
     end = k1 > 1 ? k1 : res.t.length,
@@ -468,17 +476,33 @@ export function servoMeasures(res: ServoResponse, i: number, until = Infinity): 
     base = { final, error: res.r[end - 1] - final, maxU };
   if (!(Math.abs(final) > 1e-12)) return { ...base, overshoot: NaN, rise: NaN, settling: NaN };
   const s = y.map(v => v / final),
+    // between two points: exactly from the response at any time (at), else by linear interpolation
+    cross = (f: (x: number) => number, k: number, v: number) =>
+      at ? rootIn(x => f(x) - v, t[k - 1], t[k]) : t[k - 1] + ((v - s[k - 1]) / (s[k] - s[k - 1])) * (t[k] - t[k - 1]),
+    level = (x: number) => at!(x).y / final,
     reach = (v: number) => {
       const k = s.findIndex(z => z >= v);
-      return k <= 0 ? 0 : t[k - 1] + ((v - s[k - 1]) / (s[k] - s[k - 1])) * (t[k] - t[k - 1]);
+      return k <= 0 ? 0 : cross(level, k, v);
     };
-  let last = -1;
+  let last = -1,
+    peak = 0;
   s.forEach((v, k) => (Math.abs(v - 1) > 0.02 ? (last = k) : 0));
+  s.forEach((v, k) => (v > s[peak] ? (peak = k) : 0));
+  // the largest value: where the derivative is zero between the points around the largest one
+  const tp = at && peak > 0 && peak < s.length - 1 ? rootIn(x => at(x).dy, t[peak - 1], t[peak + 1]) : NaN,
+    top = Number.isNaN(tp) ? s[peak] : Math.max(s[peak], level(tp));
   return {
     ...base,
-    overshoot: Math.max(0, (Math.max(...s) - 1) * 100),
+    overshoot: Math.max(0, (top - 1) * 100),
     rise: reach(0.9) - reach(0.1),
-    // NaN when it has not settled by the end
-    settling: last < 0 ? 0 : last >= t.length - 2 ? NaN : t[last + 1],
+    // NaN when it has not settled by the end; exactly where |y − 1| falls to 2 % for the last time
+    settling:
+      last < 0
+        ? 0
+        : last >= t.length - 2
+          ? NaN
+          : at
+            ? rootIn(x => Math.abs(level(x) - 1) - 0.02, t[last], t[last + 1])
+            : t[last + 1],
   };
 }

@@ -4,6 +4,20 @@
 // en: English, ja: Japanese (the same number of items, in the same order)
 export const CHANGELOG: { v: string; d: string; en: string[]; ja: string[] }[] = [
   {
+    v: '1.36.0',
+    d: '2027-01-02',
+    en: [
+      'The measures of the step response and the stability margins are found exactly, not read on points. The peak time, rise time and settling time: between the two of the 4000 points of the response around each crossing, the time it reaches its level or the time its derivative is zero, from the response at any time (one matrix exponential), by the Illinois method (085-root.ts); errors from 0.2 % to the rounding (10⁻¹⁵). The measures of a servo system likewise when its loop is linear (no sampling, noise, observer or limit of u), starts at rest and follows a step; before, its settling time was the next of the 501 points of the response. The gain and phase margins: each crossing found between two of the 400 points of the Bode plot, then exactly from L(jω); errors from 0.005 dB and 0.001° to the rounding.',
+      'Fix: placing poles for a system whose controllability matrix is badly scaled (its singular values spread over more than ten decades, as a stiff system) no longer stops the page (the controllable part, found to be every state, was split again without end).',
+      'Development: the comparison with python-control 0.10.2 and slycot (SLICOT) on seven systems (npm run reference writes tests/reference/values.json; tests/reference.test.ts; two tables of ACCURACY.md); ACCURACY.md and PERFORMANCE.md measured again for this version.',
+    ],
+    ja: [
+      'ステップ応答の指標と安定余裕を点で読まず厳密に求める。行き過ぎ時間・立ち上がり時間・整定時間は、応答の 4000 点のうち横切る所の前後 2 点の間で、その値に達する時刻や導関数が 0 になる時刻を、任意の時刻の応答（行列指数関数 1 つ）からイリノイ法（085-root.ts）で求める。誤差は 0.2 % から丸め誤差（10⁻¹⁵）に。サーボ系の指標も、ループが線形（サンプリング・雑音・オブザーバ・u の制限がない）で静止から始まりステップに追従するときは同じように求める（これまで整定時間は応答の 501 点の次の点だった）。ゲイン余裕・位相余裕は、ボード線図の 400 点の 2 点の間で交差を見つけ、L(jω) から厳密に求める。誤差は 0.005 dB・0.001° から丸め誤差に。',
+      '修正：可制御行列の尺度が悪い系（硬い系のように特異値が 10 桁より広くばらつく）に極を配置するとページが止まっていた（すべての状態だった可制御な部分をいつまでも分け直していた）。',
+      '開発：7 つの系で python-control 0.10.2・slycot（SLICOT）と比べる（npm run reference が tests/reference/values.json を書く。tests/reference.test.ts、ACCURACY.md の 2 つの表）。この版で ACCURACY.md と PERFORMANCE.md を測り直した。',
+    ],
+  },
+  {
     v: '1.35.1',
     d: '2027-01-02',
     en: [

@@ -5,6 +5,7 @@
 // ACCURACY.ja.md) as Markdown.
 // Usage: npm run accuracy [-- --lang=ja]   (a few seconds)
 import * as A from './accuracy-cases.ts';
+import { REF, referenceErrors } from '../tests/reference/compare.ts';
 
 const ja = process.argv.includes('--lang=ja');
 const e = (x: number) =>
@@ -143,5 +144,69 @@ table(
       e(A.nonlinearError()),
     ],
   ],
+);
+// against python-control and slycot (tests/reference, npm run reference)
+const refs = referenceErrors(),
+  d = (x: number | undefined) => (x === undefined ? '—' : e(x)),
+  v = REF.versions;
+table(
+  tr(
+    `Against python-control ${v.control} (slycot ${v.slycot}, NumPy ${v.numpy}, SciPy ${v.scipy}): matrices and designs`,
+    `python-control ${v.control}（slycot ${v.slycot}、NumPy ${v.numpy}、SciPy ${v.scipy}）と比べる：行列と設計`,
+  ),
+  [
+    case_,
+    tr('Eigenvalues', '固有値'),
+    'e^A',
+    'G(jω)',
+    'G(0)',
+    tr('LQR K', 'LQR の K'),
+    tr('LQR P', 'LQR の P'),
+    tr('LQR poles', 'LQR の極'),
+    tr('Zero-order hold', '零次ホールド'),
+    tr('Ackermann K', 'アッカーマンの K'),
+    tr('Ranks', 'ランク'),
+  ],
+  refs.map(r => [
+    r.name,
+    e(r.eig),
+    e(r.expm),
+    e(r.freq),
+    d(r.dcgain),
+    e(r.lqrK),
+    e(r.lqrP),
+    e(r.lqrPoles),
+    e(r.c2d),
+    d(r.place),
+    r.ranks ? tr('same', '同じ') : tr('differ (tolerance)', '異なる（許容誤差）'),
+  ]),
+);
+table(
+  tr(
+    'Against python-control: step response (its 2 000 001 points) and stability margins',
+    'python-control と比べる：ステップ応答（2 000 001 点）と安定余裕',
+  ),
+  [
+    case_,
+    tr('Overshoot (points)', '行き過ぎ量（ポイント）'),
+    tr('Peak time', '行き過ぎ時間'),
+    tr('Rise time', '立ち上がり時間'),
+    tr('Settling time', '整定時間'),
+    tr('Spacing of its points / settling time', '点の間隔 / 整定時間'),
+    tr('Gain margin (dB)', 'ゲイン余裕 (dB)'),
+    tr('Phase margin (°)', '位相余裕 (°)'),
+    tr('Crossovers', '交差周波数'),
+  ],
+  refs.map(r => [
+    r.name,
+    d(r.overshoot),
+    d(r.peakTime),
+    d(r.rise),
+    d(r.settling),
+    d(r.stepGrid),
+    d(r.gm),
+    d(r.pm),
+    d(r.crossovers),
+  ]),
 );
 console.log(out.join('\n'));

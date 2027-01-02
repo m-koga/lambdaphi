@@ -109,13 +109,13 @@ test('step measures against the formulas of a second-order system', () => {
     ),
     m = stepMeasures(s, eig(s.A), 0, 0)!;
   close(m.final, 1);
-  close(m.overshoot, 100 * Math.exp((-Math.PI * z) / Math.sqrt(1 - z * z)), 1e-3);
-  close(m.peakTime, Math.PI / (wn * Math.sqrt(1 - z * z)), 2e-3);
+  close(m.overshoot, 100 * Math.exp((-Math.PI * z) / Math.sqrt(1 - z * z)), 1e-9);
+  close(m.peakTime, Math.PI / (wn * Math.sqrt(1 - z * z)), 1e-9);
   // a first-order system 3/(s + 1): rise time ln 9, settling time ln 50, no overshoot
   const f = stepMeasures(sys([[-1]], [[1]], [[3]], [[0]]), [{ re: -1, im: 0 }], 0, 0)!;
   close(f.final, 3);
-  close(f.rise, Math.log(9), 2e-3);
-  close(f.settling, Math.log(50), 5e-3);
+  close(f.rise, Math.log(9), 1e-9);
+  close(f.settling, Math.log(50), 1e-9);
   assert.equal(f.overshoot, 0);
   assert.equal(stepMeasures(model('pendulum'), eig(model('pendulum').A), 1, 0), null);
 });

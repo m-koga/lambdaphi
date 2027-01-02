@@ -6,11 +6,13 @@
    input v of a state feedback, or from the reference of a servo system, to an output) and of the loop broken at the
    input of a plant of one input, L(s) = K (sI − A)⁻¹ B (with the integrator, of the augmented system; with an
    observer, −C(s) P(s) with the controller C(s) from the outputs to the input), whose crossings give the gain and
-   phase margins. Digital control: the plant only (the loops are of the continuous-time design). */
+   phase margins. Digital control: the plant only (the loops are of the continuous-time design). The crossings are
+   found between two points of the plot, then exactly (085-root.ts, in log ω) from L(jω) itself. */
 import { type Complex, eig, type Mat, mul, solve, zeros } from './030-matrix.ts';
 import { traitsOf } from './059-kinds.ts';
 import type { Settings, System } from './060-state.ts';
 import { servoLoop } from './097-servo.ts';
+import { rootIn } from './085-root.ts';
 import { controllerSystem } from './098-observer-loop.ts';
 import type { Result } from './102-results.ts';
 
@@ -77,9 +79,16 @@ function unwrapped(re: number[], im: number[]): number[] {
   const turn = Math.round(out[0] / 360) * 360;
   return out.map(p => p - turn);
 }
-/** The gain and phase margins of a loop from its plot (interpolated in log ω) */
-export function marginsOf(w: number[], mag: number[], phase: number[]): NonNullable<Bode['margins']> {
-  const at = (k: number, f: number) => 10 ** (Math.log10(w[k]) + f * (Math.log10(w[k + 1]) - Math.log10(w[k])));
+/** The gain and phase margins of a loop from its plot: interpolated in log ω between two points, or, given the loop
+ *  L(jω) itself, found exactly there */
+export function marginsOf(
+  w: number[],
+  mag: number[],
+  phase: number[],
+  loop?: (w: number) => Complex,
+): NonNullable<Bode['margins']> {
+  const at = (k: number, f: number) => 10 ** (Math.log10(w[k]) + f * (Math.log10(w[k + 1]) - Math.log10(w[k]))),
+    exact = loop && crossings(w, phase, loop);
   let pm = NaN,
     wgc = NaN,
     gm = NaN,
@@ -89,6 +98,9 @@ export function marginsOf(w: number[], mag: number[], phase: number[]): NonNulla
       const f = mag[k] / (mag[k] - mag[k + 1]);
       wgc = at(k, f);
       pm = 180 + phase[k] + f * (phase[k + 1] - phase[k]);
+      const e = exact?.gain(k);
+      // exactly, unless the loop does not cross there (a crossing the plot's points only suggest)
+      if (e && Number.isFinite(e.w)) ({ w: wgc, pm } = e);
     }
     // the phase crossing −180° (modulo 360°): phase + 180° crossing a multiple of 360°
     const a = phase[k] + 180,
@@ -100,10 +112,39 @@ export function marginsOf(w: number[], mag: number[], phase: number[]): NonNulla
         f = (a - c) / (a - b);
       wpc = at(k, f);
       gm = -(mag[k] + f * (mag[k + 1] - mag[k]));
+      const e = exact?.phase(k, c - 180);
+      if (e && Number.isFinite(e.w)) ({ w: wpc, gm } = e);
     }
   }
   pm = ((((pm + 180) % 360) + 360) % 360) - 180;
   return { gm, wpc, pm, wgc };
+}
+
+// the crossings of a loop between the points k and k + 1 of its plot, found exactly in log ω: of the gain 1 (with the
+// phase margin) and of the phase target (with the gain margin); the phase unwrapped near that of the plot
+function crossings(w: number[], phase: number[], loop: (w: number) => Complex) {
+  const dB = (x: number) => {
+      const z = loop(10 ** x);
+      return 20 * Math.log10(Math.hypot(z.re, z.im));
+    },
+    deg = (x: number, k: number) => {
+      const z = loop(10 ** x),
+        p = (Math.atan2(z.im, z.re) * 180) / Math.PI,
+        lo = Math.log10(w[k]),
+        ref = phase[k] + ((x - lo) / (Math.log10(w[k + 1]) - lo)) * (phase[k + 1] - phase[k]);
+      return p + 360 * Math.round((ref - p) / 360);
+    },
+    span = (k: number) => [Math.log10(w[k]), Math.log10(w[k + 1])] as const;
+  return {
+    gain(k: number) {
+      const x = rootIn(dB, ...span(k));
+      return { w: 10 ** x, pm: 180 + deg(x, k) };
+    },
+    phase(k: number, target: number) {
+      const x = rootIn(y => deg(y, k) - target, ...span(k));
+      return { w: 10 ** x, gm: -dB(x) };
+    },
+  };
 }
 
 // the closed loop from v (state feedback) or from the reference (a servo) to the outputs, and its input of the plot
@@ -178,5 +219,5 @@ export function bodeOf(r: Result, st: Settings, kind: BodeKind): Bode | null {
       g.map(z => z.re),
       g.map(z => z.im),
     );
-  return { w, mag, phase, margins: kind === 'loop' ? marginsOf(w, mag, phase) : null };
+  return { w, mag, phase, margins: kind === 'loop' ? marginsOf(w, mag, phase, at) : null };
 }

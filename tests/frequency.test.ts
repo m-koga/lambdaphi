@@ -102,3 +102,21 @@ test('an LQR loop has a phase margin of at least 60°; the closed loop of a serv
     c = bodeOf(sv.r, sv.st, 'closed')!;
   assert.ok(near(c.mag[0], 0, 1e-3), String(c.mag[0]));
 });
+
+test('marginsOf: given the loop, the crossings are exact between the points of the plot', () => {
+  // L(s) = 2/(s(s + 1)(s + 2)) on a coarse grid of 40 points
+  const L = (w: number) => {
+      // 2 / (jω (jω + 1) (jω + 2))
+      const re = -3 * w * w,
+        im = w * (2 - w * w),
+        d = re * re + im * im;
+      return { re: (2 * re) / d, im: (-2 * im) / d };
+    },
+    w = Array.from({ length: 40 }, (_, k) => 10 ** (-1 + (2 * k) / 39)),
+    g = w.map(L),
+    mag = g.map(z => 20 * Math.log10(Math.hypot(z.re, z.im))),
+    phase = g.map(z => (((Math.atan2(z.im, z.re) * 180) / Math.PI + 360) % 360) - 360),
+    m = marginsOf(w, mag, phase, L);
+  assert.ok(Math.abs(m.wpc - Math.SQRT2) < 1e-12 && Math.abs(m.gm - 20 * Math.log10(3)) < 1e-12, JSON.stringify(m));
+  assert.ok(Math.abs(Math.hypot(L(m.wgc).re, L(m.wgc).im) - 1) < 1e-12);
+});
